@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "capabilities": [
+    {
+      "id": "habitat-product-journey",
+      "title": "Product journey",
+      "status": "proposed",
+      "scope": "Onboarding, modeling, review, publishing, and optional live use.",
+      "owner": "Habitat maintainers",
+      "lastVerified": "2026-12-24",
+      "specs": [
+        "specs/product-journey.md"
+      ],
+      "workflows": [],
+      "entrypoints": [],
+      "code": [],
+      "tests": [],
+      "documentation": [
+        "specs/README.md"
+      ]
+    },
+    {
+      "id": "habitat-architecture-model",
+      "title": "Single home and architectural model",
+      "status": "proposed",
+      "scope": "Home identity, metric coordinates, semantic entities, evidence, and revision records.",
+      "owner": "Habitat maintainers",
+      "lastVerified": "2026-12-24",
+      "specs": [
+        "specs/architecture-model.md"
+      ],
+      "workflows": [],
+      "entrypoints": [],
+      "code": [],
+      "tests": [],
+      "documentation": [
+        "specs/README.md"
+      ]
+    },
+    {
+      "id": "habitat-evidence-ingestion",
+      "title": "Evidence ingestion and photo reconciliation",
+      "status": "proposed",
+      "scope": "Document intake, calibration, photographs, metric scans, and provenance.",
+      "owner": "Habitat maintainers",
+      "lastVerified": "2026-12-24",
+      "specs": [
+        "specs/evidence-ingestion.md"
+      ],
+      "workflows": [],
+      "entrypoints": [],
+      "code": [],
+      "tests": [],
+      "documentation": [
+        "specs/README.md"
+      ]
+    },
+    {
+      "id": "habitat-geometry-compiler",
+      "title": "Geometry reconstruction and compiler",
+      "status": "proposed",
+      "scope": "Floor topology, structure reconstruction, validation, and reproducible 2D and GLB artifacts.",
+      "owner": "Habitat maintainers",
+      "lastVerified": "2026-12-24",
+      "specs": [
+        "specs/geometry-compiler.md"
+      ],
+      "workflows": [],
+      "entrypoints": [],
+      "code": [],
+      "tests": [],
+      "documentation": [
+        "specs/README.md"
+      ]
+    },
+    {
+      "id": "habitat-codex-runtime",
+      "title": "Codex agent contract",
+      "status": "proposed",
+      "scope": "App Server, authorized source access, typed tools, session lifecycle, and recovery.",
+      "owner": "Habitat maintainers",
+      "lastVerified": "2026-12-24",
+      "specs": [
+        "specs/agent-contract.md"
+      ],
+      "workflows": [],
+      "entrypoints": [],
+      "code": [],
+      "tests": [],
+      "documentation": [
+        "specs/README.md"
+      ]
+    },
+    {
+      "id": "habitat-ha-native-observation",
+      "title": "Home Assistant integration",
+      "status": "proposed",
+      "scope": "Native HA Core observation, manual bindings, behaviors, simulation, and later human actions.",
+      "owner": "Habitat maintainers",
+      "lastVerified": "2026-12-24",
+      "specs": [
+        "specs/home-assistant-integration.md"
+      ],
+      "workflows": [],
+      "entrypoints": [],
+      "code": [],
+      "tests": [],
+      "documentation": [
+        "specs/README.md"
+      ]
+    },
+    {
+      "id": "habitat-asset-catalog",
+      "title": "Reusable 3D asset catalog",
+      "status": "proposed",
+      "scope": "Asset definitions, immutable revisions, independent instances, and portable exchange.",
+      "owner": "Habitat maintainers",
+      "lastVerified": "2026-12-24",
+      "specs": [
+        "specs/asset-catalog.md"
+      ],
+      "workflows": [],
+      "entrypoints": [],
+      "code": [],
+      "tests": [],
+      "documentation": [
+        "specs/README.md"
+      ]
+    },
+    {
+      "id": "habitat-spatial-export",
+      "title": "Spatial export and future presence",
+      "status": "proposed",
+      "scope": "Versioned navigable topology, obstacles, anchors, and the optional future presence interface.",
+      "owner": "Habitat maintainers",
+      "lastVerified": "2026-12-24",
+      "specs": [
+        "specs/spatial-export.md"
+      ],
+      "workflows": [],
+      "entrypoints": [],
+      "code": [],
+      "tests": [],
+      "documentation": [
+        "specs/README.md"
+      ]
+    },
+    {
+      "id": "habitat-editor-and-viewer",
+      "title": "Editor and viewer",
+      "status": "proposed",
+      "scope": "Editing, publication review, navigation, visualization, and accessible fallbacks.",
+      "owner": "Habitat maintainers",
+      "lastVerified": "2026-12-24",
+      "specs": [
+        "specs/editor-and-viewer.md"
+      ],
+      "workflows": [],
+      "entrypoints": [],
+      "code": [],
+      "tests": [],
+      "documentation": [
+        "specs/README.md"
+      ]
+    },
+    {
+      "id": "habitat-api-and-jobs",
+      "title": "HTTP API, jobs, and revisions",
+      "status": "proposed",
+      "scope": "HTTP contracts, durable operations, publication, concurrency, and artifact consistency.",
+      "owner": "Habitat maintainers",
+      "lastVerified": "2026-12-24",
+      "specs": [
+        "specs/api-and-jobs.md"
+      ],
+      "workflows": [],
+      "entrypoints": [],
+      "code": [],
+      "tests": [],
+      "documentation": [
+        "specs/README.md"
+      ]
+    },
+    {
+      "id": "habitat-privacy-operations",
+      "title": "Security and privacy",
+      "status": "proposed",
+      "scope": "Threats, roles, data consent, credential isolation, and worker confinement.",
+      "owner": "Habitat maintainers",
+      "lastVerified": "2026-12-24",
+      "specs": [
+        "specs/security-and-privacy.md"
+      ],
+      "workflows": [],
+      "entrypoints": [],
+      "code": [],
+      "tests": [],
+      "documentation": [
+        "specs/README.md"
+      ]
+    },
+    {
+      "id": "habitat-deployment-operations",
+      "title": "Deployment and operations",
+      "status": "proposed",
+      "scope": "Deployment targets, observability, operational budgets, failure recovery, and migrations.",
+      "owner": "Habitat maintainers",
+      "lastVerified": "2026-12-24",
+      "specs": [
+        "specs/deployment-and-operations.md"
+      ],
+      "workflows": [],
+      "entrypoints": [],
+      "code": [],
+      "tests": [],
+      "documentation": [
+        "specs/README.md"
+      ]
+    },
+    {
+      "id": "habitat-repository-automation",
+      "title": "Repository automation",
+      "status": "proposed",
+      "scope": "Proposed CI, packaging qualifications, release workflow, and repository documentation.",
+      "owner": "Habitat maintainers",
+      "lastVerified": "2026-12-24",
+      "specs": [
+        "specs/repository-automation.md"
+      ],
+      "workflows": [],
+      "entrypoints": [],
+      "code": [],
+      "tests": [],
+      "documentation": [
+        "specs/README.md"
+      ]
+    }
+  ]
+}
