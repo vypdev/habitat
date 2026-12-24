@@ -4,38 +4,57 @@ Shared architecture for the [area specifications](../specs/README.md). The repos
 
 ## Container diagram
 
+This is a proposed runtime flow. The [dependency rules](#dependency-rules)
+below govern source imports independently of the direction of requests.
+
 ```mermaid
 flowchart LR
-  USER["Home Assistant user or browser"] --> IN["Ingress or authenticated proxy"]
-  IN --> UI["Lit, Three.js, and API client"]
-  UI --> API["FastAPI presentation"]
+  USER["Authorized operator or editor"] --> IN["Ingress or authenticated standalone entry point"]
+  IN --> UI["Editor and viewer"]
+  UI --> API["Habitat HTTP presentation"]
   API --> APP["Application use cases for one home"]
-  APP --> DOMAIN["Domain and policy"]
-  APP --> DB[("SQLite WAL")]
-  APP --> FILE[("Artifact store")]
-  APP --> CAT["Catalog and instances"]
-  APP --> QUEUE["Durable queue"]
-  QUEUE --> SUP["Process supervisor and leases"]
-  SUP -->|JSON-RPC over stdio| CODEX["Codex App Server"]
-  CODEX -->|Authorized inference| CLOUD["OpenAI"]
-  CODEX -->|Scoped local MCP| BROKER["Architectural tool broker"]
-  BROKER --> MODEL["Architecture and catalog use cases"]
-  MODEL --> DOMAIN
-  APP --> GEO["Isolated document workers and compiler"]
-  API --> MAP["Manual binding and visual projection"]
-  MAP --> AD["Native backend HA adapter"]
-  AD <-->|WebSocket and limited REST| HA["Home Assistant Core"]
-  MAP --> UI
+  APP --> DOMAIN["Semantic model and policies"]
+  APP --> STORE["Persistence, artifacts, catalog, and durable jobs"]
+  APP --> WORKER["Isolated ingestion and compilation workers"]
+  APP --> SUP["Habitat process supervisor"]
+  subgraph Runtime["Isolated architectural agent"]
+    CODEX["Codex App Server"]
+  end
+  SUP -->|Private JSON-RPC over stdio| CODEX
+  CODEX -->|Approved inference egress only| CLOUD["OpenAI"]
+  CODEX -->|Scoped authenticated local IPC| BROKER["Architectural MCP broker"]
+  BROKER --> DRAFT["Authorized architectural and catalog proposals"]
+  DRAFT --> DOMAIN
+  API --> LIVE["Authorized manual binding and visual projection"]
+  LIVE --> AD["Trusted Home Assistant adapter"]
+  AD <-->|Native WebSocket and targeted REST| HA["Home Assistant Core"]
+  LIVE -->|Local observations and profiles| UI
 ```
 
-Ingress or an authenticated proxy serves the UI and API. Application use cases own domain operations, persistence, the durable queue, and isolated workers. App Server reaches architectural and catalog use cases through the scoped MCP broker. Only the backend Home Assistant adapter connects to HA Core. UI bindings and projection consume that connection independently of the agent.
+The UI uses Habitat's HTTP API. Architectural use cases validate changes to
+the semantic model, invoke persistence and worker ports, and manage the
+embedded agent through the process supervisor. The agent can submit typed
+proposals through the local broker. An authorized human publishes a revision
+through a separate application operation. The trusted backend adapter is
+the only Habitat component that connects to Home Assistant. Authorized
+application use cases handle discovery, registry sync, bindings, and visual
+projection. The live path operates with Codex stopped. Modeling works
+without Home Assistant.
 
-The backend keeps catalog and geometry independent of HA observations. Codex App Server is a managed child process, with private stdio, identity and isolated directories; does not listen in a port accessible from navegador/HA. The internal MCP only exposes cases of architectural use and a projector of models without bindings/estados. The HA adaptation API and its credentials warehouse are out of that process, workspace and agent access. Only cases of authorized use of Ui invoke HA; There is no generic proxy path for WebSocket/REST from browser or agent. The separation should be tested with environment canaries, filesystem, network and IPC, including reading paths. The editor and catalog are maintained even if HA or Codex are disconnected. No Gateway or external MCP.
+The [security specification](../specs/security-and-privacy.md#f0-isolation-gate)
+defines the blocking isolation gate. App Server runs with private stdio,
+isolated identity and storage, an allowlisted environment without
+`SUPERVISOR_TOKEN` or Home Assistant credentials, restricted IPC and
+network access, and no Docker socket. Broker authorization and schema
+validation apply to agent requests even when their source material contains
+prompt injection. The browser has no direct access to provider credentials
+or a generic Home Assistant proxy. Gateway is a historical reference.
 
 ## Responsibilities and repository layout
 
 ```text
 habitat/
+  AGENTS.md
   README.md
   specs/                     # area SDDs and capability catalog
   docs/
@@ -51,16 +70,16 @@ habitat/
       home.py                 # singleton and lifecycle
       geometry.py             # entities, units, invariants
       catalog.py              # definitions and versions, visual slots, variants
-      instances.py            # instances, poses and active/revision relationship
+      instances.py            # instance identity, pose, and asset revision pin
       topology.py             # graph and portals
       behavior.py             # profiles and simulation
       evidence.py             # provenance and confidence
-      revisions.py            # model and rules of change
+      revisions.py            # model state and change rules
       jobs.py                 # state machine
-      spatial_mapping.py      # link objects to HA
+      spatial_mapping.py      # instance-slot binding contracts
       policy.py               # identity, scope, capability
     application/
-      ports.py                # contracts segregated by capacity
+      ports.py                # contracts grouped by capability
       ingest/
       reconstruct/
       agent/
@@ -113,46 +132,69 @@ habitat/
     fixtures/synthetic/
 ```
 
-Dependence rule: domain → standard and pure types; application → domain + ports; infrastructure → ports + implementations; presentation → use cases; composition imports implementations for injection. Domain/application no matter FastAPI, SQLite, PyMuPDF, Blender, HTTPX, Docker or SDK/protocolo Codex. Policies reside in cases of uso/dominioNot just middleware. The UI does not have direct access to the AI provider or Home Assistant credentials. The module application/agent It doesn't matter application/bind, application/observe or infrastructure/home_assistant; MCP tool DTOs never include domestic data. Architectural and egress testing to prevent indirect paths.
+## Dependency rules
+
+| Layer | Allowed dependency direction |
+|---|---|
+| Domain | Pure types, policies, and invariants. Domain code MUST NOT depend on application, infrastructure, presentation, or composition. |
+| Application | Domain types and application-owned ports. Application code MUST NOT import concrete adapters or infrastructure frameworks. |
+| Infrastructure | Implements ports and maps provider, storage, and worker contracts. Dependencies point inward to the port and required domain types. |
+| Presentation | Adapts HTTP, Ingress, MCP, and UI inputs to application use cases. Domain authorization and validation still run in application or domain policy. |
+| Composition | Wires application use cases to concrete adapters and entry points. Other layers MUST NOT use composition as a service locator. |
+
+Domain and application code MUST NOT import FastAPI, SQLite clients or
+adapters, PyMuPDF, Blender, HTTPX, Docker APIs, or Codex SDK and protocol
+implementations. The `application/agent` package MUST NOT import or depend
+on `application/bind`, `application/observe`, or
+`infrastructure/home_assistant`. Agent DTOs MUST NOT contain Home Assistant
+identifiers, state, registry records, bindings, or behavioral profiles.
+Enforce the dependency boundary through import checks and the runtime
+boundary through [F0 isolation evidence](../specs/security-and-privacy.md#f0-isolation-gate).
 
 ## Ports
 
 | Port | Conceptual operations | Invariants |
-| --- | --- | --- |
-| SourceStore | put_stream, get_by_id, list, delete_or_gc | capability per home/source, hash and size |
-| DocumentExtractor | inspect, extract_page, render_crop, extract_vectors | limited input, explicit transformations |
-| EvidenceRepository | add, query, resolve, mark_conflict | immutable fonts, localized quote |
-| GeometryEngine | calibrate, extract_candidates, validate, compute_metrics | determinism, unit m, tolerances |
-| SceneCompiler | compile(model, options), verify_manifest | do not infer semantic, semantically reproducible output |
-| RevisionRepository | get, propose, validate, publish_cas, restore | CAS, transaction and lineage |
-| JobQueue | enqueue, lease, heartbeat, checkpoint, finish, cancel | fencing token, retry tapered |
-| AgentRuntimePort | start, initialize, account_status, login, thread_start/resume, turn_start/interrupt, events | runtime Codex, protocol set, no tool loop own |
-| AgentSessionRepository | link_thread, record_turn, reconcile, ledger | Durable premises, identity/lease per turn |
-| BehaviorProjection | normalize, project, simulate | deterministic, unknown explicit; no HA writes |
-| SpatialExporter | build_snapshot, validate_graph | Review and documented transformations |
-| ToolBroker | dispatch(tool, args, identity, job) | authorisation, limits, sanitization |
-| AssetCatalogRepository | search, get_revision, propose_version, pin, retire, references | immutable versions, same geometry for multiple instances |
-| InstanceRepository | place_batch, move, duplicate, replace, upgrade_selected, delete | Stable ID, independent poses, CAS, no HA access from agent |
-| AssetCompiler | compile_asset(definition, approved_params), validate_preview | Validated GLB, fixed code, hash and slots/pivot |
-| HomeAssistantRead | connect, read_registries, subscribe_entities, read_snapshot, disconnect | Native WS, effective permissions, no mutations, inaccessible to the agent |
-| HumanHomeAssistantActions (F7+) | execute_confirmed_action, reconcile | explicit human, allowlist, idempotency, never accessible to the agent or simulation |
-| AuditSink | append, query_scoped | append-only logic, writing and retention |
-| CredentialStore | resolve, rotate, revoke | No secret goes through domain/presentation |
+|---|---|---|
+| SourceStore | put_stream, get_by_id, list, delete_or_gc | Authorize per home and source. Verify digest and size. |
+| DocumentExtractor | inspect, extract_page, render_crop, extract_vectors | Bound input and record transforms explicitly. |
+| EvidenceRepository | add, query, resolve, mark_conflict | Evidence sources are immutable. Citations identify a location within the source. |
+| GeometryEngine | calibrate, extract_candidates, validate, compute_metrics | Deterministic operations, meters, and explicit tolerances. |
+| SceneCompiler | compile(model, options), verify_manifest | Use the semantic snapshot as input. Produce reproducible artifacts. |
+| RevisionRepository | get, propose, validate, publish_cas, restore | Transactional compare-and-swap and lineage. |
+| JobQueue | enqueue, lease, heartbeat, checkpoint, finish, cancel | Leases, fencing tokens, and bounded retries. |
+| AgentRuntimePort | start, initialize, account_status, login, thread_start/resume, turn_start/interrupt, events | Use Codex App Server and a pinned protocol. Habitat manages lifecycle and domain authorization. |
+| AgentSessionRepository | link_thread, record_turn, reconcile, ledger | Durable local state and identity and lease per turn. |
+| BehaviorProjection | normalize, project, simulate | Deterministic projection with explicit unknown state. No Home Assistant writes. |
+| SpatialExporter | build_snapshot, validate_graph | Revision-specific export and documented transforms. |
+| ToolBroker | dispatch(tool, args, identity, job) | Authorization, schema validation, quotas, sanitization, and audit. |
+| AssetCatalogRepository | search, get_revision, propose_version, pin, retire, references | Immutable revisions and geometry reuse across instances. |
+| InstanceRepository | place_batch, move, duplicate, replace, upgrade_selected, delete | Stable identities, independent poses, compare-and-swap, and no agent access to bindings. |
+| AssetCompiler | compile_asset(definition, approved_params), validate_preview | Fixed compiler, validated GLB, artifact digest, and stable slots and pivot. |
+| HomeAssistantRead | connect, read_registries, subscribe_entities, read_snapshot, disconnect | Native read operations, effective permissions, and no agent access. |
+| HumanHomeAssistantActions (F7+) | execute_confirmed_action, reconcile | Separately approved human actions with allowlisting, authorization, idempotency, and reconciliation. The agent and simulation cannot reach this port. |
+| AuditSink | append, query_scoped | Logically append-only, with redaction and retention. |
+| CredentialStore | resolve, rotate, revoke | Keep secrets inside the trusted credential and adapter boundary. |
 
 ## Technology choices
 
-| Layer | Proposed decision | Reason/alternative |
-| --- | --- | --- |
-| Backend | Python 3.12 as candidate, FastAPI, Pydatic for DTO, pure types domain | align with Gateway; fix version after wheel matrix ARM64/AMD64 |
-| PDF | PyMuPDF/alternativa with compatible license, OCR Tesseract optional, OpenCV | removes vectors first; check license AGPL/comercial PyMuPDF before distributing |
-| EXP | ezdxf (F7+), legal opt-in DWG converter | not assume free access to DWG |
-| Geometry | Shapely/GEOS for 2D, NumPy; Robust triangulation, Trimesh for Mesh | verifiable topology, not generative triangulation; explicit tolerances |
-| Compilation | glTF 2.0/GLB using validated exporter | interoperable viewer; Blender headless optional out of process and without executable plugins |
-| BIM | IFC/IfcOpenShell optional F7+ | swap mapped, not promising roundtrip without loss |
-| Ui | Lit + TS + Vite + Three.js; pnpm fixed | consistency with Gateway and WebGL viewer, parsing worker |
-| Persistance | SQLite WAL, migrations; blocks of content-addressed file per home | MVP a node; Postgres/cola distrib. only where there is a demonstrated need |
-| Agent | Codex App Server fixed by version, JSON-RPC stdio, local typed MCP | do not reintroduce tool loop; proven contract and own supervisor |
-| Communication | Local REST versioned + SSE of jobs/live; Local internal MCP; HA WebSocket/REST from backend | HA contract by version, reconnection and snapshot; Codex events translated into domain events; Non-public internal MCP |
-| Tests | pytest, Ruff, pyright/mypy, Vitest/Node, Playwright, glTF validator | golden geometry and contract tests |
+These are candidates or design constraints from the source SDD. Version
+selection, licensing, hardware support, and approval remain open where
+specified in the [roadmap](roadmap.md#decisions-that-require-approval-or-evidence).
 
-Do not impose Blender as a dependency on each facility; an extrusion mesh generator is sufficient to paredes/forjados/openings. Blender can render previews and advanced exports in worker with explicit profile. Do not download third-party scripts or assets during processing.
+| Layer | Candidate or design constraint | Decision evidence |
+|---|---|---|
+| Backend | Python 3.11 or 3.12, FastAPI at the HTTP boundary, Pydantic for DTOs, pure domain types | Check wheels and runtime on AMD64 and ARM64 before pinning versions. |
+| PDF | PyMuPDF or a license-compatible alternative, optional Tesseract OCR, OpenCV as a candidate | Extract embedded vectors first. Review PyMuPDF's licensing terms before deciding on distribution. |
+| CAD | ezdxf in F7+, with an opt-in DWG converter only if licensed | Review formats and redistribution rights separately. |
+| Geometry | Shapely/GEOS and NumPy for 2D operations, robust triangulation, and Trimesh for meshes | Qualify topology, tolerances, and the roof model with golden fixtures. |
+| Compilation | glTF 2.0/GLB through a validated exporter and fixed procedural compilation | Headless Blender MAY run fixed, audited scripts in an isolated worker. Blender is optional. |
+| BIM | IFC and IfcOpenShell as F7+ candidates | Define mapped exchange and document round-trip limitations. |
+| UI | Lit, TypeScript, Vite, Three.js, and a pinned pnpm version | Verify WebGL and accessible 2D fallback across supported clients. |
+| Persistence | SQLite WAL, ordered migrations, and content-addressed artifacts per home | Keep the initial design on one node. Revisit distributed storage only for a demonstrated need. |
+| Agent | Codex App Server over JSON-RPC stdio and typed local MCP | Pin the runtime after F0 verification. Preserve lifecycle ownership and the official agent loop. |
+| Communication | Versioned local REST and SSE, private MCP, native Home Assistant WebSocket and REST | Verify the upstream contract and recovery behavior at selected versions. |
+| Verification | pytest, Ruff, pyright or mypy, Vitest/Node, Playwright, and a glTF validator as candidates | Select and verify tools before documenting commands. |
+
+Procedural extrusion can produce the initial meshes for walls, slabs, and
+openings. Processing MUST NOT fetch arbitrary third-party scripts or
+resources. The fixed compiler MUST NOT execute code generated by the agent.

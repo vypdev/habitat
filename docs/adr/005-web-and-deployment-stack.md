@@ -10,7 +10,7 @@ The same product needs an interactive web editor on both deployment targets.
 
 ## Decision
 
-Use Lit, TypeScript, and Three.js. Deliver the common product as a Home Assistant app through Ingress and as a standalone Compose deployment.
+The proposed UI stack is Lit, TypeScript, and Three.js. Confirm versions and compatibility before adoption. Deliver the common product as a Home Assistant app through Ingress and as a standalone Compose deployment.
 
 ## Consequences and verification
 

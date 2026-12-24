@@ -10,7 +10,7 @@ A household model needs a stable identity across setup, editing, and backup rest
 
 ## Decision
 
-Store exactly one home per installation. Require an explicit reset or restore when replacing it.
+After setup, store exactly one home per installation. A home can span multiple buildings, floors, rooms, outdoor areas, objects, and devices. Require explicit reset or restore when replacing the home.
 
 ## Consequences and verification
 

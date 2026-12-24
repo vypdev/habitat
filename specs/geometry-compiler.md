@@ -17,7 +17,13 @@ Related decisions: [ADR-011](../docs/adr/011-geometry-and-roof-stack.md), [ADR-0
 
 ## Geometry reconstruction and compilation
 
-The compiler takes calibrated evidence and a semantic snapshot. See the [document intake contract](evidence-ingestion.md#document-intake-and-calibration) for extraction and calibration.
+The reconstruction workflow proposes typed changes to the metric semantic
+model using calibrated evidence. The compiler takes a validated semantic
+snapshot, immutable asset references, and explicit options. It MUST
+produce deterministic derived artifacts for fixed inputs and compiler
+version. It cannot infer architectural facts from its own rendered output.
+See [document intake](evidence-ingestion.md#document-intake-and-calibration)
+for extraction and calibration.
 
 1. Build a planar graph and snap within a tolerance derived from scale and source quality. The initial candidate is 1–3 cm for a well-calibrated vector plan. A raster source may require a larger tolerance. Pair parallel lines as wall baselines with thickness. Large gaps require review before closing.
 2. Detect doors and windows from symbols, retaining alternatives for offset and width. Derive room polygons from outlines and adjacency.
@@ -25,7 +31,7 @@ The compiler takes calibrated evidence and a semantic snapshot. See the [documen
 4. Align floors using common points, stairs, walls, and axes. Verify the opening, rise, and connection. Model roofs as parametric planes.
 5. Compile solids and polygons with explicit cuts for openings. Validate normals, degenerate faces, collisions, and nonmanifold solids where closure is required. Preserve intentional openings.
 6. Compute metrics and overlay geometry in page space with the inverse calibration transform. Validate the semantics along with appearance.
-7. Confirm the diff and produce exports and a manifest mapping object IDs to node IDs, floor, material, bounding boxes, and clips.
+7. Produce a preview and manifest mapping stable object, floor, instance, and slot IDs to scene nodes, materials, bounding boxes, and clips. Require authorized human review of the diff and validated artifacts before publication.
 8. Compile from a JSON snapshot, the catalog, and explicit options with a pinned algorithm and version. The procedural compiler can extrude a basic GLB. A future headless Blender renderer may run fixed audited scripts. Never execute agent-generated code. Moving objects keep their own nodes and local origins for clips. Only compatible static objects can be batched or instanced, with ID-based picking preserved. Validate glTF, manifest, digests, memory limits, and internal references. A render is a derivative and provides no independent physical evidence. Export only the precision supported by the source.
 
 Golden fixtures cover a two-room home, a wall opening, a concave polygon, a staircase and slab opening, a pitched roof and terrace, 1:50 and 1:100 scales, rotated and mirrored scans, conflicting dimensions, a mirrored floor-plan variant, a split-level floor, and an attic with variable height.

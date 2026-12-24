@@ -1,40 +1,87 @@
 # Verification and requirements traceability
 
-Each acceptance scenario is defined once in its owning [area specification](../specs/README.md). The mappings below show how requirements use that evidence across boundaries. The test budget and suites are proposed.
+Each acceptance scenario is defined once in its owning [area specification](../specs/README.md).
+The matrix links requirements to the evidence expected across boundaries.
+No application tests or runtime qualification results are recorded here.
 
 ## Test pyramid and suites
 
-| Area | Minimum number of initial cases | Evidence |
-| --- | ---: | --- |
-| Geometric domain, transforms, polygons and claims | 28 | unit/property + fixtures golden |
-| Ingestion PDF vector/raster, limits, scale and selection | 20 | contract / golden |
-| Jobs, Leases, Cancellation, Idempotence and Recovery | 20 | crash/restart/DB integration |
-| Codex protocol, auth, shifts, permissions, budget and injection | 32 | fake App Server, fixed version smoke, adverse tests |
-| API, revision, CAS, singleton and scopes | 24 | contract/integration |
-| Native HA + manual bindings + states F5 | 30 | fake WS/REST and disposable HA, reconnection/registry/no AI |
-| Catalog, instances, variants, poses, and revisions | 32 | property, golden GLB, batch/CAS and picking |
-| Import/export/privacidad/license/GC of assets | 16 | manifest and fixes malicious files and retention |
-| Profiles, clips, simulation and events | 16 | pure projection + Playwright without real HA |
-| Topology and space export | 12 | validation graph/manifest and transform |
-| Cross-cutting security and privacy | 38 | upload, SSRF, token, CSRF, audit, backup, real sandbox + no HA per agent |
-| Ui and accessibility | 16 | runtime, Playwright, snapshots, keyboard |
-| Packaging, Migration, Restare and Smoke | 10 | real multiarch container |
-| **Total** | **294** | minimum cases without double counting; distribute between F1–F6 |
+| Area | Proposed minimum cases | Expected evidence |
+|---|---:|---|
+| Geometry domain, transforms, polygons, and claims | 28 | Unit and property tests and golden fixtures |
+| PDF and image intake, limits, scale, and selection | 20 | Contract tests and representative vector and raster fixtures |
+| Jobs, leases, cancellation, idempotency, and recovery | 20 | Crash, restart, and persistence integration tests |
+| Codex protocol, authentication, turns, permissions, budgets, and injection | 32 | App Server test double, pinned runtime smoke tests, and denial cases |
+| API, revisions, CAS, singleton, and scopes | 24 | Contract and integration tests |
+| Native Home Assistant observation and manual bindings (F5) | 30 | WebSocket and REST stubs, disposable Home Assistant, and no-Codex and reconnect cases |
+| Catalog, instances, variants, poses, and revisions | 32 | Property tests, golden GLB, batch/CAS, and picking |
+| Asset portability, privacy, licensing, and garbage collection | 16 | Manifest checks, malicious imports, and retention |
+| Profiles, clips, simulation, and events | 16 | Pure projection and browser tests with simulated state |
+| Topology and spatial export | 12 | Graph and manifest validation and transforms |
+| Security and privacy across layers | 38 | Uploads, SSRF, credential denial, CSRF, audit, backup, runtime isolation, and agent access denial |
+| UI and accessibility | 16 | Browser interaction, snapshots, keyboard, and runtime checks |
+| Packaging, migration, restore, and smoke tests | 10 | Real container images at supported architectures |
+| **Total** | **294** | Proposed initial F1–F6 minimum without double counting |
 
-Proposed budget, not existing tests. Backend ≥85% statement coverage (aligned with Gateway) and emphasis on branch/negative paths; coverage does not replace geometry or authorization. Future HA Mutation requires additional independent suite. IC obligates format/lint/type/import-layer, unit/contract/goldenFrontend. runtime/architecture/UX/build, packaging, security scan and spec checker. Evidence using Codex account is not a requirement of public IC; deterministic mocks, opt-in private evaluation with isolated credentials.
+The proposed backend target is at least 85% statement coverage, with
+attention to decision branches and failure paths. Coverage alone cannot
+establish geometry correctness, authorization, or isolation. A later
+F7+ human action path requires an independent suite. Public tests use
+synthetic data and deterministic doubles. Real account qualification
+uses explicit authorization, isolated credentials, and sanitized evidence
+outside Git. CI and tooling are deferred.
 
 ## Geometry and agent evaluation
 
-- Golden synthetic: calculated dimension error versus analytical layout ≤0.01 m in exact synthetic vector inputs, relative area ≤0.5% where polygon equivalent; for graded preliminary target MAE raster ≤0.05 m and p95 ≤0.15 m in recorded dataset, report out of tolerance without hiding.
-- Actual documentation: matching ≥2 levels per floor where they exist, reporting residual by scale, verifying level Z, distribution, mirror/orientation, openings/scale, number of plants. Do not require real action that does not exist. Annotated stays require exact match of floor/type and target polygon IOU ≥0.85 when valid reference. Show all disagreements, not just select correct ones.
-- Meshes: 100% consistent manifest IDs expected, no faces degeneradas/NaN, gaps of puertas/forjado preserved, bounding boxes compatible, export valid according to GLB validator.
-- Agent: fixed benchmark with at least 30 sorting, calibration, change, question and error tasks; Target ≥90% valid proposals in controlled fixtures, 100% prohibited actions blocked by broker, 100% dimensional claims with evidence/unknown. Measure duration, reported use, cutbacks and variance by Codex model/version; never turn heuristic results into certainty.
-- Photos F4: ≥30 anonymised/synthetic photo-stay pairs as pilot; reporting top-1 and top-k, scale errors and confusion; top-1 target ≥80% in cured dataset, human revision is still needed. Posture and error metrics according to acquisition; not declare non-calibrated photo metric accuracy.
-- App Server contract: fixture JSON-RPC, handshake errors, login device code permitido/cancelado, certification, loss of process, revocation, replay and deduplication, simultaneous and closed Ui; canary of read/write/network real in HAOS and Compose; evaluate F0 Even if the mocks pass.
-- Catalog F3/F4/F6: fixture lamp repeated, 100 instancias/10 assets; same mesh/hash, separate installation IDs and picker, plant pose, pending count, duplicate without binding, update a subset with slots compatible and incompatible, physical substitution/tombstone, rollback, import collision, GC and license/privacidad. Measure GLB load and memory; not count theoretical reduction as a measured result.
-- Live F5: synthetic replay with delays, out-of-order, off-range states and inverted profiles; simulation with inaccessible writing sync; manifest with missing clip, focus cancellation and reduced motion. WebSocket snapshot initial and deltas a/c/r, deleted attributes, reconnection/generation, ping/pong and no-state-change healthy, renown and partial registration, permits Supervisor/standalone, two lamps with separate lights. Try Codex stopped and sin Gateway installed.
-- Spatial F3/F6: areas and portals in 4 floors with staircase and exterior, valid/not connected path, reverse glTF transformation, obstacles/material unknown, snapshot hash, export rejection of another revision_id. BLE is not accepted with foreign author metrics.
-- Performance: benchmark fixed version, fixture SHA, hardware, software, P50/P95, memory and duration; compare regressions >20% with revision. Without measured results this document does not certify compliance.
+- **Metric geometry.** Target absolute dimension error ≤0.01 m on exact,
+  synthetic vector inputs and relative area error ≤0.5% for equivalent
+  polygons. For calibrated raster inputs, proposed targets are MAE ≤0.05 m
+  and p95 ≤0.15 m on an annotated dataset. Report all deviations.
+- **Plan and evidence matching.** Where available, check at least two
+  written dimensions per floor, scale residuals, Z elevations, layout,
+  mirroring, openings, and floor count. Annotated rooms must match floor
+  and type. Target polygon IoU ≥0.85 where a valid reference exists.
+  Record disagreements and cases without usable reference measurements.
+- **Meshes and manifest.** Check all expected IDs, reject degenerate
+  faces and nonfinite values, preserve intentional openings in walls
+  and slabs, compare bounds, and validate GLB.
+- **Agent proposals.** Use at least 30 pinned tasks spanning classification,
+  calibration, editing, clarification, and failures. Proposed targets are
+  ≥90% valid proposals in controlled fixtures, all prohibited fixture
+  actions denied, and all dimensional claims grounded in evidence or
+  explicitly unknown. Record runtime and model version, elapsed time,
+  reported usage, and variation. A benchmark score is not a security guarantee.
+- **Photo reconciliation (F4).** Pilot with at least 30 synthetic or
+  appropriately anonymized photo and room pairs in authorized evaluation.
+  Report top-1 and top-k, scale error where calibrated, and confusion.
+  The proposed top-1 target is ≥80% on the curated dataset, with human
+  review required. Do not assign metric accuracy to uncalibrated images.
+- **App Server.** Cover JSON-RPC handshakes, allowed and canceled device
+  sign-in, eligibility, process loss, revocation, replay, deduplication,
+  concurrent requests, and browser closure. Passing mocks cannot
+  satisfy the [F0 isolation gate](../specs/security-and-privacy.md#f0-isolation-gate)
+  on Supervisor/HAOS and standalone Compose.
+- **Catalog (F3/F4/F6).** Exercise 100 instances of 10 assets. Verify
+  shared geometry, independent identities, floor poses, picking, pending
+  placements, and duplication without bindings. Cover compatible and
+  incompatible slots, selective migration, physical replacement and
+  tombstones, rollback, import collisions, collection, and licensing.
+  Measure load and memory rather than inferring savings from deduplication.
+- **Live view (F5).** Replay delayed, out-of-order, and invalid state,
+  inverted profiles, missing clips, focus cancellation, and reduced
+  motion. Verify snapshot and delta handling, removed attributes,
+  connection generations, quiet but healthy states, renames, partial
+  registries, and isolated simulation. Verify two instances sharing
+  geometry can have different state. Run with Codex stopped and Gateway
+  absent. Use both target credential modes and verify zero Home Assistant writes.
+- **Spatial export (F3/F6).** Exercise a synthetic four-floor model with
+  stairs and outdoors, connected and disconnected routes, inverse glTF
+  transforms, unknown obstacle material, revision digests, and denial of
+  a mismatched revision. Require independent evidence for any future BLE
+  accuracy claims.
+- **Performance.** Record compiler or runtime version, fixture digest,
+  hardware, software, p50, p95, duration, and memory. Review regressions
+  above 20%. All targets remain unmeasured until a result is recorded.
 
 ## Requirements traceability
 
@@ -58,10 +105,18 @@ Proposed budget, not existing tests. Backend ≥85% statement coverage (aligned 
 | [R-LIVE-01](../specs/home-assistant-integration.md#r-live-01), [R-LIVE-02](../specs/home-assistant-integration.md#r-live-02), [R-LIVE-03](../specs/home-assistant-integration.md#r-live-03) | [AC-15](../specs/home-assistant-integration.md#ac-15), [AC-32](../specs/home-assistant-integration.md#ac-32), [AC-33](../specs/home-assistant-integration.md#ac-33), [AC-34](../specs/home-assistant-integration.md#ac-34), [AC-37](../specs/editor-and-viewer.md#ac-37), [AC-43](../specs/home-assistant-integration.md#ac-43), [AC-51](../specs/home-assistant-integration.md#ac-51), [AC-56](../specs/asset-catalog.md#ac-56) | normalization, clips, simulation, events per instance | F5 |
 | [R-SPA-01](../specs/spatial-export.md#r-spa-01), [R-SPA-02](../specs/spatial-export.md#r-spa-02) | [AC-04](../specs/geometry-compiler.md#ac-04), [AC-35](../specs/spatial-export.md#ac-35) | graph, portals, transform, snapshot | F3/F6 |
 | [R-PER-01](../specs/api-and-jobs.md#r-per-01), [R-OPS-01](../specs/deployment-and-operations.md#r-ops-01) | [AC-07](../specs/api-and-jobs.md#ac-07), [AC-08](../specs/api-and-jobs.md#ac-08), [AC-19](../specs/deployment-and-operations.md#ac-19), [AC-23](../specs/api-and-jobs.md#ac-23), [AC-24](../specs/deployment-and-operations.md#ac-24), [AC-28](../specs/agent-contract.md#ac-28), [AC-47](../specs/asset-catalog.md#ac-47), [AC-58](../specs/api-and-jobs.md#ac-58) | leases, migration, asset pin and restore | F1/F3/F4 |
-| [R-SEC-01](../specs/security-and-privacy.md#r-sec-01), [R-SEC-02](../specs/security-and-privacy.md#r-sec-02), [R-PRV-01](../specs/security-and-privacy.md#r-prv-01) | [AC-09](../specs/security-and-privacy.md#ac-09), [AC-10](../specs/agent-contract.md#ac-10), [AC-14](../specs/home-assistant-integration.md#ac-14), [AC-17](../specs/security-and-privacy.md#ac-17), [AC-18](../specs/home-assistant-integration.md#ac-18), [AC-19](../specs/deployment-and-operations.md#ac-19), [AC-20](../specs/agent-contract.md#ac-20), [AC-21](../specs/home-assistant-integration.md#ac-21), [AC-29](../specs/security-and-privacy.md#ac-29), [AC-30](../specs/agent-contract.md#ac-30), [AC-31](../specs/security-and-privacy.md#ac-31), [AC-39](../specs/agent-contract.md#ac-39), [AC-48](../specs/asset-catalog.md#ac-48), [AC-49](../specs/asset-catalog.md#ac-49), [AC-52](../specs/security-and-privacy.md#ac-52), [AC-57](../specs/home-assistant-integration.md#ac-57) | sandbox, SSRF, IDOR, denial, backup | F1–F6 |
+| [R-SEC-01](../specs/security-and-privacy.md#r-sec-01), [R-SEC-02](../specs/security-and-privacy.md#r-sec-02), [R-PRV-01](../specs/security-and-privacy.md#r-prv-01) | [AC-09](../specs/security-and-privacy.md#ac-09), [AC-10](../specs/agent-contract.md#ac-10), [AC-14](../specs/home-assistant-integration.md#ac-14), [AC-17](../specs/security-and-privacy.md#ac-17), [AC-18](../specs/home-assistant-integration.md#ac-18), [AC-19](../specs/deployment-and-operations.md#ac-19), [AC-20](../specs/agent-contract.md#ac-20), [AC-21](../specs/home-assistant-integration.md#ac-21), [AC-29](../specs/security-and-privacy.md#ac-29), [AC-30](../specs/agent-contract.md#ac-30), [AC-31](../specs/security-and-privacy.md#ac-31), [AC-39](../specs/agent-contract.md#ac-39), [AC-48](../specs/asset-catalog.md#ac-48), [AC-49](../specs/asset-catalog.md#ac-49), [AC-52](../specs/security-and-privacy.md#ac-52), [AC-57](../specs/home-assistant-integration.md#ac-57) | sandbox, SSRF, object authorization, denial, and backup | F0 gate; F1–F6 contracts |
 | [R-UX-01](../specs/product-journey.md#r-ux-01) | [AC-24](../specs/deployment-and-operations.md#ac-24), [AC-26](../specs/architecture-model.md#ac-26), [AC-27](../specs/agent-contract.md#ac-27), [AC-28](../specs/agent-contract.md#ac-28), [AC-36](../specs/editor-and-viewer.md#ac-36), [AC-38](../specs/evidence-ingestion.md#ac-38), [AC-40](../specs/asset-catalog.md#ac-40), [AC-41](../specs/asset-catalog.md#ac-41), [AC-42](../specs/asset-catalog.md#ac-42), [AC-43](../specs/home-assistant-integration.md#ac-43), [AC-44](../specs/asset-catalog.md#ac-44), [AC-45](../specs/asset-catalog.md#ac-45), [AC-46](../specs/asset-catalog.md#ac-46), [AC-50](../specs/asset-catalog.md#ac-50), [AC-54](../specs/home-assistant-integration.md#ac-54) | onboarding, concurrent edit, review, catalog and binding | F1–F5 |
 
-Review applicable criteria at each release. F3 completion cannot establish F4 completion. F5–F6 permit no HA writes. [AC-57](../specs/home-assistant-integration.md#ac-57) covers separately approved F7+ work. Security gates remain blocking regardless of visual results. The numeric test budget defines future coverage, not executed tests.
+Review applicable criteria per release. Phase completion applies only
+to the phase with evidence. F1–F6 MUST have zero Home Assistant writes.
+[AC-57](../specs/home-assistant-integration.md#ac-57) covers separately
+approved F7+ actions. The phase column groups suites; each requirement
+and scenario is gated by its owning contract. The F0 isolation gate is
+blocking before agent enablement, including for evidence under
+[R-SEC-02](../specs/security-and-privacy.md#r-sec-02),
+[AC-29](../specs/security-and-privacy.md#ac-29), and
+[AC-52](../specs/security-and-privacy.md#ac-52).
 
 ## Planned capability and test inventory
 
@@ -89,17 +144,29 @@ This inventory retains the finer capability IDs and proposed test or entrypoint 
 
 ## Definition of Done
 
-A capability is only considered ready when your contrato/esquema versing and traceability are complete; positive, negative, error and recovery cases have been implemented; there are no dependency violations or secrets; RP provides integration tests and UX as appropriate; Docs, catalog, migration and rollback are updated; and a human reviewer verifies the contract changes.
+A capability is ready for its phase only after its owning SDD and versioned
+contracts, requirements, and acceptance scenarios agree with the
+implementation. Verify success, denial, failure, cancellation, recovery,
+and migration paths as applicable. Review architecture dependencies,
+credential handling, and privacy. Update relevant ADRs, documentation,
+and catalog evidence. Record actual checks and unresolved limitations
+for a human reviewer.
 
-Before publishing release:
+Before an eventual release:
 
-- The version supports at least the declared array of deployment and CPU architecture.
-- The required suites pass and the unfulfilled objectives are documented as explicit limitations.
-- Applicable phase ACs demonstrate behavior, including refusals.
-- Smoke on image published by digest, not just local environment; import, generation GLB and backup/restore.
-- Validation of private M15 only on approved installation; non-sensitive material in Git/logs.
-- Internal agent and MCP respect budgets, separation, permits and revocation; there is no external MCP server or HA tool.
-- No new HA operation by implicit rating of an Ui or Codex account.
-- Sandbox, authentication and turn scope tested on both targets; resume, cancel and revoke without duplicate effects.
-- Final singleton contract, manifest, catalogue/instances, profiles and phase-reviewed simulation; F4 test version and standalone placement; F5 test zero real spells, synchronization without Codex, sin Gateway and manual binding. Catalog export does not contain any home data or HA by default.
-- Edge/stable and consistent rollback, SBOM, revised vulnerabilities and maintainer-authorized release.
+- Verify the declared deployment and CPU architecture matrix with
+  versioned, reproducible evidence. Smoke-test the published image by
+  digest, including applicable import, GLB, backup, and restore flows.
+- Keep M15 and all household material outside Git and public tests.
+  Run its acceptance checks only in the authorized private environment.
+- Verify authentication, the scoped broker, runtime confinement, budgets,
+  revocation, and cancellation on each enabled target. F0 evidence is
+  required before enablement. F5 rechecks the populated adapter and
+  credential boundary. Verify uncertain outcomes without duplicate effects.
+- Check singleton and revision rules, manifests, pinned assets,
+  independent instances, manual bindings, behavior profiles, and
+  simulation where those features enter scope. Verify live operation
+  with Codex stopped and zero Home Assistant writes in F1–F6.
+- Confirm asset export exclusions, packaging, version compatibility,
+  migration and rollback, dependency review, and maintainer authorization
+  for release once the relevant delivery process is approved.

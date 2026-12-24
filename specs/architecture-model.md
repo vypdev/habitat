@@ -17,26 +17,44 @@ Related decisions: [ADR-002](../docs/adr/002-metric-semantic-model.md), [ADR-014
 
 ## Home and revision states
 
-Setup: `unconfigured → configured → reset_pending` (reset requires permission, backup and cancellation of jobs). The configured home may be complete `empty, drafting, partially_validated, published`; is a projection, not a substitute for source/revision states. There is no archived project or second home.
+Setup moves through `unconfigured`, `configured`, and `reset_pending`.
+Once configured, an installation MUST represent exactly one home. A
+home can span multiple buildings, floors, rooms, and outdoor areas.
+Reset requires authorization, a backup, and cancellation of active jobs.
+The home completeness projection is `empty`, `drafting`,
+`partially_validated`, or `published`. Source and revision lifecycles
+are tracked separately.
 
 Revisions move through `draft, validated, published, superseded`. The home completeness projection is separate from the durable revision and source record.
 
 ## Spatial data model and storage
 
-Local canonical system, right hand, X/Y horizontal, Z up, origin per dwelling, meters. Optional georeference with CRS and independent transformation; you don't invent north orientation. glTF uses Y-up: exporter applies documented transformation `(x,y,z) → (x,z,-y)`; reverse transformations for picking. The viewer does not alter source coordinates.
+The semantic model is the authoritative representation. Store local
+coordinates in meters in a right-handed frame with X and Y horizontal
+and Z up. Georeferencing MAY use a coordinate reference system (CRS)
+and an independent transform. Preserve unknown north orientation.
+Export glTF with `(x,y,z) → (x,z,-y)` and invert that transform for
+picking. Viewer operations MUST NOT change source coordinates.
 
-Every page has `page_index` internal base 0 and `page_number` Base 1 visible, physical size if known, rotation, crop box and homogenous matrix `page_to_floor` (3x3). Scanned plan may require a homography disperspective; the rectified device is derived, conserves matrix and residual. The printed scale is not enough in resized scans: control limits are verified. Transformation `floor_to_home` rigid/affine according to evidence; Common scale validated. If mirror/orientation is not known, status awaiting_input.
+Each page records a zero-based internal `page_index` and a one-based
+display `page_number`, physical size when known, rotation, crop box,
+and a homogeneous 3 × 3 `page_to_floor` transform. A scan MAY need a
+homography to remove perspective distortion. The rectified derivative
+retains the transform and residuals. Use control measurements to verify
+scale on resized scans. Validate each rigid or affine `floor_to_home`
+transform against the available evidence. If orientation or mirroring
+is unresolved, use `awaiting_input`.
 
 | Entity | Important fields |
 | --- | --- |
 | Home | singleton id, name, unit, origin, optional CRS, settings, initialization state |
 | SourceDocument | id, home_id, sha256, media_type, size, origin, uploaded_at, retention |
 | PageArtifact | document_id, page_index, bbox, rotation, transform, raster/vector refs |
-| Evidence | id, source_id, page/region o foto/pose, method, raw_value, observed_atHash. |
+| Evidence | `id`, `source_id`, page and region or photograph and pose, method, `raw_value`, `observed_at`, digest |
 | Claim | path, value, units, evidence_ids, assessment, uncertainty, conflict_group |
 | Floor | stable id, name, elevation_m, clear_height_m, transform, reference extents |
-| Space | id, floor_id, closed polygon (holes optional), type, name, area derivative |
-| Wall | id, floor_id, line/arc baseline, thickness, height, material_ref, bearing classification unknown possible |
+| Space | `id`, `floor_id`, closed polygon with optional holes, type, name, derived area |
+| Wall | `id`, `floor_id`, linear or curved baseline, thickness, height, `material_ref`, load-bearing classification if known |
 | Junction | id, floor_id, anchor, incident wall IDs, intersection policy |
 | Opening | id, wall_id, distance_along, width, sill, height, kind, swing/hand optional |
 | Portal | id, space_from/to, opening/stair ref, passability, elevation span, evidence |
@@ -44,14 +62,14 @@ Every page has `page_index` internal base 0 and `page_number` Base 1 visible, ph
 | Slab | polygon, thickness, level, openings (stairs), material |
 | Stair | floor_from/to, flights, riser/tread counts, landing polygons, rise, opening ref |
 | Roof | planes, slope, outline, roof openings, eaves, optional terrace cutouts |
-| AssetDefinition | asset_id, name/category, labels, design identity; no home ownership or HA |
-| AssetRevision | asset_revision_id, asset_id, parent, schema, local dimensions and bounds, pivot, generator and parameters, materials/slots, clips, LODs, hash, evidence and license, assessment |
-| AssetVariant | asset_id o derived_from, visual/geometric parameters allowed, unchangeable version; no new implicit dimensions |
-| ObjectInstance (replaces the generic SceneObject) | instance_id, asset_revision_id, floor_id, space_id, metric transform, anchovy, pose and status, evidence, optional appearance overrides |
+| AssetDefinition | `asset_id`, name, category, tags, and design identity. No household placement or HA data. |
+| AssetRevision | `asset_revision_id`, `asset_id`, parent, schema, local dimensions and bounds, pivot, generator and parameters, materials, slots, clips, LODs, digest, evidence, assessment, and license |
+| AssetVariant | `asset_id` or `derived_from`, allowed visual or geometric parameters, and immutable revision. Dimension changes must be explicit. |
+| ObjectInstance (replaces the generic SceneObject) | `instance_id`, `asset_revision_id`, `floor_id`, `space_id`, metric transform, anchor, pose, placement status, evidence, optional appearance overrides |
 | Material | id, visual properties, physical specs only evidence-backed |
 | Revision | id, parent_id, schema_version, immutable model hash, status, created_by |
 | ProposedChange | base_revision, operations, diff, impact, claims, validation_report |
-| EntityBinding | instance_id/space_id + slot_id, ha_connection_id, stable registration ID if available, device_id optional, entity_id current, confirmed_bystatus |
+| EntityBinding | `instance_id` or `space_id` plus `slot_id`, `ha_connection_id`, stable registry ID if available, optional `device_id`, current `entity_id`, `confirmed_by`, and status |
 | BindingSet | version, revision/spatial IDs, bindings, tombstones, expected_version |
 | BehaviorProfile | version, domain, safe attribute selector, range, inverse, clip/channel, fallback policy |
 | Observation | entity_id, state, safe attrs, observed_at, received_at, quality, expiry |
@@ -61,7 +79,13 @@ Every page has `page_index` internal base 0 and `page_number` Base 1 visible, ph
 | SpatialSnapshot | revision, coordinate transform, rooms, portals, obstacle solids, anchors, uncertainty |
 | Artifact | hash, role, content_type, file reference, source revision, compiler version |
 
-Statement status: `documented`, `observed`, `inferred`, `user_confirmed`, `unknown`, `conflicted`. It's not a level of statistical confidence. A statement may be intended (original/actual), uncertainty interval and separate heuristic score; Probability is only used if evaluated calibration exists. Conflicts retain both hypotheses. ‘User confirmed’ does not amount to professional measurement. For the same original and current property two claims with date and context are allowed.
+A claim's assessment is `documented`, `observed`, `inferred`,
+`user_confirmed`, `unknown`, or `conflicted`. Assessment describes
+evidence status. Record uncertainty and any heuristic score separately.
+Use probabilities only when calibrated. Retain dated as-designed and
+as-observed claims separately when they conflict. User confirmation
+does not certify a professional survey. Do not substitute zero for
+unknown dimensions or present an estimate as a measurement.
 
 Abbreviated model example (synthetic data):
 
@@ -106,7 +130,7 @@ The architectural snapshot references each immutable asset revision by ID and di
 
 | ID | Phase | Required behavior | Acceptance summary |
 |---|---|---|---|
-| <a name="r-hom-01"></a>R-HOM-01 | F1 | Initialize one home. Metadata edits preserve its identity. Reset or restore requires backup and confirmation. | Concurrent setup yields one `home_id`. Restore preserves or explains the identity. |
+| <a name="r-hom-01"></a>R-HOM-01 | F1 | A configured installation MUST persist exactly one home. Preserve its identity on metadata edits. Reset or restore requires backup and authorized confirmation. | Concurrent setup yields one `home_id`. Restore preserves or explains the identity. |
 
 ## Acceptance scenarios
 

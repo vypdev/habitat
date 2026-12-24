@@ -21,57 +21,61 @@ Routes are relative to the configured base path. The UI uses relative URLs. Ingr
 
 | Method and route | Intent | Effect |
 | --- | --- | --- |
-| POST /api/v1/setup | initialize singleton, idempotency | 201 or the same home/conflict |
-| GET /api/v1/home | view summary/state | read |
-| PATCH /api/v1/home | metadata and version, unchanged home_id | update CAS |
-| POST /api/v1/admin/home/reset | confirmation of reset/backup | destructive operation |
-| POST /api/v1/admin/home/restore | import validated and confirmed | unique restoration |
-| POST /api/v1/home/sources | multipart streaming | source/job |
-| GET /api/v1/home/sources/{sid}/pages | paged metadata | read |
-| GET /api/v1/home/sources/{sid}/pages/{n}/preview | safe preview | read |
-| POST /api/v1/home/jobs | reconstruct/extract/compile/compare | enqueue 202 + job_id |
-| GET /api/v1/home/jobs/{jid} | status, progress and outcome | read |
-| GET /api/v1/home/jobs/{jid}/events | Restartable SSE | read |
-| POST /api/v1/home/jobs/{jid}/input | Answer structured question | resume |
-| POST /api/v1/home/jobs/{jid}/cancel | cancel | transition |
-| POST /api/v1/home/proposals | create typed patch | draft |
-| GET /api/v1/home/proposals/{pid}/diff | diff and impact | read |
-| POST /api/v1/home/proposals/{pid}/validate | check invariants | validation |
-| POST /api/v1/home/revisions/publish | approve proposal + expected_revision | CAS, 201 or 409 |
-| POST /api/v1/home/revisions/{rid}/restore | restore as new revision | CAS |
-| GET /api/v1/home/revisions/{rid}/model | semantic snapshot | read |
-| GET /api/v1/home/revisions/{rid}/manifest | artifacts | read |
-| GET /api/v1/home/artifacts/{aid} | authorized download | read |
-| POST /api/v1/home/bindings/propose | manual selection of instance/slot and entity (authorized UI, not AI), preview | local draft F5 |
-| PUT /api/v1/home/bindings/{bid} | confirm mapping CAS | local write |
-| GET /api/v1/home/observations | HA safe projection | read |
-| GET /api/v1/home/observations/events | deltas and freshness | read |
-| POST /api/v1/admin/home-assistant/test | proof of credentials and capabilities | bounded read |
-| GET /api/v1/home/home-assistant/inventory | Standardized records and permits | read UI-only F5 |
-| GET /api/v1/home/home-assistant/connection | health/freshness, without token | read UI-only F5 |
-| GET /api/v1/home/catalog/assets | filters, cursor, category, usage accounts | read F3/F4 |
-| GET /api/v1/home/catalog/assets/{aid}/revisions/{av} | details/preview and metadata | read |
-| POST /api/v1/home/catalog/asset-proposals | recipe/metadata/evidence, specified revision | draft |
-| POST /api/v1/home/catalog/asset-proposals/{pid}/compile | validated preview | job 202 |
-| POST /api/v1/home/catalog/asset-proposals/{pid}/approve | expected_asset_version, human review | asset revision immutable |
-| POST /api/v1/home/catalog/assets/{aid}/retire | confirm, analysis dependencies | status |
-| POST /api/v1/home/drafts/{did}/instances/batch | place/duplicate/move/upgrade/replace, expected_draft_version | atomic proposal / diff |
-| GET /api/v1/home/catalog/assets/{aid}/usage | count by floor/room/version, references | read |
-| POST /api/v1/home/catalog/import | validate package local/previewapproval | staged F4–F6 |
-| GET /api/v1/home/catalog/assets/{aid}/export | Sanitized package authorized | read F6 |
-| GET /api/v1/agent/account | status, catalog and reported limits | read |
-| POST /api/v1/admin/agent/login | start official login | authentication flow |
-| POST /api/v1/admin/agent/logout | revoke, cancel grants | authentication flow |
-| POST /api/v1/home/conversations | create internal thread | thread/start |
-| GET /api/v1/home/conversations/{cid} | messages and local status | read |
-| POST /api/v1/home/conversations/{cid}/turns | message, consenting sources and expected_version | 202 job |
-| POST /api/v1/home/conversations/{cid}/turns/{tid}/interrupt | cancel and revoke the grant | transition |
-| PUT /api/v1/home/profiles/{pid} | confirm declarative profile | local CAS F5 |
-| POST /api/v1/home/simulations | start snapshot and run isolated | local F5 |
-| POST /api/v1/home/simulations/{sid}/events | change status only in simulation | local F5 |
-| GET /api/v1/home/spatial-snapshot | Revised export | read F6 |
-| GET /healthz | healthy process | no sensitive data |
-| GET /readyz | stores, schema, minimum components | status; HA optional |
+| POST /api/v1/setup | Initialize the single home idempotently | 201, existing home, or conflict |
+| GET /api/v1/home | Read home summary and state | Read |
+| PATCH /api/v1/home | Update metadata while retaining `home_id` | CAS update |
+| POST /api/v1/admin/home/reset | Confirm reset and backup | Authorized destructive operation |
+| POST /api/v1/admin/home/restore | Validate and confirm backup import | Restore the single home |
+| POST /api/v1/home/sources | Stream a multipart source upload | Create source and job |
+| GET /api/v1/home/sources/{sid}/pages | Read paginated source metadata | Read |
+| GET /api/v1/home/sources/{sid}/pages/{n}/preview | Read an authorized preview | Read |
+| POST /api/v1/home/jobs | Request reconstruction, extraction, compilation, or comparison | 202 and `job_id` |
+| GET /api/v1/home/jobs/{jid} | Read status, progress, and outcome | Read |
+| GET /api/v1/home/jobs/{jid}/events | Resume job events from a cursor | SSE read |
+| POST /api/v1/home/jobs/{jid}/input | Answer a structured question | Resume job |
+| POST /api/v1/home/jobs/{jid}/cancel | Request cancellation | State transition |
+| POST /api/v1/home/proposals | Submit a typed patch | Draft |
+| GET /api/v1/home/proposals/{pid}/diff | Inspect diff and impact | Read |
+| POST /api/v1/home/proposals/{pid}/validate | Check domain invariants | Validation report |
+| POST /api/v1/home/revisions/publish | Publish with authorized human approval and `expected_revision` | CAS, 201 or 409 |
+| POST /api/v1/home/revisions/{rid}/restore | Restore as a new revision with authorized human approval | CAS |
+| GET /api/v1/home/revisions/{rid}/model | Read the semantic snapshot | Read |
+| GET /api/v1/home/revisions/{rid}/manifest | Read the artifact manifest | Read |
+| GET /api/v1/home/artifacts/{aid} | Download an authorized artifact | Read |
+| POST /api/v1/home/bindings/propose | Preview a human-selected instance-slot and entity mapping | Local draft in F5 |
+| PUT /api/v1/home/bindings/{bid} | Confirm a manual mapping | Local CAS update |
+| GET /api/v1/home/observations | Read authorized observation projections | Read |
+| GET /api/v1/home/observations/events | Read deltas and freshness | SSE read |
+| POST /api/v1/admin/home-assistant/test | Verify credentials and read capabilities | Bounded upstream reads |
+| GET /api/v1/home/home-assistant/inventory | Read normalized registries and allowed capabilities | Authorized UI read in F5 |
+| GET /api/v1/home/home-assistant/connection | Read connection health and freshness | Authorized UI read in F5, without credentials |
+| GET /api/v1/home/catalog/assets | Search by filter, category, and cursor, with usage counts | Read in F3/F4 |
+| GET /api/v1/home/catalog/assets/{aid}/revisions/{av} | Read revision metadata and preview | Read |
+| POST /api/v1/home/catalog/asset-proposals | Submit recipe, metadata, evidence, and expected revision | Draft |
+| POST /api/v1/home/catalog/asset-proposals/{pid}/compile | Compile a validated preview | 202 job |
+| POST /api/v1/home/catalog/asset-proposals/{pid}/approve | Approve after human review with `expected_asset_version` | Immutable asset revision |
+| POST /api/v1/home/catalog/assets/{aid}/retire | Confirm retirement after dependency review | Change catalog status |
+| POST /api/v1/home/drafts/{did}/instances/batch | Place, duplicate, move, upgrade, or replace with `expected_draft_version` | Atomic proposal and diff |
+| GET /api/v1/home/catalog/assets/{aid}/usage | Count references by floor, room, and revision | Read |
+| POST /api/v1/home/catalog/import | Stage a local import for validation, preview, and approval | Staged in F4–F6 |
+| GET /api/v1/home/catalog/assets/{aid}/export | Read an authorized sanitized package | Read in F6 |
+| GET /api/v1/agent/account | Read account status, model catalog, and reported limits | Read |
+| POST /api/v1/admin/agent/login | Start the official login flow | Authentication flow |
+| POST /api/v1/admin/agent/logout | Revoke grants and cancel affected turns | Authentication flow |
+| POST /api/v1/home/conversations | Create an internal thread | Thread creation |
+| GET /api/v1/home/conversations/{cid} | Read messages and local status | Read |
+| POST /api/v1/home/conversations/{cid}/turns | Submit a message, consented source references, and `expected_version` | 202 job |
+| POST /api/v1/home/conversations/{cid}/turns/{tid}/interrupt | Cancel the turn and revoke its grant | State transition |
+| PUT /api/v1/home/profiles/{pid} | Confirm a declarative behavior profile | Local CAS in F5 |
+| POST /api/v1/home/simulations | Initialize a simulation from an authorized snapshot | Isolated local state in F5 |
+| POST /api/v1/home/simulations/{sid}/events | Apply events to the isolated simulation | Local state update in F5 |
+| GET /api/v1/home/spatial-snapshot | Export a versioned spatial snapshot | Read in F6 |
+| GET /healthz | Check process health | No sensitive data |
+| GET /readyz | Check required stores, schema, and components | Readiness status; Home Assistant is optional |
+
+In F1–F6, binding, profile, and simulation writes MUST remain in Habitat.
+None of these endpoints can issue physical Home Assistant mutations.
+Publication and asset approval are separately authorized human operations.
 
 HTTP handlers enforce the effective permissions used by the UI. A safe error includes `code`, `message_key`, `correlation_id`, `retryable`, and authorized invalid field details. Omit stack traces and upstream bodies. Use 400 for syntax, 401 for missing identity, 403 for denied access, 404 to avoid resource enumeration, 409 for CAS conflicts, 413 for size, 422 for invariants, 429 for quotas, and 503 for temporary unavailability. HTTP, tool, and job statuses have distinct semantics.
 
@@ -102,7 +106,13 @@ stateDiagram-v2
   awaiting_review --> cancelled
 ```
 
-A running job can wait for input, review, retries, or recovery. A validated artifact or accepted proposal completes the job, while terminal errors fail it. A known technical failure may retry. An uncertain outcome requires reconciliation before the next attempt. An owner can cancel queued or waiting work, or request cancellation of running work.
+A running job may wait for input, review, retries, or recovery. A validated
+artifact or accepted proposal completes the corresponding job. Accepting
+a proposal is separate from publishing an architectural revision. Terminal
+errors fail the job. Retry only transient technical failures. Reconcile
+uncertain outcomes before retry. The diagram shows the named baseline
+transitions. The precise retry budget and transitions from delayed retry
+or recovery on cancellation are [open contract questions](../docs/roadmap.md#open-contract-questions).
 
 Persist the stage, attempt number, timestamp, `correlation_id`, `home_id`, any `thread_id` and `turn_id`, the fencing token, and artifact references. After an uncertain failure, reconcile upstream history and events against the operation ledger before starting another turn. Request a human decision when required. Deduplicate repeated tool calls by key and intent. Treat inference delivery as potentially duplicated.
 
@@ -112,7 +122,13 @@ Persist long-running jobs, including standalone asset modeling and batch placeme
 
 Stream artifacts to a bounded temporary file with a checksum. Sync according to policy and rename atomically on the same volume before inserting the database reference. A failure between the file write and database commit creates an orphan eligible for collection after a grace period. Verify metadata and permissions before serving. Deduplication is scoped to the home, with no cross-permission disclosure about artifact existence.
 
-Validate blocking invariants, compile and verify the mesh and manifest, then change the home’s published pointer with CAS. Commit an immutable revision record, audit outbox, and artifact references transactionally. A failure leaves the prior revision available. Rollback creates a new revision from earlier content and retains lineage and evidence. It does not roll back external HA state.
+Before publication, validate blocking invariants and compile and verify
+the mesh and manifest. Only after explicit authorized human approval may
+Habitat change the published pointer through CAS. Commit the immutable
+revision record, audit outbox, and artifact references transactionally.
+A failure leaves the prior revision available. Rollback creates a new
+revision from earlier content and retains lineage and evidence. It does
+not roll back external Home Assistant state.
 
 Take a consistent online SQLite backup and collect referenced artifacts from the same generation. Include the schema and checksums, excluding secrets by default. Validate backup imports, safe extraction, migrations, and integrity. Reject traversal, symlinks, and ZIP bombs. Mark reachable sources, revisions, pinned assets, variants, approved previews, active jobs, and retained backups before collecting orphans after the grace period. Require explicit review to delete used assets or originals.
 
@@ -120,7 +136,7 @@ Take a consistent online SQLite backup and collect referenced artifacts from the
 
 | ID | Phase | Required behavior | Acceptance summary |
 |---|---|---|---|
-| <a name="r-rev-01"></a>R-REV-01 | F3 | Publish explicitly using CAS and retain history and restore. | A stale editor receives 409 and rollback preserves history. |
+| <a name="r-rev-01"></a>R-REV-01 | F3 | Publication MUST require explicit authorized human approval and use CAS. Retain revision history and support restore. | A stale editor receives 409 and rollback preserves history. |
 | <a name="r-per-01"></a>R-PER-01 | F1/F3 | Persist the database, artifacts, jobs, and revisions with CAS and checksums. | Restart and restore without duplicate effects. |
 
 ## Acceptance scenarios

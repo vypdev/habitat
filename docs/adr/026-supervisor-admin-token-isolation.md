@@ -10,8 +10,19 @@ The Supervisor proxy credential has HA Core administrator privileges independent
 
 ## Decision
 
-Isolate the credential in the trusted backend adapter and enforce Habitat RBAC. Support a dedicated credential with narrower access when the required commands permit it.
+Treat `SUPERVISOR_TOKEN` as a Core administrator credential for the Core
+proxy. Keep it only in the trusted backend adapter and enforce Habitat's
+own role-based authorization. Build agent and worker environments by
+explicit allowlist, excluding the token and all Home Assistant
+credentials. The filesystem, process, network, and IPC boundaries MUST
+also prevent indirect access. Use a narrower dedicated credential where
+the verified Home Assistant contract supports the required read operations.
 
 ## Consequences and verification
 
-Use runtime checks to verify that the browser, embedded agent, and untrusted workers cannot reach the credential or its authority. See the [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence) for remaining approval or evidence.
+Use synthetic markers for both deployment targets at the blocking
+[F0 isolation gate](../../specs/security-and-privacy.md#f0-isolation-gate).
+At F5, repeat the isolation checks with the selected adapter and real
+deployment credential configuration. No runtime evidence is recorded.
+The browser and embedded agent MUST NOT obtain the credential or reach
+its authority. See the [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence) for remaining approval or evidence.

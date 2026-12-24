@@ -1,9 +1,12 @@
 # Product specifications
 
-Habitat's English software design is maintained as area specifications. The
-source is the project owner's unified *Habitat — Software Design Document
-(SDD)*, version **0.3.0-draft**, dated December 24, 2026. All area specifications
-are Draft. Preserve requirement and acceptance identifiers when moving text.
+Habitat's area specifications are derived from the unified
+*Habitat Software Design Document (SDD)*, version **0.3.0-draft**,
+dated December 24, 2026. All 13 area specifications are drafts. Preserve
+requirement and acceptance scenario identifiers and their single
+authoritative definitions. Use [AGENTS.md](../AGENTS.md) for repository
+rules and the [shared terminology](product-journey.md#actors-surfaces-and-terminology)
+for technical terms and normative language.
 
 | Area specification | Owns |
 |---|---|
@@ -42,5 +45,7 @@ are Draft. Preserve requirement and acceptance identifiers when moving text.
 Use the [specification template](_template.md) for new area SDDs. The
 catalog follows the version 1 structure from
 [vypdev/copilot](https://github.com/vypdev/copilot/blob/cb82a5f1c/specs/README.md).
-The catalog's lastVerified date for a proposed entry tracks document and
-metadata review. It does not establish implementation or acceptance.
+The catalog's `lastVerified` date for a proposed entry tracks document
+and metadata review. Paths in its documentation list are references to
+existing documents, not implemented entry points or runtime results.
+Add implementation and test evidence only when it exists.

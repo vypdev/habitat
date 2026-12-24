@@ -10,19 +10,19 @@ debt or convert unknown historic intent into a design decision.
 
 | Capability ID | Status | Scope | Primary SDD | Evidence |
 |---|---|---|---|---|
-| `habitat-product-journey` | Proposed | Onboarding, modeling, review, publishing, and optional live use. | [Product journey](./product-journey.md) | 1 paths · 2026-12-24 |
-| `habitat-architecture-model` | Proposed | Home identity, metric coordinates, semantic entities, evidence, and revision records. | [Single home and architectural model](./architecture-model.md) | 1 paths · 2026-12-24 |
-| `habitat-evidence-ingestion` | Proposed | Document intake, calibration, photographs, metric scans, and provenance. | [Evidence ingestion and photo reconciliation](./evidence-ingestion.md) | 1 paths · 2026-12-24 |
-| `habitat-geometry-compiler` | Proposed | Floor topology, structure reconstruction, validation, and reproducible 2D and GLB artifacts. | [Geometry reconstruction and compiler](./geometry-compiler.md) | 1 paths · 2026-12-24 |
-| `habitat-codex-runtime` | Proposed | App Server, authorized source access, typed tools, session lifecycle, and recovery. | [Codex agent contract](./agent-contract.md) | 1 paths · 2026-12-24 |
-| `habitat-ha-native-observation` | Proposed | Native HA Core observation, manual bindings, behaviors, simulation, and later human actions. | [Home Assistant integration](./home-assistant-integration.md) | 1 paths · 2026-12-24 |
-| `habitat-asset-catalog` | Proposed | Asset definitions, immutable revisions, independent instances, and portable exchange. | [Reusable 3D asset catalog](./asset-catalog.md) | 1 paths · 2026-12-24 |
-| `habitat-spatial-export` | Proposed | Versioned navigable topology, obstacles, anchors, and the optional future presence interface. | [Spatial export and future presence](./spatial-export.md) | 1 paths · 2026-12-24 |
-| `habitat-editor-and-viewer` | Proposed | Editing, publication review, navigation, visualization, and accessible fallbacks. | [Editor and viewer](./editor-and-viewer.md) | 1 paths · 2026-12-24 |
-| `habitat-api-and-jobs` | Proposed | HTTP contracts, durable operations, publication, concurrency, and artifact consistency. | [HTTP API&#44; jobs&#44; and revisions](./api-and-jobs.md) | 1 paths · 2026-12-24 |
-| `habitat-privacy-operations` | Proposed | Threats, roles, data consent, credential isolation, and worker confinement. | [Security and privacy](./security-and-privacy.md) | 1 paths · 2026-12-24 |
-| `habitat-deployment-operations` | Proposed | Deployment targets, observability, operational budgets, failure recovery, and migrations. | [Deployment and operations](./deployment-and-operations.md) | 1 paths · 2026-12-24 |
-| `habitat-repository-automation` | Proposed | Proposed CI, packaging qualifications, release workflow, and repository documentation. | [Repository automation](./repository-automation.md) | 1 paths · 2026-12-24 |
+| `habitat-product-journey` | Proposed | Onboarding, modeling, review, publishing, and optional live use. | [Product journey](./product-journey.md) | 2 paths · 2026-12-24 |
+| `habitat-architecture-model` | Proposed | Home identity, metric coordinates, semantic entities, evidence, and revision records. | [Single home and architectural model](./architecture-model.md) | 2 paths · 2026-12-24 |
+| `habitat-evidence-ingestion` | Proposed | Document intake, calibration, photographs, metric scans, and provenance. | [Evidence ingestion and photo reconciliation](./evidence-ingestion.md) | 2 paths · 2026-12-24 |
+| `habitat-geometry-compiler` | Proposed | Floor topology, structure reconstruction, validation, and reproducible 2D and GLB artifacts. | [Geometry reconstruction and compiler](./geometry-compiler.md) | 2 paths · 2026-12-24 |
+| `habitat-codex-runtime` | Proposed | App Server, authorized source access, typed tools, session lifecycle, and recovery. | [Codex agent contract](./agent-contract.md) | 2 paths · 2026-12-24 |
+| `habitat-ha-native-observation` | Proposed | Native HA Core observation, manual bindings, behaviors, simulation, and later human actions. | [Home Assistant integration](./home-assistant-integration.md) | 2 paths · 2026-12-24 |
+| `habitat-asset-catalog` | Proposed | Asset definitions, immutable revisions, independent instances, and portable exchange. | [Reusable 3D asset catalog](./asset-catalog.md) | 2 paths · 2026-12-24 |
+| `habitat-spatial-export` | Proposed | Versioned navigable topology, obstacles, anchors, and the optional future presence interface. | [Spatial export and future presence](./spatial-export.md) | 2 paths · 2026-12-24 |
+| `habitat-editor-and-viewer` | Proposed | Editing, publication review, navigation, visualization, and accessible fallbacks. | [Editor and viewer](./editor-and-viewer.md) | 2 paths · 2026-12-24 |
+| `habitat-api-and-jobs` | Proposed | HTTP contracts, durable operations, publication, concurrency, and artifact consistency. | [HTTP API&#44; jobs&#44; and revisions](./api-and-jobs.md) | 2 paths · 2026-12-24 |
+| `habitat-privacy-operations` | Proposed | Threats, roles, data consent, credential isolation, and worker confinement. | [Security and privacy](./security-and-privacy.md) | 2 paths · 2026-12-24 |
+| `habitat-deployment-operations` | Proposed | Deployment targets, observability, operational budgets, failure recovery, and migrations. | [Deployment and operations](./deployment-and-operations.md) | 2 paths · 2026-12-24 |
+| `habitat-repository-automation` | Proposed | Proposed CI, packaging qualifications, release workflow, and repository documentation. | [Repository automation](./repository-automation.md) | 2 paths · 2026-12-24 |
 
 ## Evidence map
 
@@ -35,7 +35,7 @@ debt or convert unknown historic intent into a design decision.
 - Entrypoints: Not yet implemented (proposed capability).
 - Core code: Not yet implemented (proposed capability).
 - Tests: Not yet implemented (proposed capability).
-- User documentation: [`specs/README.md`](./README.md)
+- User documentation: [`specs/README.md`](./README.md) · [`docs/roadmap.md`](../docs/roadmap.md)
 
 ### `habitat-architecture-model` — Single home and architectural model
 
@@ -46,7 +46,7 @@ debt or convert unknown historic intent into a design decision.
 - Entrypoints: Not yet implemented (proposed capability).
 - Core code: Not yet implemented (proposed capability).
 - Tests: Not yet implemented (proposed capability).
-- User documentation: [`specs/README.md`](./README.md)
+- User documentation: [`specs/README.md`](./README.md) · [`docs/architecture.md`](../docs/architecture.md)
 
 ### `habitat-evidence-ingestion` — Evidence ingestion and photo reconciliation
 
@@ -57,7 +57,7 @@ debt or convert unknown historic intent into a design decision.
 - Entrypoints: Not yet implemented (proposed capability).
 - Core code: Not yet implemented (proposed capability).
 - Tests: Not yet implemented (proposed capability).
-- User documentation: [`specs/README.md`](./README.md)
+- User documentation: [`specs/README.md`](./README.md) · [`docs/verification.md`](../docs/verification.md)
 
 ### `habitat-geometry-compiler` — Geometry reconstruction and compiler
 
@@ -68,7 +68,7 @@ debt or convert unknown historic intent into a design decision.
 - Entrypoints: Not yet implemented (proposed capability).
 - Core code: Not yet implemented (proposed capability).
 - Tests: Not yet implemented (proposed capability).
-- User documentation: [`specs/README.md`](./README.md)
+- User documentation: [`specs/README.md`](./README.md) · [`docs/verification.md`](../docs/verification.md)
 
 ### `habitat-codex-runtime` — Codex agent contract
 
@@ -79,7 +79,7 @@ debt or convert unknown historic intent into a design decision.
 - Entrypoints: Not yet implemented (proposed capability).
 - Core code: Not yet implemented (proposed capability).
 - Tests: Not yet implemented (proposed capability).
-- User documentation: [`specs/README.md`](./README.md)
+- User documentation: [`specs/README.md`](./README.md) · [`docs/adr/018-app-server-transport-and-isolation.md`](../docs/adr/018-app-server-transport-and-isolation.md)
 
 ### `habitat-ha-native-observation` — Home Assistant integration
 
@@ -90,7 +90,7 @@ debt or convert unknown historic intent into a design decision.
 - Entrypoints: Not yet implemented (proposed capability).
 - Core code: Not yet implemented (proposed capability).
 - Tests: Not yet implemented (proposed capability).
-- User documentation: [`specs/README.md`](./README.md)
+- User documentation: [`specs/README.md`](./README.md) · [`docs/adr/024-home-assistant-websocket-subscriptions.md`](../docs/adr/024-home-assistant-websocket-subscriptions.md)
 
 ### `habitat-asset-catalog` — Reusable 3D asset catalog
 
@@ -101,7 +101,7 @@ debt or convert unknown historic intent into a design decision.
 - Entrypoints: Not yet implemented (proposed capability).
 - Core code: Not yet implemented (proposed capability).
 - Tests: Not yet implemented (proposed capability).
-- User documentation: [`specs/README.md`](./README.md)
+- User documentation: [`specs/README.md`](./README.md) · [`docs/adr/021-local-3d-asset-catalog.md`](../docs/adr/021-local-3d-asset-catalog.md)
 
 ### `habitat-spatial-export` — Spatial export and future presence
 
@@ -112,7 +112,7 @@ debt or convert unknown historic intent into a design decision.
 - Entrypoints: Not yet implemented (proposed capability).
 - Core code: Not yet implemented (proposed capability).
 - Tests: Not yet implemented (proposed capability).
-- User documentation: [`specs/README.md`](./README.md)
+- User documentation: [`specs/README.md`](./README.md) · [`docs/adr/017-spatial-export-and-presence.md`](../docs/adr/017-spatial-export-and-presence.md)
 
 ### `habitat-editor-and-viewer` — Editor and viewer
 
@@ -123,7 +123,7 @@ debt or convert unknown historic intent into a design decision.
 - Entrypoints: Not yet implemented (proposed capability).
 - Core code: Not yet implemented (proposed capability).
 - Tests: Not yet implemented (proposed capability).
-- User documentation: [`specs/README.md`](./README.md)
+- User documentation: [`specs/README.md`](./README.md) · [`docs/verification.md`](../docs/verification.md)
 
 ### `habitat-api-and-jobs` — HTTP API&#44; jobs&#44; and revisions
 
@@ -134,7 +134,7 @@ debt or convert unknown historic intent into a design decision.
 - Entrypoints: Not yet implemented (proposed capability).
 - Core code: Not yet implemented (proposed capability).
 - Tests: Not yet implemented (proposed capability).
-- User documentation: [`specs/README.md`](./README.md)
+- User documentation: [`specs/README.md`](./README.md) · [`docs/adr/004-local-durable-persistence.md`](../docs/adr/004-local-durable-persistence.md)
 
 ### `habitat-privacy-operations` — Security and privacy
 
@@ -145,7 +145,7 @@ debt or convert unknown historic intent into a design decision.
 - Entrypoints: Not yet implemented (proposed capability).
 - Core code: Not yet implemented (proposed capability).
 - Tests: Not yet implemented (proposed capability).
-- User documentation: [`specs/README.md`](./README.md)
+- User documentation: [`specs/README.md`](./README.md) · [`docs/adr/006-local-first-data-isolation.md`](../docs/adr/006-local-first-data-isolation.md)
 
 ### `habitat-deployment-operations` — Deployment and operations
 
@@ -156,7 +156,7 @@ debt or convert unknown historic intent into a design decision.
 - Entrypoints: Not yet implemented (proposed capability).
 - Core code: Not yet implemented (proposed capability).
 - Tests: Not yet implemented (proposed capability).
-- User documentation: [`specs/README.md`](./README.md)
+- User documentation: [`specs/README.md`](./README.md) · [`docs/configuration.md`](../docs/configuration.md)
 
 ### `habitat-repository-automation` — Repository automation
 
@@ -167,7 +167,7 @@ debt or convert unknown historic intent into a design decision.
 - Entrypoints: Not yet implemented (proposed capability).
 - Core code: Not yet implemented (proposed capability).
 - Tests: Not yet implemented (proposed capability).
-- User documentation: [`specs/README.md`](./README.md)
+- User documentation: [`specs/README.md`](./README.md) · [`AGENTS.md`](../AGENTS.md)
 
 ## Maintenance contract
 

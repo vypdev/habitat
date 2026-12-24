@@ -39,14 +39,15 @@ flowchart LR
 
 A reviewed asset definition owns an immutable revision and a reusable artifact. Three instances reference that revision with separate identities and poses. Two instances have independent human-configured bindings. The third is unbound decoration.
 
-| Concept | What it contains | What does NOT contain |
-| --- | --- | --- |
-| AssetDefinition | Persistent ID, name (e.g. circular ceiling lamp), family, category, labels, revisions and provenance | pose or actual room, entity HA, state |
-| AssetRevision | immutable ID, parent, model description, metric parameters, compiled geometry, mesh hashes, PBR/materials, pivot, banging box, visual slots, clips, LODs, license and evidence | instances, presence data, credentials or scripts |
-| AssetVariant | Reusable alternative with explicit differences (size, color, legs, support orientation); resolved recipe/version | implicit change on all instances |
-| ObjectInstance | Physical ID, asset_revision_id, floor_id, space_id, pose in local floor frame, anchoring, visual overrides allowed, placement status and claims | mesh copy or default status HA |
-| BindingSet | link confirmed by user between instance_id/slot_id and entity; independent versioning, visual profiles | geometry/amendment of the asset |
-| AssetBlobo | validated device content-addressed, media type, byte size, hash, compiler version, mime/license | public access or arbitrary external URL |
+| Concept | Owns | Excludes |
+|---|---|---|
+| `AssetDefinition` | Stable design identity, name, family, category, tags, revision history, and provenance | Instance pose, room, Home Assistant entity, and live state |
+| `AssetRevision` | Immutable revision identity and lineage, recipe and metric parameters, compiled artifact references, materials, pivot, bounding box, stable slots, clips, levels of detail, evidence, and license | Household placements, presence data, credentials, and executable scripts |
+| `AssetVariant` | An explicit alternative such as size, color, legs, or mounting orientation, with a resolved recipe and revision | Implicit updates to existing instances |
+| `AssetBlob` | Validated content-addressed geometry or associated resources, byte size, media type, digest, compiler version, and license metadata | Public exposure or arbitrary external URLs |
+| `ObjectInstance` | Physical identity, pinned asset revision, floor, room, pose, anchor, permitted appearance overrides, placement status, and claims | Required copies of shared meshes and default Home Assistant state |
+| Instance visual state | Isolated material parameters, animation channels, and projected values per instance and slot | Mutation of shared geometry or another instance's state |
+| `BindingSet` | Independently versioned, human-confirmed mappings between instance slots and Home Assistant entities, with visual profile references | Asset geometry, authority to change physical state, and agent access |
 
 Use `asset_id` for the reusable design, `asset_revision_id` for its exact version, and `instance_id` for an individual physical object. Independent picking IDs and animation channels allow multiple instances to use one GLB. Count assets and revisions by floor, room, and total, distinguishing placed, pending, and removed instances. An asset can have zero placements. Authoring groups such as a table and chairs create one independently identified and positioned instance per component, with no inherited bindings.
 
@@ -73,7 +74,7 @@ Load each asset revision once in the home compiler. Share safe buffers and textu
 
 Keep all published asset revisions and their lineage. A TV mounting upgrade creates v2. The user can upgrade one instance, a room, a floor, or every instance on v1 after reviewing affected instances, bounds, pivots, collisions, slots, and clips. The default keeps each instance on its current revision. Preserve a link through a compatible stable slot. When a slot is removed or incompatible, mark the binding `pending_review`. Do not reassign bindings by name or invoke HA. A physical replacement creates a new `instance_id`, retains the old tombstone, and requires manual confirmation for binding transfer. Moving the same object preserves its ID and binding while updating its transform and room. Duplication always creates a new ID. Undo and restore create a new revision or update its pointer while retaining history and restoring geometry and asset pins. Reconcile live bindings separately.
 
-Store a mesh digest per revision. Deduplicate identical blobs using content, manifest, and license. Similar-looking designs retain their own identities. An atomic batch includes `expected_draft_version`, `expected_asset_version`, `operation_id`, and fencing. Retrying the same input is idempotent. Reusing the ID with different input conflicts. Publishing v2 keeps existing v1 references. Retirement removes the asset from new placement without affecting existing homes. Collect the blob only when no published or historical revision, retained backup, active job, draft, or variant refers to it, and only after dependency review and a grace period. Approving an asset or publishing a home requires complete immutable artifacts. An invalid replacement leaves the prior asset and scene available.
+Store a mesh digest per revision. Deduplicate identical blobs using content, manifest, and license. Similar-looking designs retain their own identities. An atomic batch includes `expected_draft_version`, `expected_asset_version`, `operation_id`, and fencing. Retrying the same input is idempotent. Reusing the ID with different input conflicts. Publishing v2 keeps existing v1 references. Retirement removes the asset from new placement while preserving existing instances and historical revisions. Collect the blob only when no published or historical revision, retained backup, active job, draft, or variant refers to it, and only after dependency review and a grace period. Approving an asset or publishing a home requires complete immutable artifacts. An invalid replacement leaves the prior asset and scene available.
 
 ### Illustrative contract with synthetic data
 
@@ -111,7 +112,10 @@ Store a mesh digest per revision. Deduplicate identical blobs using content, man
 }
 ```
 
-This JSON only describes one asset and four instances in a fictitious dwelling. The fourth pose is pending; the inventory counts 4 and the viewer shows 3. The BindingSet separated and never accessible to the agent contains, for example:
+The synthetic example has four instances of one asset revision. Three
+have poses and appear in the viewer. The fourth remains in the inventory
+as pending placement. The separate `BindingSet` is never exposed to the
+embedded agent:
 
 ```json
 {
@@ -125,7 +129,10 @@ This JSON only describes one asset and four instances in a fictitious dwelling. 
 }
 ```
 
-In execution the geometry is compiled once; Yes, light.demo_living_left Go to on, just change. lamp_001; lamp_002 It retains its status, the other instances remain unbound. Catalog revisions do not keep bindings or live state colors.
+The compiler reuses one geometry artifact. If `light.demo_living_left`
+reports `on`, only `lamp_001` changes. `lamp_002` retains its own
+visual state and the other instances remain unbound. Catalog revisions
+MUST NOT store live bindings or state-dependent appearance.
 
 ### Portability, privacy, and licensing
 
@@ -140,7 +147,7 @@ Approved assets are reusable across rooms and continue to work without additiona
 | ID | Phase | Required behavior | Acceptance summary |
 |---|---|---|---|
 | <a name="r-cat-02"></a>R-CAT-02 | F3/F4 | Instantiate immutable asset revisions N times, with independent physical IDs, floors, rooms, and poses. Duplication does not copy bindings. | Four lights share one asset with four independent identities and observations. |
-| <a name="r-cat-03"></a>R-CAT-03 | F4 | Version assets immutably and review a selected migration with a diff and slot compatibility. | Upgrade only selected instances. Preserve IDs and compatible links. |
+| <a name="r-cat-03"></a>R-CAT-03 | F4 | Version assets immutably. An upgrade MUST retain existing pins until an authorized user approves a diff and slot compatibility for selected instances. | Upgrade only selected instances. Preserve IDs and compatible links. |
 | <a name="r-cat-04"></a>R-CAT-04 | F4 | Create assets from photos, measurements, the editor, or safe import. Search, reuse, create variants, and count by room. | Retain evidence, use placeholders for unknown scale, and require human review of similarity. |
 | <a name="r-cat-05"></a>R-CAT-05 | F4/F6 | Track references, collect unused blobs safely, and support portable imports and exports with privacy and license metadata. | Protect referenced assets. Default exports exclude home data, HA IDs, and private photographs. |
 | <a name="r-cat-01"></a>R-CAT-01 | F3/F4 | Keep reusable asset definitions and blobs separate from `ObjectInstance` and `BindingSet`. | Compile the same asset deterministically and preserve independent revisions and poses. |

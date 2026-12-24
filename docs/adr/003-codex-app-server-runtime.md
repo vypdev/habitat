@@ -1,6 +1,6 @@
 # ADR-003 — Codex App Server runtime
 
-- Status: Proposed; F0 proof of concept
+- Status: Proposed; F0 proof of concept pending
 - Basis: Habitat unified SDD 0.3.0-draft, 2026-12-24
 - Related specifications: [Codex agent contract](../../specs/agent-contract.md)
 
@@ -10,7 +10,7 @@ Habitat needs conversation, planning, and tool execution without building a sepa
 
 ## Decision
 
-Use Codex App Server as the only initial runtime, with typed internal MCP tools and human review.
+Codex App Server is the initially selected runtime, subject to F0 qualification. Habitat manages lifecycle and domain authorization. App Server owns its internal execution loop. Typed internal MCP calls produce proposals for human review.
 
 ## Consequences and verification
 

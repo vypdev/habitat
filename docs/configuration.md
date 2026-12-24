@@ -12,9 +12,10 @@ Configuration applies to the [area specifications](../specs/README.md). The exam
 - The local asset catalog accepts consented sources, display units, styles, categories, materials, and mesh and texture limits. Create assets from photographs or measurements. Only validated revisions can be activated. Instances without confirmed poses remain pending placement. The catalog has no remote publication.
 - Configure worker counts, quotas, and per-stage limits. V1 allows multiple conversations and serializes mutating turns for the home. Use compare-and-swap for editor and agent changes. A remote worker is a later option.
 - Initial UI locales are English and Spanish, with room for French. Include light, dark, and automatic themes, configurable language and units, density, and effects.
-- Home: database capture, import/restore/reset, exportable deletion, number of plants editable unchanged home_id.
+- The owner can edit the floor count without changing `home_id`. Import, export, restore, reset, and deletion follow the explicit authorization and retention rules.
 
-Example of illustrative configuration (does not include secrets):
+The following is an illustrative configuration using placeholders and proposed
+limits. It is not a deployed configuration.
 
 ```yaml
 deployment:
@@ -55,4 +56,15 @@ catalog:
   export_private_sources: false
 ```
 
-Hostname is illustrative; Supervisor doesn't guarantee that DNS. Codex version/config/sandbox is not exposed to chat arguments; configurations allowed by list and validation. Proposed defaults subject to benchmarking. Credentials are only resolved in supervisor/infraestructura. Do not accept arbitrary source URLs.
+The example uses Supervisor's documented Core WebSocket proxy address.
+Verify that the selected Supervisor release and deployment support it.
+`credential_ref` is a reference, never a credential value. Resolve Home
+Assistant credentials only in the trusted backend adapter. Keep the agent
+disabled until the [F0 isolation gate](../specs/security-and-privacy.md#f0-isolation-gate)
+passes on that target. F1–F6 MUST NOT write to Home Assistant, regardless of
+configuration. F7+ controls require separate approval.
+
+Accept only supported runtime and sandbox options through validated
+administrative configuration. Chat text cannot change those options or
+authorize arbitrary URLs. The meaning of `max_attempts: 3` relative to the
+retry budget remains an [open F0 question](roadmap.md#open-contract-questions).

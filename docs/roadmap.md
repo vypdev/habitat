@@ -4,75 +4,123 @@ These phases are proposed. Use the [area specifications](../specs/README.md) for
 
 ## Release increments
 
-| Phase and target version | Scope | Exit evidence |
+| Phase and target version | Proposed scope | Required evidence before completion |
 |---|---|---|
-| F0 / Discovery | App Server stdio POC, official login, isolation on HAOS and Compose on AMD64 and ARM64, two-floor fixture, licensing, internal MCP contract | Verified POC with scoped tools and denial of access to HA and secrets. |
-| F1 / 0.1 | App and Compose, single-home setup, Codex login and status, threads, permissions, process supervisor, chat, jobs | Clean install, authentication, process restart, thread recovery, cancellation, and a basic manual editor. |
-| F2 / 0.2 | PDF and image sources, extraction, evidence, selection, calibration, consented crops, clarification | Analyze a multipage PDF and images, reject unauthorized sources, and retain citations and checkpoints. |
-| F3 / 0.3 | Construct, topology, editor, GLB, floor views, review, export and restore, minimum asset and instance contract | Four-floor synthetic home, private M15 fixture, validated GLB, and unique instances of one repeated asset type. |
-| F4 / 0.4 | Local 3D catalog, import and modeling from photos, search and reuse, revisions and variants, batch placement, refinement | Demonstrate repeated lamps, TVs, or sofas, independent instances, selective upgrade, and preserved IDs and dimensions. |
-| F5 / 0.5 | Native HA Core client, subscription, manual bindings per instance slot, profiles, live view, simulation | Disposable HA without Gateway or running Codex. Validate deltas, reconnect, stale and unknown states, and zero physical writes. |
-| F6 / 0.6 | Spatial export, portable asset import and export, optional HA dashboard card with separate review | Export without private home data, reimport with ID mapping, no external MCP endpoint. |
-| F7+ | IFC, DXF and RoomPlan, remote worker, advanced rendering, optional explicit human actions, independent BLE presence | Separate ADR, security review, and evidence appropriate to each feature. |
+| F0 / Discovery | Pin candidate App Server artifacts, qualify official authentication and scoped MCP, evaluate licenses and hardware, and prepare a synthetic two-floor fixture. | Real isolation checks on Supervisor/HAOS and standalone Compose, with AMD64 and ARM64 qualification where claimed. A target that cannot enforce isolation keeps the agent disabled. |
+| F1 / 0.1 | App and Compose, single-home setup, Codex sign-in and status, durable jobs and threads, chat, and basic manual editor. | Clean install, authentication, process restart, thread recovery, and cancellation on qualified targets. |
+| F2 / 0.2 | PDF and image intake, evidence, variant selection, calibration, consented crops, and clarification. | Analyze synthetic multi-page PDFs and images. Reject unauthorized sources and retain citations and checkpoints. |
+| F3 / 0.3 | Construction, topology, editing, GLB, floor views, review, export and restore, and a minimum asset-instance contract. | Validate multi-floor synthetic geometry, private M15 locally, reproducible GLB, and independent instances of one repeated asset. |
+| F4 / 0.4 | Local 3D catalog, modeling from photos, validated local asset import, reuse, revisions, batch placement, and refinement. | Verify independent placements, selective upgrades, preserved IDs and dimensions, and asset approval. |
+| F5 / 0.5 | Native read-only Home Assistant adapter, subscription, manual bindings, profiles, live view, and simulation. | Verify compatibility, credential isolation, deltas, reconnect, stale and unknown state on disposable Home Assistant with Gateway absent and Codex stopped. Verify zero Home Assistant writes. |
+| F6 / 0.6 | Spatial export, portable asset exchange, and an optional Home Assistant card with separate review. | Verify privacy-safe export, reimport with ID mapping, no external MCP endpoint, and zero Home Assistant writes. |
+| F7+ | Metric capture and CAD/BIM options, possible remote workers and advanced rendering, independent BLE presence, and optional explicit human actions. | Separate approval, ADR, security review, and feature-specific evidence. |
 
-F1–F3 are the initial construction MVP. F1–F4 support a full acquisition, catalog, and refinement demo. Import photographs as sources in F2. Schedule advanced visual reconstruction later. Set release dates after checking hardware, licensing, and acceptance evidence.
+F1–F3 are the initial construction scope. F1–F4 support acquisition,
+catalog work, and refinement. F2 accepts photographs as sources while
+later phases refine geometry and assess advanced reconstruction. Set
+dates after evaluating hardware, licensing, and acceptance evidence.
+F1–F6 MUST NOT write to Home Assistant. Future human device controls
+belong to separately approved F7+ work.
 
 ## Implementation sequence
 
-| Epic | Scope/deliverable | Depends on | Phase |
-| --- | --- | --- | --- |
-| H0 | ADRs, authorized repo setup, synthetic fixture, POC App Server/sandbox HAOS, wheel/licencias | SDD revision | F0 |
-| H1 | Core domain single-home, schema, identity, setup and auth, SQLite | H0 | F1 |
-| H2 | Lifecycle App Server, official auth, supervisor, JSON-RPC and fake | H0, H1 | F1 |
-| H3 | Durable queue, grant broker, replay ledger and API/SSE | H1, H2 | F1 |
-| H4 | UI chat, status, cancel and recovery, App/Compose smoke | H1–H3 | F1 |
-| H5 | PDF/photos, upload, extraction, evidence, calibration and consent | H1–H4 | F2 |
-| H6 | Geometric model, transforms, junctions/portales, anchors, stairs and minimum contract asset/instance | H5 | F3 |
-| H7 | Editor 2D and MCP construct common, diff, CAS, preview and GLB compiler | H3,H6 | F3 |
-| H8 | Revisions/publication, backup/restore and golden private M15 | H6,H7 | F3 |
-| H9 | Local 3D catalog, recipes, safe import, versions, search and thumbnails; array with instances, variants, batch, GC, photo | H6–H8 | F4 |
-| H10 | Native HA Client WebSocket/REST, isolated credentials, records, manual binding and standardization of perfiles/clip | H8,H9 | F5 |
-| H11 | Live Viewer, Insulated Simulation, Visual Events and Performance | H10 | F5 |
-| H12 | SpatialSnapshot, import/export optional catalog holder and HA card (without external MCP) | H6,H9,H11 | F6 |
-| H13 | Metric capture/IFC/CADremote worker, advanced renderer | H9ADR | F7+ |
-| H14 | BLE presence as an independent consumer and opt-in | H12, consented data, ADR | F7+ |
-| H15 | Explicit human HA actions, local policy, audit and security review | H11, ADR/gates | F7+ |
+| Epic | Proposed deliverable | Depends on | Phase |
+|---|---|---|---|
+| H0 | ADR review, authorized setup, synthetic fixture, pinned App Server proof of concept, deployment isolation, wheels, and licensing review | SDD review | F0 |
+| H1 | Single-home domain, schema, identity, setup, authorization, SQLite | H0 | F1 |
+| H2 | App Server lifecycle, official authentication, process supervision, JSON-RPC, and test double | H0, H1 | F1 |
+| H3 | Durable queue, scoped broker, replay ledger, HTTP API, and SSE | H1, H2 | F1 |
+| H4 | Chat, status, cancellation, recovery, and deployment smoke checks | H1–H3 | F1 |
+| H5 | PDF and photo intake, extraction, evidence, calibration, and consent | H1–H4 | F2 |
+| H6 | Metric model, transforms, junctions, portals, anchors, stairs, and minimum asset and instance contract | H5 | F3 |
+| H7 | Shared 2D editor and architectural MCP use cases, diff, CAS, preview, and GLB compiler | H3, H6 | F3 |
+| H8 | Revisions, publication, backup and restore, and private local M15 acceptance | H6, H7 | F3 |
+| H9 | 3D catalog, recipes, local import, revisions, search, thumbnails, variants, batch placement, and safe collection | H6–H8 | F4 |
+| H10 | Native WebSocket and REST reads, credential isolation, registry sync, manual bindings, and projection profiles | H8, H9 | F5 |
+| H11 | Live viewer, isolated simulation, visual events, and performance | H10 | F5 |
+| H12 | Spatial snapshot export, portable catalog exchange, optional Home Assistant card | H6, H9, H11 | F6 |
+| H13 | Metric capture, IFC and CAD, possible remote worker, and advanced renderer | H9 and approved ADRs | F7+ |
+| H14 | Separately approved, opt-in BLE presence consumer | H12, consented data, and ADR | F7+ |
+| H15 | Separately approved explicit human Home Assistant actions, local policy, and audit | H11, ADR, approval, and security evidence | F7+ |
 
-Each epic is divided into small changes: spec/contract + failing tests → domain → use case → adaptor → Ui → docs. A PR doesn't mix Refactor Gateway with Habitat. First demo F1: clean installation → single home → login → chat → reconnection. F2/F3: synthetic two-floor plan → modelo/overlay reproducible → four levels and private case M15. F4: model lamp from image, reuse four times on several floors and refine only one; F5: live twin without Codex, manually link two lamps and observe independent states. F6: export the asset without housing. Do not wait for the full product to prove value.
+Keep each increment small. Review the specification and acceptance
+checks, implement within the owning layer, and update the evidence.
+Demonstrate F1 setup and session recovery, F2–F3 repeatable import and
+compilation, F4 selective reuse and upgrade, F5 native observation with
+Codex stopped, and F6 asset exchange without exporting the home.
 
 ### Project risks
 
-| Risk | Probability / approximate impact | Response |
-| --- | --- | --- |
-| App Server or incompatible isolation HAOS/ARM64 | High / High | Real POC, pin version, fail-closed and manual mode; no bypass |
-| Auth/entitlement/protocolo Codex changes | Medium/high | Versed contract, smoke, visible errors; no silent alternative provider |
-| Diversity of PDF symbolology and scans | High / High | vector-first, manual fallback, heterogeneous goldens |
-| Misinference of variante/reflejo | High / High | mandatory selection due to ambiguity, evidence and overlay |
-| Insufficient photos for metrics | High / High | visual separation of metrics, calibrated captures and revision |
-| Native Dependencies ARM64/licencia | Medium/high | POC multiarch and license review before fixing |
-| cost/latencia of inference | Medium/high | local extraction, cuts, cuotas/timeoutevaluation |
-| Load to HA host | Medium/high | limited worker, optional homelab, degraded mode |
-| HA Core command drift and permissions | Average / average | matrix per version, WS snapshot/deltas, contract fixtures, degraded/no bypass |
-| Statement of credential admin supervisor | Medium/high | canaries env/FS/network, no HA agent, fail-closed, RBAC backend and alternative dedicated user |
-| Confound similar assets, duplicate or change all by mistake | Medium/high | human review, immutable pin, selected migration, CAS and counting |
-| Excessive catalog, low quality meshes or licenses | Medium/high | re-use, LODs, bangs and evidence, cuotas/dedup/GC and license |
-| Domestic documentation leak | Medium/high | local-first, ACL/egress, sandbox, scopes per turn |
-| Too ambitious model | High / High | F1–F3 vertical and minimum scheme, IFC/BLE Out. |
-| 3D Edition UX Problems | Average / average | 2D editor as truth, 3D preview, keyboard/mobile |
-| Mix states simulados/reales | Medium/high | separate ports and sessions, mocks, zero spells F1–F6 |
-| Insufficient BLE accuracy | High / medium | semantic export today; optional monitoring and future evaluation |
-| Licencias/privacidad of draft benchmarks | Medium/high | own design, no code/private assets; verify unit license |
+| Risk | Approximate probability and impact | Response |
+|---|---|---|
+| App Server or isolation incompatible with HAOS/ARM64 | High / high | Pin and qualify the runtime on actual targets. Keep the agent disabled where isolation fails. |
+| Codex account or protocol changes | Medium / high | Pin reviewed artifacts, verify entitlement, and report errors without hidden provider fallback. |
+| Variations in PDF symbols or scan quality | High / high | Extract vectors first, support manual corrections, and use varied synthetic golden fixtures. |
+| Wrong plan variant or mirrored layout | High / high | Require explicit selection where ambiguous. Show evidence and overlays. |
+| Insufficient photographs for metric reconstruction | High / high | Treat visual evidence separately and require calibration for exact values. |
+| Native dependency or license gaps on ARM64 | Medium / high | Review availability, redistribution terms, and both target architectures before selecting tools. |
+| Inference latency or expense | Medium / high | Use minimum approved extracts, quotas, deadlines, and measured budgets. |
+| Excess load on host | Medium / high | Bound worker resources and retain manual and degraded operation. |
+| Home Assistant API drift or insufficient permissions | Medium / medium | Pin compatibility, test read contracts and reconnection, and display degraded state. |
+| Privileged Supervisor Core proxy credential | Medium / high | Isolate credentials, apply backend RBAC, verify actual denial, and assess dedicated credentials. |
+| Similar assets or accidental global updates | Medium / high | Keep immutable revision pins, explicit selection, human review, and CAS. |
+| Catalog growth, large meshes, or unlicensed assets | Medium / high | Bound resources, use LOD and digest-based reuse, collect safely, and review licensing. |
+| Exposure of household evidence | Medium / high | Keep data local by default, require scoped consent, and verify isolation. |
+| Excessive initial modeling scope | High / high | Deliver F1–F3 in slices. Defer IFC and presence. |
+| Difficult 3D editing UX | Medium / medium | Provide a precise 2D editor, 3D preview, keyboard access, and mobile review. |
+| Mixing simulation with live state | Medium / high | Use separate ports, state, and tests. Verify zero Home Assistant writes in F1–F6. |
+| Insufficient BLE accuracy | High / medium | Deliver semantic export before any opt-in positioning service. Measure later. |
+| Third-party rights or privacy | Medium / high | Maintain an independent design and verify rights before any reuse. |
 
 ## Decisions that require approval or evidence
 
 | Gate | Decision or evidence required |
 |---|---|
-| F0 | Decide the license after reviewing dependencies and assets. MIT is a candidate. Select reference hardware, Python, the PDF parser, exact Codex distribution and protocol, eligible authentication, deployment isolation, Ingress identity, MCP grants, and cost and egress limits. If App Server isolation cannot be verified on a target, disable it there and revisit the deployment ADR. A separately isolated worker is a later option. |
+| F0 | Maintainers review project licensing (MIT remains a candidate), dependencies and asset rights, hardware, Python and PDF tooling, exact Codex artifacts and eligible authentication, deployment identity, MCP grants, and cost and egress limits. Pass the blocking Supervisor/HAOS and standalone isolation checks before enabling the agent on the corresponding target. Keep the agent disabled where proof is unavailable. |
 | F2 | Approve document selection, calibration rules, and consent behavior. |
 | F3 | Validate topology and reproducible compilation and agree on the minimum asset and instance schema. |
 | F4 | Approve the photo and catalog dataset, declarative formats, pivot and anchor conventions, slots, limits, and licensing. |
-| F5 | Verify the HA Core compatibility matrix, schemas, permissions, subscription and reconnection behavior, and isolation of the Supervisor administrator credential. |
+| F5 | Pin the Home Assistant Core and Supervisor compatibility matrix. Verify credentials, registry and subscription commands, permissions, reconnect behavior, and adapter isolation. Requalify the real Core proxy credential if enabled. Verify zero Home Assistant writes. |
 | F6 | Validate the spatial export and sanitization of portable asset packages. |
 | F7+ | Review consented BLE evidence and privacy, human-action authorization and physical risks, and the CAD and mobile capture contracts. |
 
-Exact Codex billing, IFC, photorealism, BLE presence, a distributed scheduler, native mobile apps, a marketplace, and a reusable network client are follow-up decisions. Runtime protocol, authentication, and isolation remain F0 gates.
+Exact inference billing, IFC, photorealism, BLE presence, distributed
+scheduling, native mobile apps, a marketplace, and a shared client library
+remain follow-up decisions.
+
+## Open contract questions
+
+- **Retry limit and cancellation states (F0).** The configuration example
+  specifies `max_attempts: 3`; the operational budget describes three
+  technical retries. Confirm whether the initial attempt counts toward
+  the limit. Also specify the allowed cancellation transitions for jobs
+  waiting in retry or recovery before implementing the state machine.
+- **Model structure and deterministic artifacts (F3).** Decide how the
+  schema identifies multiple buildings and outdoor spaces within one
+  home. Define the reproducibility comparison for GLB and manifests
+  and which compiler inputs must be pinned. Keep stable identity and
+  deterministic compilation as requirements.
+- **Backup and restore timing (F1–F3).** Confirm the minimum backup and
+  restore slice required before F1 exposes reset. H8 describes the full
+  revision, artifact restore, and private acceptance workflow in F3.
+- **Hosted identity and tenant eligibility (F0/F5).** Verify Ingress
+  identity and administrator mapping, Codex account eligibility and
+  official authentication flows, and the least-privilege alternatives
+  for native Home Assistant reads. Published API documentation is not
+  deployment qualification.
+
+## Recommended next F0 work
+
+1. Agree on the host and architecture matrix, licensing decision process,
+   candidate toolchain, and pinned App Server release and protocol artifacts.
+2. Use synthetic data for an authorized App Server proof of concept. Check
+   handshake, official authentication, scoped turns, cancellation, and
+   recovery. Record actual behavior and limitations per target.
+3. Run and record the
+   [runtime isolation gate](../specs/security-and-privacy.md#f0-isolation-gate)
+   on Supervisor/HAOS and standalone. Keep the embedded agent disabled
+   until the corresponding evidence passes.
+4. Calibrate resource budgets with a synthetic two-floor fixture and
+   review the relevant ADRs and unresolved contracts with maintainers.
+   Keep application implementation and repository automation outside
+   this documentation audit.

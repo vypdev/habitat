@@ -16,4 +16,6 @@ why they were rejected when the evidence is available.
 ## Consequences and verification
 
 Describe the trade-offs, what the design now requires, and what remains to be
-verified. Link related or superseded ADRs when applicable.
+verified. Link related or superseded ADRs and the relevant
+[phase gates](../roadmap.md#decisions-that-require-approval-or-evidence).
+Record approval separately from runtime evidence.

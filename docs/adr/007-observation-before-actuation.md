@@ -10,8 +10,8 @@ Device actions introduce physical effects and require a distinct authorization a
 
 ## Decision
 
-Keep F5–F6 read-only. Consider separately approved, explicit human actions in F7+. The embedded agent has no HA access in any phase.
+F1–F6 MUST NOT perform Home Assistant writes. Only separately approved, explicit human actions may enter scope in F7+. The embedded agent and simulation remain unable to control devices in every phase.
 
 ## Consequences and verification
 
-Verify zero HA writes in F5–F6 and use separate acceptance evidence for human actions. See the [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence) for remaining approval or evidence.
+Verify zero Home Assistant writes in F1–F6 and use separate acceptance evidence for human actions. See the [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence) for remaining approval or evidence.

@@ -17,37 +17,65 @@ Related contracts: [HTTP API, jobs, and revisions](api-and-jobs.md), [Security a
 
 ### Two deployment targets, one core
 
-| Concern | Home Assistant OS / App | Standalone Docker / Compose |
-| --- | --- | --- |
-| Ui | Relative inputs, internal port, verified proxy identity | loopback + proxy TLS/autenticado o VPN |
-| Persistance | /data, backups soportados/manifest | volume /data, backup CLI/admin |
-| HA Core optional | proxy WS/REST internal supervisor or direct connection to dedicated user | URL WS/REST Private, TLS when remote |
-| Token HA | SUPERVISOR_TOKEN of high privilege only backend, or token user dedicated | Token dedicated less privilege compatible, never agente/browser |
-| Codex | ejecutable/artefacto fixed, private stdio, private auth, real sandbox checked | same binary and protocol, contenedor/proceso non-root, grants scoped |
-| Home Identity | singleton /data row, reset/restore explicit | same contract with exclusive volume |
-| Worker | isolated process with verified or external limits | separate worker service without geometric network |
-| Internal MCP | stdio/IPC private scoped architecture | stdio/IPC private scoped architecture |
-| Catalog | same volume /data, versioned assets and backups | same contract and private exports |
-| Health | health/ready and diagnostics app | healthcheck Compose |
-| CPU | AMD64/ARM64 initially under verification | AMD64/ARM64 initially under verification |
+| Concern | Supervisor app on Home Assistant OS | Standalone container with Compose |
+|---|---|---|
+| UI | Ingress-relative routes, internal port, verified proxy identity | Loopback or an authenticated TLS proxy; private access may use a VPN |
+| Persistence | Private `/data` with supported backup and artifact manifest | Exclusive `/data` volume with authorized backup and restore |
+| Optional Home Assistant | Supervisor Core WebSocket and REST proxy, or a supported direct connection | Explicitly configured native WebSocket and REST endpoints; TLS for remote access |
+| Home Assistant credentials | Privileged Core proxy credential, or a dedicated credential if supported | Dedicated credential with the least privileges that satisfy the verified read commands |
+| Codex | Pinned executable and protocol, private stdio and auth storage, qualified isolation | Same pinned runtime contract, non-root process, scoped grants, and independently qualified isolation |
+| Home identity | One persisted home; explicit reset or restore | Same contract with an exclusive volume |
+| Workers | Isolated processing with verified resource and access limits | Isolated geometry worker with no network access |
+| Internal MCP | Private, authenticated architectural broker | Same contract with scoped IPC |
+| Catalog | Local versioned assets, backups, and private exports | Same catalog and portability contract |
+| Health | Process health, storage readiness, and sanitized diagnostics | Compose health checks with the same application semantics |
+| CPU | AMD64 and ARM64 qualification pending | AMD64 and ARM64 qualification pending |
 
-Packaging App with config.yaml, translations, icon/logo originals and documentation; Ingress does not require external publication of administration. Do not mount Docker socket or /config. F5 enable homeassistant_api for Core proxy and leaves connection off until authorization; no hassio_api. SUPERVISOR_TOKEN only adaptador/backend and non-inheritance in agente/compilador/parser; the proxy is from admin Core, not token observer. Verify isolation effectively, including network/IPC and token case in environment. Illustrative URL configuration is not automatic discovery; connection test and manual. Do not install any Gateway.
+The proposed Supervisor package uses Ingress, its own artwork, and
+deployment documentation. Administration does not require exposure to
+the public internet. The package MUST NOT mount the Docker socket or
+Home Assistant's `/config`. If F5 uses the Core proxy and the selected
+Supervisor version supports it, request only `homeassistant_api` for
+that connection. Keep the optional connection off until authorized.
+`SUPERVISOR_TOKEN` grants Core administrator access through the proxy.
+Keep it in the trusted adapter and exclude it from the agent and workers.
 
-Standalone can be executed in lab01/Coolify for API and delegate heavy worker to dedicated private network equipment. Remote worker (postponing to F7+ yes F3 does not require it) authenticate by mTLS or rotary token and receive only Scoped Work Pack with hash/TTL, not credentials; returns artifacts signed or verified by hash. Remote Egress towards homelab also requires data policy, not simple shared SMB mount. SQLite remains in a single node; do not share WAL by network. The remote worker profile is not included in V1 without contract tests.
+Before enabling the embedded agent on either target, run the blocking
+[F0 isolation gate](security-and-privacy.md#f0-isolation-gate). Verify the
+actual environment, filesystem, process, network, IPC, and broker
+boundaries with synthetic fixtures. If a target cannot enforce them,
+keep the agent disabled there and retain manual modeling. Repeat the
+credential and adapter isolation check with the approved F5 connection.
+The F0 and F5 checks have not run. F1–F6 MUST NOT perform Home Assistant
+writes.
+
+A remote worker is a deferred F7+ deployment option. It would require an
+approved trust and data policy, authenticated scoped work packages with
+digests and expiration, and verified output artifacts. It would receive
+no Home Assistant or inference credentials. Keep the initial database on
+one node and do not place SQLite WAL on a shared network filesystem.
 
 ### Versioning and migrations
 
-- SemView application; separate version of REST/MCP, schema_revision, compiler_version, tool_schema_version and fixed version of Codex App Server (schema/protocolo and binary).
-- Supported HA Core version matrix and registration/subscription commands available according to permiso/deployment; agree compatibility after smoke of both targets. Do not install, configure or update another product.
-- SQLite migrations ordered, transactional where possible; backup and preflight check; forward test from n-1 (and n-2 when supported), schema future → read-only/bloqueo explicit.
-- JSON model pure and versioned migrations; preserve historical snapshots hashes and produce new migrated revision, not rewrite originals. If a previous prototype format has SceneObject with inline mesh, create definition/revision/installation by object by retaining ID when it is the same physical; dedup by hash/license confirmed, never merge by similarity or copy bindings to new instances. Historical revisions are maintained; If there was no previous release, this is design compatibility, not required migration of production.
-- Derivative artifacts may invalidarse/recompilarse from validated model. Portable export with manifest and schematic. Do not promise to import all IFCs without loss.
-- Releases stable/edge only if packaging and upgrade tests verify the same review. Rollback to previous image only if DB/schema compatible; otherwise restore snapshot explicitly approved. Preserve current data and explain post backup loss.
-- Install App does not grant physical actions via Ui; F1–F4 No HA required, F5 native default reading connection; F7+ explicit human actions if approved. Features flags for remote AI, HA, external worker and human_actions, false by default where there is risk. No feature flag of Gateway/MCP external.
+- Version the application separately from REST, MCP, the schema, compiler, and tool contracts. Pin the App Server binary and its matching protocol artifacts after qualification.
+- Establish the supported Home Assistant release and command matrix only after verification. Document missing permissions and degraded behavior per deployment mode.
+- Order SQLite migrations and apply them transactionally where possible. Back up before migration and preflight compatibility. Test upgrades from the previous release and from earlier releases where supported. Explicitly block writes or enter a documented read-only mode for unknown future schemas.
+- Keep model migrations deterministic and preserve historical snapshots and digests. A migration creates a new revision. If a prototype uses inline meshes, migration MAY create asset definitions, revisions, and instances, preserving physical identity. Deduplicate only compatible verified artifacts. Do not copy bindings to newly created instances.
+- Recompile derived artifacts from validated model data. Include a versioned manifest in portable exports. Lossless IFC round-tripping is outside the initial contract.
+- Verify upgrades before offering stable or edge releases. Roll back to an earlier image only if its schema is compatible. Otherwise obtain explicit approval to restore a snapshot and explain what changes since its creation would be lost.
+- F1–F4 keep modeling independent of Home Assistant. F5–F6 are read-only against it. Human-triggered controls belong to separately approved F7+ work. Disable optional risky capabilities by default.
 
 ## Observability and operational UX
 
-Structured logs with `correlation_id/job_id/step/attempt`, safe error and duration, without prompts or plans. Health of process and readiness of storage/migration; Home Assistant and Codex are optional and independent integrations, degraded status does not prevent manual editor. Added local metrics: latency, tail, retry failures, known consumption, artifacts, space, stale states, denied requests, optional GPU use. Dashboard operations, diagnostic export sanitized. Disk alerts, abnormally defeated leases and failed backups. No operating claims per exit code isolated: smoke checks result.
+Record structured logs with correlation, job, step, and attempt identifiers,
+safe errors, and duration. Exclude private evidence, prompts, and secrets.
+Separate process health from storage and migration readiness. Keep the
+manual editor usable when optional Codex or Home Assistant connections
+are degraded. Propose local metrics for latency, queue depth, retries,
+reported inference usage, artifacts, disk pressure, stale observations,
+denied requests, and optional GPU usage. Provide sanitized diagnostics
+and alerts for disk limits, expired leases, and failed backups. A smoke
+check must verify the expected result as well as process exit status.
 
 F0 calibrates these starting values on a proposed x86_64 or ARM64 host with 4 vCPU, 8 GiB RAM, SSD storage, and remote model inference.
 
@@ -56,10 +84,10 @@ F0 calibrates these starting values on a proposed x86_64 or ARM64 host with 4 vC
 | PDF | 512 MiB and 1,000 pages per source, one active mutating turn per home, incremental indexing |
 | Image | 25 MiB, at most 32 megapixels decoded, lazy crops and thumbnails |
 | Disk | Configurable home quota, initially 5 GiB. Warn at 80% and stop writes above 95%. |
-| Job | Initial local deadline of 45 minutes, three technical retries, stage or page checkpoints |
+| Job | Initial local deadline of 45 minutes and checkpoints per stage or page. The source proposes three technical retries; reconcile this with the sample `max_attempts: 3` in [F0](../docs/roadmap.md#open-contract-questions). |
 | Worker | At most two extraction processes and one compilation process subject to memory. Proposed limit of 2–4 GiB per worker, subject to F0. |
 | Local API | p95 below 300 ms for metadata reads without upstream calls. Excludes streams and compilation. |
-| 493-page vector PDF | Index metadata and select pages locally in under five minutes. Measure separately from OCR and model inference. |
+| Synthetic 493-page vector PDF | Index metadata and select pages locally in under five minutes. Measure separately from OCR and model inference. |
 | Compilation | Under 90 seconds for a synthetic four-floor home and a GLB under 50 MiB without heavy textures |
 | Viewer | 30 FPS on desktop and 20 FPS on mobile for the reference scene, using LOD where needed |
 | HA state | WebSocket snapshot and deltas, 20-second ping, 30-second disconnect grace period, backoff up to 120 seconds. Use sensor-specific TTL and separate connection freshness from `last_changed`. |
@@ -111,7 +139,7 @@ Domain errors include `AMBIGUOUS_VARIANT`, `CALIBRATION_MISSING`, `GEOMETRY_CONF
 
 | AC | Given | When | Then |
 |---|---|---|---|
-| <a name="ac-19"></a>AC-19 | A private PDF and an export operation | Back up or export | Exclude credentials and excluded data. Verify checksums and restore. |
+| <a name="ac-19"></a>AC-19 | A synthetic sensitive PDF and a proposed backup or export | Back up or export | Exclude credentials and data disallowed by the selected export policy. Verify manifest checksums and test an authorized restore. |
 | <a name="ac-24"></a>AC-24 | Clean Home Assistant App and Compose installations | Run F1 and F3 smoke checks | Demonstrate setup, login, and restart, followed by synthetic import, job execution, revision, GLB, and restore. HA remains optional. |
 
 ## Related acceptance scenarios

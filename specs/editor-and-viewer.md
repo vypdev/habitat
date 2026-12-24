@@ -17,31 +17,34 @@ Related decisions: [ADR-005](../docs/adr/005-web-and-deployment-stack.md).
 
 ## UI/UX and content contract
 
-Habitat retains familiarity with Home Assistant themes without copying its interface. The focus is the space scene and its evidence.
+Habitat uses a distinct interface centered on the spatial model and its
+evidence. The editor and viewer MUST operate without Home Assistant.
+Published models and live observations MUST remain viewable with Codex
+stopped.
 
 ### Navigation
 
 | View | Interaction contract |
-| --- | --- |
-| Home / My home | onboarding if empty, continue chat and last review; no project selector |
-| Configure Agent | official login Codex, connection, boundaries, privacy and manual mode |
-| Documentation | PDF by page, thumbnails, filters of type, dimensions and selection of plans |
-| Reconstruction | pipeline, progress per floor, blocking questions, authorized cost |
-| Studio | 2D editor with overlay on the left; 3D interactive right; inspector of the selected object and its evidence |
-| Dashboard | floor view, status and device selection; only published by default |
-| Pictures | gallery located, pose if there is, correspondences and discrepancies |
-| 3D Catalog | persistent library, thumbnails, search/categories, asset tab, review, create from a photo or an existing model, variants, counting and location of instances |
-| Model Object | architectural conversation or isolated editor, photos/measurements, preview and approval of the asset; allows to work without having it still placed |
-| Place and organize | drag from catalog, choose quantity, floor, and room, then move, rotate, duplicate, or review pending placement, selective upgrade |
-| Entities and links | direct HA inventory, deterministic filter; select instance/slot and choose manually confirmed/orphaned entity and HA status |
-| Revisions | timeline, diff, restore, publicar/descartar draft |
-| Agent (initial view) | persistent conversation, consenting attachments, questions, progress, diff and preview per floor |
-| Live / Simulation | published scenes; clearly differentiated mode, profiles, focus pause |
-| Administration | Codex, Home Assistant native, permissions, catalog/storage, boundaries, privacy, backups, audit/diagnosis |
+|---|---|
+| My home | Start setup when empty, resume the conversation, and open the latest revision. No multi-home selector. |
+| Configure agent | Use the official Codex sign-in flow and show connectivity, limits, consent, and manual mode. |
+| Sources | Browse PDF pages and thumbnails, filter by document type, inspect dimensions, and choose a plan variant. |
+| Reconstruction | Show pipeline progress by floor, questions that block work, and the authorized budget. |
+| Studio | Show a 2D editor with plan overlay, an interactive 3D view, and an object and evidence inspector. |
+| Dashboard | Show published floor views by default, with authorized device selection and observed state. |
+| Photographs | View images by location, known pose, correspondences, and discrepancies. |
+| 3D catalog | Search by category, examine thumbnails and revisions, create or import assets, and locate and count instances. |
+| Model object | Use an architectural conversation or isolated editor to model, preview, and approve an asset before placement. |
+| Place and organize | Select quantity, floor, room, and pose. Move, rotate, duplicate, or review pending placement and selective upgrades. |
+| Entities and bindings | Filter authorized inventory deterministically, bind an instance slot manually, and inspect pending or orphaned mappings. |
+| Revisions | Inspect the timeline and a diff, restore earlier content, or publish or discard a draft. |
+| Agent | Resume the conversation with authorized attachments, questions, progress, and a per-floor preview and diff. |
+| Live and simulation | Show which mode is active, with profiles and pausable automatic focus. |
+| Administration | Configure Codex and native Home Assistant, permissions, storage, limits, privacy, backups, audit, and diagnostics. |
 
 ### Editor
 
-The orthographic 2D editor shows a floor-plan underlay with adjustable opacity, scale, grid, snapping, and dimensions. Select and edit walls, doors, windows, polygons, and heights. Cropping and measurement tools link back to evidence. The 3D viewer supports orbit, zoom, selection, an isolated floor, vertical and horizontal sections, and an exploded view. Section cuts and exploded views affect display only. The inspector shows object IDs, dimensions, claim provenance, discrepancies, and authorized bindings. The user can hide the roof and furniture. Saving a draft leaves publication separate. Before confirmation, the diff shows affected objects, warnings, and errors. Construct, Review, Arrange, and Connect share the same draft and CAS between conversation and manual editing. Mobile emphasizes capture and review. Desktop supports precise editing.
+The orthographic 2D editor shows a floor-plan underlay with adjustable opacity, scale, grid, snapping, and dimensions. Select and edit walls, doors, windows, polygons, and heights. Cropping and measurement tools link back to evidence. The 3D viewer supports orbit, zoom, selection, an isolated floor, vertical and horizontal sections, and an exploded view. Section cuts and exploded views affect display only. The inspector shows object IDs, dimensions, claim provenance, discrepancies, and authorized bindings. The user can hide the roof and furniture. Saving a draft leaves publication separate. The editor MUST submit typed changes to the same validated application use cases as the broker. Changes MUST NOT write directly to rendered geometry or publish without explicit authorized human approval. Before confirmation, the diff shows affected objects, warnings, and errors. Construct, Review, Arrange, and Connect share the same draft and CAS between conversation and manual editing. Mobile emphasizes capture and review. Desktop supports precise editing.
 
 The viewer loads GLB and its manifest. Picking uses the node or index mapping to `instance_id` and `slot_id`. An asset page provides Place, usage, and revision selection. The instance page shows floor, room, pose, asset revision, evidence, and binding status to authorized users. Upgrades show affected instances and support selection by instance, floor, room, or all after diff review. Do not display live device state or template entities in the library or isolated asset viewer. The catalog works independently of Codex and HA. Validate external GLB, enforce limits, and restrict resources to authorized or embedded assets before rendering. Scope scene caches by home and revision, release GPU resources when switching, and load floor-specific assets when possible. Offer a 2D and text alternative, keyboard access, visible focus, WCAG AA contrast, localized messages and units, and reduced motion.
 
@@ -62,7 +65,7 @@ Show confidence with text and icons in addition to color. Compare written dimens
 |---|---|---|---|
 | <a name="r-edt-01"></a>R-EDT-01 | F3 | Support parametric 2D edits, snapping, undo, redo, diff, and optimistic concurrency using an expected draft version. | Moving a wall recalculates dependencies and preserves stable IDs. |
 | <a name="r-vis-02"></a>R-VIS-02 | F3 | Support sections, floor selection, rotation, zoom, optional textures, and 2D mode. | Provide a usable fallback without WebGL and correlate 2D and 3D IDs. |
-| <a name="r-vis-01"></a>R-VIS-01 | F3 | Generate reproducible GLB and manifest artifacts from semantic state and stable IDs. | Validate glTF and trace differences to the revision. |
+| <a name="r-vis-01"></a>R-VIS-01 | F3 | Generate GLB and manifest artifacts deterministically from the semantic model, stable IDs, and fixed compiler inputs. Render the approved artifacts. | Validate glTF and trace differences to the revision. |
 
 ## Acceptance scenarios
 

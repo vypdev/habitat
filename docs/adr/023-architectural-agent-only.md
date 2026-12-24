@@ -10,8 +10,19 @@ The embedded agent needs architectural and catalog data to model the home. HA co
 
 ## Decision
 
-Scope Codex to architecture and catalog operations. Keep HA data, tools, and entity suggestions outside the agent. Users bind entities manually.
+Scope Codex to evidence interpretation, geometry and semantic model proposals,
+reusable assets, placement proposals, and conversational refinement.
+The agent MUST operate through the architectural tool broker. It MUST NOT
+query or control Home Assistant, read registry or live binding data,
+access credentials or behavioral profiles, or publish revisions.
+The application validates proposals and requires an authorized human for
+publication. Users confirm bindings manually in the application.
 
 ## Consequences and verification
 
-Verify DTOs, tool grants, process isolation, and network denial independently of the UI. See the [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence) for remaining approval or evidence.
+The [F0 gate](../../specs/security-and-privacy.md#f0-isolation-gate)
+requires runtime evidence of environment allowlisting, process and
+filesystem isolation, restricted network and IPC, no Docker socket, and
+effective broker enforcement. Treat source content as untrusted. Private
+evidence requires explicit scoped consent for egress. Keep the agent off
+on any target that does not pass. See the [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence) for remaining approval or evidence.

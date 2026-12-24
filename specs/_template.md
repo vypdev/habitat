@@ -35,9 +35,10 @@ copying them. Add a diagram and its text equivalent when it clarifies a flow.
 |---|---|---|---|
 | <stable scenario ID> | <initial state> | <action or condition> | <observable result> |
 
-Include the relevant success, failure, recovery, authorization, and UI
-scenarios. Register ownership in the [capability catalog](catalog.json) and
-connect the requirements to scenarios in the
-[verification plan](../docs/verification.md). For an architectural choice, link
-an ADR from the affected section. Record alternative options and rationale in
-that ADR.
+Use MUST and MUST NOT for mandatory behavior, SHOULD for recommendations,
+and MAY for options. Mark unresolved choices and verification status
+explicitly. Include relevant success, failure, recovery, authorization,
+and UI scenarios. Register ownership in the [capability catalog](catalog.json)
+and connect requirements to the [verification plan](../docs/verification.md).
+Link ADRs for architectural reasoning and the roadmap for unresolved
+phase gates.

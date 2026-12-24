@@ -10,8 +10,11 @@ The embedded agent processes sensitive sources and must have permission only for
 
 ## Decision
 
-Use stdio for App Server, official authentication, a verified runtime sandbox, and scoped grants per turn.
+Use private stdio for App Server control, official authentication,
+a scoped local architectural broker, and grants per turn. Isolation
+requires a verified process environment, filesystem, network, and IPC
+boundary.
 
 ## Consequences and verification
 
-Require real denial checks on each deployment target before enabling the embedded agent. See the [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence) for remaining approval or evidence.
+Keep the agent disabled until the [F0 isolation gate](../../specs/security-and-privacy.md#f0-isolation-gate) passes for that deployment target. Qualify Supervisor/HAOS and standalone separately. No passing evidence is recorded yet. See the [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence) for remaining approval or evidence.

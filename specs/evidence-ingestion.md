@@ -17,15 +17,29 @@ Related decisions: [ADR-008](../docs/adr/008-visual-versus-metric-evidence.md), 
 
 ## Private acceptance fixture M15
 
-M15 is a private acceptance fixture for a real four-level home. Its material includes a 493-page building dossier, development documents with mirrored variants, a site plan, dimensioned floor plans, room uses, elevations, a section, door and window schedules, construction details, and photographs to import locally. The fixture checks the selected variant, orientation, dimension-based calibration, vertical alignment, and layout. The owner confirms reference annotations and differences between design and construction.
-
-The owner’s installation retains the address, plans, private dimensions, and photographs with page and region evidence. The shareable SDD omits identifying data and actual measurements. Public code, CI, examples, and demos use synthetic homes. M15 stays outside Git and telemetry. Any transfer to the model provider requires consent. The fixture is not a home bundled with the product.
+M15 is a private local acceptance fixture for checking plan variant
+selection, orientation, metric calibration, vertical alignment, and
+discrepancies against owner-approved annotations. The private fixture,
+plans, photographs, identifying information, measurements, and
+derived household data MUST remain outside Git, public tests, and
+telemetry. Keep validation in an authorized private installation.
+Any external inference requires explicit scoped consent. Public tests,
+examples, and demos MUST use synthetic data.
 
 ## Document intake and calibration
 
-1. Classify documents and detect duplicate pages and orientation. Extract existing text and vectors first. Use OCR only for layers or crops where needed.
-2. Extract each dimension as a value, unit, and associated segment. Classify strokes as axes, dimensions, geometry, or furniture. Prefer attributable written dimensions over raster measurements.
-3. Calibrate with two or more noncollinear control measurements where available. With a single dimension, retain uncertainty and request another control when critical. Compute residuals and surface conflicting dimensions. In documents with multiple dwelling variants, request a selection before propagating geometry.
+1. Classify documents, detect duplicate pages, and determine orientation.
+   Extract existing text and vector data first. Use OCR only for layers
+   or crops that need it.
+2. Extract each dimension as a value, unit, and associated segment.
+   Classify strokes as axes, dimensions, geometry, or furniture.
+   Prefer attributable written dimensions over raster measurements and
+   preserve conflicts for review.
+3. Calibrate with two or more noncollinear control measurements where
+   available. With a single dimension, retain uncertainty and request
+   another control when critical. Compute residuals and surface
+   conflicting dimensions. Where the source contains several dwelling
+   variants, ask the owner to select one before propagating geometry.
 
 Sources move through `uploaded, quarantined, indexed, failed, removed`.
 
@@ -39,17 +53,25 @@ Capture supports three evidence types:
 
 F2 imports sources and F4 refines models. Optionally redact faces and sensitive content before egress. Strip GPS EXIF from derivatives by default. Suggest a room using consented content or metadata, then ask the owner to confirm. Record available pose, derive visual hypotheses, and compare them with canonical geometry. Classify the proposal as a new object, different material, relocation, structural change, or uncertain. Review and publish explicitly.
 
-An unscaled photo can support “white painted wall.” An exact claim such as “wall length of 3.248 m” needs metric evidence. A calibrated observation that conflicts with the original plan produces separate as-designed and as-observed claims with dates and a measured difference. Changing a confirmed dimension requires review. Use authorized assets with provenance for textures or furniture. Generated images are never observed evidence. NeRF or Gaussian splatting may serve as a later visual layer. Semantic geometry and HA actions remain independent.
+An unscaled photograph MAY support a claim about a material or
+appearance. Exact dimensions require metric evidence. A calibrated
+observation that conflicts with the original plans produces separate
+as-designed and as-observed claims with dates and a measured difference.
+Changing a confirmed dimension requires review. Use authorized textures
+and furniture assets with provenance. Generated images are never observed
+evidence. NeRF or Gaussian splatting may serve as a later visual layer,
+subject to approval. The semantic model and Home Assistant operations
+remain independent of those images.
 
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |
 |---|---|---|---|
-| <a name="r-ing-02"></a>R-ING-02 | F2 | Stream input, identify actual MIME, compute SHA-256, enforce limits, extract incrementally, and deduplicate within a home. | Read a 493-page PDF without loading it all into memory. Preserve source and page references. |
+| <a name="r-ing-02"></a>R-ING-02 | F2 | Stream input, identify actual MIME, compute SHA-256, enforce limits, extract incrementally, and deduplicate within a home. | Read a synthetic 493-page fixture without loading it all into memory. Preserve source and page references. |
 | <a name="r-ing-03"></a>R-ING-03 | F2 | Classify plans, sections, elevations, narrative documents, tables, photographs, and variants. | Manual selection prevails in a conflict about document type or dwelling. |
 | <a name="r-pht-02"></a>R-PHT-02 | F4 | Link photos, record available pose and calibration, and remove sensitive EXIF. | An uncalibrated photo provides visual evidence only. |
 | <a name="r-ing-01"></a>R-ING-01 | F2 | Load floor plans, photos, and provenance incrementally. | Retrieve evidence citations and their regions. |
-| <a name="r-pht-01"></a>R-PHT-01 | F2/F4 | Attach photos from the start. Reconcile materials and objects with evidenced scale. | Keep layout unless a structural change is explicitly proposed and accepted. |
+| <a name="r-pht-01"></a>R-PHT-01 | F2/F4 | Accept photographs from initial intake. Use them to reconcile materials and objects while recording scale only when supported by metric evidence. | Keep layout unless a structural change is explicitly proposed and accepted. |
 
 ## Acceptance scenarios
 
@@ -61,7 +83,7 @@ An unscaled photo can support “white painted wall.” An exact claim such as �
 | <a name="ac-05"></a>AC-05 | A written dimension that contradicts a raster measurement | Validate geometry | Show the conflict and preserve both values. |
 | <a name="ac-11"></a>AC-11 | An unscaled photograph | Compare it with the model | Record inferred material or object details and leave exact dimensions unknown. |
 | <a name="ac-12"></a>AC-12 | A calibrated scan in conflict with the plans | Review the difference | Keep both the original and the observed claims for an editor decision. |
-| <a name="ac-25"></a>AC-25 | The private M15 fixture with local consent | Analyze its four floors | Retain page evidence, confirm the variant, and produce overlays for comparative review. Keep the fixture out of Git. |
+| <a name="ac-25"></a>AC-25 | The authorized local M15 fixture | Analyze the agreed floors within the private installation | Retain page evidence, confirm the variant, and produce overlays for comparative review. Keep the fixture and its household data outside Git. |
 | <a name="ac-38"></a>AC-38 | A published model and a new room photo | Refine and compile | Preserve the structure except for explicitly validated edits, and preserve the IDs and bindings. |
 
 ## Related acceptance scenarios

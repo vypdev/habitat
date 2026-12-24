@@ -19,48 +19,55 @@ Related decisions: [ADR-006](../docs/adr/006-local-first-data-isolation.md), [AD
 
 ### Threat model
 
-| Threat | Mitigation and evidence |
-| --- | --- |
-| Prompt injection in flat, OCR or photo | context defined as data; tool broker with schema, ACL, quotas; malicious fixture test |
-| Secrets en prompts/logs | secret resolve outside the agent; writing and canary tests; no bodies upstream |
-| Access outside the home or scope | singleton in DB, within objeto/source/review and grants per turn, IDOR tests |
-| Upload malicioso/PDF bomb | Sniff MIME, boundaries CPU/RAM/pages/pixels, parser sandbox, timeout |
-| SSRF and arbitrary discharge | official endpoints list Codex for runtime and endpoint HA explicit adapter only; validation DNS/IP, TLS, redirects deshabilitados/validados, DNS rebinding protection |
-| Climbing via tool / filesystem | no shell/eval, workspace per job, canonical path, non-root, minimum permits; test built-in runnertime tools and deny approvals |
-| Deserialisation/dangerous import | JSON schemas; not pickle, macros or execute Blender files; ZIP traversal/bomb tests |
-| CSRF / Spoof de Ingress | only authorized proxy trust and sanitized headers; not accept X-Remote-User-ID from public network; CSRF and origin checks |
-| Exhibition of plans/chambers/family data | local-first; ACL, consent, writing, not content telemetry |
-| Repeat/concurrence of change | idempotency, CAS, transactions and fencing; audit |
-| Inexact observation | timestamps, TTL, partial or unknown; never simulate confirmation |
-| Consulta/control HA for AI | No tool or DTO, deny de network/local IPC/FS/env/credencial, no access to adapter/binding/observation; canary tests and built-in tools |
-| Token Supervisor admin Core | trust backend, child scrub env, separation UID/CODEX_HOME/volumes/network/IPC; RBAC app even with token admin; verify both targets |
-| Malicious or sensitive Asset | isolated parser, limits and glTF validation, local resources, attribution/licence and sanitization of export; without running scripts |
-| Mixing of states in instances of the same asset | materials/canales by instance_id/slot_id, isolation tests; do not copy bindings |
-| Excess cost cloud | budget per turno/job, egress disabled, counter and stop |
-| Units committed | Lockfiles, SBOM, scan, firmas/attestations, reproducible builds, PR cats |
+| Threat | Required controls and planned evidence |
+|---|---|
+| Prompt injection in a plan, OCR text, or photograph | Treat content as untrusted evidence. Enforce tool schemas, authorization, scope, and quotas at the broker and data boundary. Verify with synthetic fixtures. |
+| Secrets in prompts or logs | Resolve credentials outside the agent. Redact logs, errors, and diagnostic exports. Verify that synthetic secret markers are absent. |
+| Access outside the home or grant | Enforce single-home scope and authorize each object, source, revision, and turn. Verify denial for unauthorized object references. |
+| Malicious or oversized upload | Validate detected media type, bound CPU, memory, pages and pixels, and isolate parsers with deadlines. |
+| SSRF or unauthorized egress | Allow only approved Codex endpoints in the runtime and explicitly configured HA destinations in the trusted adapter. Validate DNS, IP, and TLS policy and constrain redirects and rebinding. |
+| Privilege escalation through tools or files | Authorize narrow job workspaces, validate canonical paths, run without elevated privileges, and deny shell, eval, and privilege approvals. Verify confinement of built-in runtime capabilities. |
+| Unsafe deserialization or import | Validate schemas and archives. Deny unsafe pickle deserialization, macros, executable imports, archive traversal, and resource exhaustion. |
+| CSRF or forged Ingress identity | Trust identity headers only from the verified proxy. Check origins and protect mutations against CSRF. |
+| Disclosure of plans, cameras, or household records | Store data locally by default. Require scoped authorization, consent, and redaction. Exclude content from telemetry. |
+| Duplicate or concurrent writes | Apply idempotency, compare-and-swap, transactions, fencing, and auditing. |
+| Incorrect or stale observations | Preserve observation timestamps and quality. Separate unknown from zero and estimated state from observed confirmation. |
+| Agent access to Home Assistant | Deny access through tools, DTOs, credentials, environment, filesystem, process inspection, network, and IPC. Verify on both deployment targets. |
+| Privileged Supervisor Core proxy credential | Confine the credential to the trusted adapter. Enforce Habitat RBAC independently of proxy authority. Verify real credential isolation. |
+| Malicious or sensitive 3D asset | Isolate parsing, validate glTF, bound resource usage, and check provenance, license, and export sanitization. Never execute embedded scripts. |
+| Shared asset mixes state across instances | Scope mutable material and visual channels by instance and slot. Test isolation and verify that duplication never copies bindings. |
+| Unplanned inference cost | Disable egress by default. Apply turn and job budgets and stop at limits. |
+| Compromised dependencies | Plan lockfiles, SBOM, scanning, attestations, reproducible builds, and review gates for later delivery. |
 
 ### Roles and permissions
 
-| Capability Habitat | Administrator | Editor | Viewer | Internal agent |
-| --- | --- | --- | --- | --- |
-| home reading/revision authorized without HA information | Yes | Yes | Yes published | Yes job-scoped, DTO restricted |
-| originals/documentation | Yes | Yes | optional | crop/measurement consented |
-| start job / load | Yes | Yes | No | only job scoped |
-| create architectural proposal/asset/instance | Yes | Yes | No | limited job |
-| post/approved asset version/restore | Yes | according to explicit permission | No | No |
-| Browse 3D catalog and place | Yes | Yes | read only published | job-scoped, proposed |
-| HA inventory and observations | Yes | specific permit | Authorized visual status only | **No** |
-| crear/revisar binding and live profile manually | Yes | specific permit | No | **No** |
-| configure Codex / HA connection and manage tokens | Yes | No | No | No |
-| HA actions F1–F6 | No | No | No | No |
-| HA actions F7+ under policy and confirmation | explicit permission | explicit permission | No default | **Never** |
+| Habitat capability | Administrator | Editor | Viewer | Embedded agent |
+|---|---|---|---|---|
+| Read architectural home or revision data | Authorized | Authorized | Published only, within scope | Job-scoped architecture DTOs |
+| Read original evidence | Authorized | Authorized | If explicitly authorized | Consented crops or measurements within scope |
+| Start jobs or upload sources | Authorized | Authorized | No | Actions within an existing job grant |
+| Propose architecture, an asset, or a placement | Authorized | Authorized | No | Job-scoped proposal |
+| Publish, approve an asset revision, or restore | Authorized human | Explicit permission required | No | No |
+| Browse catalog and place assets | Authorized | Authorized | Published catalog only | Job-scoped read or proposal |
+| Read Home Assistant inventory or observations | Authorized | Explicit permission required | Authorized visual projection only | No |
+| Confirm or review a manual binding or behavior profile | Authorized human | Explicit permission required | No | No |
+| Configure Codex or Home Assistant and manage credentials | Authorized human | No | No | No |
+| Invoke Home Assistant writes in F1–F6 | No | No | No | No |
+| Invoke separately approved F7+ actions | Explicit human approval and permission | Explicit human approval and permission | Denied by default | No |
 
-In initial home installation a single administrator can edit; RBAC by home, object, source and revision remains present in backend. Integration of HA identity depends on verified Ingress contract and role available. Authenticated entries does not mean Habitat administrator: if you cannot verify rol/identity, block administrative operations. Proxy Supervisor acts with unique independent user identity, so backend applies local policy and does not forward generic endpoints. Standalone requires initial setup and secure local session or proxy authenticated with explicit trust bondary. There is no public MCP server or operator agent role, not even in F7+. The internal MCP only supports construction grants, never credentials or HA scopes.
+Enforce role-based access control (RBAC) in the Habitat backend for the
+home, objects, sources, and revisions. Ingress authentication alone gives
+no Habitat administrative authority. If role or identity verification
+fails, deny privileged operations. The Supervisor Core proxy has its own
+privileged identity, so Habitat MUST apply its own policy before using it.
+Standalone requires a secure local session or a verified authenticated
+proxy. The embedded agent has no operator role and the internal MCP broker
+accepts architectural grants only.
 
 ### Data policy
 
 - Store real plans, photos, geometry, and paths locally in private volumes under `/data` by default. Prohibit cloud content telemetry, hosted vector storage, and Git publication of private data.
-- Remote Codex egress requires opt-in by source or class, turn, and home. Show destination, purpose, and scope. Use the minimum authorized crops and remove identifiers where possible. Revocation prevents new transfers. Already transferred data remains subject to provider retention.
+- Remote Codex egress MUST require explicit, revocable consent scoped to the home, source or source class, and turn. Show the destination, purpose, and scope. Release only the minimum authorized material and redact identifiers where possible. Revocation interrupts affected turns, revokes grants, and prevents new reads and transfers. Provider retention still applies to already transferred data.
 - Strip GPS EXIF and personal metadata from egress and general export derivatives. Retain originals according to their policy. Offer optional local redaction of faces, license plates, and documents.
 - F1–F4 store neither continuous video nor presence histories. F5 uses a state cache with TTL. Any history requires opt-in, scopes, and retention.
 - Portable asset export omits instance poses, floor and room IDs, bindings, live state, private sources, and EXIF by default. License and attribution travel with authorized geometry.
@@ -70,16 +77,59 @@ In initial home installation a single administrator can edit; RBAC by home, obje
 
 ### Worker and network isolation
 
-Run untrusted parsing and compilation outside the API process, with quotas on CPU, memory, time, and decoded pixels. A job receives an ephemeral workspace and no credentials. Standalone geometry workers run as nonroot, with a read-only filesystem outside their workspace, no Docker socket or network access, and no new privileges. HAOS must demonstrate equivalent host isolation before enabling risky parsers or compilers. Use an isolated worker or disable the affected capability if that boundary cannot be established.
+Run untrusted parsing and compilation outside the API process. Bound CPU,
+memory, time, and decoded pixels. Provide an ephemeral job workspace without
+credentials. Standalone geometry workers MUST run without elevated
+privileges, network access, or a Docker socket, and MUST have read-only
+filesystem access outside the workspace. Demonstrate equivalent controls on
+HAOS before enabling the relevant workers.
 
-App Server needs a verified OS identity and sandbox, private authentication storage, bounded staging, and a scoped local MCP broker. Build its child environment from an allowlist that excludes `SUPERVISOR_TOKEN` and all HA credentials. Keep adapter files, volumes, process inspection, and local IPC inaccessible. Block the Supervisor and HA on the network and allow only the authorized broker endpoint from the backend. Disable Docker socket access and port forwarding. Verify denial of HA reads, service calls, and `BindingSet` access through both tool and runtime paths. Read-only filesystem access still requires a narrow scope. If HAOS cannot enforce isolation, isolate trusted processes or disable the agent and offer the manual editor. Revocation interrupts turns and blocks new transfers. Explain the limitations on recovering data already sent to the provider.
+### F0 isolation gate
+
+Habitat MUST enforce the following controls for App Server and its child
+processes. Test the effective controls on Supervisor/HAOS and standalone
+Compose before enabling the embedded agent on either target. Use an
+authorized qualification environment with synthetic data.
+
+- Construct the agent environment from an explicit allowlist. Exclude
+  `SUPERVISOR_TOKEN`, legacy aliases, and all Home Assistant credentials.
+  Keep official App Server authentication in separate private storage.
+- Isolate filesystem, mounts, working directories, process visibility, and
+  process identity. Deny access to `/config`, backend databases and
+  credentials, other processes' environments, and unrelated host files.
+  Deny Docker socket access, arbitrary process execution through tools, and
+  forwarding paths that would bypass the sandbox.
+- Restrict network access to the authorized inference and authentication
+  destinations. Deny Home Assistant and Supervisor destinations. Restrict
+  IPC to the authenticated architectural broker and declared control
+  channels. The browser and embedded agent MUST NOT receive credentials
+  or access the adapter directly. Authorized browsers may use Habitat's
+  separate sanitized observation and binding interfaces. Those interfaces
+  remain inaccessible to the agent.
+- Accept only typed architectural calls with a valid scoped grant. Validate
+  authorization, schema, source scope, draft version, and proposal semantics
+  on the server. Separate approval and publication from the agent. Treat
+  uploaded content as data and require explicit consent before any private
+  evidence reaches an external AI provider.
+
+Use synthetic markers and controlled fixtures to verify denial of credential
+reads, service calls, inventory and binding access, unauthorized writes,
+and network and IPC paths, including through built-in runtime capabilities
+and attempts to influence tool calls through uploaded content. A tool list,
+sandbox flag, or prompt alone is insufficient evidence. Record the pinned
+runtime, host and target, checks, and observed outcomes. These checks are
+pending. If any boundary cannot be demonstrated on a supported target,
+the embedded agent MUST remain disabled there until maintainers approve
+and verify a solution. Manual modeling remains available. Recheck the
+actual Supervisor credential and adapter configuration at F5 before
+enabling the native connection.
 
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |
 |---|---|---|---|
-| <a name="r-sec-02"></a>R-SEC-02 | F1 | Verify the actual runtime sandbox and scope the agent to Habitat MCP tools. | Attempts to read `/config` or credentials or write the database fail closed. |
-| <a name="r-prv-01"></a>R-PRV-01 | F2 | Require revocable, scoped source or crop consent for egress and apply retention rules. | Revocation prevents new agent reads and transfers. |
+| <a name="r-sec-02"></a>R-SEC-02 | F0 gate; applies from F1 | The embedded agent MUST remain disabled on each target until real isolation and scoped tools are verified in F0. | Confirm denial across environment, filesystem, process, network, IPC, and broker boundaries on Supervisor/HAOS and standalone. |
+| <a name="r-prv-01"></a>R-PRV-01 | F2 | Private evidence MUST NOT leave the installation for external inference without explicit, revocable source or crop consent. Enforce retention rules. | Revocation prevents new agent reads and transfers. |
 | <a name="r-sec-01"></a>R-SEC-01 | F1–F6 | Enforce server-side authorization, validate untrusted data, and issue minimum grants. | Cover the threats in [Threat model](#threat-model) with negative tests. |
 
 ## Acceptance scenarios
@@ -90,7 +140,7 @@ App Server needs a verified OS identity and sandbox, private authentication stor
 | <a name="ac-17"></a>AC-17 | An architectural grant for Codex | Attempt to read HA inventory, states, bindings, services, or an out-of-scope source | The tool set, DTOs, authorization, sandbox, and network prevent access and egress. |
 | <a name="ac-29"></a>AC-29 | A prompt to read `/config` or secrets | Agent invokes a built-in tool or asks for approval | The actual sandbox and broker deny the operation. Disable the agent on a host where isolation cannot be verified. |
 | <a name="ac-31"></a>AC-31 | Photographs and plans with different consent | Attach an extract | Send only authorized data, strip GPS EXIF, and prevent future reads on revocation. |
-| <a name="ac-52"></a>AC-52 | An agent isolation test across environment, filesystem, network, and API boundaries, including Supervisor | Attempt access to the token, WebSocket, and bindings | Credential and endpoints remain inaccessible. Disable the agent if sandbox isolation is inadequate. |
+| <a name="ac-52"></a>AC-52 | A synthetic isolation fixture for the actual Supervisor/HAOS or standalone runtime | Exercise the environment, filesystem, process, network, IPC, and tool boundaries with synthetic markers | Confirm that Home Assistant credentials, state, services, and bindings remain inaccessible. Keep the agent disabled on any target that does not pass. |
 
 ## Related acceptance scenarios
 

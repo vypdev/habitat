@@ -10,7 +10,7 @@ Habitat needs a direct source for device state while its modeling agent has no H
 
 ## Decision
 
-Use the native HA Core API in the Habitat backend. Gateway remains an architectural reference rather than a runtime dependency.
+Use Home Assistant Core’s native WebSocket and REST APIs from the trusted Habitat backend. Gateway remains an architectural reference rather than a runtime dependency.
 
 ## Consequences and verification
 

@@ -14,4 +14,4 @@ Select a minimal robust geometry and triangulation stack and represent roofs wit
 
 ## Consequences and verification
 
-Use synthetic golden fixtures and a proof of concept before fixing libraries and tolerances. See the [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence) for remaining approval or evidence.
+Use synthetic golden fixtures and a proof of concept before approving libraries and tolerances. See the [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence) for remaining approval or evidence.

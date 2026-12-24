@@ -16,7 +16,8 @@
       "code": [],
       "tests": [],
       "documentation": [
-        "specs/README.md"
+        "specs/README.md",
+        "docs/roadmap.md"
       ]
     },
     {
@@ -34,7 +35,8 @@
       "code": [],
       "tests": [],
       "documentation": [
-        "specs/README.md"
+        "specs/README.md",
+        "docs/architecture.md"
       ]
     },
     {
@@ -52,7 +54,8 @@
       "code": [],
       "tests": [],
       "documentation": [
-        "specs/README.md"
+        "specs/README.md",
+        "docs/verification.md"
       ]
     },
     {
@@ -70,7 +73,8 @@
       "code": [],
       "tests": [],
       "documentation": [
-        "specs/README.md"
+        "specs/README.md",
+        "docs/verification.md"
       ]
     },
     {
@@ -88,7 +92,8 @@
       "code": [],
       "tests": [],
       "documentation": [
-        "specs/README.md"
+        "specs/README.md",
+        "docs/adr/018-app-server-transport-and-isolation.md"
       ]
     },
     {
@@ -106,7 +111,8 @@
       "code": [],
       "tests": [],
       "documentation": [
-        "specs/README.md"
+        "specs/README.md",
+        "docs/adr/024-home-assistant-websocket-subscriptions.md"
       ]
     },
     {
@@ -124,7 +130,8 @@
       "code": [],
       "tests": [],
       "documentation": [
-        "specs/README.md"
+        "specs/README.md",
+        "docs/adr/021-local-3d-asset-catalog.md"
       ]
     },
     {
@@ -142,7 +149,8 @@
       "code": [],
       "tests": [],
       "documentation": [
-        "specs/README.md"
+        "specs/README.md",
+        "docs/adr/017-spatial-export-and-presence.md"
       ]
     },
     {
@@ -160,7 +168,8 @@
       "code": [],
       "tests": [],
       "documentation": [
-        "specs/README.md"
+        "specs/README.md",
+        "docs/verification.md"
       ]
     },
     {
@@ -178,7 +187,8 @@
       "code": [],
       "tests": [],
       "documentation": [
-        "specs/README.md"
+        "specs/README.md",
+        "docs/adr/004-local-durable-persistence.md"
       ]
     },
     {
@@ -196,7 +206,8 @@
       "code": [],
       "tests": [],
       "documentation": [
-        "specs/README.md"
+        "specs/README.md",
+        "docs/adr/006-local-first-data-isolation.md"
       ]
     },
     {
@@ -214,7 +225,8 @@
       "code": [],
       "tests": [],
       "documentation": [
-        "specs/README.md"
+        "specs/README.md",
+        "docs/configuration.md"
       ]
     },
     {
@@ -232,7 +244,8 @@
       "code": [],
       "tests": [],
       "documentation": [
-        "specs/README.md"
+        "specs/README.md",
+        "AGENTS.md"
       ]
     }
   ]

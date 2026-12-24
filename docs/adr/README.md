@@ -2,13 +2,19 @@
 
 An architecture decision record (ADR) explains a specific decision, the problem it addresses, and what follows from it. The [area specifications](../../specs/README.md) describe the behavior Habitat must deliver and its acceptance scenarios. Link a decision to its specification rather than repeating the contract.
 
-These records preserve the decisions and proposals from the 0.3.0-draft source. “Selected in the source draft” records the source's choice. It does not imply implementation, verification, or a new approval. Keep the ID when clarifying a record. If a reviewed decision is replaced, add a new ADR and link both records. Use the [ADR template](_template.md) for a new decision.
+These records carry decisions and proposals from the 0.3.0-draft.
+**Selected in the source draft** records a choice made in that draft.
+**Proposed** awaits the relevant maintainer decision or evidence.
+**Deferred** belongs to a later phase. These statuses do not certify
+implementation or runtime verification. Keep the ID when clarifying a
+record. If a reviewed decision is replaced, add a new ADR and link both
+records. Use the [ADR template](_template.md) for a new decision.
 
 | ID | Decision | Status | Primary specification |
 |---|---|---|---|
 | [ADR-001](001-native-home-assistant-api.md) | Native Home Assistant API | Selected in the source draft; evidence pending | [Home Assistant integration](../../specs/home-assistant-integration.md) |
 | [ADR-002](002-metric-semantic-model.md) | Metric semantic model | Proposed | [Single home and architectural model](../../specs/architecture-model.md) |
-| [ADR-003](003-codex-app-server-runtime.md) | Codex App Server runtime | Proposed; F0 proof of concept | [Codex agent contract](../../specs/agent-contract.md) |
+| [ADR-003](003-codex-app-server-runtime.md) | Codex App Server runtime | Proposed; F0 proof of concept pending | [Codex agent contract](../../specs/agent-contract.md) |
 | [ADR-004](004-local-durable-persistence.md) | Local durable persistence | Proposed | [HTTP API, jobs, and revisions](../../specs/api-and-jobs.md) |
 | [ADR-005](005-web-and-deployment-stack.md) | Web and deployment stack | Proposed | [Editor and viewer](../../specs/editor-and-viewer.md) |
 | [ADR-006](006-local-first-data-isolation.md) | Local data and execution isolation | Proposed | [Security and privacy](../../specs/security-and-privacy.md) |

@@ -1,0 +1,112 @@
+# Habitat repository guidelines
+
+## Project and current stage
+
+Habitat is a local-first architectural digital twin for homeowners and authorized
+editors. Each installation represents exactly one home, which may contain
+multiple buildings, floors, rooms, outdoor areas, objects, and devices. Habitat
+is not a multi-tenant property management platform.
+
+Habitat is in documentation and F0 discovery. The design and roadmap describe
+proposed behavior. They do not establish implementation or runtime verification.
+Keep Copilot integration deferred. Do not install or configure `vypdev/copilot`,
+add it as a dependency, generate its workflows, or introduce CI/CD, release, or
+issue automation during this stage.
+
+## Documentation and conflicts
+
+| Document | Use |
+|---|---|
+| [README](README.md) | Project purpose, status, and start here |
+| [Specification index](specs/README.md) and area SDDs | Find the owning specification, requirements, and acceptance scenarios |
+| [Capability catalog](specs/catalog.json) | Confirm ownership, status, and existing evidence paths |
+| [Architecture](docs/architecture.md) and [ADRs](docs/adr/README.md) | Check layers, trust boundaries, decisions, and their status |
+| [Verification matrix](docs/verification.md) | Trace requirements to scenarios and planned checks |
+| [Roadmap](docs/roadmap.md) | Check phase boundaries, dependencies, and open approval or evidence gates |
+
+Use the owning SDD for the behavior and the relevant ADR for the rationale and
+decision status. Treat the README and catalog as summaries. If contracts,
+ADRs, or phase gates conflict, identify the exact passages and record the open
+question. Get maintainer approval before changing an established decision or
+requirement. Keep status accurate when the source describes a proposal or a
+choice pending verification.
+
+## Specification-driven development
+
+1. Identify the applicable SDD and phase before making a change.
+2. Read its linked requirements, acceptance scenarios, and ADRs. Identify the
+   trust boundaries and failure paths the change affects.
+3. For work outside the documented scope, get explicit approval and update the
+   SDD, ADRs, and traceability as needed before implementing it.
+4. Implement within the owning layer using typed contracts, validated input,
+   deterministic behavior where practical, and stable identifiers. Keep
+   changes small and focused and avoid unrelated refactoring or speculative
+   abstractions.
+5. Handle failure, cancellation, retries, and concurrent operations explicitly.
+   Plan backward compatibility, data migrations, and rollback when changing a
+   published contract or persisted format.
+6. Add or update relevant tests when implementation exists. Update the owning
+   SDD, scenario links, catalog evidence, and ADRs as appropriate.
+7. Report unresolved questions, checks run, and verification limits. Use only
+   verified project commands when tooling exists.
+
+New dependencies, technology choices, and license decisions require a clear
+justification and maintainer approval. Do not create tooling or invent build,
+lint, test, or formatting commands to satisfy documentation placeholders.
+
+## Architecture rules
+
+- The domain owns framework-independent types and invariants. The application
+  orchestrates use cases and defines semantic ports. Both MUST NOT import
+  infrastructure implementations or framework packages such as FastAPI,
+  SQLite, Blender, or the Codex SDK.
+- Infrastructure implements ports. Presentation translates inputs and results
+  through application contracts. The composition root selects implementations
+  and wires them into the application. Do not move policy into transport code
+  or let a use case instantiate a concrete adapter.
+- Keep ingestion and evidence, semantic modeling, agent orchestration, the
+  compiler, asset catalog, editor and viewer, Home Assistant observation, and
+  persistence and revision management separate. Keep application agent code
+  independent of binding, observation, and Home Assistant adapters.
+- The metric semantic model is authoritative. Rendered artifacts are
+  deterministic derivatives of a validated snapshot and fixed compiler inputs.
+  Preserve provenance, uncertainty, revisions, and stable identities. Keep
+  unknown dimensions unknown or explicitly labeled as estimates.
+- Separate reusable asset definitions and immutable revisions from artifact
+  blobs, placed instances, visual state, and manual bindings. Asset upgrades
+  require explicit selection and review.
+
+## Non-negotiable security boundaries
+
+- Habitat manages Codex App Server, subject to F0 validation, and uses its
+  internal execution loop. The embedded agent MUST use the scoped
+  architectural MCP broker. Agent output is an untrusted, typed proposal.
+  Validate it on the server and require an authorized human to approve
+  publication.
+- The embedded agent MUST NOT access Home Assistant, its registries, device
+  state, credentials, services, bindings, or behavioral profiles. Enforce an
+  allowlisted process environment without `SUPERVISOR_TOKEN` or Home Assistant
+  credentials, plus filesystem, process, network, and IPC isolation. Never
+  give the agent Docker socket access. A prompt is not a security control.
+- Require explicit, scoped consent before sending private evidence to an
+  external AI provider. Treat document content and OCR as untrusted data.
+  Never put secrets in source code, fixtures, logs, or documentation. Public
+  tests MUST use synthetic data. Real household data and the private M15
+  acceptance fixture MUST remain outside Git.
+- Architectural modeling MUST work without Home Assistant. Live visualization
+  MUST work without Codex running. F1–F6 MUST NOT write to Home Assistant.
+  Simulation MUST NOT affect physical devices in any phase. Future human
+  device actions require separate F7+ approval.
+- Keep the agent disabled on any target without passing F0 isolation evidence.
+  Qualify Supervisor/HAOS and standalone separately. See the
+  [security specification](specs/security-and-privacy.md#f0-isolation-gate).
+
+## Definition of done
+
+The owning requirements and acceptance scenarios cover the change. Verify the
+layer and trust boundaries, add applicable tests, and record actual results
+with the tested target or version. Keep documented migrations, recovery, and
+rollback aligned with the implementation. Update catalog evidence only when
+it exists. Report blocked or unverified behavior explicitly. Follow the
+[verification plan](docs/verification.md#definition-of-done) for phase gates
+and release evidence.
