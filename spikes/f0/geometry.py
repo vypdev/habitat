@@ -519,6 +519,7 @@ def validate_glb(data, model):
         raise ValueError("GLB room-floor nodes differ from the semantic room topology")
     floors = {floor["id"]: floor for floor in model["floors"]}
     room_floor_thickness = 0.12
+    room_floor_y_elevations = []
     for room_id, room in expected_rooms.items():
         node = room_node_by_id[room_id]
         floor = floors.get(room["floor_id"])
@@ -544,6 +545,7 @@ def validate_glb(data, model):
         top = rotate_quaternion((0.0, 0.0, node["translation"][2] + room_floor_thickness), frame["rotation"])
         if abs(top[1] - floor["elevation_m"]) > 1e-6:
             raise ValueError("room-floor top is not on its declared glTF Y elevation")
+        room_floor_y_elevations.append(top[1])
 
     expected_openings = {}
     expected_wall_segments = {}
@@ -644,13 +646,18 @@ def validate_glb(data, model):
         recovered = rotate_quaternion(transformed, [-x for x in frame["rotation"][:3]] + [frame["rotation"][3]])
         if max(abs(recovered[i] - node["translation"][i]) for i in range(3)) > 1e-6:
             raise ValueError("inverse picking transform does not recover the semantic pose")
+    floor_vertical_separation_m = (
+        round(max(room_floor_y_elevations) - min(room_floor_y_elevations), 9)
+        if room_floor_y_elevations else 0.0
+    )
     return {"glb_version": version, "node_count": len(gltf["nodes"]), "mesh_count": len(gltf["meshes"]),
             "asset_instance_count": len(instance_nodes), "asset_mesh_shared": True,
             "room_floor_node_count": len(room_nodes), "room_topology_preserved": True,
             "opening_node_count": len(opening_nodes), "opening_ids_preserved": sorted(expected_openings),
             "wall_opening_gaps_preserved": True, "stair_step_count": len(stair_nodes),
             "asset_dimension_error_m": max(errors), "coordinate_transform": "(x,y,z)->(x,z,-y)",
-            "inverse_picking_round_trip": True, "floor_vertical_axis": "glTF Y"}
+            "inverse_picking_round_trip": True, "floor_vertical_axis": "glTF Y",
+            "floor_vertical_separation_m": floor_vertical_separation_m}
 
 
 def run(output_dir=ARTIFACTS):

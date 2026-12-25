@@ -423,15 +423,16 @@ result from the host runner:
 ./compose/run-geometry-linux-benchmark.sh
 ```
 
-The latest single OrbStack ARM64 run is in
-`artifacts/geometry-linux-arm64.json`: 0.969 ms vector extraction, 1.008 ms
-reconstruction and independent comparisons, 1.944 ms for two baseline compiles,
-1.811 ms for two modified-plan compiles, 1.067 ms internal validation, 8.740
-ms total, 15,352 KiB peak RSS, 6.808 ms user CPU, and 0 ms system CPU. Both
-baseline and modified fixtures still matched independent truth exactly and
-compiled deterministically. Raster rendering is excluded because the spike's
-raster stage uses macOS `sips`. This is a tiny-fixture, single-run measurement,
-not a workload or HAOS performance qualification.
+The latest single OrbStack ARM64 run on 2026-12-26 is in
+`artifacts/geometry-linux-arm64.json`: 0.468 ms vector extraction, 0.797 ms
+reconstruction and independent comparisons, 2.676 ms for two baseline compiles,
+1.672 ms for two modified-plan compiles, 1.058 ms internal validation, 8.808
+ms total, 18,164 KiB peak RSS, 4.441 ms user CPU, and 2.238 ms system CPU. Both
+baseline and modified fixtures matched independent truth exactly, compiled
+deterministically, and reported 3.0 m vertical separation. Raster rendering is
+excluded because the spike's raster stage uses macOS `sips`. This is a
+tiny-fixture, single-run measurement, not a workload or HAOS performance
+qualification.
 
 The pinned CLI's shell feature configuration can be checked without signing
 in or starting a model turn. Use a disposable Codex home:

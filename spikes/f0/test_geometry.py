@@ -42,6 +42,7 @@ class GeometryTests(unittest.TestCase):
         self.assertTrue(report["wall_opening_gaps_preserved"])
         self.assertEqual(report["opening_node_count"], 5)
         self.assertEqual(report["glb_version"], 2)
+        self.assertAlmostEqual(report["floor_vertical_separation_m"], 3.0)
 
     def test_glb_is_deterministic_valid_and_has_y_up_root(self):
         model = geometry.reconstruct_model(self.vector_pdfs())
@@ -53,6 +54,9 @@ class GeometryTests(unittest.TestCase):
         self.assertTrue(report["asset_mesh_shared"])
         self.assertEqual(report["asset_dimension_error_m"], 0.0)
         self.assertEqual(report["coordinate_transform"], "(x,y,z)->(x,z,-y)")
+        self.assertEqual(report["floor_vertical_axis"], "glTF Y")
+        self.assertAlmostEqual(report["floor_vertical_separation_m"], 3.0)
+        self.assertTrue(report["inverse_picking_round_trip"])
         self.assertEqual(geometry.z_up_to_gltf_y_up((1, 2, 3)), (1, 3, -2))
         self.assertEqual(geometry.gltf_y_up_to_z_up((1, 3, -2)), (1, 2, 3))
 

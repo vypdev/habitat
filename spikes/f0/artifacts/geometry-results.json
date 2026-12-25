@@ -13,6 +13,7 @@
     "coordinate_transform": "(x,y,z)->(x,z,-y)",
     "deterministic": true,
     "floor_vertical_axis": "glTF Y",
+    "floor_vertical_separation_m": 3.0,
     "glb_version": 2,
     "internal_validator": "GLB v2 chunks, JSON, buffer bounds, indices, stable IDs, shared asset mesh, metric dimensions",
     "inverse_picking_round_trip": true,
@@ -46,6 +47,7 @@
     "coordinate_transform": "(x,y,z)->(x,z,-y)",
     "deterministic": true,
     "floor_vertical_axis": "glTF Y",
+    "floor_vertical_separation_m": 3.0,
     "glb_version": 2,
     "internal_validator": "GLB v2 chunks, JSON, buffer bounds, indices, stable IDs, shared asset mesh, metric dimensions",
     "inverse_picking_round_trip": true,
@@ -69,12 +71,12 @@
   "performance": {
     "host_arch": "arm64",
     "host_platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
-    "internal_glb_validation_ms": 0.536,
-    "modified_two_compiles_ms": 1.905,
-    "raster_render_and_calibration_ms": 590.529,
-    "total_run_ms": 627.72,
-    "two_compiles_ms": 1.738,
-    "vector_extraction_ms": 0.409
+    "internal_glb_validation_ms": 0.48,
+    "modified_two_compiles_ms": 2.027,
+    "raster_render_and_calibration_ms": 616.611,
+    "total_run_ms": 647.173,
+    "two_compiles_ms": 1.64,
+    "vector_extraction_ms": 0.439
   },
   "raster_extraction": {
     "floor-ground": {
