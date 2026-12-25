@@ -128,7 +128,7 @@ remain follow-up decisions.
 1. Extend the geometry spike beyond the bounded synthetic vector fixture.
    Current regression evidence covers a baseline and one modified plan; both
    reconstructed models compile deterministically and pass internal GLB checks.
-   The baseline emitted GLB passed browser-local Khronos validation as recorded in
+   Both emitted GLBs passed browser-local Khronos validation as recorded in
    [F0 validation](f0-validation.md#geometry-extraction-and-compilation).
 2. Resolve the App Server child boundary. The synthetic broker now has nested
    DTO allowlists and local grant/consent/CAS/idempotency tests; a local

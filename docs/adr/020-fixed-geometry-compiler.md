@@ -23,8 +23,7 @@ numeric values per model with 0.0 m maximum error and matching topology.
 Internal checks cover stable IDs, shared-instance meshes, metric dimensions,
 the Z-up to glTF Y-up root transform, inverse picking, and valid GLB 2.0
 structure for both outputs. Khronos's browser-local validator 2.0.0-dev.3.10
-reported zero issues for the baseline GLB; the modified output has internal
-validation only. One offline ARM64 run on OrbStack measured the synthetic
-vector and compiler path. This remains a fixture spike, not evidence for a
-production compiler or deployment package; see [F0
+reported zero issues for both GLBs. One offline ARM64 run on OrbStack measured
+this synthetic vector and compiler path. This remains a fixture spike, not
+evidence for a production compiler or deployment package; see [F0
 validation](../f0-validation.md#geometry-extraction-and-compilation).
