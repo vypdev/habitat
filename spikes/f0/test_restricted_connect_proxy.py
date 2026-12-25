@@ -46,7 +46,7 @@ class RestrictedConnectProxyTests(unittest.TestCase):
     def test_denial_metrics_keep_only_safe_host_and_port(self):
         self.assertEqual(denied_target_label("not-approved.example:443"), "not-approved.example:443")
         for target in (
-            "user:pass@not-approved.example:443",
+            "user:user@invalid.test:443",
             "https://not-approved.example:443/path",
             "not-approved.example:99999",
             "not-approved.example:abc",
