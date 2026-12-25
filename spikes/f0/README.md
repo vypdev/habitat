@@ -34,10 +34,12 @@ sh compose/run-codex-stable-runtime.sh
 `runtime_license_probe.py` expects the existing pinned ARM64 security image in
 OrbStack. It inspects only installed package metadata inside an ephemeral
 container with no network, mounts, or capabilities and a read-only root, then
-records normalized and legacy npm license fields plus the names of packaged
-license files, and verifies the vendored Codex source-manifest hashes. Its
-output is evidence for review, not a complete license or redistribution
-approval.
+records all Alpine and npm package metadata, available dependency fields,
+legacy npm license fields, npm manifest hashes, and names/sizes/hashes of
+packaged license files. It also hashes the vendored voice license files and
+`NOTICE.md` and verifies the Codex source-manifest hashes without copying
+license contents. Its output is evidence for review, not a complete license
+or redistribution approval.
 
 `app_server_probe.mjs` defaults to the bundled macOS CLI and model
 `gpt-6.3-astra`. Set `HABITAT_F0_CODEX` or `HABITAT_F0_MODEL` to repeat on a

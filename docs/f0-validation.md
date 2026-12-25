@@ -218,12 +218,16 @@ identity fields. One npm manifest, `qrcode-terminal` 0.12.0, has no modern
 file; the upstream [manifest](https://github.com/gtanner/qrcode-terminal/blob/master/package.json)
 and [license file](https://github.com/gtanner/qrcode-terminal/blob/master/LICENSE)
 agree. The npm inventory now records both legacy declarations and license-file
-names. Nineteen Alpine records contain GPL/LGPL expressions; examples include
-BusyBox 1.37.0-r31 (GPL-2.0-only), bubblewrap 0.12.0-r0 (LGPL-2.1-or-later),
-and libgcc/libstdc++ 15.2.0-r5 (combined GPL/LGPL expressions). These package
-expressions do not determine the selected obligations for a redistributed
-image. Both Codex npm package records declare Apache-2.0; the vendored ARM64
-package includes a voice `NOTICE.md` and seven license files. All 38 file
+names. It also retains all 45 Alpine package records and 147 npm manifests,
+their available dependency metadata, each npm manifest hash, and sizes/hashes
+for packaged license, notice, and copying files. The seven vendored voice
+license files and `NOTICE.md` are hashed separately; their contents are not
+copied into the artifact. Nineteen Alpine records contain GPL/LGPL expressions,
+including BusyBox 1.37.0-r31 (GPL-2.0-only), bubblewrap 0.12.0-r0
+(LGPL-2.1-or-later), and libgcc/libstdc++ 15.2.0-r5 (combined GPL/LGPL
+expressions). These expressions do not determine the selected obligations for
+a redistributed image. Both Codex npm package records declare Apache-2.0; the
+vendored ARM64 package includes a voice `NOTICE.md` and seven license files. All 38 file
 hashes listed in its source manifest matched the package. This remains
 metadata and integrity evidence, not a complete notice reconciliation, legal
 review, or redistribution approval.

@@ -26,31 +26,56 @@ for block in open("/lib/apk/db/installed", errors="replace").read().split("\n\n"
         apk.append({
             "name": record["P"][0],
             "version": record.get("V", [None])[0],
+            "origin": record.get("o", [None])[0],
+            "url": record.get("U", [None])[0],
             "license": record.get("L", [None])[0],
+            "dependencies": sorted(record.get("D", [])),
         })
+apk.sort(key=lambda item: (item["name"], item["version"] or ""))
+
+def file_metadata(path, display_name):
+    digest = hashlib.sha256()
+    size = 0
+    with open(path, "rb") as source:
+        for block in iter(lambda: source.read(1024 * 1024), b""):
+            size += len(block)
+            digest.update(block)
+    return {"name": display_name, "bytes": size, "sha256": digest.hexdigest()}
 
 root = "/usr/local/lib/node_modules"
 npm = []
 for base, dirs, files in os.walk(root):
+    dirs.sort()
+    files.sort()
     dirs[:] = [name for name in dirs if name != ".bin"]
     if "package.json" not in files:
         continue
     try:
-        package = json.load(open(os.path.join(base, "package.json")))
+        manifest_path = os.path.join(base, "package.json")
+        manifest_bytes = open(manifest_path, "rb").read()
+        package = json.loads(manifest_bytes.decode("utf-8"))
     except Exception:
         continue
     if not package.get("name") or not package.get("version"):
         continue
+    license_files = []
+    for name in files:
+        if not name.lower().startswith(("license", "notice", "copying")):
+            continue
+        license_files.append(file_metadata(os.path.join(base, name), name))
     npm.append({
         "name": package["name"],
         "version": package["version"],
         "license": package.get("license"),
         "legacy_licenses": package.get("licenses"),
-        "license_files": sorted(
-            name for name in files
-            if name.lower().startswith(("license", "notice", "copying"))
-        ),
+        "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
+        "dependencies": dict(sorted((package.get("dependencies") or {}).items())),
+        "optional_dependencies": dict(sorted((package.get("optionalDependencies") or {}).items())),
+        "peer_dependencies": dict(sorted((package.get("peerDependencies") or {}).items())),
+        "bundled_dependencies": package.get("bundledDependencies", package.get("bundleDependencies", [])),
+        "license_files": license_files,
     })
+npm.sort(key=lambda item: (item["name"], item["version"]))
 
 codex_packages = [
     package for package in npm if package["name"] == "@openai/codex"
@@ -60,6 +85,12 @@ voice_manifest = json.load(open(os.path.join(voice, "manifest.json")))
 voice_license_dir = os.path.join(voice, "licenses")
 voice_licenses = sorted(os.listdir(voice_license_dir))
 notice_path = os.path.join(voice, "NOTICE.md")
+voice_license_hashes = [
+    file_metadata(os.path.join(voice_license_dir, name), name)
+    for name in voice_licenses
+    if os.path.isfile(os.path.join(voice_license_dir, name))
+]
+voice_notice = file_metadata(notice_path, "NOTICE.md") if os.path.isfile(notice_path) else None
 vendor_root = os.path.dirname(os.path.dirname(os.path.dirname(voice)))
 target_root = os.path.join(vendor_root, voice_manifest["appTarget"])
 verified_hashes = 0
@@ -86,12 +117,14 @@ print(json.dumps({
         "package_record_count": len(apk),
         "license_expression_counts": counts(item["license"] for item in apk),
         "gpl_or_lgpl_records": [item for item in apk if item["license"] and ("GPL" in item["license"] or "LGPL" in item["license"])],
+        "packages": apk,
     },
     "npm": {
         "identified_package_count": len(npm),
         "license_expression_counts": counts(item["license"] for item in npm),
         "missing_license_declarations": [item for item in npm if not item["license"]],
         "codex_packages": codex_packages,
+        "packages": npm,
     },
     "codex_arm64_bundle": {
         "app_version": voice_manifest["appVersion"],
@@ -105,6 +138,8 @@ print(json.dumps({
         },
         "voice_notice_present": os.path.isfile(notice_path),
         "voice_license_files": voice_licenses,
+        "voice_license_file_hashes": voice_license_hashes,
+        "voice_notice_file": voice_notice,
     },
 }, indent=2, sort_keys=True))
 '''

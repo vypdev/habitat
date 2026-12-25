@@ -13,98 +13,191 @@
     "apk": {
       "gpl_or_lgpl_records": [
         {
+          "dependencies": [
+            "alpine-baselayout-data=3.7.2-r1 /bin/sh"
+          ],
           "license": "GPL-2.0-only",
           "name": "alpine-baselayout",
+          "origin": "alpine-baselayout",
+          "url": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/main/alpine-baselayout",
           "version": "3.7.2-r1"
         },
         {
+          "dependencies": [],
           "license": "GPL-2.0-only",
           "name": "alpine-baselayout-data",
+          "origin": "alpine-baselayout",
+          "url": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/main/alpine-baselayout",
           "version": "3.7.2-r1"
         },
         {
+          "dependencies": [
+            "musl>=1.2.3_git20230424 libcrypto3>=3.5 libapk=3.0.6-r0 ca-certificates-bundle so:libapk.so.3.0.0 so:libc.musl-aarch64.so.1 so:libz.so.1"
+          ],
           "license": "GPL-2.0-only",
           "name": "apk-tools",
+          "origin": "apk-tools",
+          "url": "https://gitlab.alpinelinux.org/alpine/apk-tools",
           "version": "3.0.6-r0"
         },
         {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1 so:libcap.so.2"
+          ],
           "license": "LGPL-2.1-or-later",
           "name": "bubblewrap",
+          "origin": "bubblewrap",
+          "url": "https://github.com/containers/bubblewrap",
           "version": "0.12.0-r0"
         },
         {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
           "license": "GPL-2.0-only",
           "name": "busybox",
+          "origin": "busybox",
+          "url": "https://busybox.net/",
           "version": "1.37.0-r31"
         },
         {
+          "dependencies": [
+            "busybox=1.37.0-r31"
+          ],
           "license": "GPL-2.0-only",
           "name": "busybox-binsh",
+          "origin": "busybox",
+          "url": "https://busybox.net/",
           "version": "1.37.0-r31"
         },
         {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
           "license": "GPL-3.0-or-later",
           "name": "gdbm",
+          "origin": "gdbm",
+          "url": "https://www.gnu.org/software/gdbm/",
           "version": "1.26-r0"
         },
         {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1 so:libcrypto.so.3 so:libssl.so.3 so:libz.so.1"
+          ],
           "license": "GPL-2.0-only",
           "name": "libapk",
+          "origin": "apk-tools",
+          "url": "https://gitlab.alpinelinux.org/alpine/apk-tools",
           "version": "3.0.6-r0"
         },
         {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
           "license": "BSD-3-Clause OR GPL-2.0-only",
           "name": "libcap2",
+          "origin": "libcap",
+          "url": "https://sites.google.com/site/fullycapable/",
           "version": "2.78-r0"
         },
         {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
           "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
           "name": "libgcc",
+          "origin": "gcc",
+          "url": "https://gcc.gnu.org",
           "version": "15.2.0-r5"
         },
         {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1 so:libunistring.so.5"
+          ],
           "license": "GPL-2.0-or-later OR LGPL-3.0-or-later",
           "name": "libidn2",
+          "origin": "libidn2",
+          "url": "https://www.gnu.org/software/libidn#libidn2",
           "version": "2.3.8-r0"
         },
         {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1 so:libgcc_s.so.1"
+          ],
           "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
           "name": "libstdc++",
+          "origin": "gcc",
+          "url": "https://gcc.gnu.org",
           "version": "15.2.0-r5"
         },
         {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
           "license": "GPL-2.0-or-later OR LGPL-3.0-or-later",
           "name": "libunistring",
+          "origin": "libunistring",
+          "url": "https://www.gnu.org/software/libunistring/",
           "version": "1.4.2-r0"
         },
         {
+          "dependencies": [
+            "scanelf so:libc.musl-aarch64.so.1"
+          ],
           "license": "MIT AND BSD-2-Clause AND GPL-2.0-or-later",
           "name": "musl-utils",
+          "origin": "musl",
+          "url": "https://musl.libc.org/",
           "version": "1.2.6-r2"
         },
         {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1 so:libncursesw.so.6"
+          ],
           "license": "GPL-3.0-or-later",
           "name": "readline",
+          "origin": "readline",
+          "url": "https://tiswww.cwru.edu/php/chet/readline/rltop.html",
           "version": "8.3.3-r1"
         },
         {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
           "license": "GPL-2.0-only",
           "name": "scanelf",
+          "origin": "pax-utils",
+          "url": "https://wiki.gentoo.org/wiki/Hardened/PaX_Utilities",
           "version": "1.3.9-r1"
         },
         {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1 so:libcrypto.so.3 so:libssl.so.3"
+          ],
           "license": "GPL-2.0-only",
           "name": "ssl_client",
+          "origin": "busybox",
+          "url": "https://busybox.net/",
           "version": "1.37.0-r31"
         },
         {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
           "license": "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later",
           "name": "xz-libs",
+          "origin": "xz",
+          "url": "https://tukaani.org/xz/",
           "version": "5.8.5-r0"
         },
         {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
           "license": "BSD-3-Clause OR GPL-2.0-or-later",
           "name": "zstd-libs",
+          "origin": "zstd",
+          "url": "https://facebook.github.io/zstd/",
           "version": "1.6.0-r1"
         }
       ],
@@ -129,7 +222,445 @@
         "bzip2-1.0.6": 1,
         "curl": 2
       },
-      "package_record_count": 45
+      "package_record_count": 45,
+      "packages": [
+        {
+          "dependencies": [
+            "alpine-baselayout-data=3.7.2-r1 /bin/sh"
+          ],
+          "license": "GPL-2.0-only",
+          "name": "alpine-baselayout",
+          "origin": "alpine-baselayout",
+          "url": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/main/alpine-baselayout",
+          "version": "3.7.2-r1"
+        },
+        {
+          "dependencies": [],
+          "license": "GPL-2.0-only",
+          "name": "alpine-baselayout-data",
+          "origin": "alpine-baselayout",
+          "url": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/main/alpine-baselayout",
+          "version": "3.7.2-r1"
+        },
+        {
+          "dependencies": [],
+          "license": "MIT",
+          "name": "alpine-keys",
+          "origin": "alpine-keys",
+          "url": "https://alpinelinux.org",
+          "version": "2.6-r0"
+        },
+        {
+          "dependencies": [
+            "alpine-keys"
+          ],
+          "license": "MIT",
+          "name": "alpine-release",
+          "origin": "alpine-base",
+          "url": "https://alpinelinux.org",
+          "version": "3.24.1-r0"
+        },
+        {
+          "dependencies": [
+            "musl>=1.2.3_git20230424 libcrypto3>=3.5 libapk=3.0.6-r0 ca-certificates-bundle so:libapk.so.3.0.0 so:libc.musl-aarch64.so.1 so:libz.so.1"
+          ],
+          "license": "GPL-2.0-only",
+          "name": "apk-tools",
+          "origin": "apk-tools",
+          "url": "https://gitlab.alpinelinux.org/alpine/apk-tools",
+          "version": "3.0.6-r0"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
+          "license": "MIT",
+          "name": "brotli-libs",
+          "origin": "brotli",
+          "url": "https://github.com/google/brotli",
+          "version": "1.2.1-r0"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1 so:libcap.so.2"
+          ],
+          "license": "LGPL-2.1-or-later",
+          "name": "bubblewrap",
+          "origin": "bubblewrap",
+          "url": "https://github.com/containers/bubblewrap",
+          "version": "0.12.0-r0"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
+          "license": "GPL-2.0-only",
+          "name": "busybox",
+          "origin": "busybox",
+          "url": "https://busybox.net/",
+          "version": "1.37.0-r31"
+        },
+        {
+          "dependencies": [
+            "busybox=1.37.0-r31"
+          ],
+          "license": "GPL-2.0-only",
+          "name": "busybox-binsh",
+          "origin": "busybox",
+          "url": "https://busybox.net/",
+          "version": "1.37.0-r31"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
+          "license": "MIT",
+          "name": "c-ares",
+          "origin": "c-ares",
+          "url": "https://c-ares.org/",
+          "version": "1.34.9-r0"
+        },
+        {
+          "dependencies": [],
+          "license": "MPL-2.0 AND MIT",
+          "name": "ca-certificates-bundle",
+          "origin": "ca-certificates",
+          "url": "https://www.mozilla.org/en-US/about/governance/policies/security-group/certs/",
+          "version": "20260611-r0"
+        },
+        {
+          "dependencies": [
+            "libcurl=8.23.0-r0 so:libc.musl-aarch64.so.1 so:libcurl.so.4 so:libz.so.1"
+          ],
+          "license": "curl",
+          "name": "curl",
+          "origin": "curl",
+          "url": "https://curl.se/",
+          "version": "8.23.0-r0"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
+          "license": "GPL-3.0-or-later",
+          "name": "gdbm",
+          "origin": "gdbm",
+          "url": "https://www.gnu.org/software/gdbm/",
+          "version": "1.26-r0"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1 so:libcrypto.so.3 so:libssl.so.3 so:libz.so.1"
+          ],
+          "license": "GPL-2.0-only",
+          "name": "libapk",
+          "origin": "apk-tools",
+          "url": "https://gitlab.alpinelinux.org/alpine/apk-tools",
+          "version": "3.0.6-r0"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
+          "license": "bzip2-1.0.6",
+          "name": "libbz2",
+          "origin": "bzip2",
+          "url": "https://sourceware.org/bzip2/",
+          "version": "1.0.8-r6"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
+          "license": "BSD-3-Clause OR GPL-2.0-only",
+          "name": "libcap2",
+          "origin": "libcap",
+          "url": "https://sites.google.com/site/fullycapable/",
+          "version": "2.78-r0"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
+          "license": "Apache-2.0",
+          "name": "libcrypto3",
+          "origin": "openssl",
+          "url": "https://www.openssl.org/",
+          "version": "3.5.7-r0"
+        },
+        {
+          "dependencies": [
+            "ca-certificates-bundle so:libbrotlidec.so.1 so:libc.musl-aarch64.so.1 so:libcares.so.2 so:libcrypto.so.3 so:libidn2.so.0 so:libnghttp2.so.14 so:libpsl.so.5 so:libssl.so.3 so:libz.so.1 so:libzstd.so.1"
+          ],
+          "license": "curl",
+          "name": "libcurl",
+          "origin": "curl",
+          "url": "https://curl.se/",
+          "version": "8.23.0-r0"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
+          "license": "MIT",
+          "name": "libexpat",
+          "origin": "expat",
+          "url": "https://libexpat.github.io/",
+          "version": "2.11.0-r0"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
+          "license": "MIT",
+          "name": "libffi",
+          "origin": "libffi",
+          "url": "https://sourceware.org/libffi/",
+          "version": "3.8.3-r0"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
+          "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+          "name": "libgcc",
+          "origin": "gcc",
+          "url": "https://gcc.gnu.org",
+          "version": "15.2.0-r5"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1 so:libunistring.so.5"
+          ],
+          "license": "GPL-2.0-or-later OR LGPL-3.0-or-later",
+          "name": "libidn2",
+          "origin": "libidn2",
+          "url": "https://www.gnu.org/software/libidn#libidn2",
+          "version": "2.3.8-r0"
+        },
+        {
+          "dependencies": [
+            "ncurses-terminfo-base=6.6_p20260516-r0 so:libc.musl-aarch64.so.1"
+          ],
+          "license": "X11",
+          "name": "libncursesw",
+          "origin": "ncurses",
+          "url": "https://invisible-island.net/ncurses/",
+          "version": "6.6_p20260516-r0"
+        },
+        {
+          "dependencies": [
+            "ncurses-terminfo-base=6.6_p20260516-r0 so:libc.musl-aarch64.so.1 so:libncursesw.so.6"
+          ],
+          "license": "X11",
+          "name": "libpanelw",
+          "origin": "ncurses",
+          "url": "https://invisible-island.net/ncurses/",
+          "version": "6.6_p20260516-r0"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1 so:libidn2.so.0 so:libunistring.so.5"
+          ],
+          "license": "MIT",
+          "name": "libpsl",
+          "origin": "libpsl",
+          "url": "https://rockdaboot.github.io/libpsl",
+          "version": "0.21.5-r3"
+        },
+        {
+          "dependencies": [
+            "libcrypto3=3.5.7-r0 so:libc.musl-aarch64.so.1 so:libcrypto.so.3"
+          ],
+          "license": "Apache-2.0",
+          "name": "libssl3",
+          "origin": "openssl",
+          "url": "https://www.openssl.org/",
+          "version": "3.5.7-r0"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1 so:libgcc_s.so.1"
+          ],
+          "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+          "name": "libstdc++",
+          "origin": "gcc",
+          "url": "https://gcc.gnu.org",
+          "version": "15.2.0-r5"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
+          "license": "GPL-2.0-or-later OR LGPL-3.0-or-later",
+          "name": "libunistring",
+          "origin": "libunistring",
+          "url": "https://www.gnu.org/software/libunistring/",
+          "version": "1.4.2-r0"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1 so:libgcc_s.so.1 so:libstdc++.so.6"
+          ],
+          "license": "BSD-2-Clause",
+          "name": "mpdecimal",
+          "origin": "mpdecimal",
+          "url": "https://www.bytereef.org/mpdecimal/index.html",
+          "version": "4.0.1-r0"
+        },
+        {
+          "dependencies": [],
+          "license": "MIT",
+          "name": "musl",
+          "origin": "musl",
+          "url": "https://musl.libc.org/",
+          "version": "1.2.6-r2"
+        },
+        {
+          "dependencies": [
+            "scanelf so:libc.musl-aarch64.so.1"
+          ],
+          "license": "MIT AND BSD-2-Clause AND GPL-2.0-or-later",
+          "name": "musl-utils",
+          "origin": "musl",
+          "url": "https://musl.libc.org/",
+          "version": "1.2.6-r2"
+        },
+        {
+          "dependencies": [],
+          "license": "X11",
+          "name": "ncurses-terminfo-base",
+          "origin": "ncurses",
+          "url": "https://invisible-island.net/ncurses/",
+          "version": "6.6_p20260516-r0"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
+          "license": "MIT",
+          "name": "nghttp2-libs",
+          "origin": "nghttp2",
+          "url": "https://nghttp2.org",
+          "version": "1.70.0-r0"
+        },
+        {
+          "dependencies": [],
+          "license": "PSF-2.0",
+          "name": "pyc",
+          "origin": "python3",
+          "url": "https://www.python.org/",
+          "version": "3.14.11-r0"
+        },
+        {
+          "dependencies": [
+            "libssl3>=3.3.0 libexpat>=2.9.0 so:libbz2.so.1 so:libc.musl-aarch64.so.1 so:libcrypto.so.3 so:libexpat.so.1 so:libffi.so.8 so:liblzma.so.5 so:libmpdec.so.4 so:libncursesw.so.6 so:libpanelw.so.6 so:libreadline.so.8 so:libsqlite3.so.0 so:libssl.so.3 so:libz.so.1"
+          ],
+          "license": "PSF-2.0",
+          "name": "python3",
+          "origin": "python3",
+          "url": "https://www.python.org/",
+          "version": "3.14.11-r0"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1 so:libgdbm_compat.so.4"
+          ],
+          "license": "PSF-2.0",
+          "name": "python3-ndbm",
+          "origin": "python3-extra",
+          "url": "https://www.python.org/",
+          "version": "3.14.11-r0"
+        },
+        {
+          "dependencies": [
+            "python3-pycache-pyc0=3.14.11-r0 pyc"
+          ],
+          "license": "PSF-2.0",
+          "name": "python3-pyc",
+          "origin": "python3",
+          "url": "https://www.python.org/",
+          "version": "3.14.11-r0"
+        },
+        {
+          "dependencies": [],
+          "license": "PSF-2.0",
+          "name": "python3-pycache-pyc0",
+          "origin": "python3",
+          "url": "https://www.python.org/",
+          "version": "3.14.11-r0"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1 so:libncursesw.so.6"
+          ],
+          "license": "GPL-3.0-or-later",
+          "name": "readline",
+          "origin": "readline",
+          "url": "https://tiswww.cwru.edu/php/chet/readline/rltop.html",
+          "version": "8.3.3-r1"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
+          "license": "GPL-2.0-only",
+          "name": "scanelf",
+          "origin": "pax-utils",
+          "url": "https://wiki.gentoo.org/wiki/Hardened/PaX_Utilities",
+          "version": "1.3.9-r1"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
+          "license": "blessing",
+          "name": "sqlite-libs",
+          "origin": "sqlite",
+          "url": "https://www.sqlite.org/",
+          "version": "3.54.1-r1"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1 so:libcrypto.so.3 so:libssl.so.3"
+          ],
+          "license": "GPL-2.0-only",
+          "name": "ssl_client",
+          "origin": "busybox",
+          "url": "https://busybox.net/",
+          "version": "1.37.0-r31"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
+          "license": "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later",
+          "name": "xz-libs",
+          "origin": "xz",
+          "url": "https://tukaani.org/xz/",
+          "version": "5.8.5-r0"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
+          "license": "Zlib",
+          "name": "zlib",
+          "origin": "zlib",
+          "url": "https://zlib.net/",
+          "version": "1.3.2-r0"
+        },
+        {
+          "dependencies": [
+            "so:libc.musl-aarch64.so.1"
+          ],
+          "license": "BSD-3-Clause OR GPL-2.0-or-later",
+          "name": "zstd-libs",
+          "origin": "zstd",
+          "url": "https://facebook.github.io/zstd/",
+          "version": "1.6.0-r1"
+        }
+      ]
     },
     "codex_arm64_bundle": {
       "app_target": "aarch64-unknown-linux-musl",
@@ -140,6 +671,43 @@
         "mismatched": [],
         "verified": 38
       },
+      "voice_license_file_hashes": [
+        {
+          "bytes": 26431,
+          "name": "LGPL-2.1.txt",
+          "sha256": "ad2eec519ebd4b5df86ea84dff24ae3bfa2edea846a703b58902dd221ae375db"
+        },
+        {
+          "bytes": 1945,
+          "name": "Opus.txt",
+          "sha256": "01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551"
+        },
+        {
+          "bytes": 4011,
+          "name": "PCRE2.md",
+          "sha256": "197d8a73ffee0d6b09adba2f9c677b5f5aede24edf89258a68e48248d010d811"
+        },
+        {
+          "bytes": 1132,
+          "name": "libffi.txt",
+          "sha256": "17b64dc60f3b6897a60f971e288b973f655c2edcdf08b25f3c3dd5549857881c"
+        },
+        {
+          "bytes": 25292,
+          "name": "proxy-libintl.txt",
+          "sha256": "d245807f90032872d1438d741ed21e2490e1175dc8aa3afa5ddb6c8e529b58e5"
+        },
+        {
+          "bytes": 1444,
+          "name": "sljit.txt",
+          "sha256": "5f216505c0f6ea3273caec89e766eef93cdeb7bbb0c429f9360116d7c938feeb"
+        },
+        {
+          "bytes": 1002,
+          "name": "zlib.txt",
+          "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2"
+        }
+      ],
       "voice_license_files": [
         "LGPL-2.1.txt",
         "Opus.txt",
@@ -149,23 +717,45 @@
         "sljit.txt",
         "zlib.txt"
       ],
+      "voice_notice_file": {
+        "bytes": 2403,
+        "name": "NOTICE.md",
+        "sha256": "40097a1799441051aa0b6645cdc819cceb19be73cdd265eb602aa2b15e0b1f48"
+      },
       "voice_notice_present": true,
       "voice_target": "aarch64-unknown-linux-gnu"
     },
     "npm": {
       "codex_packages": [
         {
+          "bundled_dependencies": [],
+          "dependencies": {},
           "legacy_licenses": null,
           "license": "Apache-2.0",
           "license_files": [],
+          "manifest_sha256": "5322638f7f17b4ce9cb92437c4e8863038c007db5243b65447566bb34e1d4a2e",
           "name": "@openai/codex",
+          "optional_dependencies": {
+            "@openai/codex-darwin-arm64": "npm:@openai/codex@0.180.0-alpha.5.1-darwin-arm64",
+            "@openai/codex-darwin-x64": "npm:@openai/codex@0.180.0-alpha.5.1-darwin-x64",
+            "@openai/codex-linux-arm64": "npm:@openai/codex@0.180.0-alpha.5.1-linux-arm64",
+            "@openai/codex-linux-x64": "npm:@openai/codex@0.180.0-alpha.5.1-linux-x64",
+            "@openai/codex-win32-arm64": "npm:@openai/codex@0.180.0-alpha.5.1-win32-arm64",
+            "@openai/codex-win32-x64": "npm:@openai/codex@0.180.0-alpha.5.1-win32-x64"
+          },
+          "peer_dependencies": {},
           "version": "0.180.0-alpha.5.1"
         },
         {
+          "bundled_dependencies": [],
+          "dependencies": {},
           "legacy_licenses": null,
           "license": "Apache-2.0",
           "license_files": [],
+          "manifest_sha256": "7d1abb3da045bab648f838b499a3f382c8d989bd38ee375ba426971b34e8b42f",
           "name": "@openai/codex",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
           "version": "0.180.0-alpha.5.1-linux-arm64"
         }
       ],
@@ -184,6 +774,8 @@
       },
       "missing_license_declarations": [
         {
+          "bundled_dependencies": [],
+          "dependencies": {},
           "legacy_licenses": [
             {
               "type": "Apache 2.0"
@@ -191,13 +783,3137 @@
           ],
           "license": null,
           "license_files": [
-            "LICENSE"
+            {
+              "bytes": 11962,
+              "name": "LICENSE",
+              "sha256": "b3c7a2fadb2515b8106eae58439a4b9c0581a4eaa88d6a265701f8d4dd7dadb8"
+            }
           ],
+          "manifest_sha256": "25c89a03126b144a0080c0200a25037d0f2fb0a49177506776cfb492210955cd",
           "name": "qrcode-terminal",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
           "version": "0.12.0"
+        }
+      ],
+      "packages": [
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1156,
+              "name": "LICENSE",
+              "sha256": "1c66b5311fc6328ab70616d2cf8e20a8e0a787f534831cf8a311b20098b617a5"
+            }
+          ],
+          "manifest_sha256": "eb1b40048ddbbd28e4bb0f663b10054ce27733ff0d65cfa4e6698ad2633d2ade",
+          "name": "@gar/promise-retry",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "1.0.3"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "minipass": "^7.0.4"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 765,
+              "name": "LICENSE",
+              "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+            }
+          ],
+          "manifest_sha256": "ab8c1c2bce664e4c76b1937fa1a28f00ca5231a70cf0c1f78dd473101a9d2a88",
+          "name": "@isaacs/fs-minipass",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.0.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 748,
+              "name": "LICENSE",
+              "sha256": "05dc4d785ac3a488676d3ed10e901b75ad89dafcc63f8e66610fd4a39cc5c7e8"
+            }
+          ],
+          "manifest_sha256": "45b3f486e72a9d0e0279cda0003713dde115b7d0d75c4acfa7129cffb97e4ab3",
+          "name": "@isaacs/string-locale-compare",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "1.1.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "agent-base": "^7.1.0",
+            "http-proxy-agent": "^7.0.0",
+            "https-proxy-agent": "^7.0.1",
+            "lru-cache": "^11.2.1",
+            "socks-proxy-agent": "^8.0.3"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [],
+          "manifest_sha256": "3612c09c2741e44541faddecee97c4618794909ecf0e3555e56ebabf38a379a8",
+          "name": "@npmcli/agent",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.0.2"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@gar/promise-retry": "^1.0.0",
+            "@isaacs/string-locale-compare": "^1.1.0",
+            "@npmcli/fs": "^5.0.0",
+            "@npmcli/installed-package-contents": "^4.0.0",
+            "@npmcli/map-workspaces": "^5.0.0",
+            "@npmcli/metavuln-calculator": "^9.0.2",
+            "@npmcli/name-from-folder": "^4.0.0",
+            "@npmcli/node-gyp": "^5.0.0",
+            "@npmcli/package-json": "^7.0.0",
+            "@npmcli/query": "^5.0.0",
+            "@npmcli/redact": "^4.0.0",
+            "@npmcli/run-script": "^10.0.0",
+            "bin-links": "^6.0.0",
+            "cacache": "^20.0.1",
+            "common-ancestor-path": "^2.0.0",
+            "hosted-git-info": "^9.0.0",
+            "json-stringify-nice": "^1.1.4",
+            "lru-cache": "^11.2.1",
+            "minimatch": "^10.0.3",
+            "nopt": "^9.0.0",
+            "npm-install-checks": "^8.0.0",
+            "npm-package-arg": "^13.0.0",
+            "npm-pick-manifest": "^11.0.1",
+            "npm-registry-fetch": "^19.0.0",
+            "pacote": "^21.0.2",
+            "parse-conflict-json": "^5.0.1",
+            "proc-log": "^6.0.0",
+            "proggy": "^4.0.0",
+            "promise-all-reject-late": "^1.0.0",
+            "promise-call-limit": "^3.0.1",
+            "semver": "^7.3.7",
+            "ssri": "^13.0.0",
+            "treeverse": "^3.0.0",
+            "walk-up-path": "^4.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 798,
+              "name": "LICENSE.md",
+              "sha256": "27d998b503b18cdb16c49e93da04069a99ba8a1d7e18d67146de8e242f9a6d21"
+            }
+          ],
+          "manifest_sha256": "5d91b99a8f0115a31fc50931eb3cf04771739cb4316400e1acf431b7cfc4c40c",
+          "name": "@npmcli/arborist",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "9.9.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@npmcli/map-workspaces": "^5.0.0",
+            "@npmcli/package-json": "^7.0.0",
+            "ci-info": "^4.0.0",
+            "ini": "^6.0.0",
+            "nopt": "^9.0.0",
+            "proc-log": "^6.0.0",
+            "semver": "^7.3.5",
+            "walk-up-path": "^4.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 739,
+              "name": "LICENSE",
+              "sha256": "898c2bcff663681498ad1ca8235d45b6e70b10cdf1f869a5b5e69f6e46efedd3"
+            }
+          ],
+          "manifest_sha256": "17e999d89f983a3cc9f8149cffbf4c5e3dec7f4f505b81d072398286c39deaad",
+          "name": "@npmcli/config",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "10.12.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "semver": "^7.3.5"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 798,
+              "name": "LICENSE.md",
+              "sha256": "27d998b503b18cdb16c49e93da04069a99ba8a1d7e18d67146de8e242f9a6d21"
+            }
+          ],
+          "manifest_sha256": "c27ca6b38eefd385d7b206b3660fdaebcc74a2228300f9e25b93b205e9cd642c",
+          "name": "@npmcli/fs",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "5.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@gar/promise-retry": "^1.0.0",
+            "@npmcli/promise-spawn": "^9.0.0",
+            "ini": "^6.0.0",
+            "lru-cache": "^11.2.1",
+            "npm-pick-manifest": "^11.0.1",
+            "proc-log": "^6.0.0",
+            "semver": "^7.3.5",
+            "which": "^6.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 733,
+              "name": "LICENSE",
+              "sha256": "565acf764f4583abe4cf4b02128f01b5d4d1b4c62c253e92df7ed6a8a8ad406b"
+            }
+          ],
+          "manifest_sha256": "930a684fb02a4c5eae22642cb57ae3e3e3892459cfdf76235286c38a7f9c029d",
+          "name": "@npmcli/git",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "7.0.2"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "npm-bundled": "^5.0.0",
+            "npm-normalize-package-bin": "^5.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 739,
+              "name": "LICENSE",
+              "sha256": "898c2bcff663681498ad1ca8235d45b6e70b10cdf1f869a5b5e69f6e46efedd3"
+            }
+          ],
+          "manifest_sha256": "121f30c6319f3e01662ba931f28b10af7e109e2aaccaae8e2f6a32ab70b01235",
+          "name": "@npmcli/installed-package-contents",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@npmcli/name-from-folder": "^4.0.0",
+            "@npmcli/package-json": "^7.0.0",
+            "glob": "^13.0.0",
+            "minimatch": "^10.0.3"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 798,
+              "name": "LICENSE.md",
+              "sha256": "27d998b503b18cdb16c49e93da04069a99ba8a1d7e18d67146de8e242f9a6d21"
+            }
+          ],
+          "manifest_sha256": "4e5e0897f2ba236dbb738a523c4d95139cd9cc12acfeeb3aaa546464397bb994",
+          "name": "@npmcli/map-workspaces",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "5.0.3"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "cacache": "^20.0.0",
+            "json-parse-even-better-errors": "^5.0.0",
+            "pacote": "^21.0.0",
+            "proc-log": "^6.0.0",
+            "semver": "^7.3.5"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 739,
+              "name": "LICENSE",
+              "sha256": "898c2bcff663681498ad1ca8235d45b6e70b10cdf1f869a5b5e69f6e46efedd3"
+            }
+          ],
+          "manifest_sha256": "c4f29f8146abad95dd5d69cd13101a28d56dc69609423d3b85267c7d6d5834ca",
+          "name": "@npmcli/metavuln-calculator",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "9.0.3"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 721,
+              "name": "LICENSE",
+              "sha256": "802fae69bfe8fcb201f15b6a12505580028158679c3ed3254df5ea8f0912aed4"
+            }
+          ],
+          "manifest_sha256": "ca446ce3288e3b7a6c1278ae899a5718dffc52a4e42ba6236519c67e6329fcb1",
+          "name": "@npmcli/name-from-folder",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 746,
+              "name": "LICENSE",
+              "sha256": "8da13c785af46eb3d0bf2ce4c34bdf191b8c57bf43e410e9359d5b5eab5f4b0f"
+            }
+          ],
+          "manifest_sha256": "027954f089896319a79ec6c33edcb51f0081b38e14b84a95ebf15db4e2bb8b0d",
+          "name": "@npmcli/node-gyp",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "5.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@npmcli/git": "^7.0.0",
+            "glob": "^13.0.0",
+            "hosted-git-info": "^9.0.0",
+            "json-parse-even-better-errors": "^5.0.0",
+            "proc-log": "^6.0.0",
+            "semver": "^7.5.3",
+            "spdx-expression-parse": "^4.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 719,
+              "name": "LICENSE",
+              "sha256": "65675229fc81818c9490a1942f361f7ef31cd525bef9111e62a6c84e9bd4769d"
+            }
+          ],
+          "manifest_sha256": "9441c601599b8b032ec8c58c786d443849dbb91c992ab05af9bc6b0ca90e6c55",
+          "name": "@npmcli/package-json",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "7.0.5"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "which": "^6.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 733,
+              "name": "LICENSE",
+              "sha256": "565acf764f4583abe4cf4b02128f01b5d4d1b4c62c253e92df7ed6a8a8ad406b"
+            }
+          ],
+          "manifest_sha256": "31fd2768440dfe550bb894ab55e326fffe4ac63b2f83e798e2cbb6edff1373e4",
+          "name": "@npmcli/promise-spawn",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "9.0.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "postcss-selector-parser": "^7.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 798,
+              "name": "LICENSE",
+              "sha256": "27d998b503b18cdb16c49e93da04069a99ba8a1d7e18d67146de8e242f9a6d21"
+            }
+          ],
+          "manifest_sha256": "3a40e24de5508329d3c41c098704defe72c94790ed01aeccbf4bef544c069888",
+          "name": "@npmcli/query",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "5.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 1060,
+              "name": "LICENSE",
+              "sha256": "d0b7cddf14a2005e05b397a950b9f69e1de412b8c6749e5b5d70610fb119e9ee"
+            }
+          ],
+          "manifest_sha256": "4a303270d5810fdd1c02902d98c7d56f89a710e084cc402c79b48ea15936bd6d",
+          "name": "@npmcli/redact",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@npmcli/node-gyp": "^5.0.0",
+            "@npmcli/package-json": "^7.0.0",
+            "@npmcli/promise-spawn": "^9.0.0",
+            "node-gyp": "^12.1.0",
+            "proc-log": "^6.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 739,
+              "name": "LICENSE",
+              "sha256": "898c2bcff663681498ad1ca8235d45b6e70b10cdf1f869a5b5e69f6e46efedd3"
+            }
+          ],
+          "manifest_sha256": "dad6d6954819d62761c3e197117a55d0445c04e292e8ff057e7c3ac318bdfb1c",
+          "name": "@npmcli/run-script",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "10.0.4"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "Apache-2.0",
+          "license_files": [],
+          "manifest_sha256": "5322638f7f17b4ce9cb92437c4e8863038c007db5243b65447566bb34e1d4a2e",
+          "name": "@openai/codex",
+          "optional_dependencies": {
+            "@openai/codex-darwin-arm64": "npm:@openai/codex@0.180.0-alpha.5.1-darwin-arm64",
+            "@openai/codex-darwin-x64": "npm:@openai/codex@0.180.0-alpha.5.1-darwin-x64",
+            "@openai/codex-linux-arm64": "npm:@openai/codex@0.180.0-alpha.5.1-linux-arm64",
+            "@openai/codex-linux-x64": "npm:@openai/codex@0.180.0-alpha.5.1-linux-x64",
+            "@openai/codex-win32-arm64": "npm:@openai/codex@0.180.0-alpha.5.1-win32-arm64",
+            "@openai/codex-win32-x64": "npm:@openai/codex@0.180.0-alpha.5.1-win32-x64"
+          },
+          "peer_dependencies": {},
+          "version": "0.180.0-alpha.5.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "Apache-2.0",
+          "license_files": [],
+          "manifest_sha256": "7d1abb3da045bab648f838b499a3f382c8d989bd38ee375ba426971b34e8b42f",
+          "name": "@openai/codex",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "0.180.0-alpha.5.1-linux-arm64"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@sigstore/protobuf-specs": "^0.5.0"
+          },
+          "legacy_licenses": null,
+          "license": "Apache-2.0",
+          "license_files": [
+            {
+              "bytes": 11351,
+              "name": "LICENSE",
+              "sha256": "364a130d2ca340bd56eb1e6d045fc6929bb0f9d0aa018f2c1949b29517e1cdd0"
+            }
+          ],
+          "manifest_sha256": "f022b4564457968d452a020210dabf7bc1ecbeea926a4580272c021f9cfb4d30",
+          "name": "@sigstore/bundle",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "Apache-2.0",
+          "license_files": [
+            {
+              "bytes": 11351,
+              "name": "LICENSE",
+              "sha256": "364a130d2ca340bd56eb1e6d045fc6929bb0f9d0aa018f2c1949b29517e1cdd0"
+            }
+          ],
+          "manifest_sha256": "5a1c468bde4d14f6b97da08986168dbe2209e100851f954d9ac0a469c365f989",
+          "name": "@sigstore/core",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "3.2.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "Apache-2.0",
+          "license_files": [
+            {
+              "bytes": 11351,
+              "name": "LICENSE",
+              "sha256": "364a130d2ca340bd56eb1e6d045fc6929bb0f9d0aa018f2c1949b29517e1cdd0"
+            }
+          ],
+          "manifest_sha256": "a4650a93b61175e9a063745f9449c6f3d1a28a3bdec0528937e16ec7d3f68353",
+          "name": "@sigstore/protobuf-specs",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "0.5.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@gar/promise-retry": "^1.0.2",
+            "@sigstore/bundle": "^4.0.0",
+            "@sigstore/core": "^3.2.0",
+            "@sigstore/protobuf-specs": "^0.5.0",
+            "make-fetch-happen": "^15.0.4",
+            "proc-log": "^6.1.0"
+          },
+          "legacy_licenses": null,
+          "license": "Apache-2.0",
+          "license_files": [
+            {
+              "bytes": 11351,
+              "name": "LICENSE",
+              "sha256": "364a130d2ca340bd56eb1e6d045fc6929bb0f9d0aa018f2c1949b29517e1cdd0"
+            }
+          ],
+          "manifest_sha256": "9281fded3f5ce1c63b7837ba23bb20f17bf05d87bc1ac63e31b98dab6b98aaef",
+          "name": "@sigstore/sign",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.1.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@sigstore/protobuf-specs": "^0.5.0",
+            "tuf-js": "^4.1.0"
+          },
+          "legacy_licenses": null,
+          "license": "Apache-2.0",
+          "license_files": [
+            {
+              "bytes": 11351,
+              "name": "LICENSE",
+              "sha256": "364a130d2ca340bd56eb1e6d045fc6929bb0f9d0aa018f2c1949b29517e1cdd0"
+            }
+          ],
+          "manifest_sha256": "8a8a1b12245d0a3f0fe8ba7da879111e5f70ff879b209a8e0e0705b1d2c6ff52",
+          "name": "@sigstore/tuf",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.0.2"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@sigstore/bundle": "^4.0.0",
+            "@sigstore/core": "^3.2.1",
+            "@sigstore/protobuf-specs": "^0.5.0"
+          },
+          "legacy_licenses": null,
+          "license": "Apache-2.0",
+          "license_files": [],
+          "manifest_sha256": "372eec1b379dd77b1872b4262f387ad6ba8e8efabf12f00be2e36e77e191a54c",
+          "name": "@sigstore/verify",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "3.1.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1088,
+              "name": "LICENSE",
+              "sha256": "564bcb001d6e131452a8e9fba0f0ccc59e8b881f84ce3e46e319a5a33e191e10"
+            }
+          ],
+          "manifest_sha256": "8c09f4774a7dddb18c24d85cc833c8a847b829f87ce45f1c2a74a61a23a4f4fd",
+          "name": "@tufjs/canonical-json",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "2.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@tufjs/canonical-json": "2.0.0",
+            "minimatch": "^10.1.1"
+          },
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1088,
+              "name": "LICENSE",
+              "sha256": "564bcb001d6e131452a8e9fba0f0ccc59e8b881f84ce3e46e319a5a33e191e10"
+            }
+          ],
+          "manifest_sha256": "664120e5d3f92ec6472b9e6f7463078eba6e24e4c7cdfc54b90c37e724271984",
+          "name": "@tufjs/models",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.1.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 2011,
+              "name": "LICENSE",
+              "sha256": "9e0d5c7989f7e9f07d7c4b158aceff270f235eb7464ace41c5e7b200834a43e0"
+            }
+          ],
+          "manifest_sha256": "86c0a87ee85682437c2617ea516604ac19dcc7b8e1fc5d34a2220f320347c627",
+          "name": "abbrev",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1101,
+              "name": "LICENSE",
+              "sha256": "8d8c55319c7729d57be811c747452636688d54f19701ee0752b6b15ad3771d9a"
+            }
+          ],
+          "manifest_sha256": "7a08cb2fe1d2b788e0a7bf6a9b7597dbeeeae804698c2fbd15de786d284d327c",
+          "name": "agent-base",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "7.1.4"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 752,
+              "name": "LICENSE",
+              "sha256": "0cef05dfff8b6aa7f35596984f5709f0d17c2582924a751efa471a76de7cdc11"
+            }
+          ],
+          "manifest_sha256": "101af34140df8cc001408d7efff7f6a87967228755caa846276ab6e72dfe0e7a",
+          "name": "aproba",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "2.1.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1073,
+              "name": "LICENSE",
+              "sha256": "435a6722c786b0a56fbe7387028f1d9d3f3a2d0fb615bb8fee118727c3f59b7b"
+            }
+          ],
+          "manifest_sha256": "110f0d7b53d31af7e873b09aaeed3f951bed467697ce3b672fb7e8a9b8a4925a",
+          "name": "archy",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "1.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1155,
+              "name": "LICENSE.md",
+              "sha256": "d408f38ffa3355c5faec517153295338892eb0f1ea43f57874bb23c6075979b5"
+            }
+          ],
+          "manifest_sha256": "c984e6ae5c41fac085a07a732b665b22e0a26f28b61c692ba18ff458a8ecc95a",
+          "name": "balanced-match",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.0.4"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "cmd-shim": "^8.0.0",
+            "npm-normalize-package-bin": "^5.0.0",
+            "proc-log": "^6.0.0",
+            "read-cmd-shim": "^6.0.0",
+            "write-file-atomic": "^7.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 739,
+              "name": "LICENSE",
+              "sha256": "898c2bcff663681498ad1ca8235d45b6e70b10cdf1f869a5b5e69f6e46efedd3"
+            }
+          ],
+          "manifest_sha256": "6d7b052ab427a20979e4044037ab74b8061a37abd42b51262cee16a3af9f2ffb",
+          "name": "bin-links",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "6.0.2"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1167,
+              "name": "license",
+              "sha256": "96f0820026bd6dadc4af99c6dba7111d2e0190c092c376a746c13863e151d072"
+            }
+          ],
+          "manifest_sha256": "c95ce9b04471a79747ec6168c4da875fd00bd10b6175aa186ec31addd6cbcacc",
+          "name": "binary-extensions",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "3.1.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "balanced-match": "^4.0.2"
+          },
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1144,
+              "name": "LICENSE",
+              "sha256": "9c63a23124d68cd30cd316a94a1a0bca34f032786df6df69fc4b5f136bac8d2e"
+            }
+          ],
+          "manifest_sha256": "f792e76015d954c06e8ac42cfa5664820126b2ecce01c987fe59de65bea57ab4",
+          "name": "brace-expansion",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "5.0.7"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@npmcli/fs": "^5.0.0",
+            "fs-minipass": "^3.0.0",
+            "glob": "^13.0.0",
+            "lru-cache": "^11.1.0",
+            "minipass": "^7.0.3",
+            "minipass-collect": "^2.0.1",
+            "minipass-flush": "^1.0.5",
+            "minipass-pipeline": "^1.2.4",
+            "p-map": "^7.0.2",
+            "ssri": "^13.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 755,
+              "name": "LICENSE.md",
+              "sha256": "720836c9bdad386485a492ab41fe08007ecf85ca278ddd8f9333494dcac4949d"
+            }
+          ],
+          "manifest_sha256": "9065ec2ec01da8b31cb872e6c4ccb80cb8791313fc80d292620e9b217b5b2d11",
+          "name": "cacache",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "20.0.4"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1117,
+              "name": "license",
+              "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+            }
+          ],
+          "manifest_sha256": "ef029c254479723c952a24c0d8d758378bd8ddf031f5bd6f027f65e1a3d030f3",
+          "name": "chalk",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "5.6.2"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "BlueOak-1.0.0",
+          "license_files": [
+            {
+              "bytes": 1764,
+              "name": "LICENSE.md",
+              "sha256": "a49c9ba464796f65b59fca3f1e6ca40912df1e859f575383223f7ec6c5baae09"
+            }
+          ],
+          "manifest_sha256": "4300e90fdd91ec7035047473c60f880251a9801bd786302729d4277751d3b948",
+          "name": "chownr",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "3.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1086,
+              "name": "LICENSE",
+              "sha256": "f58943cb354fb2707fea2f7b26b04e6014ddb56835cdfd414c9d2c6c59165b64"
+            }
+          ],
+          "manifest_sha256": "1d38ded11841182cf7d0d5b664c48c8e56c3a85cd8990a7711cb73c2bc0d8f7e",
+          "name": "ci-info",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.4.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "BSD-2-Clause",
+          "license_files": [
+            {
+              "bytes": 1290,
+              "name": "LICENSE",
+              "sha256": "23e60503dc06abf04b9e535e17797b4e0f9224e6c5abf9207317d5a67c88c743"
+            }
+          ],
+          "manifest_sha256": "050f2a6f58a67b1a527df0aee7279fa5a3b69ffb47e249d970a97abfea49dc1a",
+          "name": "cidr-regex",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "5.0.5"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 756,
+              "name": "LICENSE",
+              "sha256": "ec361617c0473d39347b020eaa6dceedaebab43879fa1cd8b8f0f97a8e80a475"
+            }
+          ],
+          "manifest_sha256": "099d96f7215d10f985a75528acad5a625073c64f167489dc0eb5eee032efd3c7",
+          "name": "cmd-shim",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "8.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "BlueOak-1.0.0",
+          "license_files": [
+            {
+              "bytes": 1552,
+              "name": "LICENSE.md",
+              "sha256": "8a1af140fdfbf5afd3df27f7e662f989c5b963a300020dfafce42033cae9e004"
+            }
+          ],
+          "manifest_sha256": "dab80c41d237fbbf76fda3cf19245c36325d8e6ec565d8088b8c79432aa7ebd8",
+          "name": "common-ancestor-path",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "2.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1063,
+              "name": "LICENSE.md",
+              "sha256": "30a7b8ba5c4483d97d6123f5634da2362d578fb81f42ed6e1dfbb84fb1cd8fe4"
+            }
+          ],
+          "manifest_sha256": "1aff4cc6115c15ce4c51c5a3b8d20912c525e295cb09e1a70c4a27998db43fa2",
+          "name": "corepack",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "0.35.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1077,
+              "name": "LICENSE-MIT.txt",
+              "sha256": "483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a"
+            }
+          ],
+          "manifest_sha256": "23f134be44f2877c298ca56c5464ebbe190ddb49c3ce9b82be3c73a64512d014",
+          "name": "cssesc",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "3.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "ms": "^2.1.3"
+          },
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1139,
+              "name": "LICENSE",
+              "sha256": "3a61c6c96caf5c1d9b623fb9b04c822b783dfcb78aa7e49c76a3f643e6ed7f95"
+            }
+          ],
+          "manifest_sha256": "ea8e33d63fe5f3a4c36609b6c3df8e2ef1f8b8ba2fc3a2e1e53cb27291f384af",
+          "name": "debug",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.4.3"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "BSD-3-Clause",
+          "license_files": [
+            {
+              "bytes": 1546,
+              "name": "LICENSE",
+              "sha256": "eda81a415869e67809f6a9f3fd6056062cb83a462118e07eec5e92b2e0c40ce9"
+            }
+          ],
+          "manifest_sha256": "372a1ad33bcaded0234d5d327d1164c18968ee3f2e9f362ddd22e4489e91e369",
+          "name": "diff",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "8.0.4"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1109,
+              "name": "license",
+              "sha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0"
+            }
+          ],
+          "manifest_sha256": "b92833e5851ec53bd4cd8093f6099d0c6e6818c4374ec1d09aa25d4f9ba91ec4",
+          "name": "env-paths",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "2.2.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "Apache-2.0",
+          "license_files": [
+            {
+              "bytes": 11351,
+              "name": "LICENSE",
+              "sha256": "f5afc95c69e116ea6b1755f91a8763f53eadb78b4f1582a08d2d18586a03a117"
+            }
+          ],
+          "manifest_sha256": "c3076cc23aa8d9f5123900305b9c174af612bfef91211c658ab914611dd86fa8",
+          "name": "exponential-backoff",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "3.1.3"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1072,
+              "name": "LICENSE.md",
+              "sha256": "b8baf91be313643f3e87a01da77704b68e12795184a62e51e537a5a43c2932f3"
+            }
+          ],
+          "manifest_sha256": "1678454ed179a645bc098b43276d816966f88d134195664538d4de1af13a61b4",
+          "name": "fastest-levenshtein",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "1.0.16"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1053,
+              "name": "LICENSE",
+              "sha256": "9a39f2aadab11a3697edd668ff2d8ad885b649737b7ab4d3bf12b34e5ada0c86"
+            }
+          ],
+          "manifest_sha256": "aca49395d61ef383a09f74555c66ed45817ca2b5724e710a4dc9e0471b83d8f5",
+          "name": "fdir",
+          "optional_dependencies": {},
+          "peer_dependencies": {
+            "picomatch": "^3 || ^4"
+          },
+          "version": "6.5.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "minipass": "^7.0.3"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 765,
+              "name": "LICENSE",
+              "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+            }
+          ],
+          "manifest_sha256": "e90117e65341117ce56ab6aaa8b59291210601f69c63996fbe446a9a30237fc6",
+          "name": "fs-minipass",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "3.0.3"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "minimatch": "^10.2.2",
+            "minipass": "^7.1.3",
+            "path-scurry": "^2.0.2"
+          },
+          "legacy_licenses": null,
+          "license": "BlueOak-1.0.0",
+          "license_files": [
+            {
+              "bytes": 1764,
+              "name": "LICENSE.md",
+              "sha256": "a49c9ba464796f65b59fca3f1e6ca40912df1e859f575383223f7ec6c5baae09"
+            }
+          ],
+          "manifest_sha256": "5a28ef9a1f5252feb47ffe288a6350fe99b18311462e6a9cdacbdd0bb4be6be9",
+          "name": "glob",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "13.0.6"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 791,
+              "name": "LICENSE",
+              "sha256": "f65c5d9f22a317b2a10803bd1868461ce6499c2ed7217bc80c0cc772a748789c"
+            }
+          ],
+          "manifest_sha256": "5747d4ba6b17165c6ecac30ab3a331715f41c7ad546e1f1574dab1bdcb116181",
+          "name": "graceful-fs",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.2.11"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "lru-cache": "^11.1.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 733,
+              "name": "LICENSE",
+              "sha256": "c1476ec53119cd4c8370f91f5152ac76312a29b4fae2d49b5e0e0970fe0fa5ee"
+            }
+          ],
+          "manifest_sha256": "7c3774e4843581832aec08133a19df318625a91c1ca6c90fef1a328d4e02705e",
+          "name": "hosted-git-info",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "9.0.3"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "BSD-2-Clause",
+          "license_files": [
+            {
+              "bytes": 1274,
+              "name": "LICENSE",
+              "sha256": "ab868ad5a2ef5068560d9cd3b2180ec63c140bb4c5cae1ba779d300a0ac74fa3"
+            }
+          ],
+          "manifest_sha256": "bee0609d5ab09a590afe0e1209d3702b0afb0a3c158492f90902a724d889d22b",
+          "name": "http-cache-semantics",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.2.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "agent-base": "^7.1.0",
+            "debug": "^4.3.4"
+          },
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1102,
+              "name": "LICENSE",
+              "sha256": "71368fd0f5b4129191e9afcd1e1ef2dc89a9090d3e4d80bbab92dafd032b3bef"
+            }
+          ],
+          "manifest_sha256": "38b61961aa0ba3028f2e120b3d883179281f6ba25fe22ff2214bf9f363161b65",
+          "name": "http-proxy-agent",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "7.0.2"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "agent-base": "^7.1.2",
+            "debug": "4"
+          },
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1101,
+              "name": "LICENSE",
+              "sha256": "8d8c55319c7729d57be811c747452636688d54f19701ee0752b6b15ad3771d9a"
+            }
+          ],
+          "manifest_sha256": "b08c1977d38f14f4be7fb5be33aab545e3e5a6e2e12100733a6ad97dec995206",
+          "name": "https-proxy-agent",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "7.0.6"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "safer-buffer": ">= 2.1.2 < 3.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1064,
+              "name": "LICENSE",
+              "sha256": "ac779f7314c74f232ef847ea86e714abe25cf6eeb5cc97b69451b74e2af6492d"
+            }
+          ],
+          "manifest_sha256": "bad988d6ec16124c76be7ef924dd99aee216b9767fcb1717c3221486a87b4d1e",
+          "name": "iconv-lite",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "0.7.2"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "minimatch": "^10.0.3"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 765,
+              "name": "LICENSE",
+              "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+            }
+          ],
+          "manifest_sha256": "50d9f31359090c64a83515b51e950171426eff75efe9419347392244402c7990",
+          "name": "ignore-walk",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "8.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 765,
+              "name": "LICENSE",
+              "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+            }
+          ],
+          "manifest_sha256": "194169a21afe2614accc960627c62621704ccfbe64ecbde4d7a65847fbaa4d56",
+          "name": "ini",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "6.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@npmcli/package-json": "^7.0.0",
+            "npm-package-arg": "^13.0.0",
+            "promzard": "^3.0.1",
+            "read": "^5.0.1",
+            "semver": "^7.7.2",
+            "validate-npm-package-name": "^7.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 717,
+              "name": "LICENSE.md",
+              "sha256": "7f75bb21103e77b7acfcf88a6ad0286741a18b5d13c4326160346e8cf7e356ad"
+            }
+          ],
+          "manifest_sha256": "e39660b371cf6899f139fd410ffcc59093a046134d98291b4a9cd08dbaffc249",
+          "name": "init-package-json",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "8.2.5"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1061,
+              "name": "LICENSE",
+              "sha256": "f8d791359a50cbcac82c29cb7b0b1b889b28be76fdd35b8ee33f0f7c8704702a"
+            }
+          ],
+          "manifest_sha256": "efb3d32c0c7996237f78af8fd820e3d58e66fa76593fb329fab6b3ccb260afd6",
+          "name": "ip-address",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "10.2.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "cidr-regex": "^5.0.4"
+          },
+          "legacy_licenses": null,
+          "license": "BSD-2-Clause",
+          "license_files": [
+            {
+              "bytes": 1290,
+              "name": "LICENSE",
+              "sha256": "23e60503dc06abf04b9e535e17797b4e0f9224e6c5abf9207317d5a67c88c743"
+            }
+          ],
+          "manifest_sha256": "67fcb9b408d508bcdceb63e30afcbfdb994f2d513ec509ad23e608d669003d7d",
+          "name": "is-cidr",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "6.0.4"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "BlueOak-1.0.0",
+          "license_files": [
+            {
+              "bytes": 1552,
+              "name": "LICENSE.md",
+              "sha256": "8a1af140fdfbf5afd3df27f7e662f989c5b963a300020dfafce42033cae9e004"
+            }
+          ],
+          "manifest_sha256": "1889746f84d1e2a524353a2e31464995b808f24457f0dd55d6fd9da638f978ed",
+          "name": "isexe",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1209,
+              "name": "LICENSE.md",
+              "sha256": "50627796eb4236cd05674e71d090e594447995225b7d94cd59e57c25fa3a0217"
+            }
+          ],
+          "manifest_sha256": "8de4f1d03fcc2a8bc63814805fe991436eda50e12b8855bc97f69e442c38110a",
+          "name": "json-parse-even-better-errors",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "5.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 765,
+              "name": "LICENSE",
+              "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+            }
+          ],
+          "manifest_sha256": "b1517d9a73d96ecf3b9c8b868f48e2bea71b8e13631bfceb2d7e9ce5830e69fa",
+          "name": "json-stringify-nice",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "1.1.4"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1087,
+              "name": "LICENSE",
+              "sha256": "ed251dc3a48522399fffe95fe04d94fbcadcd9edd0e7689f3b71cf73403a6138"
+            }
+          ],
+          "manifest_sha256": "fd84a394475582d3aca1da89b9d2dbb193ba7952da9f8c01a5a5474505185a29",
+          "name": "jsonparse",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "1.3.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1078,
+              "name": "LICENSE",
+              "sha256": "ebb30d70f7ebd918f223ce6ed7621fa4cef3ec2d59d6707c23868b01def28ce2"
+            }
+          ],
+          "manifest_sha256": "1df75d52a92778b327ec79137008038e49fcbb35f1b6518f6ffbeba86d797a3b",
+          "name": "just-diff",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "6.0.2"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1078,
+              "name": "LICENSE",
+              "sha256": "ebb30d70f7ebd918f223ce6ed7621fa4cef3ec2d59d6707c23868b01def28ce2"
+            }
+          ],
+          "manifest_sha256": "1b721a43b3cff361a573c58e9769ccdc4350351d07d91ce69b72a2363406e61a",
+          "name": "just-diff-apply",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "5.5.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "npm-package-arg": "^13.0.0",
+            "npm-registry-fetch": "^19.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 717,
+              "name": "LICENSE",
+              "sha256": "77d72758faff2d3a086b1c77f66f4dcfa63a1ee1a9bab5df4ab3c2e8f3eb646d"
+            }
+          ],
+          "manifest_sha256": "42c940ea760a1bbe18d01f0b758e75eaf6c5a2db0410dbe2997244075e9b8172",
+          "name": "libnpmaccess",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "10.0.3"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@npmcli/arborist": "^9.9.1",
+            "@npmcli/installed-package-contents": "^4.0.0",
+            "binary-extensions": "^3.0.0",
+            "diff": "^8.0.2",
+            "minimatch": "^10.0.3",
+            "npm-package-arg": "^13.0.0",
+            "pacote": "^21.0.2",
+            "tar": "^7.5.1"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 741,
+              "name": "LICENSE",
+              "sha256": "7967f87257c7d5f0ef29012d472a8b99a0fb1c5202b6d861a2c81671329a2ee4"
+            }
+          ],
+          "manifest_sha256": "da44f1bf092e58bec469f57cb8cdb817791775a73ec3423ec125e6a94a2ab05e",
+          "name": "libnpmdiff",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "8.1.12"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@gar/promise-retry": "^1.0.0",
+            "@npmcli/arborist": "^9.9.1",
+            "@npmcli/package-json": "^7.0.0",
+            "@npmcli/run-script": "^10.0.0",
+            "ci-info": "^4.0.0",
+            "npm-package-arg": "^13.0.0",
+            "pacote": "^21.0.2",
+            "proc-log": "^6.0.0",
+            "read": "^5.0.1",
+            "semver": "^7.3.7",
+            "signal-exit": "^4.1.0",
+            "walk-up-path": "^4.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 741,
+              "name": "LICENSE",
+              "sha256": "7967f87257c7d5f0ef29012d472a8b99a0fb1c5202b6d861a2c81671329a2ee4"
+            }
+          ],
+          "manifest_sha256": "91f435badbb7532ac8d5569ae1665bbdea4500d9b74221ad26e7c4c7112cfdba",
+          "name": "libnpmexec",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "10.3.2"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@npmcli/arborist": "^9.9.1"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 738,
+              "name": "LICENSE",
+              "sha256": "9dd1bc5666fd1e32f086518046532e993f5307749327aff37cecf98355f2b9a0"
+            }
+          ],
+          "manifest_sha256": "2b05a5cd2b1c15587a30e37dd2158535c4cf96bc02344e49d8cff12df3c61c7a",
+          "name": "libnpmfund",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "7.0.26"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "aproba": "^2.0.0",
+            "npm-registry-fetch": "^19.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 717,
+              "name": "LICENSE",
+              "sha256": "77d72758faff2d3a086b1c77f66f4dcfa63a1ee1a9bab5df4ab3c2e8f3eb646d"
+            }
+          ],
+          "manifest_sha256": "31c02fe3cad9ce34b7c9933e1f24425ea9888c36cb13c0c61429dc423019d897",
+          "name": "libnpmorg",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "8.0.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@npmcli/arborist": "^9.9.1",
+            "@npmcli/run-script": "^10.0.0",
+            "npm-package-arg": "^13.0.0",
+            "pacote": "^21.0.2"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 717,
+              "name": "LICENSE",
+              "sha256": "77d72758faff2d3a086b1c77f66f4dcfa63a1ee1a9bab5df4ab3c2e8f3eb646d"
+            }
+          ],
+          "manifest_sha256": "c2e4688e915cdd18257a1bf0aa2206c751c46a0649f6a109884f383b98253fd6",
+          "name": "libnpmpack",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "9.1.12"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@npmcli/package-json": "^7.0.0",
+            "ci-info": "^4.0.0",
+            "npm-package-arg": "^13.0.0",
+            "npm-registry-fetch": "^19.0.0",
+            "proc-log": "^6.0.0",
+            "semver": "^7.3.7",
+            "sigstore": "^4.0.0",
+            "ssri": "^13.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 717,
+              "name": "LICENSE",
+              "sha256": "77d72758faff2d3a086b1c77f66f4dcfa63a1ee1a9bab5df4ab3c2e8f3eb646d"
+            }
+          ],
+          "manifest_sha256": "f1938f83b0aae0f3fbd740a53deefc66a2a2afa610640bb142b37d47a3139610",
+          "name": "libnpmpublish",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "11.2.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "npm-registry-fetch": "^19.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 717,
+              "name": "LICENSE",
+              "sha256": "77d72758faff2d3a086b1c77f66f4dcfa63a1ee1a9bab5df4ab3c2e8f3eb646d"
+            }
+          ],
+          "manifest_sha256": "14b13c31afba136ddc3acadfa391e8f8f1687e34640f1f48a8d6e700bd24412f",
+          "name": "libnpmsearch",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "9.0.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "aproba": "^2.0.0",
+            "npm-registry-fetch": "^19.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 717,
+              "name": "LICENSE",
+              "sha256": "77d72758faff2d3a086b1c77f66f4dcfa63a1ee1a9bab5df4ab3c2e8f3eb646d"
+            }
+          ],
+          "manifest_sha256": "3e3cd583736cd31f2f1b1d02f5e681b24988f34c1093f153104106c4c8125f51",
+          "name": "libnpmteam",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "8.0.2"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@npmcli/git": "^7.0.0",
+            "@npmcli/run-script": "^10.0.0",
+            "json-parse-even-better-errors": "^5.0.0",
+            "proc-log": "^6.0.0",
+            "semver": "^7.3.7"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 748,
+              "name": "LICENSE",
+              "sha256": "05dc4d785ac3a488676d3ed10e901b75ad89dafcc63f8e66610fd4a39cc5c7e8"
+            }
+          ],
+          "manifest_sha256": "c595171a08e300adfc37f934e953f4a9b0d78ae0d127cd82f20ce98a39c9a281",
+          "name": "libnpmversion",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "8.0.4"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "BlueOak-1.0.0",
+          "license_files": [
+            {
+              "bytes": 1552,
+              "name": "LICENSE.md",
+              "sha256": "8a1af140fdfbf5afd3df27f7e662f989c5b963a300020dfafce42033cae9e004"
+            }
+          ],
+          "manifest_sha256": "c9c966e6aefc50793d2164a5ac6788b03598cd358c46c36d178a2a6bdda7e8c9",
+          "name": "lru-cache",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "11.5.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@gar/promise-retry": "^1.0.0",
+            "@npmcli/agent": "^4.0.0",
+            "@npmcli/redact": "^4.0.0",
+            "cacache": "^20.0.1",
+            "http-cache-semantics": "^4.1.1",
+            "minipass": "^7.0.2",
+            "minipass-fetch": "^5.0.0",
+            "minipass-flush": "^1.0.5",
+            "minipass-pipeline": "^1.2.4",
+            "negotiator": "^1.0.0",
+            "proc-log": "^6.0.0",
+            "ssri": "^13.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 765,
+              "name": "LICENSE",
+              "sha256": "a806e21000ee60cfd64a6f1416f29c7552b4834701974e86c0156f99c0cdd806"
+            }
+          ],
+          "manifest_sha256": "8c60f3dc6aa9d98a286228766dfc00373ef41dc0919cd94cb3a3947601b7a93f",
+          "name": "make-fetch-happen",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "15.0.6"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "brace-expansion": "^5.0.5"
+          },
+          "legacy_licenses": null,
+          "license": "BlueOak-1.0.0",
+          "license_files": [
+            {
+              "bytes": 1550,
+              "name": "LICENSE.md",
+              "sha256": "2c7c5d22ed5a8ee968c64757710979afcd77438c48b4a265b94e615babd8a901"
+            }
+          ],
+          "manifest_sha256": "4b3a08a7ad20dead8bbe4b4fe97a2746bded7c51d218ef3034eb4e330ad31f08",
+          "name": "minimatch",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "10.2.5"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "yallist": "^4.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 787,
+              "name": "LICENSE",
+              "sha256": "a5a110eb524bf3217958e405b5e3411277e915a2f5902c330348877000337e53"
+            }
+          ],
+          "manifest_sha256": "e99f6b67ba6e5cda438efb7a23dd399ee5c2070af69ce77720d95de5fb42921e",
+          "name": "minipass",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "3.3.6"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "BlueOak-1.0.0",
+          "license_files": [
+            {
+              "bytes": 1552,
+              "name": "LICENSE.md",
+              "sha256": "8a1af140fdfbf5afd3df27f7e662f989c5b963a300020dfafce42033cae9e004"
+            }
+          ],
+          "manifest_sha256": "b8ab116187d5e9375d494f17437eb862cbee4b329c21f15412c6a5170ec2f55c",
+          "name": "minipass",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "7.1.3"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "minipass": "^7.0.3"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 775,
+              "name": "LICENSE",
+              "sha256": "b630651f34d0e0284ea940601bbe0a58f306ad7e9819e351d9dfab812f8d0f38"
+            }
+          ],
+          "manifest_sha256": "042ab826c5440a7d01a1cafae44c54840618319e2e64ed40df006c542b0768f8",
+          "name": "minipass-collect",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "2.0.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "minipass": "^7.0.3",
+            "minipass-sized": "^2.0.0",
+            "minizlib": "^3.0.1"
+          },
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1308,
+              "name": "LICENSE",
+              "sha256": "1dedee6f84f5875ce4dc398d4d767274eb952a43cfd510a6ada856b2ed347472"
+            }
+          ],
+          "manifest_sha256": "6266751b5239649224002236a0001b8d82d8d69cfc163b567334421b6498e6cf",
+          "name": "minipass-fetch",
+          "optional_dependencies": {
+            "iconv-lite": "^0.7.2"
+          },
+          "peer_dependencies": {},
+          "version": "5.0.2"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "minipass": "^7.1.3"
+          },
+          "legacy_licenses": null,
+          "license": "BlueOak-1.0.0",
+          "license_files": [
+            {
+              "bytes": 1552,
+              "name": "LICENSE.md",
+              "sha256": "8a1af140fdfbf5afd3df27f7e662f989c5b963a300020dfafce42033cae9e004"
+            }
+          ],
+          "manifest_sha256": "5cd4f9c037105f2670d8afc2e0aa8c9b2fd3415fc067f79b4e17665f92e38517",
+          "name": "minipass-flush",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "1.0.6"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "minipass": "^3.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 765,
+              "name": "LICENSE",
+              "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+            }
+          ],
+          "manifest_sha256": "c20f059ca6012af5a3d255948c7ab1fccc06ad1d0019c669b08ba251cd4b281d",
+          "name": "minipass-pipeline",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "1.2.4"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "minipass": "^7.1.2"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 765,
+              "name": "LICENSE",
+              "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+            }
+          ],
+          "manifest_sha256": "7d80091eb5694c3e3509c46b3297bb5e9567cc2e6bed79c18d5e4881015ea360",
+          "name": "minipass-sized",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "2.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "minipass": "^7.1.2"
+          },
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1339,
+              "name": "LICENSE",
+              "sha256": "df05697a04b8997c79d423930534e59cc18828f6e22d0c8c2d62fcbea1c4f50b"
+            }
+          ],
+          "manifest_sha256": "3e3b206f94f3bd444f18fed847d8caeacb84925c628ae3d87805bc1dd6c4c470",
+          "name": "minizlib",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "3.1.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1079,
+              "name": "license.md",
+              "sha256": "1662fae9b5314d11cf51284e2dcd1f006a354f7343f08712a730fcff9a359801"
+            }
+          ],
+          "manifest_sha256": "1a6b4d9739790c0b94ab96c8cc0507e281c164c311ff4fbf5e57fb8d26290b40",
+          "name": "ms",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "2.1.3"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 765,
+              "name": "LICENSE",
+              "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+            }
+          ],
+          "manifest_sha256": "6a6d1be985f01f39158d63da75c2350bbf095306ba5f7ffdfb22f5cfdc054506",
+          "name": "mute-stream",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "3.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1177,
+              "name": "LICENSE",
+              "sha256": "553d4d20029a24e315b428a1a54a9e109eaa340f2e958a4f50a92362c2c4070b"
+            }
+          ],
+          "manifest_sha256": "a33b5a293825b22957629dafe778ea4164e577499418cd907d937b874f27675a",
+          "name": "negotiator",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "1.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "env-paths": "^2.2.0",
+            "exponential-backoff": "^3.1.1",
+            "graceful-fs": "^4.2.6",
+            "nopt": "^9.0.0",
+            "proc-log": "^6.0.0",
+            "semver": "^7.3.5",
+            "tar": "^7.5.4",
+            "tinyglobby": "^0.2.12",
+            "undici": "^6.25.0",
+            "which": "^6.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1102,
+              "name": "LICENSE",
+              "sha256": "662a1b0115251cfb29c6aed0f221f8847bc49c6365d1c53a62c9f4bccc2489c3"
+            }
+          ],
+          "manifest_sha256": "be870d036a73791dab2e00cdfad8090548ef20c5490846641e3d7899261dc901",
+          "name": "node-gyp",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "12.4.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "abbrev": "^4.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 765,
+              "name": "LICENSE",
+              "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+            }
+          ],
+          "manifest_sha256": "9e9aa0342cc3232da295048d60276edff062faf18b317b600c6ccb6bfc0d212f",
+          "name": "nopt",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "9.0.0"
+        },
+        {
+          "bundled_dependencies": [
+            "@isaacs/string-locale-compare",
+            "@npmcli/arborist",
+            "@npmcli/config",
+            "@npmcli/fs",
+            "@npmcli/map-workspaces",
+            "@npmcli/metavuln-calculator",
+            "@npmcli/package-json",
+            "@npmcli/promise-spawn",
+            "@npmcli/redact",
+            "@npmcli/run-script",
+            "@sigstore/tuf",
+            "abbrev",
+            "archy",
+            "cacache",
+            "chalk",
+            "ci-info",
+            "fastest-levenshtein",
+            "fs-minipass",
+            "glob",
+            "graceful-fs",
+            "hosted-git-info",
+            "ini",
+            "init-package-json",
+            "is-cidr",
+            "json-parse-even-better-errors",
+            "libnpmaccess",
+            "libnpmdiff",
+            "libnpmexec",
+            "libnpmfund",
+            "libnpmorg",
+            "libnpmpack",
+            "libnpmpublish",
+            "libnpmsearch",
+            "libnpmteam",
+            "libnpmversion",
+            "make-fetch-happen",
+            "minimatch",
+            "minipass",
+            "minipass-pipeline",
+            "ms",
+            "node-gyp",
+            "nopt",
+            "npm-audit-report",
+            "npm-install-checks",
+            "npm-package-arg",
+            "npm-pick-manifest",
+            "npm-profile",
+            "npm-registry-fetch",
+            "npm-user-validate",
+            "p-map",
+            "pacote",
+            "parse-conflict-json",
+            "proc-log",
+            "qrcode-terminal",
+            "read",
+            "semver",
+            "spdx-expression-parse",
+            "ssri",
+            "supports-color",
+            "tar",
+            "text-table",
+            "tiny-relative-date",
+            "treeverse",
+            "validate-npm-package-name",
+            "which"
+          ],
+          "dependencies": {
+            "@isaacs/string-locale-compare": "^1.1.0",
+            "@npmcli/arborist": "^9.9.1",
+            "@npmcli/config": "^10.12.0",
+            "@npmcli/fs": "^5.0.0",
+            "@npmcli/map-workspaces": "^5.0.3",
+            "@npmcli/metavuln-calculator": "^9.0.3",
+            "@npmcli/package-json": "^7.0.5",
+            "@npmcli/promise-spawn": "^9.0.1",
+            "@npmcli/redact": "^4.0.0",
+            "@npmcli/run-script": "^10.0.4",
+            "@sigstore/tuf": "^4.0.2",
+            "abbrev": "^4.0.0",
+            "archy": "~1.0.0",
+            "cacache": "^20.0.4",
+            "chalk": "^5.6.2",
+            "ci-info": "^4.4.0",
+            "fastest-levenshtein": "^1.0.16",
+            "fs-minipass": "^3.0.3",
+            "glob": "^13.0.6",
+            "graceful-fs": "^4.2.11",
+            "hosted-git-info": "^9.0.3",
+            "ini": "^6.0.0",
+            "init-package-json": "^8.2.5",
+            "is-cidr": "^6.0.4",
+            "json-parse-even-better-errors": "^5.0.0",
+            "libnpmaccess": "^10.0.3",
+            "libnpmdiff": "^8.1.12",
+            "libnpmexec": "^10.3.2",
+            "libnpmfund": "^7.0.26",
+            "libnpmorg": "^8.0.1",
+            "libnpmpack": "^9.1.12",
+            "libnpmpublish": "^11.2.0",
+            "libnpmsearch": "^9.0.1",
+            "libnpmteam": "^8.0.2",
+            "libnpmversion": "^8.0.4",
+            "make-fetch-happen": "^15.0.6",
+            "minimatch": "^10.2.5",
+            "minipass": "^7.1.3",
+            "minipass-pipeline": "^1.2.4",
+            "ms": "^2.1.2",
+            "node-gyp": "^12.4.0",
+            "nopt": "^9.0.0",
+            "npm-audit-report": "^7.0.0",
+            "npm-install-checks": "^8.0.0",
+            "npm-package-arg": "^13.0.2",
+            "npm-pick-manifest": "^11.0.3",
+            "npm-profile": "^12.0.2",
+            "npm-registry-fetch": "^19.1.1",
+            "npm-user-validate": "^4.0.0",
+            "p-map": "^7.0.4",
+            "pacote": "^21.5.1",
+            "parse-conflict-json": "^5.0.1",
+            "proc-log": "^6.1.0",
+            "qrcode-terminal": "^0.12.0",
+            "read": "^5.0.1",
+            "semver": "^7.8.5",
+            "spdx-expression-parse": "^4.0.0",
+            "ssri": "^13.0.1",
+            "supports-color": "^10.2.2",
+            "tar": "^7.5.19",
+            "text-table": "~0.2.0",
+            "tiny-relative-date": "^2.0.2",
+            "treeverse": "^3.0.0",
+            "validate-npm-package-name": "^7.0.2",
+            "which": "^6.0.1"
+          },
+          "legacy_licenses": null,
+          "license": "Artistic-2.0",
+          "license_files": [
+            {
+              "bytes": 9742,
+              "name": "LICENSE",
+              "sha256": "7610d223851f421d315df5e77974f1c68a04b97e02060e5bbbcf13d95e3ca257"
+            }
+          ],
+          "manifest_sha256": "09dfcf187178ce1ab3ea6194c80d3ae082ad2a86dc1269ac963f94429e718122",
+          "name": "npm",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "11.19.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 755,
+              "name": "LICENSE",
+              "sha256": "720836c9bdad386485a492ab41fe08007ecf85ca278ddd8f9333494dcac4949d"
+            }
+          ],
+          "manifest_sha256": "c01bb08a701bd0d6d36414fb890f3e29c4fc30373bb63fb8b45e0ddd66c42ae9",
+          "name": "npm-audit-report",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "7.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "npm-normalize-package-bin": "^5.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 756,
+              "name": "LICENSE",
+              "sha256": "ec361617c0473d39347b020eaa6dceedaebab43879fa1cd8b8f0f97a8e80a475"
+            }
+          ],
+          "manifest_sha256": "edebdd8b922d6f18f2d232a7a72607e3e5c41571ff3f5676209fccf885c4ed6f",
+          "name": "npm-bundled",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "5.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "semver": "^7.1.1"
+          },
+          "legacy_licenses": null,
+          "license": "BSD-2-Clause",
+          "license_files": [
+            {
+              "bytes": 1333,
+              "name": "LICENSE",
+              "sha256": "f674630c4d3e668dabac6d955fb5f74c75b4a63a707ac93a8833b74bdc57221e"
+            }
+          ],
+          "manifest_sha256": "21f65ba69591329634fc475ab7214404cb20d36d4ee99365062e086798e570ee",
+          "name": "npm-install-checks",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "8.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 739,
+              "name": "LICENSE",
+              "sha256": "898c2bcff663681498ad1ca8235d45b6e70b10cdf1f869a5b5e69f6e46efedd3"
+            }
+          ],
+          "manifest_sha256": "41a4c7c4d2960ac5fd7bf05bbfe36da4d0d5a2bb5f271e433244644b3ff3c88a",
+          "name": "npm-normalize-package-bin",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "5.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "hosted-git-info": "^9.0.0",
+            "proc-log": "^6.0.0",
+            "semver": "^7.3.5",
+            "validate-npm-package-name": "^7.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 739,
+              "name": "LICENSE",
+              "sha256": "898c2bcff663681498ad1ca8235d45b6e70b10cdf1f869a5b5e69f6e46efedd3"
+            }
+          ],
+          "manifest_sha256": "1a12d6b689df3628a831b61c29b55fe4ba667b37f37d5317eb306929eeb80bad",
+          "name": "npm-package-arg",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "13.0.2"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "ignore-walk": "^8.0.0",
+            "proc-log": "^6.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 765,
+              "name": "LICENSE",
+              "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+            }
+          ],
+          "manifest_sha256": "3c5c03cb5933b95708c35e479b2cdbbe71d0f44eb1fb1729e59ee2f6ac14807d",
+          "name": "npm-packlist",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "10.0.4"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "npm-install-checks": "^8.0.0",
+            "npm-normalize-package-bin": "^5.0.0",
+            "npm-package-arg": "^13.0.0",
+            "semver": "^7.3.5"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 755,
+              "name": "LICENSE.md",
+              "sha256": "720836c9bdad386485a492ab41fe08007ecf85ca278ddd8f9333494dcac4949d"
+            }
+          ],
+          "manifest_sha256": "96c451ce620e6055bb8724f8252ac68bdc87e547f667bb7b60be2c976898fe61",
+          "name": "npm-pick-manifest",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "11.0.3"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "npm-registry-fetch": "^19.0.0",
+            "proc-log": "^6.1.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 798,
+              "name": "LICENSE.md",
+              "sha256": "27d998b503b18cdb16c49e93da04069a99ba8a1d7e18d67146de8e242f9a6d21"
+            }
+          ],
+          "manifest_sha256": "b3e57da44157dd2e0403b0e763fe2678c0484311149e6343d80115373c970bed",
+          "name": "npm-profile",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "12.0.2"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@npmcli/redact": "^4.0.0",
+            "jsonparse": "^1.3.1",
+            "make-fetch-happen": "^15.0.0",
+            "minipass": "^7.0.2",
+            "minipass-fetch": "^5.0.0",
+            "minizlib": "^3.0.1",
+            "npm-package-arg": "^13.0.0",
+            "proc-log": "^6.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 798,
+              "name": "LICENSE.md",
+              "sha256": "27d998b503b18cdb16c49e93da04069a99ba8a1d7e18d67146de8e242f9a6d21"
+            }
+          ],
+          "manifest_sha256": "940b733b6a249bf4d528088852be913c73d19b3b7f4ddc2353c62d94d2803f30",
+          "name": "npm-registry-fetch",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "19.1.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "BSD-2-Clause",
+          "license_files": [
+            {
+              "bytes": 1295,
+              "name": "LICENSE",
+              "sha256": "8b8404b77ea2a20e045fbad73de1661091a852bfe1f4997e0b646c688f3d18e4"
+            }
+          ],
+          "manifest_sha256": "cd20e806d425efb0b326512fdadd5f7cb8d20965b751c43c6860d32de097394b",
+          "name": "npm-user-validate",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1117,
+              "name": "license",
+              "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+            }
+          ],
+          "manifest_sha256": "3869a3eed147c70e77d2faece50ee97e7e55b851e8f46428fe71e218a349237f",
+          "name": "p-map",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "7.0.4"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@gar/promise-retry": "^1.0.0",
+            "@npmcli/git": "^7.0.0",
+            "@npmcli/installed-package-contents": "^4.0.0",
+            "@npmcli/package-json": "^7.0.0",
+            "@npmcli/promise-spawn": "^9.0.0",
+            "@npmcli/run-script": "^10.0.0",
+            "cacache": "^20.0.0",
+            "fs-minipass": "^3.0.0",
+            "minipass": "^7.0.2",
+            "npm-package-arg": "^13.0.0",
+            "npm-packlist": "^10.0.1",
+            "npm-pick-manifest": "^11.0.1",
+            "npm-registry-fetch": "^19.0.0",
+            "proc-log": "^6.0.0",
+            "sigstore": "^4.0.0",
+            "ssri": "^13.0.0",
+            "tar": "^7.4.3"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 791,
+              "name": "LICENSE",
+              "sha256": "36ec394cd0f976603cfec687c19175a703c1c0d9db717a76915391e756522c8e"
+            }
+          ],
+          "manifest_sha256": "17aaee65ad940680ff9073f0b6f144994270283f55824056377c7f2e8590c90f",
+          "name": "pacote",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "21.5.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "json-parse-even-better-errors": "^5.0.0",
+            "just-diff": "^6.0.0",
+            "just-diff-apply": "^5.2.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 798,
+              "name": "LICENSE.md",
+              "sha256": "27d998b503b18cdb16c49e93da04069a99ba8a1d7e18d67146de8e242f9a6d21"
+            }
+          ],
+          "manifest_sha256": "b379f166fdb794ff8ebd509946aa8caac4f09c65b74c0ffccee7af8e53eb600a",
+          "name": "parse-conflict-json",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "5.0.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "lru-cache": "^11.0.0",
+            "minipass": "^7.1.2"
+          },
+          "legacy_licenses": null,
+          "license": "BlueOak-1.0.0",
+          "license_files": [
+            {
+              "bytes": 1552,
+              "name": "LICENSE.md",
+              "sha256": "8a1af140fdfbf5afd3df27f7e662f989c5b963a300020dfafce42033cae9e004"
+            }
+          ],
+          "manifest_sha256": "fb54fe908dbe5f288bd1c5d7429f033c4f527f435c3d3a583ee0ce9e78992087",
+          "name": "path-scurry",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "2.0.2"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1091,
+              "name": "LICENSE",
+              "sha256": "d0cd141b0c322fded5dfad1d4645bb2fedfc05b7321fe1009469638190d59ef9"
+            }
+          ],
+          "manifest_sha256": "b8deb10b4e1f7cc2fe8236a70995f4c6b5ec3ecf93f02f2b6427a8600d2c1d20",
+          "name": "picomatch",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.0.4"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "cssesc": "^3.0.0",
+            "util-deprecate": "^1.0.2"
+          },
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1092,
+              "name": "LICENSE-MIT",
+              "sha256": "2998094b38f7ace25f141fb36f334d8338f65a1812978d618b1161f4d77ae10e"
+            }
+          ],
+          "manifest_sha256": "260af17117b45e947983fee16dde83232170796a318dd68ad82ff7f2777c7e2c",
+          "name": "postcss-selector-parser",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "7.1.4"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 742,
+              "name": "LICENSE",
+              "sha256": "dc32a0dee275e0a9aeffbc974dbf4899a30dcdc2e5ffa8934aecb69261065864"
+            }
+          ],
+          "manifest_sha256": "5da081088a404333c924e99523d09d00d90f0e2c2bff011bc14f8899dff8897d",
+          "name": "proc-log",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "6.1.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 742,
+              "name": "LICENSE",
+              "sha256": "dc32a0dee275e0a9aeffbc974dbf4899a30dcdc2e5ffa8934aecb69261065864"
+            }
+          ],
+          "manifest_sha256": "fc365eeaab0c30878536a397103e405837e5751b1ba57a31678b4ad63e88f339",
+          "name": "proggy",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 748,
+              "name": "LICENSE",
+              "sha256": "05dc4d785ac3a488676d3ed10e901b75ad89dafcc63f8e66610fd4a39cc5c7e8"
+            }
+          ],
+          "manifest_sha256": "ef9ce306616fe550aaefdb5d3770bf9d0dddce3b512bca8f1e621f0401850fae",
+          "name": "promise-all-reject-late",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "1.0.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 748,
+              "name": "LICENSE",
+              "sha256": "05dc4d785ac3a488676d3ed10e901b75ad89dafcc63f8e66610fd4a39cc5c7e8"
+            }
+          ],
+          "manifest_sha256": "ff202bc02a6d7369f69c8abaf4b12b9af44f2f0c03bc07802cd629f7cb369be2",
+          "name": "promise-call-limit",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "3.0.2"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "read": "^5.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 748,
+              "name": "LICENSE",
+              "sha256": "05dc4d785ac3a488676d3ed10e901b75ad89dafcc63f8e66610fd4a39cc5c7e8"
+            }
+          ],
+          "manifest_sha256": "78bab026504cdf9ac780b3d4ff273733b44cce1f32285f24e97e9e2b1a06bb2f",
+          "name": "promzard",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "3.0.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": [
+            {
+              "type": "Apache 2.0"
+            }
+          ],
+          "license": null,
+          "license_files": [
+            {
+              "bytes": 11962,
+              "name": "LICENSE",
+              "sha256": "b3c7a2fadb2515b8106eae58439a4b9c0581a4eaa88d6a265701f8d4dd7dadb8"
+            }
+          ],
+          "manifest_sha256": "25c89a03126b144a0080c0200a25037d0f2fb0a49177506776cfb492210955cd",
+          "name": "qrcode-terminal",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "0.12.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "mute-stream": "^3.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 765,
+              "name": "LICENSE",
+              "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+            }
+          ],
+          "manifest_sha256": "033ae993914b36ef5f9dda603e7bc2c4a93364238415f0d9375ed0ce2f0ca415",
+          "name": "read",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "5.0.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 752,
+              "name": "LICENSE",
+              "sha256": "0cef05dfff8b6aa7f35596984f5709f0d17c2582924a751efa471a76de7cdc11"
+            }
+          ],
+          "manifest_sha256": "3e837163b414480c3080e8a8de5088c377f8cdc8d0b0a3df568cf1deb67d6fdf",
+          "name": "read-cmd-shim",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "6.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1094,
+              "name": "LICENSE",
+              "sha256": "4bc935e71be198c67ddf3c2b5fddb195f6edc182bfc155a96a6db61b44b494b9"
+            }
+          ],
+          "manifest_sha256": "4247a3a63c45a6a7ced1557fe4dd9d2a163af4915d594b95e5867b69a53edb52",
+          "name": "safer-buffer",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "2.1.2"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 765,
+              "name": "LICENSE",
+              "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+            }
+          ],
+          "manifest_sha256": "7c94cb7f2a53c27b20d76386ec144c062894dbcc909cfabd0f728c37874b1776",
+          "name": "semver",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "7.8.5"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 790,
+              "name": "LICENSE.txt",
+              "sha256": "b173e19b9a78df305577ace0e52ef45a4bcc915ea28b47b256dc3b68dcb1f7e7"
+            }
+          ],
+          "manifest_sha256": "cd1c6cfa95782e432dd2affaa88c3a6dda7f46c8088d91f3acc0fba79dce5075",
+          "name": "signal-exit",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.1.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@sigstore/bundle": "^4.0.0",
+            "@sigstore/core": "^3.2.1",
+            "@sigstore/protobuf-specs": "^0.5.0",
+            "@sigstore/sign": "^4.1.1",
+            "@sigstore/tuf": "^4.0.2",
+            "@sigstore/verify": "^3.1.1"
+          },
+          "legacy_licenses": null,
+          "license": "Apache-2.0",
+          "license_files": [
+            {
+              "bytes": 11351,
+              "name": "LICENSE",
+              "sha256": "364a130d2ca340bd56eb1e6d045fc6929bb0f9d0aa018f2c1949b29517e1cdd0"
+            }
+          ],
+          "manifest_sha256": "f793d1839fefb34a51abc41403240e4d32a9b4e31aeb3612f32dd0a24a9a8d50",
+          "name": "sigstore",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.1.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1087,
+              "name": "LICENSE",
+              "sha256": "c46e2c333e1c9e6fcfd130cf91b8e54bf67b60fabbc04996f7e199b990353ff3"
+            }
+          ],
+          "manifest_sha256": "188644cdf467d6a768ad25ed3ee8eb845dc5cb29aadc4c88ca7c5cb5f631d66a",
+          "name": "smart-buffer",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.2.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "ip-address": "^10.1.1",
+            "smart-buffer": "^4.2.0"
+          },
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1082,
+              "name": "LICENSE",
+              "sha256": "4f4f28866154c8d758241a64296e8790d45d7d912ff7b029930778c06d8f2a72"
+            }
+          ],
+          "manifest_sha256": "eaddd44b758b8d53f4a9c11807748a7372319ef6b4ee680ac5e48ca64aece161",
+          "name": "socks",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "2.8.9"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "agent-base": "^7.1.2",
+            "debug": "^4.3.4",
+            "socks": "^2.8.3"
+          },
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1101,
+              "name": "LICENSE",
+              "sha256": "8d8c55319c7729d57be811c747452636688d54f19701ee0752b6b15ad3771d9a"
+            }
+          ],
+          "manifest_sha256": "5667d50ea8b62c802757a3a2737a6515edbae3129bb3ef0980ca5d15c91ed99f",
+          "name": "socks-proxy-agent",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "8.0.5"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "CC-BY-3.0",
+          "license_files": [],
+          "manifest_sha256": "0af9bd4b68c9e3d1bc7a9208881cbde84da140d564a3bb42cf53184c6e83f2e3",
+          "name": "spdx-exceptions",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "2.5.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "spdx-exceptions": "^2.1.0",
+            "spdx-license-ids": "^3.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1111,
+              "name": "LICENSE",
+              "sha256": "7edb57f7065309027de249642341292a5b21410d5773cc55bba73ff9cf01060e"
+            }
+          ],
+          "manifest_sha256": "3e8b59ed9c34d30597c8e5e3da963fe23ae97f5f20611ae523f842a7b243c044",
+          "name": "spdx-expression-parse",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "CC0-1.0",
+          "license_files": [],
+          "manifest_sha256": "669d0ba75505d331031cf79b0d208393601307f41cd4ae4355ce99e6eaef4c8c",
+          "name": "spdx-license-ids",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "3.0.23"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "minipass": "^7.0.3"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 760,
+              "name": "LICENSE.md",
+              "sha256": "3749709146345fa15546aaba4e3ab1b3b92a4d930077b5bc32d90815cb63afaf"
+            }
+          ],
+          "manifest_sha256": "568ffddd852f2bf78cccddc099f443a6fa1af56f1d21de9bea51b3b9a61d9151",
+          "name": "ssri",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "13.0.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1117,
+              "name": "license",
+              "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+            }
+          ],
+          "manifest_sha256": "f208d0897ad657613dbd6199357f1b2c082d975fffa316933cad58851eff00ed",
+          "name": "supports-color",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "10.2.2"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@isaacs/fs-minipass": "^4.0.0",
+            "chownr": "^3.0.0",
+            "minipass": "^7.1.2",
+            "minizlib": "^3.1.0",
+            "yallist": "^5.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "BlueOak-1.0.0",
+          "license_files": [
+            {
+              "bytes": 1552,
+              "name": "LICENSE.md",
+              "sha256": "8a1af140fdfbf5afd3df27f7e662f989c5b963a300020dfafce42033cae9e004"
+            }
+          ],
+          "manifest_sha256": "fcf76ebf77de20fe58d1359debefc072577d0321f530f91100399609568b75de",
+          "name": "tar",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "7.5.19"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1073,
+              "name": "LICENSE",
+              "sha256": "435a6722c786b0a56fbe7387028f1d9d3f3a2d0fb615bb8fee118727c3f59b7b"
+            }
+          ],
+          "manifest_sha256": "2b410792046c1bf8bca05d26236cc1e301011ea67546b9c6a0416c417fa6d8b6",
+          "name": "text-table",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "0.2.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1068,
+              "name": "LICENSE.md",
+              "sha256": "b219efd4921cb32913a471269807d931b4973190d48269bedcfda6205c526100"
+            }
+          ],
+          "manifest_sha256": "c8361a4c2576f99ba715996bb4f8ab45a5e1bb16d70a0e860858a1c85369b503",
+          "name": "tiny-relative-date",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "2.0.2"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "fdir": "^6.5.0",
+            "picomatch": "^4.0.4"
+          },
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1076,
+              "name": "LICENSE",
+              "sha256": "22c68811e174cbbfb3813d4135918df4f540959c14d872e601d9abe83d3cde8f"
+            }
+          ],
+          "manifest_sha256": "bd2b2af3c9ba0580f1acfb22c55d0b6d29abf683af5cac8a2efe82fa7c943f23",
+          "name": "tinyglobby",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "0.2.17"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 756,
+              "name": "LICENSE",
+              "sha256": "ec361617c0473d39347b020eaa6dceedaebab43879fa1cd8b8f0f97a8e80a475"
+            }
+          ],
+          "manifest_sha256": "f3f8ef63cba6010d27629a7e08eb87d62ad1f12056d1e6a4e32de79a159a95d4",
+          "name": "treeverse",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "3.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "@tufjs/models": "4.1.0",
+            "debug": "^4.4.3",
+            "make-fetch-happen": "^15.0.1"
+          },
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1088,
+              "name": "LICENSE",
+              "sha256": "564bcb001d6e131452a8e9fba0f0ccc59e8b881f84ce3e46e319a5a33e191e10"
+            }
+          ],
+          "manifest_sha256": "636540998de99dab031c42fa34ee759e2aa47c9c4865d3e6c534912208fa9dc3",
+          "name": "tuf-js",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.1.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1090,
+              "name": "LICENSE",
+              "sha256": "a6db8096b2707bc0102d256917d4d33f298ba36d8c3f25de067a2b5bb379db27"
+            }
+          ],
+          "manifest_sha256": "de85904fa299714ba7ea033d82056c890820e68a39d7212b875b8c35aac13037",
+          "name": "undici",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "6.27.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "MIT",
+          "license_files": [
+            {
+              "bytes": 1102,
+              "name": "LICENSE",
+              "sha256": "0154425673db15cdfa80ecba2c9b1f1a867f7197a006764712849bfc3a93cbb7"
+            }
+          ],
+          "manifest_sha256": "7bba467f049074957e693fc06672848b040c38fa071b6eed8690f5fbe090a8b2",
+          "name": "util-deprecate",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "1.0.2"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 728,
+              "name": "LICENSE",
+              "sha256": "f3e1645267f7dd77ee6545283cc1766e5883e8fb3b5088fe2cfb995defbb3dde"
+            }
+          ],
+          "manifest_sha256": "f99a0874b70ee91c258e0dd49278db7bea941e97a95e36437e02a5588fe953af",
+          "name": "validate-npm-package-name",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "7.0.2"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 758,
+              "name": "LICENSE",
+              "sha256": "825dacf686e3d026be4a5b3e4efb8ddd67a8676f9e96085a53cfa045a5bd0509"
+            }
+          ],
+          "manifest_sha256": "6a64187fa9c6078376375304a297f003a694164087f0b4bdf534c547fca41837",
+          "name": "walk-up-path",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "isexe": "^4.0.0"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 765,
+              "name": "LICENSE",
+              "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+            }
+          ],
+          "manifest_sha256": "a587811d0c730bfc8be6a78adc62c8ca4d55f80a253c88d5d827fd5b3e97703d",
+          "name": "which",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "6.0.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {
+            "signal-exit": "^4.0.1"
+          },
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 733,
+              "name": "LICENSE.md",
+              "sha256": "ff75aaa5aaf56005eeea7723b287f9df3dd45b33b310a7eb347d3ab28ea26593"
+            }
+          ],
+          "manifest_sha256": "a587771171e3cf0aa69abe29aa66c051dfa47fd9ae7a0d55641b219dfda2ae68",
+          "name": "write-file-atomic",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "7.0.1"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "ISC",
+          "license_files": [
+            {
+              "bytes": 765,
+              "name": "LICENSE",
+              "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+            }
+          ],
+          "manifest_sha256": "c56b604bce814520105739e9559142ea9d4417454ebb933fd5687ca1d8d89bd5",
+          "name": "yallist",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "4.0.0"
+        },
+        {
+          "bundled_dependencies": [],
+          "dependencies": {},
+          "legacy_licenses": null,
+          "license": "BlueOak-1.0.0",
+          "license_files": [
+            {
+              "bytes": 1764,
+              "name": "LICENSE.md",
+              "sha256": "a49c9ba464796f65b59fca3f1e6ca40912df1e859f575383223f7ec6c5baae09"
+            }
+          ],
+          "manifest_sha256": "1b9d47057ce39814531ff93f668823b4fa03e7d23945449c274a1ff6d4cc297f",
+          "name": "yallist",
+          "optional_dependencies": {},
+          "peer_dependencies": {},
+          "version": "5.0.0"
         }
       ]
     }
   },
-  "observed_at_utc": "2026-12-25T18:47:56.244431+00:00"
+  "observed_at_utc": "2026-12-25T18:52:43.305996+00:00"
 }
