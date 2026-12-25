@@ -55,20 +55,20 @@
   "mcp_tool_count": 5,
   "mcp_tools_error_present": false,
   "metrics": {
-    "app_server_rss_kb_after_calls": 143284,
-    "app_server_start_to_thread_ms": 77.805,
-    "codex_mcp_registration_ms": 136.957,
-    "mcp_status_request_ms": 7.869,
+    "app_server_rss_kb_after_calls": 143228,
+    "app_server_start_to_thread_ms": 74.556,
+    "codex_mcp_registration_ms": 134.621,
+    "mcp_status_request_ms": 8.897,
     "tool_call_round_trip_ms": {
-      "get_home_model": 1.144,
-      "list_sources": 0.966,
-      "propose_patch": 1.004,
-      "request_clarification": 0.738,
-      "validate_model": 0.773
+      "get_home_model": 1.404,
+      "list_sources": 1.121,
+      "propose_patch": 1.018,
+      "request_clarification": 0.74,
+      "validate_model": 0.862
     }
   },
   "model_turn_started": false,
-  "observed_at": "2026-12-25T17:33:25.880994+00:00",
+  "observed_at": "2026-12-25T17:42:33.172214+00:00",
   "probe": "App Server to separate internal HTTP MCP broker",
   "result": "fail",
   "synthetic_data_only": true,

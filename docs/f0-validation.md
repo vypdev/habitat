@@ -61,10 +61,10 @@ but App Server did not stop on stdin EOF or SIGTERM and required SIGKILL
 (exit `-9`). It proves broker transport feasibility only, not an authenticated
 model turn, graceful lifecycle, or process/filesystem/network isolation. See
 the [remote-MCP Compose result](../spikes/f0/artifacts/app-server-remote-mcp-compose-arm64.json).
-That single no-model run measured 77.805 ms to start the thread, 7.869 ms for
-MCP status, 0.729–1.233 ms for direct tool round trips, and 143,284 KiB App
-Server RSS. These are one-run feasibility measurements, not workload budgets;
-CPU and recovery behavior were not measured here.
+The reproduced no-model run measured 74.556 ms to start the thread, 8.897 ms
+for MCP status, 0.740–1.404 ms for direct tool round trips, and 143,228 KiB
+App Server RSS. These are one-run feasibility measurements, not workload
+budgets; CPU and recovery behavior were not measured here.
 The authenticated catalog diagnostic first issued exactly one `model/list`
 RPC and no `turn/start`. On 2026-12-25, after a separate one-call approval, a
 fresh runner completed exactly one `model/list` RPC after protocol

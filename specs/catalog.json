@@ -99,7 +99,11 @@
       "workflows": [],
       "entrypoints": [],
       "code": [],
-      "tests": [],
+      "tests": [
+        "spikes/f0/test_broker.py",
+        "spikes/f0/test_mcp_stdio.py",
+        "spikes/f0/test_mcp_http.py"
+      ],
       "documentation": [
         "specs/README.md",
         "docs/adr/018-app-server-transport-and-isolation.md",
@@ -110,6 +114,7 @@
         "spikes/f0/artifacts/app-server-worker-identity-compose-arm64.json",
         "spikes/f0/artifacts/app-server-broker-compose-arm64.json",
         "spikes/f0/artifacts/app-server-broker-host-bridge-compose-arm64.json",
+        "spikes/f0/artifacts/app-server-remote-mcp-compose-arm64.json",
         "spikes/f0/artifacts/app-server-catalog-proxy-diagnostic-arm64.json",
         "spikes/f0/artifacts/app-server-catalog-proxy-diagnostic-two-host-arm64.json",
         "spikes/f0/artifacts/app-server-one-inference-compose-arm64.json",
@@ -225,7 +230,12 @@
       "workflows": [],
       "entrypoints": [],
       "code": [],
-      "tests": [],
+      "tests": [
+        "spikes/f0/test_broker.py",
+        "spikes/f0/test_mcp_stdio.py",
+        "spikes/f0/test_mcp_http.py",
+        "spikes/f0/test_restricted_connect_proxy.py"
+      ],
       "documentation": [
         "specs/README.md",
         "docs/adr/006-local-first-data-isolation.md",
