@@ -168,12 +168,14 @@ and passed 30 of 31 checks. The only failure was forced App Server shutdown
 (exit `-9`). No tool or MCP child ran, so auth-storage isolation of App Server
 descendants remains unproved.
 
-The authenticated catalog diagnostic issued one `model/list` RPC and no
-inference; with the two-host proxy it recorded 26 denied `chatgpt.com:443`
+The earlier authenticated catalog diagnostic issued one `model/list` RPC and
+no inference; with the two-host proxy it recorded 26 denied `chatgpt.com:443`
 attempts. After explicit approval, one synthetic turn used the exact three
 allowed destinations `auth.openai.com:443`, `api.openai.com:443`, and
 `chatgpt.com:443`. The turn completed and returned a delta with zero tool
-calls, but the proxy denied 16 attempts to nine other hosts. No additional
-destination is approved. This does not qualify the child boundary or
-deployment. Keep the ADR proposed and the agent disabled. See the [OrbStack
-evidence](../f0-validation.md#deployment-qualification-matrix).
+calls, but the proxy denied 16 attempts to nine other hosts. A separate
+one-call approval authorized a strict two-host `model/list` diagnostic; it
+completed without creating a thread or starting inference and denied
+`chatgpt.com:443`. No broader destination or further inference is approved.
+This does not qualify the child boundary or deployment. Keep the ADR proposed
+and the agent disabled. See the [OrbStack evidence](../f0-validation.md#deployment-qualification-matrix).

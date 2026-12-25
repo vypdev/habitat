@@ -9,11 +9,10 @@ import platform
 import shutil
 import stat
 import subprocess
-import time
 from datetime import datetime, timezone
 from urllib.request import urlopen
 
-from app_server_isolated_dynamic_probe import AppServer, EXPECTED_TOOLS, MODEL
+from app_server_isolated_dynamic_probe import AppServer, EXPECTED_TOOLS
 from app_server_remote_mcp_probe import CODEX
 from broker import tool_schemas
 
@@ -47,11 +46,10 @@ def main() -> int:
         "target": {"os": platform.system(), "architecture": platform.machine()},
         "home_assistant_accessed": False,
         "household_evidence_sent": False,
+        "thread_start_calls": 0,
         "turn_start_calls": 0,
         "model_list_rpc_calls": 0,
-        "proxy_endpoints_configured": [
-            "auth.openai.com:443", "api.openai.com:443", "chatgpt.com:443",
-        ],
+        "proxy_endpoints_configured": ["auth.openai.com:443", "api.openai.com:443"],
         "tool_names": [],
         "checks": {
             "auth_source_available": False,
@@ -60,10 +58,8 @@ def main() -> int:
             "exact_architectural_tool_inventory": False,
             "proxy_health": False,
             "proxy_destinations_exact": False,
-            "isolated_dynamic_tools_confirmed": False,
-            "ephemeral_thread_created": False,
             "model_list_rpc_completed": False,
-            "no_inference_turn_started": False,
+            "no_thread_or_turn_started": False,
             "no_tool_calls_executed": False,
             "proxy_metrics_observed": False,
             "only_approved_hosts_connected": False,
@@ -71,14 +67,13 @@ def main() -> int:
             "auth_copy_removed": False,
             "docker_socket_absent": False,
         },
-        "metrics": {},
         "limitations": [
-            "model/list is a metadata RPC, not a model inference; no turn/start request is made.",
-            "Proxy metrics retain only safe denied host and port labels, never paths, headers, or payloads.",
+            "Exactly one authenticated model/list RPC ran after protocol initialization; no thread/start or turn/start request was made.",
+            "The artifact retains denied CONNECT host:port labels only; it stores no proxy request paths, headers, or payloads.",
+            "The model/list response content was not retained.",
             "This diagnostic does not qualify App Server child or target isolation.",
         ],
     }
-    report["uid"] = os.getuid()
     report["auth_source_available"] = AUTH_SOURCE.is_file()
     report["auth_source_mount_read_only"] = readonly_auth_mount()
     report["docker_socket_present"] = pathlib.Path("/var/run/docker.sock").exists()
@@ -112,14 +107,8 @@ def main() -> int:
         names = [item["name"] for item in schemas]
         report["tool_names"] = names
         report["checks"]["exact_architectural_tool_inventory"] = names == EXPECTED_TOOLS
-        dynamic_tools = [{
-            "type": "function", "name": item["name"],
-            "description": item["description"], "inputSchema": item["inputSchema"],
-            "outputSchema": {"type": "object"},
-        } for item in schemas]
         with urlopen("http://proxy:3128/healthz", timeout=3) as response:
             report["checks"]["proxy_health"] = response.status == 200 and response.read() == b"ready"
-        started = time.perf_counter()
         process = subprocess.Popen(
             [str(CODEX), "app-server", "--stdio", "--disable", "shell_tool",
              "--log-dir", "/tmp/f0-catalog-diagnostic-logs"],
@@ -138,29 +127,19 @@ def main() -> int:
         assert process.stdin is not None
         process.stdin.write(b'{"jsonrpc":"2.0","method":"initialized","params":{}}\n')
         process.stdin.flush()
-        thread = client.request("thread/start", {
-            "cwd": str(WORKSPACE), "model": MODEL, "ephemeral": True,
-            "environments": [], "isolatedDynamicTools": True,
-            "dynamicTools": dynamic_tools,
-            "baseInstructions": "Synthetic F0 catalog diagnostic thread; no inference turn.",
-            "developerInstructions": "Do not call tools. No user or household evidence is present.",
-        })
-        thread_data = thread.get("thread") if isinstance(thread.get("thread"), dict) else {}
-        report["checks"]["isolated_dynamic_tools_confirmed"] = thread.get("isolatedDynamicTools") is True
-        report["checks"]["ephemeral_thread_created"] = (
-            thread_data.get("ephemeral") is True and isinstance(thread_data.get("id"), str)
-        )
-        report["metrics"]["app_server_start_to_thread_ms"] = round((time.perf_counter() - started) * 1000, 3)
-
         report["model_list_rpc_calls"] = 1
         result = client.request("model/list", {}, timeout=45)
         report["checks"]["model_list_rpc_completed"] = isinstance(result, dict)
         report["model_list_result_keys"] = sorted(result)
-        report["checks"]["no_inference_turn_started"] = report["turn_start_calls"] == 0
+        report["checks"]["no_thread_or_turn_started"] = (
+            report["thread_start_calls"] == 0 and report["turn_start_calls"] == 0
+        )
         report["checks"]["no_tool_calls_executed"] = not client.call_names and client.tool_handler_errors == 0
     except Exception as exc:
         report["failure_type"] = type(exc).__name__
-        report["checks"]["no_inference_turn_started"] = report["turn_start_calls"] == 0
+        report["checks"]["no_thread_or_turn_started"] = (
+            report["thread_start_calls"] == 0 and report["turn_start_calls"] == 0
+        )
         report["checks"]["no_tool_calls_executed"] = client is None or (
             not client.call_names and client.tool_handler_errors == 0
         )
@@ -177,21 +156,17 @@ def main() -> int:
         else:
             report["auth_copy_removed"] = True
         try:
-            report["metrics"]["proxy_counters"] = proxy_metrics()
+            counters = proxy_metrics()
             report["checks"]["proxy_metrics_observed"] = True
-            counters = report["metrics"]["proxy_counters"]
             report["checks"]["only_approved_hosts_connected"] = all(
                 key in {"allowed", "allowed:auth.openai.com", "allowed:api.openai.com",
-                        "allowed:chatgpt.com", "connect_error", "connect_error:auth.openai.com",
-                        "connect_error:api.openai.com", "connect_error:chatgpt.com"}
+                        "connect_error", "connect_error:auth.openai.com", "connect_error:api.openai.com"}
                 for key in counters if key == "allowed" or key.startswith("allowed:")
                 or key == "connect_error" or key.startswith("connect_error:")
             )
-            report["metrics"]["denied_connect_targets"] = {
-                key.removeprefix("denied:"): value for key, value in counters.items()
-                if key.startswith("denied:")
-            }
-            report["metrics"]["denied_connect_attempt_count"] = counters.get("denied", 0)
+            report["denied_connect_targets"] = sorted({
+                key.removeprefix("denied:") for key in counters if key.startswith("denied:")
+            })
         except Exception as exc:
             report["proxy_metrics_failure_type"] = type(exc).__name__
         report["checks"]["auth_source_available"] = report["auth_source_available"] is True
@@ -200,7 +175,7 @@ def main() -> int:
         report["checks"]["docker_socket_absent"] = report["docker_socket_present"] is False
         report["checks"]["app_server_exited_cleanly"] = report.get("app_server_exit_code") == 0
         report["checks"]["proxy_destinations_exact"] = report["proxy_endpoints_configured"] == [
-            "auth.openai.com:443", "api.openai.com:443", "chatgpt.com:443",
+            "auth.openai.com:443", "api.openai.com:443",
         ]
 
     report["result"] = "complete" if all(report["checks"].values()) else "incomplete"

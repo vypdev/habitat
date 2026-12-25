@@ -2,6 +2,7 @@
 """Small F0 CONNECT proxy with a fixed OpenAI host allowlist."""
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import select
@@ -19,13 +20,16 @@ MAX_CONNECT_IDLE_SECONDS = 180
 SAFE_HOST_LABEL = re.compile(r"[A-Za-z0-9.-]{1,253}\Z")
 
 
-def parse_connect_target(target: str) -> tuple[str, int] | None:
+def parse_connect_target(
+    target: str,
+    allowed_hosts: frozenset[str] = ALLOWED_HOSTS,
+) -> tuple[str, int] | None:
     host, separator, raw_port = target.rpartition(":")
     if not separator or not host or not raw_port.isdigit():
         return None
     port = int(raw_port)
     normalized_host = host.lower().rstrip(".")
-    if normalized_host not in ALLOWED_HOSTS or port != 443:
+    if normalized_host not in allowed_hosts or port != 443:
         return None
     return normalized_host, port
 
@@ -74,7 +78,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def do_CONNECT(self) -> None:
-        parsed = parse_connect_target(self.path)
+        allowed_hosts = getattr(self.server, "allowed_hosts", ALLOWED_HOSTS)
+        parsed = parse_connect_target(self.path, allowed_hosts)
         if parsed is None:
             label = denied_target_label(self.path)
             _record("denied", label)
@@ -116,7 +121,18 @@ class Server(socketserver.ThreadingTCPServer):
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--allow-auth-and-api-only", action="store_true",
+        help="restrict CONNECT destinations to auth.openai.com:443 and api.openai.com:443",
+    )
+    args = parser.parse_args()
+    allowed_hosts = (
+        frozenset({"auth.openai.com", "api.openai.com"})
+        if args.allow_auth_and_api_only else ALLOWED_HOSTS
+    )
     with Server(("0.0.0.0", 3128), Handler) as server:
+        server.allowed_hosts = allowed_hosts
         server.serve_forever(poll_interval=0.25)
     return 0
 

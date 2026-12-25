@@ -231,15 +231,19 @@ revocation. The integrated worker probe started App Server under a distinct
 UID and placed a synthetic auth marker in worker-private hardened tmpfs; 30 of
 31 checks passed, with forced App Server shutdown as the only failed check.
 It launched no MCP child, so child access to App Server auth storage remains
-unverified. The authenticated catalog diagnostic issued one `model/list` RPC
-and no inference, observing 26 denied `chatgpt.com:443` connections under the
-earlier two-host proxy. One later explicitly approved synthetic turn through
-an exact three-host proxy completed with a delta and zero tool calls, but the
-proxy denied 16 CONNECT attempts to nine other hosts. No additional
-destinations are approved. This does not pass App Server child, auth-storage,
-filesystem, process, network, or IPC isolation and does not qualify the
-deployment. Keep the agent disabled; any further authenticated turn or broader
-destination list requires renewed explicit approval.
+unverified. The earlier authenticated catalog diagnostic issued one
+`model/list` RPC and no inference, observing 26 denied `chatgpt.com:443`
+connections under the two-host proxy. One later explicitly approved synthetic
+turn through an exact three-host proxy completed with a delta and zero tool
+calls, but the proxy denied 16 CONNECT attempts to nine other hosts. A
+separate one-call approval then authorized exactly one more `model/list` RPC
+through a strict proxy allowing only `auth.openai.com:443` and
+`api.openai.com:443`. It created no thread, started no inference, executed no
+tool, and denied `chatgpt.com:443`. No additional inference or destination is
+approved. These checks do not pass App Server child, auth-storage, filesystem,
+process, network, or IPC isolation and do not qualify the deployment. Keep the
+agent disabled; any further authenticated RPC or broader destination list
+requires renewed explicit approval.
 
 ## Requirements
 

@@ -111,6 +111,7 @@
         "spikes/f0/artifacts/app-server-broker-compose-arm64.json",
         "spikes/f0/artifacts/app-server-broker-host-bridge-compose-arm64.json",
         "spikes/f0/artifacts/app-server-catalog-proxy-diagnostic-arm64.json",
+        "spikes/f0/artifacts/app-server-catalog-proxy-diagnostic-two-host-arm64.json",
         "spikes/f0/artifacts/app-server-one-inference-compose-arm64.json",
         "spikes/f0/artifacts/runtime-license-inventory-arm64.json"
       ]

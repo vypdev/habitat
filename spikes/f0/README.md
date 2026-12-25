@@ -267,8 +267,8 @@ and returned a delta with zero tool calls. The proxy allowed eight connections
 to `chatgpt.com:443` and denied 16 attempts to nine other hosts, logging only
 host:port labels. The auth copy was removed at exit, and no Home Assistant
 endpoint or household data was configured. This is a restricted-egress
-failure, not a pass. Do not rerun the model-list or turn command, and do not
-expand the allowlist without renewed explicit approval:
+failure, not a pass. Do not rerun the turn command or expand its allowlist
+without renewed explicit approval:
 
 ```sh
 ./compose/run-app-server-one-inference.sh
@@ -280,9 +280,15 @@ completed one-turn output and the denied destinations. It is failure evidence,
 not a deployment or isolation pass. The App Server agent remains disabled on
 OrbStack and HAOS.
 
-`./compose/run-app-server-catalog-diagnostic.sh` issued its one authorized
-`model/list` RPC and no inference turn. The result is
-`artifacts/app-server-catalog-proxy-diagnostic-arm64.json`. Do not rerun it.
+`./compose/run-app-server-catalog-diagnostic.sh` issued one separately
+authorized `model/list` RPC on 2026-12-25. This latest run used an explicit
+proxy overlay allowing only `auth.openai.com:443` and `api.openai.com:443`; it
+created no thread, started no inference, and executed no tool. It denied
+`chatgpt.com:443`, stored only the denied host:port label, and did not retain
+the model-list response content. The result is
+`artifacts/app-server-catalog-proxy-diagnostic-two-host-arm64.json`. Do not
+rerun it without renewed explicit approval. The earlier run remains in
+`artifacts/app-server-catalog-proxy-diagnostic-arm64.json`.
 
 The worker identity follow-up uses three internal network segments and
 distinct bridge/broker/worker UIDs 1000/1001/1002. It starts App Server in the

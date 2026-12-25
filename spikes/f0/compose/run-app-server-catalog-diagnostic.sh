@@ -5,8 +5,9 @@ umask 077
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 base_file="$script_dir/app-server-broker-internal.yaml"
 overlay_file="$script_dir/app-server-one-inference.overlay.yaml"
+proxy_overlay_file="$script_dir/app-server-catalog-proxy.overlay.yaml"
 project_name="habitat-f0-catalog-diagnostic-$$"
-artifact="$script_dir/../artifacts/app-server-catalog-proxy-diagnostic-arm64.json"
+artifact="$script_dir/../artifacts/app-server-catalog-proxy-diagnostic-two-host-arm64.json"
 client_network="${project_name}_client_net"
 egress_network="${project_name}_egress_net"
 compose_error="/tmp/habitat-f0-catalog-diagnostic-$$.log"
@@ -17,7 +18,8 @@ HOST_GID=$(id -g)
 export CODEX_AUTH_FILE HOST_UID HOST_GID
 
 cleanup() {
-  docker compose --project-name "$project_name" --file "$base_file" --file "$overlay_file" \
+  docker compose --project-name "$project_name" \
+    --file "$base_file" --file "$overlay_file" --file "$proxy_overlay_file" \
     down --volumes >/dev/null 2>"$compose_error" || true
   rm -f "$compose_error"
 }
@@ -39,7 +41,8 @@ if ! docker image inspect --format '{{.Os}}/{{.Architecture}}' \
   exit 2
 fi
 
-if ! docker compose --project-name "$project_name" --file "$base_file" --file "$overlay_file" \
+if ! docker compose --project-name "$project_name" \
+  --file "$base_file" --file "$overlay_file" --file "$proxy_overlay_file" \
   up -d --wait proxy >/dev/null 2>"$compose_error"; then
   printf '{"probe":"OrbStack ARM64 model-list diagnostic, no inference","result":"fail","reason":"restricted proxy did not start"}\n' > "$artifact"
   cat "$artifact"
@@ -48,7 +51,8 @@ fi
 
 client_internal=$(docker network inspect --format '{{.Internal}}' "$client_network" 2>"$compose_error")
 egress_internal=$(docker network inspect --format '{{.Internal}}' "$egress_network" 2>"$compose_error")
-host_ports=$(docker compose --project-name "$project_name" --file "$base_file" --file "$overlay_file" \
+host_ports=$(docker compose --project-name "$project_name" \
+  --file "$base_file" --file "$overlay_file" --file "$proxy_overlay_file" \
   config --format json 2>"$compose_error" | python3 -c \
   'import json,sys; print("true" if any(s.get("ports") for s in json.load(sys.stdin)["services"].values()) else "false")')
 proxy_net_ok=$(docker network inspect --format '{{range $id, $c := .Containers}}{{println $c.Name}}{{end}}' \
@@ -62,7 +66,8 @@ if [ "$client_internal" != "true" ] || [ "$egress_internal" != "false" ] \
   exit 2
 fi
 
-if docker compose --project-name "$project_name" --file "$base_file" --file "$overlay_file" \
+if docker compose --project-name "$project_name" \
+  --file "$base_file" --file "$overlay_file" --file "$proxy_overlay_file" \
   run --rm --no-deps one_inference /workspace/app_server_compose_catalog_diagnostic.py \
   > "$artifact" 2>"$compose_error"; then
   run_status=0

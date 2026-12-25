@@ -32,6 +32,12 @@ class RestrictedConnectProxyTests(unittest.TestCase):
             with self.subTest(target=target):
                 self.assertIsNone(parse_connect_target(target))
 
+    def test_strict_catalog_allowlist_excludes_chatgpt(self):
+        strict_hosts = frozenset({"auth.openai.com", "api.openai.com"})
+        self.assertEqual(parse_connect_target("auth.openai.com:443", strict_hosts), ("auth.openai.com", 443))
+        self.assertEqual(parse_connect_target("api.openai.com:443", strict_hosts), ("api.openai.com", 443))
+        self.assertIsNone(parse_connect_target("chatgpt.com:443", strict_hosts))
+
     def test_malformed_connect_targets_are_denied(self):
         for target in ("", "api.openai.com", ":443", "[::1]:443", "api.openai.com:abc"):
             with self.subTest(target=target):
