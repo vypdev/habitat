@@ -25,7 +25,14 @@ node security_denial_probe.mjs
 node ha_unauthenticated_probe.mjs artifacts/ha-unauthenticated-greeting.json
 PYTHONDONTWRITEBYTECODE=1 python3 app_server_mcp_probe.py
 python3 app_server_remote_mcp_probe.py
+python3 runtime_license_probe.py artifacts/runtime-license-inventory-arm64.json
 ```
+
+`runtime_license_probe.py` expects the existing pinned ARM64 security image in
+OrbStack. It inspects only installed package metadata inside an ephemeral
+container with no network, mounts, or capabilities and a read-only root, then
+verifies the package's vendored source-manifest hashes. Its output is evidence
+for review, not a complete license or redistribution approval.
 
 `app_server_probe.mjs` defaults to the bundled macOS CLI and model
 `gpt-6.3-astra`. Set `HABITAT_F0_CODEX` or `HABITAT_F0_MODEL` to repeat on a

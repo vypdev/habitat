@@ -1,0 +1,191 @@
+{
+  "assessment": "Package metadata inventory only. It is not a legal review or redistribution approval; reconcile all notices and licenses before shipping an image.",
+  "base_image": "node:24.20.0-alpine@sha256:e67514e5d0f6c46656005e1b693b2ec9d52e80b641307de684d4a015ba7a4eaf",
+  "image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+  "inspection": {
+    "capabilities": "dropped-all",
+    "docker_socket_inside_container": false,
+    "mounts": "none",
+    "network": "none",
+    "root_filesystem": "read-only"
+  },
+  "inventory": {
+    "apk": {
+      "gpl_or_lgpl_records": [
+        {
+          "license": "GPL-2.0-only",
+          "name": "alpine-baselayout",
+          "version": "3.7.2-r1"
+        },
+        {
+          "license": "GPL-2.0-only",
+          "name": "alpine-baselayout-data",
+          "version": "3.7.2-r1"
+        },
+        {
+          "license": "GPL-2.0-only",
+          "name": "apk-tools",
+          "version": "3.0.6-r0"
+        },
+        {
+          "license": "LGPL-2.1-or-later",
+          "name": "bubblewrap",
+          "version": "0.12.0-r0"
+        },
+        {
+          "license": "GPL-2.0-only",
+          "name": "busybox",
+          "version": "1.37.0-r31"
+        },
+        {
+          "license": "GPL-2.0-only",
+          "name": "busybox-binsh",
+          "version": "1.37.0-r31"
+        },
+        {
+          "license": "GPL-3.0-or-later",
+          "name": "gdbm",
+          "version": "1.26-r0"
+        },
+        {
+          "license": "GPL-2.0-only",
+          "name": "libapk",
+          "version": "3.0.6-r0"
+        },
+        {
+          "license": "BSD-3-Clause OR GPL-2.0-only",
+          "name": "libcap2",
+          "version": "2.78-r0"
+        },
+        {
+          "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+          "name": "libgcc",
+          "version": "15.2.0-r5"
+        },
+        {
+          "license": "GPL-2.0-or-later OR LGPL-3.0-or-later",
+          "name": "libidn2",
+          "version": "2.3.8-r0"
+        },
+        {
+          "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+          "name": "libstdc++",
+          "version": "15.2.0-r5"
+        },
+        {
+          "license": "GPL-2.0-or-later OR LGPL-3.0-or-later",
+          "name": "libunistring",
+          "version": "1.4.2-r0"
+        },
+        {
+          "license": "MIT AND BSD-2-Clause AND GPL-2.0-or-later",
+          "name": "musl-utils",
+          "version": "1.2.6-r2"
+        },
+        {
+          "license": "GPL-3.0-or-later",
+          "name": "readline",
+          "version": "8.3.3-r1"
+        },
+        {
+          "license": "GPL-2.0-only",
+          "name": "scanelf",
+          "version": "1.3.9-r1"
+        },
+        {
+          "license": "GPL-2.0-only",
+          "name": "ssl_client",
+          "version": "1.37.0-r31"
+        },
+        {
+          "license": "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later",
+          "name": "xz-libs",
+          "version": "5.8.5-r0"
+        },
+        {
+          "license": "BSD-3-Clause OR GPL-2.0-or-later",
+          "name": "zstd-libs",
+          "version": "1.6.0-r1"
+        }
+      ],
+      "license_expression_counts": {
+        "Apache-2.0": 2,
+        "BSD-2-Clause": 1,
+        "BSD-3-Clause OR GPL-2.0-only": 1,
+        "BSD-3-Clause OR GPL-2.0-or-later": 1,
+        "GPL-2.0-only": 8,
+        "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later": 1,
+        "GPL-2.0-or-later AND LGPL-2.1-or-later": 2,
+        "GPL-2.0-or-later OR LGPL-3.0-or-later": 2,
+        "GPL-3.0-or-later": 2,
+        "LGPL-2.1-or-later": 1,
+        "MIT": 9,
+        "MIT AND BSD-2-Clause AND GPL-2.0-or-later": 1,
+        "MPL-2.0 AND MIT": 1,
+        "PSF-2.0": 5,
+        "X11": 3,
+        "Zlib": 1,
+        "blessing": 1,
+        "bzip2-1.0.6": 1,
+        "curl": 2
+      },
+      "package_record_count": 45
+    },
+    "codex_arm64_bundle": {
+      "app_target": "aarch64-unknown-linux-musl",
+      "app_version": "0.180.0-alpha.5.1",
+      "codex_binary_sha256": "2cfd2b33d90a85f06ed96bb2de8cb4f8132adca8fb120c0b13c26cef367eaeae",
+      "source_manifest_hashes": {
+        "entries": 38,
+        "mismatched": [],
+        "verified": 38
+      },
+      "voice_license_files": [
+        "LGPL-2.1.txt",
+        "Opus.txt",
+        "PCRE2.md",
+        "libffi.txt",
+        "proxy-libintl.txt",
+        "sljit.txt",
+        "zlib.txt"
+      ],
+      "voice_notice_present": true,
+      "voice_target": "aarch64-unknown-linux-gnu"
+    },
+    "npm": {
+      "codex_packages": [
+        {
+          "license": "Apache-2.0",
+          "name": "@openai/codex",
+          "version": "0.180.0-alpha.5.1"
+        },
+        {
+          "license": "Apache-2.0",
+          "name": "@openai/codex",
+          "version": "0.180.0-alpha.5.1-linux-arm64"
+        }
+      ],
+      "identified_package_count": 147,
+      "license_expression_counts": {
+        "Apache-2.0": 10,
+        "Artistic-2.0": 1,
+        "BSD-2-Clause": 5,
+        "BSD-3-Clause": 1,
+        "BlueOak-1.0.0": 11,
+        "CC-BY-3.0": 1,
+        "CC0-1.0": 1,
+        "ISC": 72,
+        "MIT": 44,
+        "None": 1
+      },
+      "missing_license_declarations": [
+        {
+          "license": null,
+          "name": "qrcode-terminal",
+          "version": "0.12.0"
+        }
+      ]
+    }
+  },
+  "observed_at_utc": "2026-12-25T14:26:10.399862+00:00"
+}

@@ -93,6 +93,7 @@ python3 macos_seatbelt_probe.py
 python3 supervisor-harness/run.py --target-arch arm64
 python3 supervisor-harness/run.py --target-arch amd64
 ./compose/run-external-sandbox.sh
+python3 runtime_license_probe.py artifacts/runtime-license-inventory-arm64.json
 ```
 
 On 2026-12-25, the broker/MCP/geometry unit suite passed 30/30 tests, including
@@ -112,6 +113,17 @@ marker/auth-file denial, and terminal cancellation status passed. No delta
 arrived in the cancellation turn before the interrupt. The run did not include
 the broker or malicious evidence.
 
+The runtime license probe inspected the pinned local ARM64 image in a disposable
+container with no network, mounts, or capabilities and a read-only root. It
+counted 45 installed Alpine package records and 147 npm package manifests with
+identity fields. The npm metadata had one missing license declaration
+(`qrcode-terminal` 0.12.0). The Alpine license metadata includes GPL and LGPL
+expressions. Both Codex npm package records declare Apache-2.0; the vendored
+ARM64 package includes a voice `NOTICE.md` and seven license files. All 38 file
+hashes listed in its source manifest matched the package. This is metadata and
+integrity evidence, not a full notice reconciliation, legal review, or
+redistribution approval.
+
 The security probe opened only synthetic loopback HTTP and Unix-socket endpoints. Its first App Server `command/exec` requests used `workspaceWrite`, one writable root (`spikes/f0`), network disabled, and temporary paths excluded. The process coordinator needed local permission to bind loopback sockets; that permission did not change the child command sandbox. The only Home Assistant checks were a body-discarding unauthenticated request to the conventional root path and a separate WebSocket connection to `/api/websocket` that read the initial `auth_required` greeting and closed. No auth message, token, entity, registry, state, service, binding, credential, or profile data was requested. The greeting is recorded in [the sanitized probe result](../spikes/f0/artifacts/ha-unauthenticated-greeting.json).
 
 The follow-up also ran `command/exec` with the schema-defined `readOnly` policy and
@@ -128,6 +140,7 @@ Artifacts and code:
 - [App Server probe](../spikes/f0/app_server_probe.mjs), [security denial probe](../spikes/f0/security_denial_probe.mjs), and [MCP adapter](../spikes/f0/mcp_stdio.py)
 - [App Server MCP integration probe](../spikes/f0/app_server_mcp_probe.py) and [recorded result](../spikes/f0/artifacts/app-server-mcp-probe-results.json)
 - [App Server results](../spikes/f0/artifacts/app-server-probe-results.json) and [security results](../spikes/f0/artifacts/security-denial-results.json)
+- [ARM64 runtime license metadata inventory](../spikes/f0/artifacts/runtime-license-inventory-arm64.json), produced by the [read-only inventory probe](../spikes/f0/runtime_license_probe.py)
 - [Same-run network follow-up](../spikes/f0/artifacts/security-network-followup.json)
 - [Read-only policy follow-up](../spikes/f0/artifacts/security-readonly-followup.json)
 - [Unauthenticated HA greeting probe](../spikes/f0/ha_unauthenticated_probe.mjs) and [sanitized result](../spikes/f0/artifacts/ha-unauthenticated-greeting.json)
@@ -576,8 +589,8 @@ GLBs passed the browser-local Khronos validator above.
 
 | Candidate | Evidence and constraints | Decision |
 |---|---|---|
-| Codex CLI / App Server | The OpenAI repository is Apache-2.0. The official npm version history lists the pinned `0.180.0-alpha.5.1` release and matching Linux ARM64/x64 variants; the upstream package build script declares Linux `aarch64-unknown-linux-musl` and `x86_64-unknown-linux-musl` targets. The pinned package installed and reported its version in the ARM64 disposable Compose image, but sandbox startup failed before a turn. [License](https://github.com/openai/codex/blob/main/LICENSE), [npm versions](https://www.npmjs.com/package/%40openai/codex?activeTab=versions), [upstream package targets](https://github.com/openai/codex/blob/main/codex-cli/scripts/build_npm_package.py) | Keep provisional. Registry/source evidence and an ARM64 install establish neither a qualified deployment nor broker-only execution. Exact Linux package hashes, bundled third-party notices, target compatibility, cancellation, private auth isolation, and account/organizational eligibility beyond this account remain open. |
-| Node.js Alpine container for the App Server spike | `node:24.20.0-alpine@sha256:e67514e5d0f6c46656005e1b693b2ec9d52e80b641307de684d4a015ba7a4eaf`; the pinned multiarch manifest includes ARM64 and AMD64, and the disposable ARM64 build ran Node v24.20.0. The official Node Docker project is MIT-licensed; Alpine userland and the explicitly installed `bubblewrap`, `curl`, and `python3` packages have separate license notices that were not audited as a redistribution bundle. [Node Docker project](https://github.com/nodejs/docker-node), [MIT license](https://github.com/nodejs/docker-node/blob/main/LICENSE) | Experimental base image only. No production image or redistribution approval; exact package inventory and notice bundle review remain open. |
+| Codex CLI / App Server | The OpenAI repository and both pinned npm package records declare Apache-2.0. The official npm version history lists `0.180.0-alpha.5.1` and matching Linux ARM64/x64 variants; the upstream package build script declares Linux `aarch64-unknown-linux-musl` and `x86_64-unknown-linux-musl` targets. The local ARM64 source manifest matched all 38 listed package-file hashes and carries a voice notice plus seven license files. [License](https://github.com/openai/codex/blob/main/LICENSE), [npm versions](https://www.npmjs.com/package/%40openai/codex?activeTab=versions), [upstream package targets](https://github.com/openai/codex/blob/main/codex-cli/scripts/build_npm_package.py) | Keep provisional. Image metadata includes 147 npm package manifests, including one package without a license declaration; the vendored voice notices do not reconcile the full npm, Alpine, or bundled dependency inventory. Target compatibility, cancellation, private auth isolation, and account/organizational eligibility beyond this account remain open. |
+| Node.js Alpine container for the App Server spike | `node:24.20.0-alpine@sha256:e67514e5d0f6c46656005e1b693b2ec9d52e80b641307de684d4a015ba7a4eaf`; the pinned multiarch manifest includes ARM64 and AMD64, and the disposable ARM64 build ran Node v24.20.0. The official Node Docker project is MIT-licensed. The actual image inventory contained 45 Alpine package records, including GPL/LGPL license expressions for base and runtime packages. [Node Docker project](https://github.com/nodejs/docker-node), [MIT license](https://github.com/nodejs/docker-node/blob/main/LICENSE) | Experimental base image only. Package metadata is recorded, but full notice text, transitive licenses, applicable distribution obligations, and redistribution approval remain open. |
 | pypdfium2 / PDFium | PyPI's `pypdfium2` 5.16.0 release (2026-12-21) has provenance-bearing wheels for Linux glibc 2.17+ ARM64 and AMD64 and macOS 13+ ARM64 and x86-64. pypdfium2 is offered under Apache-2.0 or BSD-3-Clause; PDFium uses a BSD-style license and bundled dependency notices must ship with binary distributions. Some build variants may link `libgcc`, whose license needs review. PDFium is inherently not thread-safe. [5.16.0 release files](https://pypi.org/project/pypdfium2/5.16.0/), [upstream licensing and limitations](https://github.com/pypdfium2-team/pypdfium2/blob/main/README.md#licensing) | Candidate only; no dependency installed, wheel pinned, exact binary license bundle reviewed, or ARM64/AMD64 run performed. Any future adapter would need serialized PDFium access unless separately proven safe. |
 | Khronos glTF Validator | The upstream validator checks glTF 2.0 and GLBv2 and emits JSON reports. The project is Apache-2.0 and documents source builds for native Linux/macOS and Windows executables. Browser-local validator 2.0.0-dev.3.10 accepted both current transformed artifact hashes with no reported issues. [Upstream repository and build instructions](https://github.com/KhronosGroup/glTF-Validator) | Candidate only; no package installed or architecture-specific executable built. |
 
