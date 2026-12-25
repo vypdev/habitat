@@ -180,6 +180,16 @@ isolation requirement. Do not start a broker model turn on this path. Keep the
 agent disabled until the effective boundary covers MCP processes and a
 broker-only adversarial turn passes on each target.
 
+The F0 broker prototype now projects nested architectural DTOs through
+explicit allowlists and has local regression coverage for unknown nested
+fields, synthetic credential/HA data, source scope, concurrent compare-and-
+swap, idempotency, and consent expiry/revocation. These tests are in-memory
+spike evidence and do not establish a live-turn grant handoff or persistence.
+The pinned CLI help advertises remote Streamable HTTP MCP, which may permit a
+broker service with a separate identity and private storage; no such channel
+has been built or qualified. The existing App Server-launched stdio child
+failure remains blocking.
+
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |

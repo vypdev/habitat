@@ -96,3 +96,19 @@ daemon. It was also installed on actual HAOS, where authenticated UI Ingress,
 direct-peer denial, marker persistence, and an allowlisted sample server child
 were observed. It runs no App Server or agent and does not qualify standalone
 Compose or the Habitat agent. See the [F0 record](../f0-validation.md#supervisor-contract-checks-and-remaining-target-work).
+
+The synthetic broker DTO projection now uses explicit nested allowlists for
+architectural sources, floors, rooms, openings, walls, stairs, assets, and
+instances. Unknown top-level data is omitted; unknown nested fields fail
+closed. Local tests also exercise concurrent compare-and-swap, idempotency,
+consent expiry, and revocation. These checks do not change the App Server
+boundary result: the MCP child still opened a synthetic auth file, the broker
+turn is not integrated, and grants/idempotency are in-memory spike behavior.
+Keep the ADR proposed and the agent disabled until real target evidence passes.
+
+The pinned CLI's `codex mcp add --help` exposes a remote Streamable HTTP MCP
+URL. This could let the broker run under a separate process identity, with
+private source storage and only a narrow IPC endpoint, instead of being
+spawned as a stdio child beside App Server auth. The option was discovered but
+not connected to a server or tested with a live turn. It does not contain
+built-in tools, prove a per-turn grant handoff, or qualify either target.

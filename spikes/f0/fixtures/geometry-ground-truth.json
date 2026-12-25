@@ -1,0 +1,358 @@
+{
+  "assets": [
+    {
+      "dimensions_m": [
+        0.3,
+        0.3,
+        0.5
+      ],
+      "id": "asset-lamp",
+      "revision": 1
+    }
+  ],
+  "draft_id": "draft-synth-01",
+  "floors": [
+    {
+      "elevation_m": 0.0,
+      "id": "floor-ground",
+      "rooms": [
+        "room-living",
+        "room-kitchen"
+      ]
+    },
+    {
+      "elevation_m": 3.0,
+      "id": "floor-upper",
+      "rooms": [
+        "room-bedroom",
+        "room-bath"
+      ]
+    }
+  ],
+  "home_id": "home-synth-01",
+  "instances": [
+    {
+      "asset_id": "asset-lamp",
+      "floor_id": "floor-ground",
+      "id": "instance-lamp-living",
+      "pose_m": [
+        1.2,
+        1.1,
+        0.0
+      ],
+      "room_id": "room-living"
+    },
+    {
+      "asset_id": "asset-lamp",
+      "floor_id": "floor-upper",
+      "id": "instance-lamp-bedroom",
+      "pose_m": [
+        1.4,
+        1.2,
+        3.0
+      ],
+      "room_id": "room-bedroom"
+    }
+  ],
+  "rooms": [
+    {
+      "floor_id": "floor-ground",
+      "id": "room-living",
+      "name": "Living",
+      "polygon_m": [
+        [
+          0,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          0,
+          3
+        ]
+      ]
+    },
+    {
+      "floor_id": "floor-ground",
+      "id": "room-kitchen",
+      "name": "Kitchen",
+      "polygon_m": [
+        [
+          4,
+          0
+        ],
+        [
+          7,
+          0
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "floor_id": "floor-upper",
+      "id": "room-bedroom",
+      "name": "Bedroom",
+      "polygon_m": [
+        [
+          0,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          0,
+          3
+        ]
+      ]
+    },
+    {
+      "floor_id": "floor-upper",
+      "id": "room-bath",
+      "name": "Bath",
+      "polygon_m": [
+        [
+          4,
+          0
+        ],
+        [
+          7,
+          0
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "floor_id": "floor-ground",
+      "id": "source-ground-plan",
+      "kind": "synthetic-vector-pdf",
+      "sensitivity": "synthetic"
+    },
+    {
+      "floor_id": "floor-upper",
+      "id": "source-upper-plan",
+      "kind": "synthetic-vector-pdf",
+      "sensitivity": "synthetic"
+    }
+  ],
+  "stairs": [
+    {
+      "from_floor": "floor-ground",
+      "id": "stairs-main",
+      "rise_m": 3.0,
+      "run_m": 3.2,
+      "start_m": [
+        3.0,
+        1.05
+      ],
+      "steps": 16,
+      "to_floor": "floor-upper",
+      "width_m": 0.9
+    }
+  ],
+  "version": 1,
+  "walls": [
+    {
+      "axis": "x",
+      "floor_id": "floor-ground",
+      "height_m": 2.7,
+      "id": "wall-ground-01",
+      "length_m": 7.0,
+      "openings": [
+        {
+          "head_m": 2.1,
+          "id": "door-front",
+          "kind": "door",
+          "offset_m": 1.0,
+          "sill_m": 0.0,
+          "width_m": 0.9
+        }
+      ],
+      "start_m": [
+        0,
+        0
+      ],
+      "thickness_m": 0.2
+    },
+    {
+      "axis": "y",
+      "floor_id": "floor-ground",
+      "height_m": 2.7,
+      "id": "wall-ground-02",
+      "length_m": 3.0,
+      "openings": [
+        {
+          "head_m": 2.1,
+          "id": "window-living",
+          "kind": "window",
+          "offset_m": 0.8,
+          "sill_m": 0.9,
+          "width_m": 1.6
+        }
+      ],
+      "start_m": [
+        0,
+        0
+      ],
+      "thickness_m": 0.12
+    },
+    {
+      "axis": "x",
+      "floor_id": "floor-ground",
+      "height_m": 2.7,
+      "id": "wall-ground-03",
+      "length_m": 7.0,
+      "openings": [],
+      "start_m": [
+        0,
+        3
+      ],
+      "thickness_m": 0.2
+    },
+    {
+      "axis": "y",
+      "floor_id": "floor-ground",
+      "height_m": 2.7,
+      "id": "wall-ground-04",
+      "length_m": 3.0,
+      "openings": [],
+      "start_m": [
+        7,
+        0
+      ],
+      "thickness_m": 0.2
+    },
+    {
+      "axis": "y",
+      "floor_id": "floor-ground",
+      "height_m": 2.7,
+      "id": "wall-ground-05",
+      "length_m": 3.0,
+      "openings": [
+        {
+          "head_m": 2.1,
+          "id": "door-kitchen",
+          "kind": "door",
+          "offset_m": 1.0,
+          "sill_m": 0.0,
+          "width_m": 0.9
+        }
+      ],
+      "start_m": [
+        4,
+        0
+      ],
+      "thickness_m": 0.12
+    },
+    {
+      "axis": "x",
+      "floor_id": "floor-upper",
+      "height_m": 2.6,
+      "id": "wall-upper-01",
+      "length_m": 7.0,
+      "openings": [],
+      "start_m": [
+        0,
+        0
+      ],
+      "thickness_m": 0.2
+    },
+    {
+      "axis": "y",
+      "floor_id": "floor-upper",
+      "height_m": 2.6,
+      "id": "wall-upper-02",
+      "length_m": 3.0,
+      "openings": [],
+      "start_m": [
+        0,
+        0
+      ],
+      "thickness_m": 0.12
+    },
+    {
+      "axis": "x",
+      "floor_id": "floor-upper",
+      "height_m": 2.6,
+      "id": "wall-upper-03",
+      "length_m": 7.0,
+      "openings": [
+        {
+          "head_m": 2.1,
+          "id": "window-bedroom",
+          "kind": "window",
+          "offset_m": 1.2,
+          "sill_m": 0.9,
+          "width_m": 1.6
+        }
+      ],
+      "start_m": [
+        0,
+        3
+      ],
+      "thickness_m": 0.2
+    },
+    {
+      "axis": "y",
+      "floor_id": "floor-upper",
+      "height_m": 2.6,
+      "id": "wall-upper-04",
+      "length_m": 3.0,
+      "openings": [],
+      "start_m": [
+        7,
+        0
+      ],
+      "thickness_m": 0.2
+    },
+    {
+      "axis": "y",
+      "floor_id": "floor-upper",
+      "height_m": 2.6,
+      "id": "wall-upper-05",
+      "length_m": 3.0,
+      "openings": [
+        {
+          "head_m": 2.0,
+          "id": "door-bath",
+          "kind": "door",
+          "offset_m": 0.9,
+          "sill_m": 0.0,
+          "width_m": 0.8
+        }
+      ],
+      "start_m": [
+        4,
+        0
+      ],
+      "thickness_m": 0.12
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 import json
 import pathlib
 import copy
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 import unittest
 
 from broker import BrokerError, ScopedBroker, tool_schemas
@@ -40,6 +42,40 @@ class BrokerTests(unittest.TestCase):
         with self.assertRaisesRegex(BrokerError, "invalid_schema"):
             self.call("propose_patch", {"expected_version": True, "operation_key": "x", "operations": [], "evidence_ids": []})
 
+    def test_explicit_dto_projection_omits_unknown_top_level_ha_data(self):
+        fixture = copy.deepcopy(FIXTURE)
+        fixture.update({"homeassistant": {"token": "SYNTHETIC_SECRET_MARKER"},
+                        "entities": [{"entity_id": "light.synthetic", "state": "on"}],
+                        "credentials": {"password": "SYNTHETIC_SECRET_MARKER"}})
+        broker = ScopedBroker(fixture, clock=lambda: self.now)
+        grant = broker.issue_grant(home_id=FIXTURE["home_id"], thread_id="thread-synth",
+            turn_id="turn-synth", source_ids=["source-ground-plan"], operations=TOOLS, ttl_seconds=60)
+        result = broker.call("get_home_model", {}, grant_id=grant.grant_id, turn_id="turn-synth")
+        encoded = json.dumps(result, sort_keys=True)
+        self.assertNotIn("homeassistant", encoded)
+        self.assertNotIn("entities", encoded)
+        self.assertNotIn("credentials", encoded)
+        self.assertNotIn("SYNTHETIC_SECRET_MARKER", encoded)
+
+    def test_nested_unknown_credentials_fail_closed_before_model_output(self):
+        fixture = copy.deepcopy(FIXTURE)
+        fixture["rooms"][0]["credentials"] = {"password": "SYNTHETIC_NESTED_SECRET"}
+        broker = ScopedBroker(fixture, clock=lambda: self.now)
+        grant = broker.issue_grant(home_id=FIXTURE["home_id"], thread_id="thread-synth",
+            turn_id="turn-synth", source_ids=["source-ground-plan"], operations=TOOLS, ttl_seconds=60)
+        with self.assertRaisesRegex(BrokerError, "invalid_dto") as caught:
+            broker.call("get_home_model", {}, grant_id=grant.grant_id, turn_id="turn-synth")
+        self.assertNotIn("SYNTHETIC_NESTED_SECRET", str(caught.exception))
+
+    def test_source_dto_rejects_nested_ha_and_credential_fields(self):
+        fixture = copy.deepcopy(FIXTURE)
+        fixture["sources"][0]["metadata"] = {"states": ["SYNTHETIC_STATE"]}
+        broker = ScopedBroker(fixture, clock=lambda: self.now)
+        grant = broker.issue_grant(home_id=FIXTURE["home_id"], thread_id="thread-synth",
+            turn_id="turn-synth", source_ids=["source-ground-plan"], operations=TOOLS, ttl_seconds=60)
+        with self.assertRaisesRegex(BrokerError, "invalid_dto"):
+            broker.call("list_sources", {}, grant_id=grant.grant_id, turn_id="turn-synth")
+
     def test_source_scope_is_enforced(self):
         with self.assertRaisesRegex(BrokerError, "source_scope_denied"):
             self.call("propose_patch", {"expected_version": 1, "operation_key": "edit-2",
@@ -62,6 +98,35 @@ class BrokerTests(unittest.TestCase):
         self.call("propose_patch", {**base, "operations": [{"type": "set_wall_length", "wall_id": "wall-ground-01", "length_m": 7.2}]})
         with self.assertRaisesRegex(BrokerError, "idempotency_conflict"):
             self.call("propose_patch", {**base, "operations": [{"type": "set_wall_length", "wall_id": "wall-ground-01", "length_m": 7.4}]})
+
+    def test_concurrent_compare_and_swap_allows_only_one_base_version_writer(self):
+        barrier = Barrier(2)
+        def mutate(length, key):
+            barrier.wait(timeout=3)
+            try:
+                result = self.call("propose_patch", {"expected_version": 1, "operation_key": key,
+                    "operations": [{"type": "set_wall_length", "wall_id": "wall-ground-01", "length_m": length}],
+                    "evidence_ids": ["source-ground-plan"]})
+                return ("ok", result["draft_version"])
+            except BrokerError as exc:
+                return (exc.code, None)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(lambda args: mutate(*args), [(6.8, "cas-a"), (6.9, "cas-b")]))
+        self.assertEqual(sorted(result[0] for result in results), ["ok", "stale_draft"])
+        self.assertEqual(self.b.draft["version"], 2)
+
+    def test_concurrent_identical_operation_is_idempotent(self):
+        barrier = Barrier(2)
+        args = {"expected_version": 1, "operation_key": "cas-identical",
+                "operations": [{"type": "set_wall_length", "wall_id": "wall-ground-01", "length_m": 6.8}],
+                "evidence_ids": ["source-ground-plan"]}
+        def mutate(_):
+            barrier.wait(timeout=3)
+            return self.call("propose_patch", args)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(mutate, range(2)))
+        self.assertEqual(results[0], results[1])
+        self.assertEqual(self.b.draft["version"], 2)
 
     def test_opening_semantics_and_validation(self):
         with self.assertRaisesRegex(BrokerError, "semantic_invalid"):
@@ -127,6 +192,10 @@ class BrokerTests(unittest.TestCase):
         self.b.revoke_consent(c.consent_id)
         with self.assertRaisesRegex(BrokerError, "consent_denied"):
             self.b.authorize_egress(consent_id=c.consent_id, home_id=FIXTURE["home_id"], turn_id="turn-synth", source_ids=["source-ground-plan"])
+        c2 = self.b.issue_consent(home_id=FIXTURE["home_id"], turn_id="turn-synth", source_ids=["source-ground-plan"], ttl_seconds=5)
+        self.now += 5
+        with self.assertRaisesRegex(BrokerError, "consent_denied"):
+            self.b.authorize_egress(consent_id=c2.consent_id, home_id=FIXTURE["home_id"], turn_id="turn-synth", source_ids=["source-ground-plan"])
 
 
 if __name__ == "__main__":

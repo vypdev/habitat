@@ -51,6 +51,13 @@ Golden fixtures cover a two-room home, a wall opening, a concave polygon, a stai
 |---|---|---|---|
 | <a name="ac-04"></a>AC-04 | Four floors with stairs and a roof | Compile the model | Elevations, openings, roof, and IDs match the golden fixture. GLB validation passes. |
 
+F0's bounded two-floor synthetic spike now exercises a vector-PDF-to-metric-
+model-to-GLB path and compares one baseline plus one modified plan against
+separate synthetic ground-truth fixtures. It does not satisfy this scenario's
+four-floor scope, establish accuracy on real plans, or qualify a production
+compiler. The current transformed GLB still awaits a fresh Khronos Validator
+result; see [F0 validation](../docs/f0-validation.md#geometry-extraction-and-compilation).
+
 ## Related acceptance scenarios
 
 [AC-02](evidence-ingestion.md#ac-02), [AC-05](evidence-ingestion.md#ac-05), [AC-23](api-and-jobs.md#ac-23), [AC-35](spatial-export.md#ac-35), [AC-56](asset-catalog.md#ac-56).

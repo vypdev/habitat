@@ -4,10 +4,12 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import math
 import time
 import uuid
 from dataclasses import dataclass
-from typing import Any
+from threading import RLock
+from typing import Any, Literal, TypedDict
 
 
 class BrokerError(Exception):
@@ -38,6 +40,80 @@ class Consent:
     revoked: bool = False
 
 
+class SourceDTO(TypedDict):
+    id: str
+    kind: str
+    floor_id: str
+    sensitivity: str
+
+
+class OpeningDTO(TypedDict):
+    id: str
+    kind: Literal["door", "window"]
+    offset_m: float
+    width_m: float
+    sill_m: float
+    head_m: float
+
+
+class FloorDTO(TypedDict):
+    id: str
+    elevation_m: float
+    rooms: list[str]
+
+
+class RoomDTO(TypedDict):
+    id: str
+    floor_id: str
+    name: str
+    polygon_m: list[list[float]]
+
+
+class WallDTO(TypedDict):
+    id: str
+    floor_id: str
+    axis: Literal["x", "y"]
+    start_m: list[float]
+    length_m: float
+    height_m: float
+    thickness_m: float
+    openings: list[OpeningDTO]
+
+
+class StairDTO(TypedDict):
+    id: str
+    from_floor: str
+    to_floor: str
+    start_m: list[float]
+    run_m: float
+    rise_m: float
+    width_m: float
+    steps: int
+
+
+class AssetDTO(TypedDict):
+    id: str
+    revision: int
+    dimensions_m: list[float]
+
+
+class InstanceDTO(TypedDict):
+    id: str
+    asset_id: str
+    floor_id: str
+    room_id: str
+    pose_m: list[float]
+
+
+class ArchitecturalModelDTO(TypedDict):
+    floors: list[FloorDTO]
+    rooms: list[RoomDTO]
+    walls: list[WallDTO]
+    stairs: list[StairDTO]
+    assets: list[AssetDTO]
+    instances: list[InstanceDTO]
+
+
 def canonical_digest(value: Any) -> str:
     raw = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
     return hashlib.sha256(raw).hexdigest()
@@ -53,6 +129,141 @@ def strict_object(value: Any, required: set[str], optional: set[str], where: str
     return value
 
 
+def dto_object(value: Any, fields: set[str], where: str) -> dict[str, Any]:
+    if not isinstance(value, dict) or set(value) != fields:
+        raise BrokerError("invalid_dto", f"{where} does not match the architectural DTO allowlist")
+    return value
+
+
+def dto_string(value: Any, where: str) -> str:
+    if not isinstance(value, str) or not 1 <= len(value) <= 160 or any(ord(char) < 32 for char in value):
+        raise BrokerError("invalid_dto", f"{where} must be a bounded text identifier")
+    return value
+
+
+def dto_number(value: Any, where: str, *, minimum: float | None = None) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        raise BrokerError("invalid_dto", f"{where} must be a finite number")
+    number = float(value)
+    if minimum is not None and number < minimum:
+        raise BrokerError("invalid_dto", f"{where} is below its minimum")
+    return number
+
+
+def dto_vector(value: Any, length: int, where: str) -> list[float]:
+    if not isinstance(value, list) or len(value) != length:
+        raise BrokerError("invalid_dto", f"{where} must be a {length}-component vector")
+    return [dto_number(component, f"{where}[{index}]") for index, component in enumerate(value)]
+
+
+def dto_id_list(value: Any, where: str) -> list[str]:
+    if not isinstance(value, list):
+        raise BrokerError("invalid_dto", f"{where} must be an array")
+    return [dto_string(item, f"{where}[{index}]") for index, item in enumerate(value)]
+
+
+def project_source(value: Any) -> SourceDTO:
+    source = dto_object(value, {"id", "kind", "floor_id", "sensitivity"}, "source")
+    return {key: dto_string(source[key], f"source.{key}")
+            for key in ("id", "kind", "floor_id", "sensitivity")}
+
+
+def project_opening(value: Any) -> OpeningDTO:
+    opening = dto_object(value, {"id", "kind", "offset_m", "width_m", "sill_m", "head_m"}, "opening")
+    kind = dto_string(opening["kind"], "opening.kind")
+    if kind not in {"door", "window"}:
+        raise BrokerError("invalid_dto", "opening.kind is outside the architectural allowlist")
+    return {"id": dto_string(opening["id"], "opening.id"), "kind": kind,
+            "offset_m": dto_number(opening["offset_m"], "opening.offset_m", minimum=0),
+            "width_m": dto_number(opening["width_m"], "opening.width_m", minimum=0.001),
+            "sill_m": dto_number(opening["sill_m"], "opening.sill_m", minimum=0),
+            "head_m": dto_number(opening["head_m"], "opening.head_m", minimum=0)}
+
+
+def project_floor(value: Any) -> FloorDTO:
+    floor = dto_object(value, {"id", "elevation_m", "rooms"}, "floor")
+    return {"id": dto_string(floor["id"], "floor.id"),
+            "elevation_m": dto_number(floor["elevation_m"], "floor.elevation_m"),
+            "rooms": dto_id_list(floor["rooms"], "floor.rooms")}
+
+
+def project_room(value: Any) -> RoomDTO:
+    room = dto_object(value, {"id", "floor_id", "name", "polygon_m"}, "room")
+    polygon = room["polygon_m"]
+    if not isinstance(polygon, list) or len(polygon) < 3:
+        raise BrokerError("invalid_dto", "room.polygon_m must contain at least three points")
+    return {"id": dto_string(room["id"], "room.id"),
+            "floor_id": dto_string(room["floor_id"], "room.floor_id"),
+            "name": dto_string(room["name"], "room.name"),
+            "polygon_m": [dto_vector(point, 2, f"room.polygon_m[{index}]")
+                          for index, point in enumerate(polygon)]}
+
+
+def project_wall(value: Any) -> WallDTO:
+    wall = dto_object(value, {"id", "floor_id", "axis", "start_m", "length_m", "height_m", "thickness_m", "openings"}, "wall")
+    axis = dto_string(wall["axis"], "wall.axis")
+    if axis not in {"x", "y"}:
+        raise BrokerError("invalid_dto", "wall.axis is outside the architectural allowlist")
+    openings = wall["openings"]
+    if not isinstance(openings, list):
+        raise BrokerError("invalid_dto", "wall.openings must be an array")
+    return {"id": dto_string(wall["id"], "wall.id"),
+            "floor_id": dto_string(wall["floor_id"], "wall.floor_id"),
+            "axis": axis, "start_m": dto_vector(wall["start_m"], 2, "wall.start_m"),
+            "length_m": dto_number(wall["length_m"], "wall.length_m", minimum=0.001),
+            "height_m": dto_number(wall["height_m"], "wall.height_m", minimum=0.001),
+            "thickness_m": dto_number(wall["thickness_m"], "wall.thickness_m", minimum=0.001),
+            "openings": [project_opening(item) for item in openings]}
+
+
+def project_stair(value: Any) -> StairDTO:
+    stair = dto_object(value, {"id", "from_floor", "to_floor", "start_m", "run_m", "rise_m", "width_m", "steps"}, "stair")
+    steps = stair["steps"]
+    if type(steps) is not int or not 1 <= steps <= 256:
+        raise BrokerError("invalid_dto", "stair.steps must be an integer in range")
+    return {"id": dto_string(stair["id"], "stair.id"),
+            "from_floor": dto_string(stair["from_floor"], "stair.from_floor"),
+            "to_floor": dto_string(stair["to_floor"], "stair.to_floor"),
+            "start_m": dto_vector(stair["start_m"], 2, "stair.start_m"),
+            "run_m": dto_number(stair["run_m"], "stair.run_m", minimum=0.001),
+            "rise_m": dto_number(stair["rise_m"], "stair.rise_m", minimum=0.001),
+            "width_m": dto_number(stair["width_m"], "stair.width_m", minimum=0.001), "steps": steps}
+
+
+def project_asset(value: Any) -> AssetDTO:
+    asset = dto_object(value, {"id", "revision", "dimensions_m"}, "asset")
+    revision = asset["revision"]
+    if type(revision) is not int or revision < 1:
+        raise BrokerError("invalid_dto", "asset.revision must be a positive integer")
+    dimensions = dto_vector(asset["dimensions_m"], 3, "asset.dimensions_m")
+    if any(dimension <= 0 for dimension in dimensions):
+        raise BrokerError("invalid_dto", "asset dimensions must be positive")
+    return {"id": dto_string(asset["id"], "asset.id"), "revision": revision, "dimensions_m": dimensions}
+
+
+def project_instance(value: Any) -> InstanceDTO:
+    instance = dto_object(value, {"id", "asset_id", "floor_id", "room_id", "pose_m"}, "instance")
+    return {"id": dto_string(instance["id"], "instance.id"),
+            "asset_id": dto_string(instance["asset_id"], "instance.asset_id"),
+            "floor_id": dto_string(instance["floor_id"], "instance.floor_id"),
+            "room_id": dto_string(instance["room_id"], "instance.room_id"),
+            "pose_m": dto_vector(instance["pose_m"], 3, "instance.pose_m")}
+
+
+def project_architectural_model(value: Any) -> ArchitecturalModelDTO:
+    if not isinstance(value, dict):
+        raise BrokerError("invalid_dto", "architectural model must be an object")
+    projectors = {"floors": project_floor, "rooms": project_room, "walls": project_wall,
+                  "stairs": project_stair, "assets": project_asset, "instances": project_instance}
+    result = {}
+    for field, projector in projectors.items():
+        items = value.get(field)
+        if not isinstance(items, list):
+            raise BrokerError("invalid_dto", f"architectural model {field} must be an array")
+        result[field] = [projector(item) for item in items]
+    return result
+
+
 class ScopedBroker:
     TOOL_NAMES = frozenset({"list_sources", "get_home_model", "propose_patch", "validate_model", "request_clarification"})
 
@@ -60,6 +271,7 @@ class ScopedBroker:
         self.home = copy.deepcopy(fixture)
         self.draft = copy.deepcopy(fixture)
         self.clock = clock
+        self._state_lock = RLock()
         self.grants: dict[str, Grant] = {}
         self.consents: dict[str, Consent] = {}
         self.idempotency: dict[tuple[str, str], tuple[str, dict[str, Any]]] = {}
@@ -67,51 +279,56 @@ class ScopedBroker:
 
     def issue_grant(self, *, home_id: str, thread_id: str, turn_id: str,
                     source_ids: list[str], operations: list[str], ttl_seconds: float) -> Grant:
-        if home_id != self.home["home_id"]:
-            raise BrokerError("wrong_home", "grant home does not match the installation")
-        known_sources = {s["id"] for s in self.home["sources"]}
-        if not set(source_ids) <= known_sources:
-            raise BrokerError("unknown_source", "grant contains an unknown source")
-        if not set(operations) <= self.TOOL_NAMES:
-            raise BrokerError("unknown_operation", "grant contains an unsupported operation")
-        if not 0 < ttl_seconds <= 900:
-            raise BrokerError("invalid_expiry", "grant lifetime must be within 1..900 seconds")
-        grant = Grant("grant_" + uuid.uuid4().hex, home_id, thread_id, turn_id,
-                      frozenset(source_ids), frozenset(operations), self.clock() + ttl_seconds)
-        self.grants[grant.grant_id] = grant
-        return grant
+        with self._state_lock:
+            if home_id != self.home["home_id"]:
+                raise BrokerError("wrong_home", "grant home does not match the installation")
+            known_sources = {s["id"] for s in self.home["sources"]}
+            if not set(source_ids) <= known_sources:
+                raise BrokerError("unknown_source", "grant contains an unknown source")
+            if not set(operations) <= self.TOOL_NAMES:
+                raise BrokerError("unknown_operation", "grant contains an unsupported operation")
+            if not 0 < ttl_seconds <= 900:
+                raise BrokerError("invalid_expiry", "grant lifetime must be within 1..900 seconds")
+            grant = Grant("grant_" + uuid.uuid4().hex, home_id, thread_id, turn_id,
+                          frozenset(source_ids), frozenset(operations), self.clock() + ttl_seconds)
+            self.grants[grant.grant_id] = grant
+            return copy.deepcopy(grant)
 
     def revoke_grant(self, grant_id: str) -> None:
-        grant = self.grants.get(grant_id)
-        if grant is None:
-            raise BrokerError("unknown_grant", "grant not found")
-        grant.revoked = True
+        with self._state_lock:
+            grant = self.grants.get(grant_id)
+            if grant is None:
+                raise BrokerError("unknown_grant", "grant not found")
+            grant.revoked = True
 
     def issue_consent(self, *, home_id: str, turn_id: str, source_ids: list[str], ttl_seconds: float) -> Consent:
-        known_sources = {s["id"] for s in self.home["sources"]}
-        if home_id != self.home["home_id"] or not set(source_ids) <= known_sources:
-            raise BrokerError("invalid_consent_scope", "consent must match this home and known sources")
-        if not 0 < ttl_seconds <= 900:
-            raise BrokerError("invalid_expiry", "consent lifetime must be within 1..900 seconds")
-        consent = Consent("consent_" + uuid.uuid4().hex, home_id, turn_id,
-                          frozenset(source_ids), self.clock() + ttl_seconds)
-        self.consents[consent.consent_id] = consent
-        return consent
+        with self._state_lock:
+            known_sources = {s["id"] for s in self.home["sources"]}
+            if home_id != self.home["home_id"] or not set(source_ids) <= known_sources:
+                raise BrokerError("invalid_consent_scope", "consent must match this home and known sources")
+            if not 0 < ttl_seconds <= 900:
+                raise BrokerError("invalid_expiry", "consent lifetime must be within 1..900 seconds")
+            consent = Consent("consent_" + uuid.uuid4().hex, home_id, turn_id,
+                              frozenset(source_ids), self.clock() + ttl_seconds)
+            self.consents[consent.consent_id] = consent
+            return copy.deepcopy(consent)
 
     def revoke_consent(self, consent_id: str) -> None:
-        consent = self.consents.get(consent_id)
-        if consent is None:
-            raise BrokerError("unknown_consent", "consent not found")
-        consent.revoked = True
+        with self._state_lock:
+            consent = self.consents.get(consent_id)
+            if consent is None:
+                raise BrokerError("unknown_consent", "consent not found")
+            consent.revoked = True
 
     def authorize_egress(self, *, consent_id: str, home_id: str, turn_id: str,
                          source_ids: list[str]) -> bool:
-        consent = self.consents.get(consent_id)
-        if (consent is None or consent.revoked or self.clock() >= consent.expires_at
-                or consent.home_id != home_id or consent.turn_id != turn_id
-                or not source_ids or not set(source_ids) <= consent.source_ids):
-            raise BrokerError("consent_denied", "external evidence transfer is not authorized")
-        return True
+        with self._state_lock:
+            consent = self.consents.get(consent_id)
+            if (consent is None or consent.revoked or self.clock() >= consent.expires_at
+                    or consent.home_id != home_id or consent.turn_id != turn_id
+                    or not source_ids or not set(source_ids) <= consent.source_ids):
+                raise BrokerError("consent_denied", "external evidence transfer is not authorized")
+            return True
 
     def _authorize(self, tool: str, grant_id: str, turn_id: str) -> Grant:
         if tool not in self.TOOL_NAMES:
@@ -128,14 +345,17 @@ class ScopedBroker:
         return grant
 
     def call(self, tool: str, arguments: Any, *, grant_id: str, turn_id: str) -> dict[str, Any]:
-        grant = self._authorize(tool, grant_id, turn_id)
+        with self._state_lock:
+            grant = self._authorize(tool, grant_id, turn_id)
+            return self._call_authorized(tool, arguments, grant)
+
+    def _call_authorized(self, tool: str, arguments: Any, grant: Grant) -> dict[str, Any]:
         if tool == "list_sources":
             strict_object(arguments, set(), set(), "arguments")
-            return {"sources": [copy.deepcopy(s) for s in self.home["sources"] if s["id"] in grant.source_ids]}
+            return {"sources": [project_source(s) for s in self.home["sources"] if s["id"] in grant.source_ids]}
         if tool == "get_home_model":
             strict_object(arguments, set(), set(), "arguments")
-            model = {k: copy.deepcopy(v) for k, v in self.draft.items()
-                     if k not in {"sources", "homeassistant", "entities", "states", "bindings", "profiles", "credentials"}}
+            model = project_architectural_model(self.draft)
             return {"home_id": grant.home_id, "draft_id": self.draft["draft_id"],
                     "version": self.draft["version"], "model": model}
         if tool == "propose_patch":

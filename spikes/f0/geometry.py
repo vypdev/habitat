@@ -19,50 +19,39 @@ import zlib
 
 
 ROOT = pathlib.Path(__file__).parent
-FIXTURE = json.loads((ROOT / "fixture.json").read_text())
+ANNOTATIONS = json.loads((ROOT / "geometry-annotations.json").read_text())
+PLAN_SOURCE = json.loads((ROOT / "geometry-plan-source.json").read_text())
+GROUND_TRUTH = json.loads((ROOT / "fixtures/geometry-ground-truth.json").read_text())
+MODIFIED_GROUND_TRUTH = json.loads((ROOT / "fixtures/geometry-ground-truth-modified.json").read_text())
 ARTIFACTS = ROOT / "artifacts"
 SCALE_PT_PER_M = 100.0
 PAGE_W, PAGE_H = 900, 550
-PDF_MARGIN_M = (1.0, 1.0)
 
 
-def wall_intervals(wall):
-    cursor = 0.0
-    result = []
-    for opening in sorted(wall["openings"], key=lambda x: x["offset_m"]):
-        start = opening["offset_m"]
-        end = start + opening["width_m"]
-        if start < cursor or end > wall["length_m"]:
-            raise ValueError(f"invalid opening bounds: {opening['id']}")
-        if start > cursor:
-            result.append((cursor, start))
-        cursor = end
-    if cursor < wall["length_m"]:
-        result.append((cursor, wall["length_m"]))
-    return result
-
-
-def pdf_point(x_m, y_m):
-    return (PDF_MARGIN_M[0] + x_m) * SCALE_PT_PER_M, (PDF_MARGIN_M[1] + y_m) * SCALE_PT_PER_M
-
-
-def make_pdf(lines, label):
+def make_plan_pdf(plan_source, floor, label):
+    """Render the synthetic vector plan source into a tagged, uncompressed PDF."""
     content = ["0 G", "1 w"]
-    for x1, y1, x2, y2 in lines:
-        content.append(f"{x1:.3f} {y1:.3f} m {x2:.3f} {y2:.3f} l S")
-    content.extend([
-        "100 450 m 800 450 l S",  # known 7.00 m calibration baseline
-        f"BT /F1 14 Tf 50 515 Td ({label} - synthetic 7.00 m x 3.00 m) Tj ET",
-    ])
+    kinds = (("Room", "rooms"), ("Wall", "walls"), ("Stair", "stairs"), ("Instance", "instances"))
+    for kind, collection in kinds:
+        for item in floor[collection]:
+            content.append(f"/{kind} << /id ({item['id']}) >> BDC")
+            for x1, y1, x2, y2 in item["segments_pt"]:
+                content.append(f"{x1:.3f} {y1:.3f} m {x2:.3f} {y2:.3f} l S")
+            content.append("EMC")
+    x1, y1, x2, y2 = plan_source["calibration_line_pt"]
+    content.extend(["/Calibration << /id (scale) >> BDC",
+                    f"{x1:.3f} {y1:.3f} m {x2:.3f} {y2:.3f} l S", "EMC",
+                    f"BT /F1 14 Tf 50 515 Td ({label}) Tj ET"])
     stream = ("\n".join(content) + "\n").encode("ascii")
+    page_w, page_h = plan_source["page_size_pt"]
     objects = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-        f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {PAGE_W} {PAGE_H}] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>".encode(),
+        f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {page_w} {page_h}] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>".encode(),
         b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"endstream",
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     ]
-    out = bytearray(b"%PDF-1.4\n% synthetic fixture\n")
+    out = bytearray(b"%PDF-1.4\n% synthetic vector plan\n")
     offsets = [0]
     for number, body in enumerate(objects, 1):
         offsets.append(len(out))
@@ -75,33 +64,140 @@ def make_pdf(lines, label):
     return bytes(out)
 
 
-def floor_pdf_lines(floor_id):
-    lines = []
-    for wall in FIXTURE["walls"]:
-        if wall["floor_id"] != floor_id:
-            continue
-        sx, sy = wall["start_m"]
-        for start, end in wall_intervals(wall):
-            if wall["axis"] == "x":
-                a = pdf_point(sx + start, sy)
-                b = pdf_point(sx + end, sy)
-            else:
-                a = pdf_point(sx, sy + start)
-                b = pdf_point(sx, sy + end)
-            lines.append((*a, *b))
-    return lines
-
-
-def extract_fixture_vectors(pdf_bytes):
-    """Extract only the uncompressed `m/l/S` paths used by this fixture."""
+def extract_tagged_vectors(pdf_bytes):
+    """Extract tagged `m/l/S` paths from the bounded synthetic PDF form."""
     streams = re.findall(rb"stream\r?\n(.*?)\r?\nendstream", pdf_bytes, flags=re.S)
-    pattern = re.compile(rb"(-?[0-9.]+)\s+(-?[0-9.]+)\s+m\s+(-?[0-9.]+)\s+(-?[0-9.]+)\s+l\s+S")
-    result = []
+    segment_pattern = re.compile(rb"(-?[0-9.]+)\s+(-?[0-9.]+)\s+m\s+(-?[0-9.]+)\s+(-?[0-9.]+)\s+l\s+S")
+    group_pattern = re.compile(rb"/(Calibration|Room|Wall|Stair|Instance)\s+<<\s*/id\s+\(([^)]*)\)\s*>>\s+BDC(.*?)\bEMC", re.S)
+    result = {}
     for stream in streams:
-        result.extend(tuple(float(x) for x in match.groups()) for match in pattern.finditer(stream))
-    if not result:
-        raise ValueError("no supported vector paths found")
+        for group in group_pattern.finditer(stream):
+            kind, object_id, body = group.groups()
+            key = (kind.decode("ascii"), object_id.decode("ascii"))
+            if key in result:
+                raise ValueError(f"duplicate tagged vector entity: {key}")
+            result[key] = [tuple(float(x) for x in match.groups()) for match in segment_pattern.finditer(body)]
+            if not result[key]:
+                raise ValueError(f"tagged vector entity has no line segments: {key}")
+    if not result or ("Calibration", "scale") not in result:
+        raise ValueError("no supported tagged vector paths or calibration line found")
     return result
+
+
+def _metric_point(point, origin, points_per_m):
+    return [(point[0] - origin[0]) / points_per_m, (point[1] - origin[1]) / points_per_m]
+
+
+def z_up_to_gltf_y_up(point):
+    """Map Habitat's metric Z-up coordinates to glTF's Y-up coordinates."""
+    x, y, z = point
+    return (x, z, -y)
+
+
+def gltf_y_up_to_z_up(point):
+    x, y, z = point
+    return (x, -z, y)
+
+
+def rotate_quaternion(point, quaternion):
+    x, y, z = point
+    qx, qy, qz, qw = quaternion
+    # q * v * conjugate(q), expanded for a vector.
+    tx = 2 * (qy * z - qz * y)
+    ty = 2 * (qz * x - qx * z)
+    tz = 2 * (qx * y - qy * x)
+    return (x + qw * tx + (qy * tz - qz * ty),
+            y + qw * ty + (qz * tx - qx * tz),
+            z + qw * tz + (qx * ty - qy * tx))
+
+
+def reconstruct_model(pdf_by_floor, annotations=ANNOTATIONS):
+    """Reconstruct the metric semantic DTO only from PDF vectors and annotations."""
+    model = {key: json.loads(json.dumps(annotations[key])) for key in ("version", "home_id", "draft_id", "sources", "assets")}
+    origin = annotations["origin_pt"]
+    calibration_m = annotations["calibration_length_m"]
+    model.update({"floors": [], "rooms": [], "walls": [], "stairs": [], "instances": []})
+    for floor_annotations in annotations["floors"]:
+        floor_id = floor_annotations["id"]
+        vectors = extract_tagged_vectors(pdf_by_floor[floor_id])
+        baseline = vectors[("Calibration", "scale")][0]
+        measured_pt = math.dist(baseline[:2], baseline[2:])
+        if measured_pt <= 0:
+            raise ValueError("calibration baseline has zero length")
+        points_per_m = measured_pt / calibration_m
+        model["floors"].append({"id": floor_id, "elevation_m": floor_annotations["elevation_m"],
+                                "rooms": [room["id"] for room in floor_annotations["rooms"]]})
+
+        for room in floor_annotations["rooms"]:
+            segments = vectors[("Room", room["id"])]
+            polygon = [_metric_point((line[0], line[1]), origin, points_per_m) for line in segments]
+            ends = [(line[2], line[3]) for line in segments]
+            if not segments or any(math.dist(ends[i], segments[(i + 1) % len(segments)][:2]) > 1e-5 for i in range(len(segments))):
+                raise ValueError(f"room boundary is not a closed ordered loop: {room['id']}")
+            model["rooms"].append({"id": room["id"], "floor_id": floor_id, "name": room["name"], "polygon_m": polygon})
+
+        for wall in floor_annotations["walls"]:
+            segments = vectors[("Wall", wall["id"])]
+            if wall["axis"] == "x":
+                fixed = [line[1] for line in segments] + [line[3] for line in segments]
+                if max(fixed) - min(fixed) > 1e-5:
+                    raise ValueError(f"wall vector is not horizontal: {wall['id']}")
+                intervals_pt = sorted((min(line[0], line[2]), max(line[0], line[2])) for line in segments)
+                start_pt = [min(a for a, _ in intervals_pt), fixed[0]]
+            else:
+                fixed = [line[0] for line in segments] + [line[2] for line in segments]
+                if max(fixed) - min(fixed) > 1e-5:
+                    raise ValueError(f"wall vector is not vertical: {wall['id']}")
+                intervals_pt = sorted((min(line[1], line[3]), max(line[1], line[3])) for line in segments)
+                start_pt = [fixed[0], min(a for a, _ in intervals_pt)]
+            start_m = _metric_point(start_pt, origin, points_per_m)
+            openings = []
+            cursor = intervals_pt[0][0]
+            for (begin, end) in intervals_pt[1:]:
+                previous_end = max(x[1] for x in intervals_pt if x[1] <= begin + 1e-5)
+                if begin - previous_end > 1e-5:
+                    gap_start = previous_end
+                    gap_end = begin
+                    annotation = wall["openings"][len(openings)] if len(openings) < len(wall["openings"]) else None
+                    if annotation is None:
+                        raise ValueError(f"unannotated wall opening: {wall['id']}")
+                    openings.append({"id": annotation["id"], "kind": annotation["kind"],
+                                     "offset_m": (gap_start - intervals_pt[0][0]) / points_per_m,
+                                     "width_m": (gap_end - gap_start) / points_per_m,
+                                     "sill_m": annotation["sill_m"], "head_m": annotation["head_m"]})
+                cursor = max(cursor, end)
+            if len(openings) != len(wall["openings"]):
+                raise ValueError(f"vector gaps do not match opening annotations: {wall['id']}")
+            end_pt = max(b for _, b in intervals_pt)
+            model["walls"].append({"id": wall["id"], "floor_id": floor_id, "axis": wall["axis"],
+                                   "start_m": start_m, "length_m": (end_pt - intervals_pt[0][0]) / points_per_m,
+                                   "thickness_m": wall["thickness_m"], "height_m": wall["height_m"], "openings": openings})
+
+        for stair in floor_annotations["stairs"]:
+            segments = vectors[("Stair", stair["id"])]
+            xs = [coordinate for line in segments for coordinate in (line[0], line[2])]
+            ys = [coordinate for line in segments for coordinate in (line[1], line[3])]
+            x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+            along_x = stair["axis"] == "x"
+            run_pt, width_pt = (x1 - x0, y1 - y0) if along_x else (y1 - y0, x1 - x0)
+            internal = {round(line[0], 5) for line in segments if abs(line[0] - line[2]) < 1e-5 and x0 < line[0] < x1}
+            elevations = {f["id"]: f["elevation_m"] for f in annotations["floors"]}
+            model["stairs"].append({"id": stair["id"], "from_floor": stair["from_floor"], "to_floor": stair["to_floor"],
+                                    "start_m": _metric_point((x0, y0), origin, points_per_m),
+                                    "run_m": run_pt / points_per_m, "width_m": width_pt / points_per_m,
+                                    "steps": len(internal) + 1,
+                                    "rise_m": elevations[stair["to_floor"]] - floor_annotations["elevation_m"]})
+
+        for instance in floor_annotations["instances"]:
+            segments = vectors[("Instance", instance["id"])]
+            xs = [coordinate for line in segments for coordinate in (line[0], line[2])]
+            ys = [coordinate for line in segments for coordinate in (line[1], line[3])]
+            floor_z = floor_annotations["elevation_m"]
+            model["instances"].append({"id": instance["id"], "floor_id": floor_id, "asset_id": instance["asset_id"],
+                                       "room_id": instance["room_id"],
+                                       "pose_m": [ (min(xs) - origin[0]) / points_per_m,
+                                                   (min(ys) - origin[1]) / points_per_m, floor_z ]})
+    return model
 
 
 def paeth(a, b, c):
@@ -282,8 +378,13 @@ def compile_glb(model):
                       "translation": [float(v) for v in instance["pose_m"]],
                       "extras": {"object_id": instance["id"], "kind": "asset_instance", "asset_id": instance["asset_id"]}})
 
+    child_nodes = list(range(len(nodes)))
+    frame_node = len(nodes)
+    nodes.append({"name": "habitat-z-up-to-gltf-y-up", "children": child_nodes,
+                  "rotation": [-math.sqrt(0.5), 0.0, 0.0, math.sqrt(0.5)],
+                  "extras": {"coordinate_transform": "(x,y,z)->(x,z,-y)"}})
     scene = {"asset": {"version": "2.0", "generator": "Habitat F0 deterministic synthetic compiler"},
-             "scene": 0, "scenes": [{"nodes": list(range(len(nodes)))}], "nodes": nodes, "meshes": meshes,
+             "scene": 0, "scenes": [{"nodes": [frame_node]}], "nodes": nodes, "meshes": meshes,
              "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(binary)}]}
     json_chunk = json.dumps(scene, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
     json_chunk += b" " * ((4 - len(json_chunk) % 4) % 4)
@@ -320,7 +421,16 @@ def validate_glb(data, model):
             vertex_count = gltf["accessors"][max_vertex]["count"]
             if not indices or max(indices) >= vertex_count:
                 raise ValueError("index accessor outside position array")
-    ids = [node.get("extras", {}).get("object_id") for node in gltf["nodes"]]
+    root_nodes = gltf["scenes"][gltf["scene"]]["nodes"]
+    if len(root_nodes) != 1:
+        raise ValueError("GLB must have one coordinate-frame root")
+    frame = gltf["nodes"][root_nodes[0]]
+    expected_rotation = [-math.sqrt(0.5), 0.0, 0.0, math.sqrt(0.5)]
+    if frame.get("rotation") != expected_rotation or frame.get("extras", {}).get("coordinate_transform") != "(x,y,z)->(x,z,-y)":
+        raise ValueError("GLB coordinate-frame transform is missing or incorrect")
+    if set(frame.get("children", [])) != set(range(root_nodes[0])):
+        raise ValueError("GLB coordinate-frame root does not own every semantic node")
+    ids = [node.get("extras", {}).get("object_id") for node in gltf["nodes"][:root_nodes[0]]]
     if any(not x for x in ids) or len(ids) != len(set(ids)):
         raise ValueError("node object IDs missing or duplicated")
     instance_nodes = {node["extras"]["object_id"]: node for node in gltf["nodes"] if node.get("extras", {}).get("kind") == "asset_instance"}
@@ -331,12 +441,25 @@ def validate_glb(data, model):
     mesh = gltf["meshes"][instance_nodes[model["instances"][0]["id"]]["mesh"]]
     accessor = gltf["accessors"][mesh["primitives"][0]["attributes"]["POSITION"]]
     actual = [accessor["max"][i] - accessor["min"][i] for i in range(3)]
+    expected_display_dimensions = [asset["dimensions_m"][0], asset["dimensions_m"][2], asset["dimensions_m"][1]]
+    actual_display_dimensions = [actual[0], actual[2], actual[1]]
     errors = [abs(float(actual[i]) - float(asset["dimensions_m"][i])) for i in range(3)]
+    errors.extend(abs(float(actual_display_dimensions[i]) - float(expected_display_dimensions[i])) for i in range(3))
     if max(errors) > 1e-6:
-        raise ValueError("asset mesh metric dimensions differ from semantic model")
+        raise ValueError("transformed asset mesh metric dimensions differ from semantic model")
+    instance_floors = {item["id"]: item["pose_m"][2] for item in model["instances"]}
+    for object_id, floor_z in instance_floors.items():
+        node = instance_nodes[object_id]
+        transformed = rotate_quaternion(node["translation"], frame["rotation"])
+        if abs(transformed[1] - floor_z) > 1e-6:
+            raise ValueError("floor vertical separation is not represented on glTF Y")
+        recovered = rotate_quaternion(transformed, [-x for x in frame["rotation"][:3]] + [frame["rotation"][3]])
+        if max(abs(recovered[i] - node["translation"][i]) for i in range(3)) > 1e-6:
+            raise ValueError("inverse picking transform does not recover the semantic pose")
     return {"glb_version": version, "node_count": len(gltf["nodes"]), "mesh_count": len(gltf["meshes"]),
             "asset_instance_count": len(instance_nodes), "asset_mesh_shared": True,
-            "asset_dimension_error_m": max(errors)}
+            "asset_dimension_error_m": max(errors), "coordinate_transform": "(x,y,z)->(x,z,-y)",
+            "inverse_picking_round_trip": True, "floor_vertical_axis": "glTF Y"}
 
 
 def run(output_dir=ARTIFACTS):
@@ -346,41 +469,67 @@ def run(output_dir=ARTIFACTS):
     vector_results, raster_results = {}, {}
     vector_seconds = 0.0
     raster_seconds = 0.0
-    for floor in FIXTURE["floors"]:
+    source_pdf_dir = ROOT / "fixtures" / "vector-source"
+    pdf_by_floor = {}
+    for floor in ANNOTATIONS["floors"]:
         floor_id = floor["id"]
-        label = "GROUND FLOOR" if floor_id == "floor-ground" else "UPPER FLOOR"
-        pdf_path = output_dir / f"{floor_id}.pdf"
-        pdf_bytes = make_pdf(floor_pdf_lines(floor_id), label)
-        pdf_path.write_bytes(pdf_bytes)
+        pdf_path = source_pdf_dir / f"{floor_id}.pdf"
+        pdf_bytes = pdf_path.read_bytes()
+        pdf_by_floor[floor_id] = pdf_bytes
+        output_pdf = output_dir / f"{floor_id}.pdf"
+        output_pdf.write_bytes(pdf_bytes)
         vector_started = time.perf_counter()
-        segments = extract_fixture_vectors(pdf_bytes)
+        vectors = extract_tagged_vectors(pdf_bytes)
         vector_seconds += time.perf_counter() - vector_started
-        calibration = next((math.dist((x1, y1), (x2, y2)) for x1, y1, x2, y2 in segments if abs(y1-450) < 0.01 and abs(y2-450) < 0.01), None)
-        if calibration is None:
-            raise ValueError("known vector calibration line was not extracted")
-        vector_results[floor_id] = {"segments_extracted": len(segments), "baseline_length_pt": calibration,
-                                    "points_per_m": calibration / 7.0, "absolute_scale_error_m": abs(calibration / (calibration/7.0) - 7.0)}
+        baseline = vectors[("Calibration", "scale")][0]
+        calibration = math.dist(baseline[:2], baseline[2:])
+        vector_results[floor_id] = {"tagged_entities_extracted": len(vectors),
+                                    "segments_extracted": sum(len(v) for v in vectors.values()),
+                                    "baseline_length_pt": calibration,
+                                    "calibrated_points_per_m": calibration / ANNOTATIONS["calibration_length_m"],
+                                    "scale_error_points_per_m": abs(calibration / ANNOTATIONS["calibration_length_m"] - SCALE_PT_PER_M)}
         png_path = output_dir / f"{floor_id}.png"
         raster_started = time.perf_counter()
-        subprocess.run(["sips", "-s", "format", "png", str(pdf_path), "--out", str(png_path)],
+        subprocess.run(["sips", "-s", "format", "png", str(output_pdf), "--out", str(png_path)],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-        raster_results[floor_id] = raster_calibration(png_path)
+        truth_floor = next(f for f in GROUND_TRUTH["floors"] if f["id"] == floor_id)
+        truth_rooms = [r for r in GROUND_TRUTH["rooms"] if r["floor_id"] == floor_id]
+        expected_width = max(point[0] for r in truth_rooms for point in r["polygon_m"])
+        raster_results[floor_id] = raster_calibration(png_path, expected_width_m=expected_width)
         raster_seconds += time.perf_counter() - raster_started
+
+    model = reconstruct_model(pdf_by_floor)
+    baseline_accuracy = geometry_accuracy(model, GROUND_TRUTH)
+    if not baseline_accuracy["topology_match"]:
+        raise ValueError("reconstructed baseline model differs structurally from independent ground truth")
+    modified_source = modified_plan_source(PLAN_SOURCE)
+    modified_pdfs = {floor["id"]: make_plan_pdf(modified_source, floor,
+                                                "GROUND FLOOR MODIFIED" if floor["id"] == "floor-ground" else "UPPER FLOOR")
+                     for floor in modified_source["floors"]}
+    modified_model = reconstruct_model(modified_pdfs)
+    modified_accuracy = geometry_accuracy(modified_model, MODIFIED_GROUND_TRUTH)
+    if not modified_accuracy["topology_match"]:
+        raise ValueError("reconstructed modified model differs structurally from independent ground truth")
+
     compile_started = time.perf_counter()
-    glb = compile_glb(FIXTURE)
-    second = compile_glb(FIXTURE)
+    glb = compile_glb(model)
+    second = compile_glb(model)
     compile_seconds = time.perf_counter() - compile_started
     if glb != second:
         raise ValueError("compiler output is not deterministic")
     glb_path = output_dir / "synthetic-two-floor-home.glb"
     glb_path.write_bytes(glb)
     validation_started = time.perf_counter()
-    validation = validate_glb(glb, FIXTURE)
+    validation = validate_glb(glb, model)
     validation_seconds = time.perf_counter() - validation_started
-    geometry = {"fixture_id": FIXTURE["home_id"], "floor_count": len(FIXTURE["floors"]),
-                "room_count": len(FIXTURE["rooms"]), "wall_count": len(FIXTURE["walls"]),
-                "opening_count": sum(len(w["openings"]) for w in FIXTURE["walls"]),
-                "stairs": FIXTURE["stairs"], "asset_instance_ids": [i["id"] for i in FIXTURE["instances"]],
+    geometry = {"fixture_id": model["home_id"], "floor_count": len(model["floors"]),
+                "room_count": len(model["rooms"]), "wall_count": len(model["walls"]),
+                "opening_count": sum(len(w["openings"]) for w in model["walls"]),
+                "stairs": model["stairs"], "asset_instance_ids": [i["id"] for i in model["instances"]],
+                "reconstruction": {"input": "checked-in tagged synthetic vector PDFs plus metric annotations",
+                                   "compiled_model_source": "reconstructed model from PDF vectors",
+                                   "baseline_independent_ground_truth": baseline_accuracy,
+                                   "modified_plan_independent_ground_truth": modified_accuracy},
                 "vector_extraction": vector_results, "raster_extraction": raster_results,
                 "glb": {**validation, "bytes": len(glb), "sha256": hashlib.sha256(glb).hexdigest(), "deterministic": True,
                         "internal_validator": "GLB v2 chunks, JSON, buffer bounds, indices, stable IDs, shared asset mesh, metric dimensions"},
@@ -392,9 +541,57 @@ def run(output_dir=ARTIFACTS):
                                 "total_run_ms": round((time.perf_counter() - run_started) * 1000, 3)},
                 "limitations": ["PDF extraction is a tokenizer for this uncompressed synthetic vector fixture only.",
                                 "Raster extraction uses macOS sips; no scanned plan, OCR, symbol recognition, or general PDF support was evaluated.",
-                                "The official Khronos browser validator separately accepted the recorded GLB; it is not part of this script and does not qualify a native validator package or deployment."]}
+                                "The earlier Khronos result applies to a different GLB hash; the current transformed artifact has not been validated by Khronos."]}
     (output_dir / "geometry-results.json").write_text(json.dumps(geometry, indent=2, sort_keys=True) + "\n")
     return geometry
+
+
+def modified_plan_source(plan_source):
+    """Return a synthetic edit that shortens the ground-floor east edge by 0.2 m."""
+    changed = json.loads(json.dumps(plan_source))
+    for floor in changed["floors"]:
+        if floor["id"] != "floor-ground":
+            continue
+        for collection in ("rooms", "walls"):
+            for item in floor[collection]:
+                for segment in item["segments_pt"]:
+                    for point_index in (0, 2):
+                        if segment[point_index] == 800:
+                            segment[point_index] = 780
+    return changed
+
+
+def geometry_accuracy(actual, expected):
+    """Compare semantic topology and numeric values with independent synthetic truth."""
+    topology_match = True
+    max_error = 0.0
+    compared_numbers = 0
+
+    def compare(left, right):
+        nonlocal topology_match, max_error, compared_numbers
+        if isinstance(left, dict) and isinstance(right, dict):
+            if set(left) != set(right):
+                topology_match = False
+                return
+            for key in left:
+                compare(left[key], right[key])
+        elif isinstance(left, list) and isinstance(right, list):
+            if len(left) != len(right):
+                topology_match = False
+                return
+            for a, b in zip(left, right):
+                compare(a, b)
+        elif isinstance(left, (int, float)) and isinstance(right, (int, float)):
+            compared_numbers += 1
+            max_error = max(max_error, abs(float(left) - float(right)))
+        elif left != right:
+            topology_match = False
+
+    for key in ("version", "home_id", "draft_id", "sources", "assets", "floors", "rooms", "walls", "stairs", "instances"):
+        compare(actual.get(key), expected.get(key))
+    return {"topology_match": topology_match, "numeric_values_compared": compared_numbers,
+            "max_absolute_metric_error_m": max_error,
+            "ground_truth": "independent synthetic semantic fixture"}
 
 
 if __name__ == "__main__":

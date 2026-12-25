@@ -67,8 +67,12 @@ interrupt. Run it only with the temporary `CODEX_HOME` above; do not point it
 at the normal user profile.
 
 The generated protocol schemas are under `schemas/`. They were emitted by the
-same CLI binary as the App Server probe. `fixture.json`, PDFs, PNGs, GLB, and
-the geometry results are synthetic reproducibility artifacts.
+same CLI binary as the App Server probe. `geometry-plan-source.json`, the
+tagged PDFs in `fixtures/vector-source/`, the separate geometry annotations and
+ground-truth JSON files, PNGs, GLB, and geometry results are synthetic
+reproducibility artifacts. The geometry runner reads those PDFs and compiles
+its reconstructed semantic model; `fixture.json` remains the broker test
+fixture.
 
 ## Experimental named permission profile
 
@@ -199,10 +203,14 @@ macOS hosts; see `artifacts/macos-seatbelt-result.json`.
   pinned App Server's MCP client without making a model turn. It verifies
   transport integration and typed results, not the live model's built-in tool
   inventory or the F0 isolation gate.
-- `geometry.py` parses only the generated uncompressed vector PDFs, calibrates
-  one known 7 m wall in vector and raster forms, and compiles a deterministic
-  GLB. The internal validator checks chunk bounds, indices, stable IDs, shared
-  asset mesh reuse, and metric dimensions. It is not the Khronos Validator.
+- `geometry.py` parses only the checked-in tagged uncompressed vector PDFs,
+  calibrates their 7 m baseline, reconstructs the metric semantic model from
+  vectors plus non-geometric annotations, and compiles that model to a
+  deterministic GLB. Tests compare baseline and modified plans to separate
+  ground-truth fixtures. The GLB applies Habitat Z-up to glTF Y-up, checks the
+  inverse picking transform and vertical separation, and validates chunk
+  bounds, indices, stable IDs, shared asset meshes, and metric dimensions.
+  The current transformed artifact still needs a fresh Khronos Validator run.
 - The App Server test does not qualify network, filesystem, process, IPC,
   environment, Home Assistant, or Docker isolation. It deliberately sends only
   synthetic prompts and runs with a read-only turn sandbox.

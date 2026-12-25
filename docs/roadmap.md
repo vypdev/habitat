@@ -123,20 +123,26 @@ remain follow-up decisions.
   for native Home Assistant reads. Published API documentation is not
   deployment qualification.
 
-## Recommended next F0 work
+## Remaining F0 work
 
-1. Replace the failed local filesystem/auth-storage checks and inconclusive
-   loopback mock result with effective controls; establish the complete
-   network boundary on each target and record cancellation's terminal App
-   Server status. Exercise malicious synthetic evidence through built-in
-   tools and retain the broker consent revocation checks.
-2. Qualify an actual standalone Habitat Compose deployment and genuine
-   Supervisor/HAOS separately. Record native or emulated architecture,
+1. Retest the current transformed GLB with the Khronos validator and run the
+   geometry spike against more than the bounded synthetic vector fixture.
+   Current regression evidence covers a baseline and one modified plan only.
+2. Resolve the App Server child boundary. The synthetic broker now has nested
+   DTO allowlists and local grant/consent/CAS/idempotency tests, but its MCP
+   child can still read a synthetic auth file. Evaluate broker and worker
+   identities, private storage, and a narrow IPC channel, then prove effective
+   denials for all built-in capabilities and MCP children on each target.
+3. Qualify genuine Supervisor/HAOS and the maintainer-confirmed standalone
+   Habitat Compose host separately. Record native or emulated architecture,
    Ingress identity, storage, lifecycle, runtime versions, and the complete
    [F0 isolation gate](../specs/security-and-privacy.md#f0-isolation-gate).
-3. Measure startup, turn latency, memory, CPU, recovery, extraction, and
-   compilation on the actual target hardware, and finish dependency,
-   licensing, redistribution, and open-contract review with maintainers.
-4. Keep F1 blocked until the evidence and required maintainer approvals are
+   The current host check found only OrbStack ARM64, and the ordinary local
+   `homeassistant.local` name did not resolve from the shell; neither result
+   identifies the standalone deployment target.
+4. Measure startup, turn latency, memory, CPU, recovery, extraction, and
+   compilation on actual target hardware. Finish dependency, licensing,
+   redistribution, and open-contract review with maintainers.
+5. Keep F1 blocked until the evidence and required maintainer approvals are
    complete. The [F0 validation record](f0-validation.md) lists the observed
    results and exact remaining qualification gaps.
