@@ -157,3 +157,16 @@ Server stderr still reported that bubblewrap could not create user namespaces,
 and the process required SIGKILL during cleanup. These checks do not qualify
 the Habitat deployment or effective isolation on OrbStack. See the [Linux
 smoke result](../f0-validation.md#linux-app-server-dynamic-only-smoke).
+
+A later no-model Compose run on the same ARM64 daemon connected an ephemeral
+App Server thread to a separate synthetic HTTP broker through the host bridge.
+All five typed tools, source scope, proposal, validation, clarification, and
+grant revocation passed; the broker had a separate UID, no host port, and an
+internal-only network. An approved one-turn probe mounted auth read-only and
+copied it into tmpfs, but the model turn failed with no output after 45 denied
+CONNECT attempts and zero allowed connections through the exact two-host
+proxy. The proxy does not retain denied hostnames, so the cause is unresolved.
+This does not qualify the child boundary or deployment. The one-turn allowance
+has been consumed; no retry or allowlist expansion is authorized by this
+result. Keep the ADR proposed and the agent disabled. See the [OrbStack
+evidence](../f0-validation.md#deployment-qualification-matrix).

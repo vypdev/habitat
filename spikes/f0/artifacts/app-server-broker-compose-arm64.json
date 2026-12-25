@@ -1,0 +1,55 @@
+{
+  "agent_enabled": false,
+  "app_server_environment_keys": [
+    "CODEX_HOME",
+    "HOME",
+    "LANG",
+    "PATH",
+    "TMPDIR"
+  ],
+  "app_server_exit_code": -9,
+  "authenticated": false,
+  "bridge_uid": 1000,
+  "broker_host_ports_published": false,
+  "broker_network_internal": true,
+  "broker_uid": "1001",
+  "checks": {
+    "app_server_connected_to_broker": false,
+    "bridge_uid_is_1000": true,
+    "broker_has_no_published_host_port": true,
+    "broker_health_reachable_over_internal_network": true,
+    "broker_network_is_internal": true,
+    "broker_uid_is_1001": true,
+    "docker_socket_absent": true,
+    "ephemeral_thread_created": true,
+    "exact_architectural_tool_inventory": false,
+    "ha_token_names_absent": true,
+    "isolated_dynamic_tools_confirmed": true,
+    "official_remote_mcp_registration": true,
+    "private_stdio_initialized": true,
+    "synthetic_header_written_to_private_config": true,
+    "synthetic_http_bearer_absent_from_app_server_environment": true
+  },
+  "docker_socket_present": false,
+  "failure_type": "RuntimeError",
+  "ha_token_names_in_app_server_environment": [],
+  "limitations": [
+    "No model inference, OpenAI authentication, HA endpoint, household data, or device operation was used.",
+    "This proves direct App Server MCP transport and broker separation, not OS isolation of built-in tools or model-originated calls."
+  ],
+  "metrics": {
+    "app_server_start_to_thread_ms": 82.827,
+    "codex_mcp_registration_ms": 138.444,
+    "mcp_status_request_ms": 0.535
+  },
+  "model_turn_started": false,
+  "observed_at": "2026-12-25T14:42:02.341958+00:00",
+  "probe": "App Server to separate internal HTTP MCP broker",
+  "result": "fail",
+  "synthetic_data_only": true,
+  "target": {
+    "architecture": "aarch64",
+    "os": "Linux"
+  },
+  "tool_names": []
+}

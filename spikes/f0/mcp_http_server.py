@@ -2,10 +2,12 @@
 
 This process is a transport experiment. It uses the stdio adapter's bounded
 synthetic broker and short-lived fixture grant; it is not a production server.
-Bind only to IPv4 loopback; this adapter is for local synthetic transport tests.
+Loopback is the default. The explicit internal-network option is only for the
+private Compose F0 sidecar probe and must never be published to a host port.
 """
 from __future__ import annotations
 
+import argparse
 import hmac
 import json
 import os
@@ -195,20 +197,24 @@ class Server(ThreadingHTTPServer):
     allow_reuse_address = False
 
 
+def bind_address(internal_network: bool) -> str:
+    return "0.0.0.0" if internal_network else "127.0.0.1"
+
+
 def main(argv: list[str] | None = None) -> int:
     if not BEARER_TOKEN or not HOST_BEARER_TOKEN or hmac.compare_digest(BEARER_TOKEN, HOST_BEARER_TOKEN):
         raise SystemExit("distinct synthetic MCP and host bearer tokens are required")
-    args = list(sys.argv[1:] if argv is None else argv)
-    port_file: pathlib.Path | None = None
-    while args:
-        option = args.pop(0)
-        if option == "--port-file" and args:
-            port_file = pathlib.Path(args.pop(0))
-        else:
-            raise SystemExit("usage: mcp_http_server.py --port-file PATH")
-    if port_file is None:
-        raise SystemExit("a port file is required")
-    server = Server(("127.0.0.1", 0), Handler)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port-file", type=pathlib.Path, required=True)
+    parser.add_argument("--port", type=int, default=0)
+    parser.add_argument("--internal-network", action="store_true")
+    options = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    port_file = options.port_file
+    if not 0 <= options.port <= 65535:
+        raise SystemExit("port must be between 0 and 65535")
+    if options.internal_network and options.port == 0:
+        raise SystemExit("--internal-network requires an explicit fixed --port")
+    server = Server((bind_address(options.internal_network), options.port), Handler)
     port_file.write_text(str(server.server_address[1]), encoding="ascii")
     try:
         server.serve_forever(poll_interval=0.1)

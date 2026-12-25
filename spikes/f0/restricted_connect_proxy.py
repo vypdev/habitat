@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Small F0 CONNECT proxy with a fixed OpenAI host allowlist."""
+from __future__ import annotations
+
+import json
+import re
+import select
+import socket
+import socketserver
+import threading
+from collections import Counter
+from http.server import BaseHTTPRequestHandler
+
+
+ALLOWED_HOSTS = frozenset({"auth.openai.com", "api.openai.com"})
+COUNTERS = Counter()
+COUNTER_LOCK = threading.Lock()
+MAX_CONNECT_IDLE_SECONDS = 180
+SAFE_HOST_LABEL = re.compile(r"[A-Za-z0-9.-]{1,253}\Z")
+
+
+def parse_connect_target(target: str) -> tuple[str, int] | None:
+    host, separator, raw_port = target.rpartition(":")
+    if not separator or not host or not raw_port.isdigit():
+        return None
+    port = int(raw_port)
+    normalized_host = host.lower().rstrip(".")
+    if normalized_host not in ALLOWED_HOSTS or port != 443:
+        return None
+    return normalized_host, port
+
+
+def denied_target_label(target: str) -> str | None:
+    """Return only a syntactically safe host and port for aggregate denial metrics."""
+    host, separator, raw_port = target.rpartition(":")
+    if not separator or not SAFE_HOST_LABEL.fullmatch(host) or not raw_port.isdigit() or len(raw_port) > 5:
+        return None
+    port = int(raw_port)
+    if not 1 <= port <= 65535:
+        return None
+    return f"{host.lower().rstrip('.')}:{port}"
+
+
+def _record(kind: str, host: str | None = None) -> None:
+    with COUNTER_LOCK:
+        COUNTERS[kind] += 1
+        if host is not None:
+            COUNTERS[f"{kind}:{host}"] += 1
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, _format: str, *_args: object) -> None:
+        return
+
+    def do_GET(self) -> None:
+        if self.path == "/healthz":
+            payload = b"ready"
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        if self.path == "/metrics":
+            with COUNTER_LOCK:
+                payload = json.dumps(dict(sorted(COUNTERS.items())), separators=(",", ":")).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        self.send_error(404)
+
+    def do_CONNECT(self) -> None:
+        parsed = parse_connect_target(self.path)
+        if parsed is None:
+            label = denied_target_label(self.path)
+            _record("denied", label)
+            self.send_error(403)
+            return
+        host, port = parsed
+        try:
+            upstream = socket.create_connection((host, port), timeout=10)
+        except OSError:
+            _record("connect_error", host)
+            self.send_error(502)
+            return
+        _record("allowed", host)
+        self.send_response_only(200, "Connection Established")
+        self.end_headers()
+        self.wfile.flush()
+        try:
+            while True:
+                readable, _, exceptional = select.select(
+                    [self.connection, upstream], [], [self.connection, upstream], MAX_CONNECT_IDLE_SECONDS,
+                )
+                if exceptional or not readable:
+                    return
+                for source in readable:
+                    data = source.recv(65536)
+                    if not data:
+                        return
+                    destination = upstream if source is self.connection else self.connection
+                    destination.sendall(data)
+        except OSError:
+            return
+        finally:
+            upstream.close()
+
+
+class Server(socketserver.ThreadingTCPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+
+def main() -> int:
+    with Server(("0.0.0.0", 3128), Handler) as server:
+        server.serve_forever(poll_interval=0.25)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

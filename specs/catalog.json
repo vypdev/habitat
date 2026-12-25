@@ -102,6 +102,9 @@
         "spikes/f0/artifacts/app-server-isolated-dynamic-turn-results.json",
         "spikes/f0/artifacts/compose-identity-isolation-arm64.json",
         "spikes/f0/artifacts/app-server-dynamic-only-linux-smoke.json",
+        "spikes/f0/artifacts/app-server-broker-compose-arm64.json",
+        "spikes/f0/artifacts/app-server-broker-host-bridge-compose-arm64.json",
+        "spikes/f0/artifacts/app-server-one-inference-compose-arm64.json",
         "spikes/f0/artifacts/runtime-license-inventory-arm64.json"
       ]
     },

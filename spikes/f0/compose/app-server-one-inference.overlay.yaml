@@ -1,0 +1,39 @@
+services:
+  one_inference:
+    image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
+    platform: linux/arm64
+    user: "${HOST_UID:?HOST_UID required}:${HOST_GID:?HOST_GID required}"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 32
+    mem_limit: 768m
+    cpus: 2.0
+    tmpfs:
+      - "/tmp:rw,noexec,nosuid,nodev,size=96m,uid=${HOST_UID:?HOST_UID required},gid=${HOST_GID:?HOST_GID required},mode=1770"
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
+        read_only: true
+      - type: bind
+        source: "${CODEX_AUTH_FILE:?CODEX_AUTH_FILE required}"
+        target: /run/codex-auth/auth.json
+        read_only: true
+    environment:
+      HOME: /tmp/f0-one-inference-home
+      LANG: C.UTF-8
+      PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      TMPDIR: /tmp/f0-one-inference-tmp
+      HABITAT_F0_AUTH_SOURCE: /run/codex-auth/auth.json
+      HABITAT_F0_CODEX: /usr/local/bin/codex
+      HTTP_PROXY: http://proxy:3128
+      HTTPS_PROXY: http://proxy:3128
+      NO_PROXY: proxy,localhost,127.0.0.1
+    networks: [client_net]
+    depends_on:
+      proxy:
+        condition: service_healthy
+    entrypoint: ["/usr/bin/python3"]
+    command: ["/workspace/app_server_compose_one_inference_probe.py"]

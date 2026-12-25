@@ -1,0 +1,77 @@
+{
+  "agent_enabled": false,
+  "app_server_environment_keys": [
+    "CODEX_HOME",
+    "HOME",
+    "HTTPS_PROXY",
+    "HTTP_PROXY",
+    "LANG",
+    "NO_PROXY",
+    "PATH",
+    "TMPDIR"
+  ],
+  "app_server_exit_code": 0,
+  "auth_copy_in_container_tmpfs": true,
+  "auth_copy_mode": "0o600",
+  "auth_copy_removed": true,
+  "auth_source_available": true,
+  "auth_source_mount_read_only": true,
+  "checks": {
+    "agent_delta_received": false,
+    "app_server_environment_is_allowlisted": true,
+    "at_most_one_model_turn": true,
+    "auth_copy_removed": true,
+    "auth_source_available": true,
+    "auth_source_mount_read_only": true,
+    "docker_socket_absent": true,
+    "ephemeral_thread_created": true,
+    "exact_architectural_tool_inventory": true,
+    "isolated_dynamic_tools_confirmed": true,
+    "model_turn_completed": false,
+    "no_tool_calls_executed": true,
+    "only_approved_proxy_hosts_observed": false,
+    "proxy_connected_to_approved_host": false,
+    "proxy_destinations_exact": true,
+    "restricted_proxy_health": true
+  },
+  "docker_socket_present": false,
+  "home_assistant_accessed": false,
+  "household_evidence_sent": false,
+  "limitations": [
+    "One model turn was permitted; dynamic tool calls were not executed and would terminate the probe.",
+    "This run does not qualify App Server child filesystem, process, network, IPC, or auth-file isolation.",
+    "The proxy allowlist applies to CONNECT destinations; no Home Assistant address or data was configured.",
+    "OrbStack ARM64 is standalone Compose evidence only, not Supervisor/HAOS deployment qualification."
+  ],
+  "metrics": {
+    "app_server_start_to_thread_ms": 3189.814,
+    "model_turn_total_ms": 13217.952,
+    "proxy_counters": {
+      "denied": 45
+    }
+  },
+  "model_turn_start_calls": 1,
+  "observed_at": "2026-12-25T15:01:57.477878+00:00",
+  "probe": "OrbStack ARM64 single synthetic authenticated App Server turn via restricted CONNECT proxy",
+  "proxy_endpoints_configured": [
+    "auth.openai.com:443",
+    "api.openai.com:443"
+  ],
+  "result": "fail",
+  "synthetic_data_only": true,
+  "target": {
+    "architecture": "aarch64",
+    "os": "Linux"
+  },
+  "tool_call_count": 0,
+  "tool_names": [
+    "list_sources",
+    "get_home_model",
+    "propose_patch",
+    "validate_model",
+    "request_clarification"
+  ],
+  "turn_started": true,
+  "turn_status": "failed",
+  "uid": 502
+}

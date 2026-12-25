@@ -9,11 +9,17 @@ import unittest
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
+from mcp_http_server import bind_address
+
 
 ROOT = pathlib.Path(__file__).parent
 
 
 class McpHttpTests(unittest.TestCase):
+    def test_listener_defaults_to_loopback_and_requires_explicit_internal_mode(self):
+        self.assertEqual(bind_address(False), "127.0.0.1")
+        self.assertEqual(bind_address(True), "0.0.0.0")
+
     def test_bearer_auth_initialize_and_exact_tool_catalog(self):
         token = secrets.token_urlsafe(24)
         host_token = secrets.token_urlsafe(24)

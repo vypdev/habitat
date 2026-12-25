@@ -1,0 +1,114 @@
+services:
+  broker:
+    image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
+    platform: linux/arm64
+    user: "1001:1001"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 16
+    mem_limit: 256m
+    cpus: 0.5
+    tmpfs:
+      - "/tmp:rw,noexec,nosuid,nodev,size=8m,uid=1001,gid=1001,mode=1770"
+      - "/broker-data:rw,noexec,nosuid,nodev,size=8m,uid=1001,gid=1001,mode=0700"
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
+        read_only: true
+    environment:
+      HOME: /tmp/broker-home
+      LANG: C.UTF-8
+      PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      TMPDIR: /tmp
+      PYTHONDONTWRITEBYTECODE: "1"
+      HABITAT_F0_MCP_HTTP_BEARER: synthetic-f0-remote-mcp-bearer
+      HABITAT_F0_MCP_HOST_BEARER: synthetic-f0-remote-host-bearer
+      HABITAT_F0_MCP_REQUIRE_GRANT_CONTEXT: "0"
+      HABITAT_F0_MCP_SOURCE_IDS: source-ground-plan
+    networks: [broker_net]
+    entrypoint: ["/usr/bin/python3"]
+    command:
+      - /workspace/mcp_http_server.py
+      - --internal-network
+      - --port
+      - "8787"
+      - --port-file
+      - /tmp/broker-port
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8787/healthz"]
+      interval: 1s
+      timeout: 1s
+      retries: 10
+      start_period: 1s
+
+  bridge:
+    image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
+    platform: linux/arm64
+    user: "1000:1000"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 32
+    mem_limit: 768m
+    cpus: 2.0
+    tmpfs:
+      - "/tmp:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=1770"
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
+        read_only: true
+    environment:
+      HOME: /tmp/f0-bridge-home
+      LANG: C.UTF-8
+      PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      TMPDIR: /tmp/f0-bridge-tmp
+      HABITAT_F0_CODEX: /usr/local/bin/codex
+      HABITAT_F0_MCP_URL: http://broker:8787
+      HABITAT_F0_MCP_HTTP_BEARER: synthetic-f0-remote-mcp-bearer
+      HABITAT_F0_MCP_HOST_BEARER: synthetic-f0-remote-host-bearer
+    networks: [broker_net, client_net]
+    depends_on:
+      broker:
+        condition: service_healthy
+    entrypoint: ["/usr/bin/python3"]
+    command: ["/workspace/app_server_compose_bridge_probe.py"]
+
+  proxy:
+    image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
+    platform: linux/arm64
+    user: "1000:1000"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 16
+    mem_limit: 128m
+    cpus: 0.5
+    tmpfs:
+      - "/tmp:rw,noexec,nosuid,nodev,size=8m,uid=1000,gid=1000,mode=1770"
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
+        read_only: true
+    networks: [client_net, egress_net]
+    entrypoint: ["/usr/bin/python3"]
+    command: ["/workspace/restricted_connect_proxy.py"]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; assert urllib.request.urlopen('http://127.0.0.1:3128/healthz', timeout=1).read() == b'ready'"]
+      interval: 1s
+      timeout: 1s
+      retries: 10
+      start_period: 1s
+
+networks:
+  broker_net:
+    internal: true
+  client_net:
+    internal: true
+  egress_net:

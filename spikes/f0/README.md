@@ -18,7 +18,8 @@ From `spikes/f0/`:
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v \
-  test_broker.py test_mcp_stdio.py test_mcp_http.py test_geometry.py
+  test_broker.py test_mcp_stdio.py test_mcp_http.py test_geometry.py \
+  test_restricted_connect_proxy.py
 python3 geometry.py
 node app_server_probe.mjs
 node security_denial_probe.mjs
@@ -225,6 +226,62 @@ the tested container/bridge layout on the maintainer-confirmed standalone
 daemon. It does not qualify App Server children, a model turn, a Habitat
 deployment, or HAOS, and does not close the Linux sandbox failure recorded
 above.
+
+## OrbStack App Server and broker bridge
+
+The no-model Compose probe starts the pinned ARM64 App Server image, a
+synthetic broker under UID 1001, and a restricted CONNECT proxy. The bridge
+runs as UID 1000 on internal broker and client networks; only the proxy joins
+the egress network. No host ports or Docker socket are published. Reproduce
+the no-model host-bridge checks on the maintainer-confirmed OrbStack daemon:
+
+```sh
+./compose/run-app-server-broker-internal.sh
+```
+
+The recorded result at
+`artifacts/app-server-broker-host-bridge-compose-arm64.json` passed the exact
+five-tool inventory, source scope, HA-free model DTO, typed draft proposal,
+validation, clarification, out-of-scope denial, and grant revocation. No
+authentication file or model turn was used. This confirms the direct host
+bridge to broker works on this Compose target. It does not qualify
+App-Server-launched children or the filesystem, process, network, IPC, or auth
+storage boundaries.
+
+The first no-model Compose approach registered the broker through App
+Server's remote MCP configuration. Although App Server created an
+`isolatedDynamicTools` thread, its MCP status response contained no broker
+tools. The failed result is
+`artifacts/app-server-broker-compose-arm64.json`; the later passing functional
+probe uses the explicit host bridge described below.
+
+The separate authenticated runner mounts the existing auth file read-only,
+copies it into container tmpfs with owner-only permissions, and configures the
+proxy to allow CONNECT only to `auth.openai.com:443` and `api.openai.com:443`.
+It starts one ephemeral dynamic-only thread with the exact five synthetic
+tools and is designed to start at most one model turn. Its one authorized run
+attempted one turn, received no model output, and recorded 45 denied CONNECT
+attempts with zero allowed connections. The proxy intentionally does not
+retain rejected hostnames or request data, so the destination or formatting
+cause remains unknown. The auth copy was removed at exit. No Home Assistant
+endpoint or data was configured. The one-turn allowance has been consumed;
+do not rerun this command or expand the destination allowlist without renewed
+explicit approval:
+
+```sh
+./compose/run-app-server-one-inference.sh
+```
+
+The sanitized result is
+`artifacts/app-server-one-inference-compose-arm64.json`. It is failure
+evidence, not a deployment or isolation pass. The App Server agent remains
+disabled on OrbStack and HAOS.
+
+`./compose/run-app-server-catalog-diagnostic.sh` is a catalog-only diagnostic
+that would issue one `model/list` RPC and no inference turn. It has not been
+run, so it provides no evidence. Any use requires explicit authorization
+after the one-turn probe; the two-host proxy allowlist and host:port-only
+denied metrics remain fixed.
 
 ## Linux App Server dynamic-only smoke
 

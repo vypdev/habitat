@@ -225,6 +225,17 @@ do not satisfy this F0 gate or resolve the known child and Linux sandbox
 failures. Neither checks the Habitat deployment lifecycle, and neither
 qualifies HAOS. Keep the agent disabled until real target evidence passes.
 
+A later OrbStack Compose no-model bridge pass exercised the separate synthetic
+broker identity and all five typed tools, including scoped evidence and grant
+revocation. The single approved authenticated turn through a proxy restricted
+to the two approved OpenAI hosts failed before output with 45 denied CONNECT
+attempts and no allowed connection. The proxy retained no denied hostnames,
+and the turn was not retried. This adds transport evidence only; it does not
+pass App Server child, auth-storage, filesystem, process, network, or IPC
+isolation and does not qualify the deployment. Keep the agent disabled; any
+further authenticated turn or broader destination list requires renewed
+explicit approval.
+
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |

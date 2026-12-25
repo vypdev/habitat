@@ -144,6 +144,10 @@ remain follow-up decisions.
    [feasibility result](f0-validation.md#separate-identity-feasibility-probe).
    A no-auth/no-network App Server smoke on OrbStack created an isolated
    dynamic-tools thread but still logged the bubblewrap user-namespace denial.
+   A later no-model host bridge called the five synthetic broker tools with
+   scoped grants and passed on OrbStack. The one authorized authenticated
+   turn failed before output with 45 denied CONNECT attempts and no allowed
+   proxy connection; no retry or destination expansion has been approved.
 3. Qualify genuine Supervisor/HAOS and the maintainer-confirmed standalone
    Habitat Compose host separately. Record native or emulated architecture,
    Ingress identity, storage, lifecycle, runtime versions, and the complete

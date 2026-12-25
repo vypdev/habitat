@@ -1,0 +1,81 @@
+{
+  "agent_enabled": false,
+  "app_server_environment_keys": [
+    "CODEX_HOME",
+    "HOME",
+    "LANG",
+    "PATH",
+    "TMPDIR"
+  ],
+  "app_server_exit_code": 0,
+  "authenticated": false,
+  "bridge_uid": 1000,
+  "broker_host_ports_published": false,
+  "broker_network_internal": true,
+  "broker_uid": "1001",
+  "checks": {
+    "app_server_environment_allowlisted": true,
+    "app_server_exited_cleanly": true,
+    "app_server_shell_tool_disabled": true,
+    "bridge_uid_is_1000": true,
+    "broker_has_no_published_host_port": true,
+    "broker_health_reachable_over_internal_network": true,
+    "broker_network_is_internal": true,
+    "broker_uid_is_1001": true,
+    "client_network_is_internal": true,
+    "docker_socket_absent": true,
+    "ephemeral_thread_created": true,
+    "exact_architectural_tool_inventory": true,
+    "ha_free_model_dto": true,
+    "ha_token_names_absent": true,
+    "host_bridge_called_all_five_tools": true,
+    "isolated_dynamic_tools_confirmed": true,
+    "out_of_scope_evidence_denied": true,
+    "per_turn_grant_revoked": true,
+    "private_stdio_initialized": true,
+    "proxy_is_only_service_with_egress": true,
+    "publish_tool_absent": true,
+    "revoked_grant_denied": true,
+    "synthetic_source_scope": true,
+    "typed_clarification": true,
+    "typed_draft_proposal": true,
+    "validation": true
+  },
+  "client_network_internal": true,
+  "docker_socket_present": false,
+  "functional_result": "pass",
+  "ha_token_names_in_app_server_environment": [],
+  "limitations": [
+    "The host bridge invokes synthetic tool calls with a synthetic turn id; no model-originated turn ran.",
+    "No OpenAI authentication, HA endpoint, household data, or device operation was used.",
+    "The App Server process boundary, built-in-tool denials, and private auth storage are not qualified by this run."
+  ],
+  "metrics": {
+    "app_server_rss_kb_after_calls": 120048,
+    "app_server_start_to_thread_ms": 114.192,
+    "host_bridge_tool_call_round_trip_ms": {
+      "get_home_model": 0.834,
+      "list_sources": 1.62,
+      "propose_patch": 0.688,
+      "request_clarification": 0.576,
+      "validate_model": 0.66
+    }
+  },
+  "model_turn_started": false,
+  "observed_at": "2026-12-25T15:08:53.524933+00:00",
+  "probe": "App Server dynamic-only host bridge to separate internal broker",
+  "proxy_is_only_egress_service": true,
+  "result": "pass",
+  "synthetic_data_only": true,
+  "target": {
+    "architecture": "aarch64",
+    "os": "Linux"
+  },
+  "tool_names": [
+    "list_sources",
+    "get_home_model",
+    "propose_patch",
+    "validate_model",
+    "request_clarification"
+  ]
+}
