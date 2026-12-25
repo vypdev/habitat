@@ -153,8 +153,10 @@ The maintainer identified that OrbStack ARM64 daemon as the standalone Compose
 target. A separate no-auth/no-network smoke using the pinned App Server image
 created an ephemeral thread with the five dynamic tool declarations and
 reported `isolatedDynamicTools=true`; no model turn or child tool ran. App
-Server stderr still reported that bubblewrap could not create user namespaces,
-and the process required SIGKILL during cleanup. These checks do not qualify
+Server stderr still reported that bubblewrap could not create user namespaces.
+The latest cleanup closed stdin and waited, then sent SIGINT; App Server exited
+with `-2`, without a clean exit. The pinned client protocol schema has no
+shutdown request or exit notification. These checks do not qualify
 the Habitat deployment or effective isolation on OrbStack. See the [Linux
 smoke result](../f0-validation.md#linux-app-server-dynamic-only-smoke).
 

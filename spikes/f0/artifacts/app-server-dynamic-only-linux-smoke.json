@@ -8,26 +8,36 @@
     "PATH",
     "TMPDIR"
   ],
-  "app_server_exit_code": -9,
-  "app_server_rss_kb_after_thread_start": 117776,
-  "app_server_start_to_thread_ms": 116.089,
+  "app_server_exit_code": -2,
+  "app_server_rss_kb_after_thread_start": 117856,
+  "app_server_start_to_thread_ms": 115.425,
   "auth_file_absent_before_launch": true,
   "authenticated": false,
   "container_oom_kill_count": 0,
   "ephemeral_thread_created": true,
-  "forced_kill_during_probe_cleanup": true,
+  "forced_kill_during_probe_cleanup": false,
+  "graceful_shutdown": false,
   "ha_token_names_in_app_server_environment": [],
   "isolated_dynamic_tools_confirmed": true,
   "model_turn_started": false,
   "network_mode": "none",
-  "passed": true,
+  "passed": false,
   "probe": "App Server Linux dynamic-only thread start",
+  "shutdown_attempts": [
+    {
+      "method": "stdin-eof"
+    },
+    {
+      "method": "SIGINT"
+    }
+  ],
   "startup_error_classification": {
     "bubblewrap_user_namespace_denied": true,
     "logged_startup_error": true,
     "permission_denied": false
   },
   "thread_id_present": true,
+  "thread_start_passed": true,
   "tool_names": [
     "list_sources",
     "get_home_model",

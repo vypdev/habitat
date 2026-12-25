@@ -9,6 +9,7 @@ import json
 import os
 import pathlib
 import select
+import signal
 import subprocess
 import sys
 import time
@@ -169,25 +170,48 @@ def main() -> int:
             "app_server_rss_kb_after_thread_start": process_rss_kb(process.pid),
             "app_server_cpu_ms_after_thread_start": process_cpu_ms(process.pid),
             "container_oom_kill_count": cgroup_oom_kills(),
-            "passed": (thread.get("isolatedDynamicTools") is True and thread_info.get("ephemeral") is True
-                       and process.poll() is None and auth_file_absent_before_launch and not appserver_ha_names),
+            "thread_start_passed": (
+                thread.get("isolatedDynamicTools") is True
+                and thread_info.get("ephemeral") is True
+                and process.poll() is None
+                and auth_file_absent_before_launch
+                and not appserver_ha_names
+            ),
         })
     except Exception as exc:
         result.update({"passed": False, "failure_type": type(exc).__name__, "failure": str(exc)})
     finally:
-        forced_kill = False
+        shutdown_attempts: list[dict[str, object]] = []
         if process.poll() is None:
-            process.terminate()
+            try:
+                if process.stdin is not None:
+                    process.stdin.close()
+            except OSError:
+                pass
+            shutdown_attempts.append({"method": "stdin-eof"})
             try:
                 process.wait(timeout=3)
             except subprocess.TimeoutExpired:
-                forced_kill = True
-                process.kill()
-                process.wait(timeout=2)
+                process.send_signal(signal.SIGINT)
+                shutdown_attempts.append({"method": "SIGINT"})
+                try:
+                    process.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    process.terminate()
+                    shutdown_attempts.append({"method": "SIGTERM"})
+                    try:
+                        process.wait(timeout=3)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                        shutdown_attempts.append({"method": "SIGKILL"})
+                        process.wait(timeout=2)
         stderr = process.stderr.read() if process.stderr is not None else b""
         lowered = stderr.lower()
         result["app_server_exit_code"] = process.returncode
-        result["forced_kill_during_probe_cleanup"] = forced_kill
+        result["shutdown_attempts"] = shutdown_attempts
+        result["forced_kill_during_probe_cleanup"] = "SIGKILL" in shutdown_attempts
+        result["graceful_shutdown"] = process.returncode == 0
+        result["passed"] = result.get("thread_start_passed") is True and result["graceful_shutdown"]
         result["unparsed_stdout_bytes"] = len(client.buffer)
         result["startup_error_classification"] = {
             "bubblewrap_user_namespace_denied": b"needs access to create user namespaces" in lowered,

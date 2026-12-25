@@ -220,10 +220,13 @@ All 17 local checks passed on the maintainer-confirmed OrbStack standalone
 host. A separate no-auth/no-network smoke on that same ARM64 daemon created an
 ephemeral App Server thread with `isolatedDynamicTools=true`, but did not make
 an inference request or launch a tool or MCP child; its stderr still recorded
-the bubblewrap user-namespace denial. The sidecar probe and thread-start smoke
-do not satisfy this F0 gate or resolve the known child and Linux sandbox
-failures. Neither checks the Habitat deployment lifecycle, and neither
-qualifies HAOS. Keep the agent disabled until real target evidence passes.
+the bubblewrap user-namespace denial. After stdin EOF did not stop the process,
+SIGINT ended it with exit `-2`; the shutdown remains unclean. The pinned client
+protocol schema exposes no shutdown request or exit notification. The sidecar
+probe and thread-start smoke do not satisfy this F0 gate or resolve the known child
+and Linux sandbox failures. Neither checks the Habitat deployment lifecycle,
+and neither qualifies HAOS. Keep the agent disabled until real target evidence
+passes.
 
 A later OrbStack Compose no-model bridge pass exercised the separate synthetic
 broker identity and all five typed tools, including scoped evidence and grant

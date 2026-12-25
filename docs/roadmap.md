@@ -147,13 +147,19 @@ remain follow-up decisions.
    [feasibility result](f0-validation.md#separate-identity-feasibility-probe).
    A no-auth/no-network App Server smoke on OrbStack created an isolated
    dynamic-tools thread but still logged the bubblewrap user-namespace denial.
+   Its latest cleanup found no client shutdown request or exit notification in
+   the pinned protocol schema: stdin EOF left the process alive, and SIGINT
+   ended it with nonzero status `-2`. The smoke remains failed for clean
+   shutdown and sandbox qualification.
    A later no-model host bridge called the five synthetic broker tools with
    scoped grants and passed on OrbStack. An integrated worker probe started
    App Server under a separate UID and passed 30 of 31 checks; graceful
    shutdown failed and no MCP child was launched. The one explicitly approved
    authenticated synthetic turn completed with a delta and zero tool calls,
-   but the exact three-host proxy denied 16 attempts to nine other hosts. No
-   retry or destination expansion is approved. Keep agent isolation and F0
+   but the exact three-host proxy denied 16 attempts to nine other hosts. A
+   later one-call `model/list` approval used only the strict two-host proxy;
+   it was metadata evidence and authorized no inference. No further inference
+   or destination expansion is approved. Keep agent isolation and F0
    deployment qualification open.
 3. Qualify genuine Supervisor/HAOS and the maintainer-confirmed standalone
    Habitat Compose host separately. Record native or emulated architecture,
@@ -163,8 +169,11 @@ remain follow-up decisions.
    No Habitat deployment package is present there yet; the ordinary local
    `homeassistant.local` name did not resolve from the shell.
 4. Measure startup, turn latency, memory, CPU, recovery, extraction, and
-   compilation on actual target hardware. Finish dependency, licensing,
-   redistribution, and open-contract review with maintainers.
+   compilation on actual target hardware. The runtime pin under test remains
+   `0.180.0-alpha.5.1`; an official registry review found stable `0.180.0`,
+   but that candidate has not been tested or approved as the project pin.
+   Finish dependency, licensing, redistribution, and open-contract review with
+   maintainers.
 5. Keep F1 blocked until the evidence and required maintainer approvals are
    complete. The [F0 validation record](f0-validation.md) lists the observed
    results and exact remaining qualification gaps.

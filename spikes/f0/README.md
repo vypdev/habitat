@@ -312,11 +312,14 @@ declarations:
 
 This creates an ephemeral thread only. It sends no authentication, starts no
 model turn, and does not launch a tool or MCP child. The recorded OrbStack ARM64
-run confirmed `isolatedDynamicTools=true`, measured 116.089 ms from launch to
-thread creation, 120 ms App Server CPU, and 117,776 KiB RSS after
+run confirmed `isolatedDynamicTools=true`, measured 115.425 ms from launch to
+thread creation, 120 ms App Server CPU, and 117,856 KiB RSS after
 `thread/start`, and observed zero OOM kills. App Server stderr still recorded
-the bubblewrap user-namespace denial, and the process required SIGKILL during
-cleanup after not exiting on SIGTERM. See
+the bubblewrap user-namespace denial. After stdin EOF did not stop it, SIGINT
+ended the process with exit `-2`; SIGTERM and SIGKILL were not needed, but the
+shutdown was not clean. The pinned protocol schema has no client shutdown
+request or exit notification. The runner records `passed: false` and exits
+nonzero. See
 `artifacts/app-server-dynamic-only-linux-smoke.json`. These results do not
 qualify inference, Linux sandbox enforcement, child isolation, graceful
 shutdown, HAOS, or a Habitat deployment on the standalone target.
