@@ -60,7 +60,8 @@ outside Git. CI and tooling are deferred.
   sign-in, eligibility, process loss, revocation, replay, deduplication,
   concurrent requests, and browser closure. Passing mocks cannot
   satisfy the [F0 isolation gate](../specs/security-and-privacy.md#f0-isolation-gate)
-  on Supervisor/HAOS and standalone Compose.
+  on Supervisor/HAOS and standalone Compose. See the [current F0 record](f0-validation.md)
+  for the host probe results and target blockers.
 - **Catalog (F3/F4/F6).** Exercise 100 instances of 10 assets. Verify
   shared geometry, independent identities, floor poses, picking, pending
   placements, and duplication without bindings. Cover compatible and
@@ -116,7 +117,8 @@ and scenario is gated by its owning contract. The F0 isolation gate is
 blocking before agent enablement, including for evidence under
 [R-SEC-02](../specs/security-and-privacy.md#r-sec-02),
 [AC-29](../specs/security-and-privacy.md#ac-29), and
-[AC-52](../specs/security-and-privacy.md#ac-52).
+[AC-52](../specs/security-and-privacy.md#ac-52). The current evidence and
+unresolved checks are in [F0 validation](f0-validation.md).
 
 ## Planned capability and test inventory
 

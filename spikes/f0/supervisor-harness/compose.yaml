@@ -1,0 +1,66 @@
+services:
+  app:
+    platform: ${HABITAT_F0_PLATFORM:-linux/arm64}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: habitat-f0-supervisor-harness:0.1.2
+    init: true
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 32
+    mem_limit: 128m
+    cpus: 1.0
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=8m,uid=1000,gid=1000,mode=1770
+    environment:
+      SUPERVISOR_TOKEN: synthetic-f0-supervisor-marker
+      SUPERVISOR_ACCESS_TOKEN: synthetic-f0-supervisor-access-marker
+      SUPERVISOR_API_TOKEN: synthetic-f0-supervisor-api-marker
+      HASSIO_TOKEN: "f0-hassio-marker"
+      HASSIO_ACCESS_TOKEN: synthetic-f0-hassio-access-marker
+      HA_TOKEN: "f0-ha-marker"
+      HA_ACCESS_TOKEN: synthetic-f0-ha-access-marker
+      HOME_ASSISTANT_TOKEN: synthetic-f0-home-assistant-marker
+      HOMEASSISTANT_TOKEN: synthetic-f0-homeassistant-marker
+      SUPERVISOR_HOMEASSISTANT_TOKEN: synthetic-f0-supervisor-home-assistant-marker
+    volumes:
+      - data:/data
+    networks:
+      lab:
+        ipv4_address: 172.30.32.4
+
+  ingress-probe:
+    platform: ${HABITAT_F0_PLATFORM:-linux/arm64}
+    image: habitat-f0-supervisor-harness:0.1.2
+    entrypoint: ["node", "/app/probe.mjs"]
+    command: ["ingress"]
+    networks:
+      lab:
+        ipv4_address: 172.30.32.2
+
+  direct-probe:
+    platform: ${HABITAT_F0_PLATFORM:-linux/arm64}
+    image: habitat-f0-supervisor-harness:0.1.2
+    entrypoint: ["node", "/app/probe.mjs"]
+    command: ["direct"]
+    networks:
+      lab:
+        ipv4_address: 172.30.32.3
+
+networks:
+  lab:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.32.0/28
+
+volumes:
+  data:

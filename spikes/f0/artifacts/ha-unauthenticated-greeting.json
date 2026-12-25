@@ -1,0 +1,9 @@
+{
+  "authentication_sent": false,
+  "first_message_type": "auth_required",
+  "ha_core_version": "2026.12.3",
+  "observed_at": "2026-12-25T00:05:09.607Z",
+  "result": "authentication_required",
+  "runtime": "v26.5.0",
+  "transport": "WebSocket"
+}

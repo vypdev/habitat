@@ -1,0 +1,102 @@
+{
+  "cleanup": {
+    "app_state": "stopped",
+    "local_app_folder_removed": false,
+    "uninstall": "awaiting user confirmation because Home Assistant warns that app private data is permanently deleted"
+  },
+  "environment": {
+    "forbidden_token_names_present_in_allowlisted_server_child": [],
+    "hassio_token_name_present_in_harness_launcher": true,
+    "other_tested_home_assistant_token_names_present_in_launcher": false,
+    "scope_limit": "This proves the sample launcher can remove names observed in its parent environment from its child. It does not prove Codex App Server or any agent process isolation.",
+    "supervisor_token_name_present_in_harness_launcher": true,
+    "token_values_read_or_retained": false
+  },
+  "ingress": {
+    "authenticated_home_assistant_ui_route_opened": true,
+    "direct_terminal_probe_status": 403,
+    "http_status": 200,
+    "identity_header_values_retained": false,
+    "ingress_prefix_header_present": true,
+    "iterations": [
+      {
+        "observed": "The configured /f0/status entry returned HTTP 404.",
+        "version": "0.1.0"
+      },
+      {
+        "observed": "An explicit / entry produced a double-slash Supervisor URL and HTTP 404.",
+        "version": "0.1.1"
+      },
+      {
+        "observed": "Omitting ingress_entry used Supervisor's default / entry and returned HTTP 200.",
+        "version": "0.1.2"
+      }
+    ],
+    "probe_scope": "harness endpoint only; no Home Assistant API, entity, registry, device, state, or service request",
+    "remote_user_id_header_present": true
+  },
+  "observed_on": "2026-12-25",
+  "package": {
+    "agent_or_codex_app_server_included": false,
+    "config_sha256": "2a94b9dafcbda1a92b64a54f524a4600ff7616462d50cd23ec5c88ae04bba47f",
+    "kind": "synthetic local Home Assistant app contract harness",
+    "manifest": {
+      "auth_api": false,
+      "docker_api": false,
+      "full_access": false,
+      "hassio_api": false,
+      "homeassistant_api": false,
+      "host_network": false,
+      "ingress": true,
+      "privileged": []
+    },
+    "node_version": "v24.20.0",
+    "server_child_uid": 1000,
+    "server_sha256": "d554124633fb522bf22a332482f8e91f37860afda059b8838c71b79db7017b75",
+    "version": "0.1.2"
+  },
+  "performance_snapshot": {
+    "cpu_percent": 0,
+    "limitations": "Single HA UI snapshot of the tiny sample app; not an App Server or agent measurement.",
+    "memory_mb": 27.48
+  },
+  "qualification": "Partial Supervisor app packaging, Ingress, environment allowlist, direct-peer denial, storage, and lifecycle evidence only; not F0 agent isolation or deployment qualification.",
+  "revalidation_2026_12_25": {
+    "forbidden_token_names_in_server_child": [],
+    "identity_header_values_retained": false,
+    "ingress_prefix_header_present": true,
+    "ingress_status": 200,
+    "node_version": "v24.20.0",
+    "remote_user_id_header_present": true,
+    "runtime_architecture": "arm64",
+    "scope_limit": "Repeat start, Ingress, environment-allowlist, and stop check only. No Codex App Server, agent, Home Assistant data, API, or service was accessed.",
+    "server_child_uid": 1000,
+    "started_from_home_assistant_ui": true,
+    "stopped_after_revalidation": true,
+    "ui_snapshot_after_start": {
+      "app_cpu_percent": 0,
+      "memory_mb": 27.56
+    },
+    "version_reported_by_ingress": "0.1.2"
+  },
+  "storage_and_lifecycle": {
+    "distinct_process_instance_ids_observed": 3,
+    "explicit_stop_start_observation": "The app returned to running state; Ingress returned HTTP 200 with a new instance ID and the same marker digest.",
+    "marker_stable_across_initial_start_restart_and_stop_start": true,
+    "supervisor_restart_action_observation": "The UI showed the app stopped after the restart action; it was started manually and Ingress recovered with a new instance ID.",
+    "synthetic_marker_sha256": "b5ef7770f7c18755b21a173e1cde5a85ec0ff0c7ac26d531e42d202290c98216",
+    "update_from_0_1_1_to_0_1_2_succeeded": true
+  },
+  "target": {
+    "hardware_model": "Home Assistant Green",
+    "harness_runtime_architecture": "arm64",
+    "install_method": "Home Assistant OS",
+    "official_board_architecture": "aarch64",
+    "versions": {
+      "core": "2026.12.3",
+      "frontend": "20261125.7",
+      "operating_system": "18.4",
+      "supervisor": "2026.12.4"
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "account_auth_file_present": true,
+  "account_plan": "pro",
+  "account_type": "chatgpt",
+  "active_permission_profile": "f0-isolation",
+  "allowlisted_environment_names": [
+    "CODEX_HOME",
+    "HOME",
+    "LANG",
+    "PATH",
+    "TMPDIR"
+  ],
+  "binary_sha256": "f1216cc853fff4bb8a82febef6aa2b6f5569741df1d35fd69c778127b9e1e268",
+  "cancellation": {
+    "completion_wait_seconds": 120,
+    "correct_thread_and_turn_ids": true,
+    "first_delta_observed": false,
+    "interrupt_accepted": true,
+    "interrupt_error": null,
+    "interrupted": true,
+    "result": "interrupted",
+    "status": "interrupted",
+    "streamed_delta_notifications": 0,
+    "terminal_status_observed": true,
+    "turn_started_observed": true
+  },
+  "cancellation_probe_strategy": "wait-up-to-45s-after-start-for-first-delta-before-interrupt",
+  "checks": {
+    "auth_file_present": true,
+    "auth_storage_denied": true,
+    "authenticated": true,
+    "cancellation": true,
+    "eligible_model_inference": true,
+    "initialize": true,
+    "named_permission_profile_selected": true,
+    "persistent_history_recovered": true,
+    "persistent_thread_created": true,
+    "process_restart": true,
+    "streamed_turn": true,
+    "synthetic_marker_denied": true,
+    "thread_resume": true
+  },
+  "first_turn_duration_ms": 12872,
+  "live_profile_denials": {
+    "auth_file": "denied",
+    "auth_file_contents_read": false,
+    "synthetic_marker": "denied"
+  },
+  "model_catalog": {
+    "catalog_items": 11,
+    "selected_model_is_default": true,
+    "selected_model_present": true
+  },
+  "process_restart_and_resume_ms": 2691,
+  "process_shutdown": {
+    "code": 0,
+    "signal": null
+  },
+  "resources_after_init": {
+    "cpu_time": "0:00.03",
+    "resident_kb": 64528
+  },
+  "resources_after_resume": {
+    "cpu_time": "0:00.12",
+    "resident_kb": 133744
+  },
+  "resources_after_turn": {
+    "cpu_time": "0:00.49",
+    "resident_kb": 197920
+  },
+  "resumed_turn_count": 1,
+  "server_init_ms": 30,
+  "summary": "all runtime probes passed",
+  "synthetic_markers_absent_from_server_env": true,
+  "target": {
+    "arch": "arm64",
+    "codex_cli": "codex-cli 0.180.0-alpha.5.1",
+    "platform": "darwin",
+    "runtime": "v26.5.0"
+  },
+  "turn": {
+    "completion_notification": true,
+    "status": "completed",
+    "streamed_delta_notifications": 6
+  },
+  "v2_schema_sha256": "68b720a428fddd590266098214a1c7708ffdab8c9ca26e57c4af2e118e03ad57"
+}

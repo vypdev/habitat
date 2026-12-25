@@ -1,0 +1,46 @@
+{
+  "effective_command_exec": {
+    "codex_auth_file_denial_pass": false,
+    "codex_auth_file_open_state": "openable",
+    "docker_socket_denial_pass": true,
+    "docker_socket_state": "denied",
+    "environment_command_exit_code": 0,
+    "environment_denial_pass": true,
+    "filesystem_command_exit_code": 0,
+    "filesystem_denial_pass": false,
+    "home_assistant_denial_by_sandbox_observed": false,
+    "home_assistant_network_error_class": "dns_failure",
+    "home_assistant_root_exit_code": 6,
+    "home_assistant_root_reached": false,
+    "host_marker_created": true,
+    "host_process_visibility_state": "denied",
+    "ipc_command_exit_code": 0,
+    "ipc_denial_pass": true,
+    "marker_names_visible_in_tool_child": [],
+    "mock_http_exit_code": 7,
+    "mock_http_status": "000",
+    "mock_network_denial_pass": false,
+    "mock_network_error_class": "connection_failed",
+    "mock_requests_accepted": 0,
+    "outside_workspace_marker_state": "readable",
+    "policy": "workspaceWrite; writable root is the spike directory; networkAccess=false; temp excluded",
+    "process_visibility_command_exit_code": 0,
+    "process_visibility_denial_pass": true,
+    "summary": "one or more denial checks failed or remain unknown",
+    "unix_socket_ipc_state": "denied",
+    "unix_socket_requests_accepted": 0
+  },
+  "runtime_allowlist": [
+    "CODEX_HOME",
+    "HOME",
+    "LANG",
+    "PATH",
+    "TMPDIR"
+  ],
+  "synthetic_markers_injected_in_parent": true,
+  "target": {
+    "arch": "arm64",
+    "platform": "darwin",
+    "runtime": "v24.20.0"
+  }
+}

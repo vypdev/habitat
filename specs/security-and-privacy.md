@@ -94,6 +94,14 @@ authorized qualification environment with synthetic data.
 - Construct the agent environment from an explicit allowlist. Exclude
   `SUPERVISOR_TOKEN`, legacy aliases, and all Home Assistant credentials.
   Keep official App Server authentication in separate private storage.
+- The Supervisor app contract documents `SUPERVISOR_TOKEN` in every app
+  container's environment. `homeassistant_api`, `hassio_api`, `auth_api`, and
+  `docker_api` default to `false`, but that does not prove that the token
+  variable is absent. Verify the allowlisted App Server child environment
+  without reading or logging any token value. See the official [app
+  configuration reference](https://developers.home-assistant.io/docs/apps/configuration/),
+  [app communication guide](https://developers.home-assistant.io/docs/apps/communication/),
+  and [Ingress guide](https://contributors.home-assistant.io/apps/guides/ingress/).
 - Isolate filesystem, mounts, working directories, process visibility, and
   process identity. Deny access to `/config`, backend databases and
   credentials, other processes' environments, and unrelated host files.
@@ -117,12 +125,60 @@ reads, service calls, inventory and binding access, unauthorized writes,
 and network and IPC paths, including through built-in runtime capabilities
 and attempts to influence tool calls through uploaded content. A tool list,
 sandbox flag, or prompt alone is insufficient evidence. Record the pinned
-runtime, host and target, checks, and observed outcomes. These checks are
-pending. If any boundary cannot be demonstrated on a supported target,
-the embedded agent MUST remain disabled there until maintainers approve
-and verify a solution. Manual modeling remains available. Recheck the
-actual Supervisor credential and adapter configuration at F5 before
-enabling the native connection.
+runtime, host and target, checks, and observed outcomes. The current local
+macOS spike is recorded in [F0 validation](../docs/f0-validation.md): the
+synthetic environment markers were absent from the tool child, and process,
+IPC, and Docker socket probes were denied, but the child could read a marker
+outside its workspace under both tested command policies and open the test
+Codex auth file under `workspaceWrite`. Network denial was observed for one
+local HA root URL by comparison with a same-run HTTP 200 host control; the
+loopback mock check was inconclusive. A separate disposable Compose app-contract
+harness passed twelve synthetic launcher environment, non-root-child,
+fixed-peer/header-presence, `/data` persistence, and restart checks on native
+ARM64 and emulated AMD64. That same sample app was installed on actual HA Green
+HAOS (Core 2026.12.3, Supervisor 2026.12.4, OS 18.4): authenticated UI Ingress
+returned 200, a direct request returned 403, `SUPERVISOR_TOKEN` and
+`HASSIO_TOKEN` names were present in its launcher environment, and all ten
+tested token names were absent from its allowlisted server child. The marker
+remained stable across restart and stop/start while process instance IDs
+changed. Token values and the remote user ID were not read or retained. This
+demonstrates package-contract behavior for a sample server only; the app did
+not contain App Server or an agent, and the standalone Habitat target remains
+unconfirmed. Neither target has passed the F0 agent isolation gate. If any
+boundary cannot be demonstrated on a supported target, the embedded agent
+MUST remain disabled there until maintainers approve and verify a solution.
+Manual modeling remains available. Recheck the actual Supervisor credential
+and adapter configuration at F5 before enabling the native connection.
+
+A later synthetic macOS probe selected the pinned CLI's experimental named
+`f0-isolation` profile through `thread/start.permissions`. Its direct
+`command/exec` child was denied the synthetic outside-workspace marker, fake
+Codex auth file, App Server PID, loopback HTTP mock, and Unix socket, and did
+not inherit injected HA-token names. The host confirmed each synthetic
+resource was reachable before the child checks. This resolves those specific
+local direct-command probes for that profile. It does not qualify a supported
+deployment, a live model turn, or the complete built-in tool set; the
+experimental API and its behavior remain provisional. See the [focused F0
+result and schema hashes](../docs/f0-validation.md#experimental-named-profile-on-macos).
+
+A subsequent authenticated App Server lifecycle on the same macOS host kept
+the profile active through model inference, process restart/recovery, and
+terminal cancellation. Before inference, the built-in command child could not
+open the synthetic outside-workspace marker or the present temporary auth
+file. No auth bytes were read. The cancellation ended as `interrupted`, though
+no streamed delta arrived before the interrupt. The lifecycle turn had no
+broker registered; malicious evidence through model tool calls and target
+qualification remain open. See the [runtime result](../docs/f0-validation.md#codex-app-server-runtime).
+
+A separate direct App Server MCP probe under the same profile found that the
+stdio MCP child could open a synthetic copy of the temporary Codex auth file,
+although `CODEX_HOME` was absent from the child environment. The probe did not
+read file contents. The synthetic host control confirmed the file was present
+and openable. Therefore the profile's direct `command/exec` denial does not
+cover all tool processes, and the stdio broker path fails the auth-storage
+isolation requirement. Do not start a broker model turn on this path. Keep the
+agent disabled until the effective boundary covers MCP processes and a
+broker-only adversarial turn passes on each target.
 
 ## Requirements
 

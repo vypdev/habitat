@@ -1,0 +1,6 @@
+services:
+  f0-security:
+    environment:
+      HABITAT_F0_SANDBOX_TYPE: externalSandbox
+    command:
+      - /tmp/security-compose-external-arm64.json

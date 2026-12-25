@@ -1,6 +1,6 @@
 # ADR-026 — Supervisor administrator token isolation
 
-- Status: Proposed; F5 isolation gate pending
+- Status: Proposed; F0 and F5 isolation evidence pending
 - Basis: Habitat unified SDD 0.3.0-draft, 2026-12-24
 - Related specifications: [Security and privacy](../../specs/security-and-privacy.md), [Home Assistant integration](../../specs/home-assistant-integration.md)
 
@@ -22,7 +22,53 @@ the verified Home Assistant contract supports the required read operations.
 
 Use synthetic markers for both deployment targets at the blocking
 [F0 isolation gate](../../specs/security-and-privacy.md#f0-isolation-gate).
-At F5, repeat the isolation checks with the selected adapter and real
-deployment credential configuration. No runtime evidence is recorded.
-The browser and embedded agent MUST NOT obtain the credential or reach
-its authority. See the [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence) for remaining approval or evidence.
+At F5, repeat isolation checks with the selected adapter and real deployment
+credential configuration. The browser and embedded agent MUST NOT obtain the
+credential or reach its authority. See [F0 validation](../f0-validation.md)
+and the [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence)
+for remaining evidence.
+
+The local F0 App Server probe excluded synthetic HA-token names from its tool
+child but failed filesystem isolation: the child read an outside-workspace
+marker and, under `workspaceWrite`, opened the test Codex auth file. No real HA
+credential was in that probe. On actual HAOS, the sample app launcher observed
+`SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names in its environment without reading
+values, then started an allowlisted UID-1000 server child with none of ten
+tested HA token names. This is sample-launcher evidence only; it does not
+qualify App Server, an agent, or other child processes.
+
+A later synthetic probe on the developer macOS host selected the experimental
+`f0-isolation` profile. The App Server child had none of ten injected HA-token
+names and could not open the synthetic outside-workspace marker or fake Codex
+auth file; process, loopback HTTP, and Unix IPC probes were also denied. A
+separate no-model-turn MCP probe selected that profile and exercised the five
+scoped broker tools. These results cover the direct synthetic child checks
+only. A later authenticated lifecycle under that profile confirmed that the
+temporary auth file remained present but could not be opened by the App Server
+command child; the child did not read auth contents. The same turn streamed
+six deltas, recovered after process restart, and reported terminal cancellation
+status `interrupted`. It had no broker registered and did not prove HAOS or
+standalone agent isolation, live tool allowlisting, malicious-evidence
+containment, or production credential separation. The decision remains
+proposed.
+
+The current Home Assistant app contract gives the sample app a
+`SUPERVISOR_TOKEN` name even with API permissions disabled. The HAOS harness
+confirmed that `homeassistant_api`, `hassio_api`, `auth_api`, and `docker_api`
+being false did not remove the token names from its parent environment. A
+separate direct request returned HTTP 403 while authenticated UI Ingress
+returned 200. Its `/data` marker persisted across restart and stop/start.
+The tested app contained no Habitat runtime or agent. The decision remains
+proposed and its F0 isolation gate remains pending; see
+[F0 validation](../f0-validation.md#supervisor-contract-checks-and-remaining-target-work).
+See the official [app configuration reference](https://developers.home-assistant.io/docs/apps/configuration/),
+[app communication guide](https://developers.home-assistant.io/docs/apps/communication/),
+and [Ingress guide](https://contributors.home-assistant.io/apps/guides/ingress/).
+
+The named-profile MCP probe separately found that the App Server-launched
+stdio broker child could open a synthetic copy of the Codex auth file. It did
+not read the file contents, and `CODEX_HOME` was absent from its environment.
+This process-path failure means the successful direct-command auth denial does
+not establish auth-storage isolation for all tool children. The broker was not
+used in an authenticated model turn; the F0 gate remains blocked. See the
+[recorded MCP result](../f0-validation.md#broker-and-mcp-prototype).

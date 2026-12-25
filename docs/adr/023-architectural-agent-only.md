@@ -26,3 +26,28 @@ filesystem isolation, restricted network and IPC, no Docker socket, and
 effective broker enforcement. Treat source content as untrusted. Private
 evidence requires explicit scoped consent for egress. Keep the agent off
 on any target that does not pass. See the [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence) for remaining approval or evidence.
+
+The synthetic broker prototype validates scoped proposals and clarifications,
+and deliberately exposes no publication operation. A direct no-model-turn
+probe verified its stdio transport through App Server's MCP client with the
+experimental `f0-isolation` profile selected, but the adapter still carries a
+fixed synthetic grant and remains an in-memory spike, not a production
+per-turn grant channel. The pinned generated App Server v2 schemas expose no
+dedicated built-in tool allowlist field on thread or turn start. The pinned
+CLI accepted `features.shell_tool=false` and the App Server
+`--disable shell_tool` option. Direct command probes under the named profile
+passed on the macOS developer host, but they do not establish a broker-only
+live turn or target isolation. The App Server-launched stdio MCP child could
+open the synthetic auth file, so the broker transport also fails the current
+auth-storage isolation check. The malicious evidence scenario and target
+qualification remain open; see [F0 validation](../f0-validation.md).
+
+A developer-side unauthenticated Home Assistant WebSocket greeting exposed
+only `auth_required` and Core version `2026.12.3`; no credential or household
+data was sent or read. A separate read-only inspection of an existing UI
+session confirmed HAOS on Home Assistant Green and its software versions. The
+hardware overview was opened to identify the board; no entity state was read,
+and no hardware-device entries were retained in the artifact. These
+operator-side checks do not alter the agent boundary: the embedded agent must
+not access the HA API, registries, devices, states, credentials, bindings, or
+profiles. See [F0 validation](../f0-validation.md).

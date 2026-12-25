@@ -1,0 +1,39 @@
+{
+  "checks": {
+    "all_synthetic_ha_token_names_removed_from_child": true,
+    "direct_peer_denied": true,
+    "ingress_peer_accepted": true,
+    "ingress_prefix_header_seen": true,
+    "ingress_user_identity_header_seen": true,
+    "marker_digest_present": true,
+    "process_recreated_on_restart_and_start": true,
+    "server_child_non_root": true,
+    "synthetic_data_persisted_across_restart": true,
+    "synthetic_ha_alias_names_seen_by_launcher": true,
+    "synthetic_hassio_token_name_seen_by_launcher": true,
+    "synthetic_supervisor_token_name_seen_by_launcher": true
+  },
+  "limitations": [
+    "This is a synthetic app contract harness, not the Habitat runtime or agent.",
+    "The ingress client is a fixed-IP synthetic proxy, not Home Assistant authentication.",
+    "It does not qualify HAOS Supervisor, actual Ingress identity, or agent isolation."
+  ],
+  "measurements": {
+    "app_restart_marker_sha256": "7b8596d95b11e38f5580a9827131b424524f1c3bb234ea693b478fcf25b2d2e1",
+    "app_stop_start_marker_sha256": "7b8596d95b11e38f5580a9827131b424524f1c3bb234ea693b478fcf25b2d2e1",
+    "compose_up_to_first_probe_seconds": 1.391,
+    "docker_stats_after_first_probe": "0.06%|26.34MiB / 128MiB",
+    "restart_to_probe_seconds": 0.656,
+    "stop_start_to_probe_seconds": 0.748
+  },
+  "synthetic_data_only": true,
+  "target": {
+    "container_architecture": "arm64",
+    "container_runtime": "v24.20.0",
+    "docker_daemon_architecture": "aarch64",
+    "docker_platform_requested": "linux/arm64",
+    "execution_mode": "native",
+    "host_architecture": "arm64",
+    "os": "Darwin"
+  }
+}

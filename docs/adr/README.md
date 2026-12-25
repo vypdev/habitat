@@ -14,7 +14,7 @@ records. Use the [ADR template](_template.md) for a new decision.
 |---|---|---|---|
 | [ADR-001](001-native-home-assistant-api.md) | Native Home Assistant API | Selected in the source draft; evidence pending | [Home Assistant integration](../../specs/home-assistant-integration.md) |
 | [ADR-002](002-metric-semantic-model.md) | Metric semantic model | Proposed | [Single home and architectural model](../../specs/architecture-model.md) |
-| [ADR-003](003-codex-app-server-runtime.md) | Codex App Server runtime | Proposed; F0 proof of concept pending | [Codex agent contract](../../specs/agent-contract.md) |
+| [ADR-003](003-codex-app-server-runtime.md) | Codex App Server runtime | Proposed; partial host proof, target qualification pending | [Codex agent contract](../../specs/agent-contract.md) |
 | [ADR-004](004-local-durable-persistence.md) | Local durable persistence | Proposed | [HTTP API, jobs, and revisions](../../specs/api-and-jobs.md) |
 | [ADR-005](005-web-and-deployment-stack.md) | Web and deployment stack | Proposed | [Editor and viewer](../../specs/editor-and-viewer.md) |
 | [ADR-006](006-local-first-data-isolation.md) | Local data and execution isolation | Proposed | [Security and privacy](../../specs/security-and-privacy.md) |
@@ -22,7 +22,7 @@ records. Use the [ADR template](_template.md) for a new decision.
 | [ADR-008](008-visual-versus-metric-evidence.md) | Visual and metric evidence | Proposed | [Evidence ingestion and photo reconciliation](../../specs/evidence-ingestion.md) |
 | [ADR-009](009-asset-and-parser-licensing.md) | Parser and asset licensing | Proposed; licensing review and proof of concept pending | [Repository automation](../../specs/repository-automation.md) |
 | [ADR-010](010-home-assistant-contract-and-auth.md) | Home Assistant contract and authentication | Proposed; deployed evidence pending | [Home Assistant integration](../../specs/home-assistant-integration.md) |
-| [ADR-011](011-geometry-and-roof-stack.md) | Geometry and roof model stack | Proposed; proof of concept pending | [Geometry reconstruction and compiler](../../specs/geometry-compiler.md) |
+| [ADR-011](011-geometry-and-roof-stack.md) | Geometry and roof model stack | Proposed; limited fixture spike, stack choice pending | [Geometry reconstruction and compiler](../../specs/geometry-compiler.md) |
 | [ADR-012](012-deployment-identity-and-rbac.md) | Deployment identity and authorization | Proposed; platform verification pending | [Security and privacy](../../specs/security-and-privacy.md) |
 | [ADR-013](013-remote-worker-and-mobile-capture.md) | Remote worker and mobile capture | Deferred to F7+ | [Evidence ingestion and photo reconciliation](../../specs/evidence-ingestion.md) |
 | [ADR-014](014-one-home-per-installation.md) | One home per installation | Proposed | [Single home and architectural model](../../specs/architecture-model.md) |
@@ -37,4 +37,4 @@ records. Use the [ADR template](_template.md) for a new decision.
 | [ADR-023](023-architectural-agent-only.md) | Architectural agent only | Selected in the source draft | [Codex agent contract](../../specs/agent-contract.md) |
 | [ADR-024](024-home-assistant-websocket-subscriptions.md) | Home Assistant WebSocket subscriptions | Proposed; proof of concept pending | [Home Assistant integration](../../specs/home-assistant-integration.md) |
 | [ADR-025](025-private-portable-asset-packages.md) | Private portable asset packages | Proposed | [Reusable 3D asset catalog](../../specs/asset-catalog.md) |
-| [ADR-026](026-supervisor-admin-token-isolation.md) | Supervisor administrator token isolation | Proposed; F5 isolation gate pending | [Security and privacy](../../specs/security-and-privacy.md) |
+| [ADR-026](026-supervisor-admin-token-isolation.md) | Supervisor administrator token isolation | Proposed; F0 and F5 isolation evidence pending | [Security and privacy](../../specs/security-and-privacy.md) |

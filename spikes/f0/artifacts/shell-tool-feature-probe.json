@@ -1,0 +1,44 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "codex",
+        "-c",
+        "features.shell_tool=false",
+        "features",
+        "list"
+      ],
+      "environment": "fresh temporary CODEX_HOME; no credentials",
+      "exit_code": 0,
+      "observed": "shell_tool stable false"
+    },
+    {
+      "argv": [
+        "codex",
+        "app-server",
+        "--disable",
+        "shell_tool",
+        "--print-startup-config"
+      ],
+      "environment": "same fresh temporary CODEX_HOME; no credentials",
+      "exit_code": 0,
+      "observed": {
+        "appServerVersion": "0.180.0-alpha.5.1",
+        "configRequirements": {
+          "requirements": null,
+          "supportsIndependentSpeedModes": true
+        }
+      }
+    }
+  ],
+  "date": "2026-12-25",
+  "limitations": [
+    "This is configuration parsing evidence only; no App Server thread or model turn was started.",
+    "It does not prove that a live turn exposes only Habitat's scoped MCP broker.",
+    "It does not prove removal of every filesystem, process, network, or IPC capability.",
+    "The feature documentation describes command execution tools; the complete built-in tool inventory still needs adversarial runtime verification."
+  ],
+  "official_documentation": "https://developers.openai.com/codex/config-basic",
+  "result": "The pinned CLI recognizes the shell_tool=false override and App Server disable option.",
+  "runtime": "codex-cli 0.180.0-alpha.5.1"
+}

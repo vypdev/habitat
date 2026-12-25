@@ -45,7 +45,7 @@
       "status": "proposed",
       "scope": "Document intake, calibration, photographs, metric scans, and provenance.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-24",
+      "lastVerified": "2026-12-25",
       "specs": [
         "specs/evidence-ingestion.md"
       ],
@@ -55,7 +55,8 @@
       "tests": [],
       "documentation": [
         "specs/README.md",
-        "docs/verification.md"
+        "docs/verification.md",
+        "docs/f0-validation.md"
       ]
     },
     {
@@ -64,7 +65,7 @@
       "status": "proposed",
       "scope": "Floor topology, structure reconstruction, validation, and reproducible 2D and GLB artifacts.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-24",
+      "lastVerified": "2026-12-25",
       "specs": [
         "specs/geometry-compiler.md"
       ],
@@ -74,7 +75,8 @@
       "tests": [],
       "documentation": [
         "specs/README.md",
-        "docs/verification.md"
+        "docs/verification.md",
+        "docs/f0-validation.md"
       ]
     },
     {
@@ -83,7 +85,7 @@
       "status": "proposed",
       "scope": "App Server, authorized source access, typed tools, session lifecycle, and recovery.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-24",
+      "lastVerified": "2026-12-25",
       "specs": [
         "specs/agent-contract.md"
       ],
@@ -93,7 +95,8 @@
       "tests": [],
       "documentation": [
         "specs/README.md",
-        "docs/adr/018-app-server-transport-and-isolation.md"
+        "docs/adr/018-app-server-transport-and-isolation.md",
+        "docs/f0-validation.md"
       ]
     },
     {
@@ -121,7 +124,7 @@
       "status": "proposed",
       "scope": "Asset definitions, immutable revisions, independent instances, and portable exchange.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-24",
+      "lastVerified": "2026-12-25",
       "specs": [
         "specs/asset-catalog.md"
       ],
@@ -131,7 +134,8 @@
       "tests": [],
       "documentation": [
         "specs/README.md",
-        "docs/adr/021-local-3d-asset-catalog.md"
+        "docs/adr/021-local-3d-asset-catalog.md",
+        "docs/f0-validation.md"
       ]
     },
     {
@@ -197,7 +201,7 @@
       "status": "proposed",
       "scope": "Threats, roles, data consent, credential isolation, and worker confinement.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-24",
+      "lastVerified": "2026-12-25",
       "specs": [
         "specs/security-and-privacy.md"
       ],
@@ -207,7 +211,8 @@
       "tests": [],
       "documentation": [
         "specs/README.md",
-        "docs/adr/006-local-first-data-isolation.md"
+        "docs/adr/006-local-first-data-isolation.md",
+        "docs/f0-validation.md"
       ]
     },
     {
@@ -216,7 +221,7 @@
       "status": "proposed",
       "scope": "Deployment targets, observability, operational budgets, failure recovery, and migrations.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-24",
+      "lastVerified": "2026-12-25",
       "specs": [
         "specs/deployment-and-operations.md"
       ],
@@ -226,7 +231,8 @@
       "tests": [],
       "documentation": [
         "specs/README.md",
-        "docs/configuration.md"
+        "docs/configuration.md",
+        "docs/f0-validation.md"
       ]
     },
     {

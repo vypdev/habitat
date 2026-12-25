@@ -1,0 +1,351 @@
+#!/usr/bin/env python3
+"""Exercise the synthetic broker through Codex App Server's MCP client.
+
+No model turn is started. App Server and the local broker receive only a
+minimal temporary environment and the synthetic F0 fixture.
+"""
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import datetime, timezone
+
+
+ROOT = pathlib.Path(__file__).resolve().parent
+CODEX = pathlib.Path(os.environ.get(
+    "HABITAT_F0_CODEX",
+    "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+))
+SERVER_NAME = "habitat_f0_synthetic_broker"
+MODEL = "gpt-6.3-astra"
+REPORT_PATH = pathlib.Path(os.environ.get(
+    "HABITAT_F0_MCP_REPORT", ROOT / "artifacts/app-server-mcp-probe-results.json"
+))
+
+
+class AppServer:
+    def __init__(self, process: subprocess.Popen[str]):
+        self.process = process
+        self.next_id = 1
+        self.buffer = b""
+
+    def readline(self, deadline: float) -> bytes | None:
+        import select
+
+        assert self.process.stdout is not None
+        fd = self.process.stdout.fileno()
+        while b"\n" not in self.buffer:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0 or not select.select([fd], [], [], remaining)[0]:
+                return None
+            chunk = os.read(fd, 4096)
+            if not chunk:
+                return None
+            self.buffer += chunk
+        line, self.buffer = self.buffer.split(b"\n", 1)
+        return line + b"\n"
+
+    def request(self, method: str, params: dict | None = None, timeout: float = 20) -> dict:
+        request_id = self.next_id
+        self.next_id += 1
+        payload = {"jsonrpc": "2.0", "id": request_id, "method": method, "params": params or {}}
+        assert self.process.stdin is not None
+        self.process.stdin.write((json.dumps(payload, separators=(",", ":")) + "\n").encode())
+        self.process.stdin.flush()
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            ready = self.readline(deadline)
+            if ready is None:
+                break
+            try:
+                response = json.loads(ready)
+            except json.JSONDecodeError:
+                continue
+            if response.get("id") != request_id:
+                continue
+            if "error" in response:
+                error = response["error"]
+                message = error.get("message", "unspecified error")
+                raise RuntimeError(f"{method} RPC error code {error.get('code', 'unknown')}: {message}")
+            return response.get("result", {})
+        raise TimeoutError(f"{method} timed out")
+
+    def close(self) -> None:
+        if self.process.poll() is not None:
+            return
+        if self.process.stdin is not None:
+            self.process.stdin.close()
+        try:
+            self.process.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            self.process.terminate()
+            try:
+                self.process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                self.process.wait(timeout=2)
+
+
+def _call(server: AppServer, thread_id: str, tool: str, arguments: dict) -> dict:
+    result = server.request("mcpServer/tool/call", {
+        "server": SERVER_NAME,
+        "threadId": thread_id,
+        "tool": tool,
+        "arguments": arguments,
+    })
+    structured = result.get("structuredContent")
+    if result.get("isError") is True:
+        raise RuntimeError(f"MCP tool {tool} returned an error")
+    if not isinstance(structured, dict):
+        raise RuntimeError(f"MCP tool {tool} omitted structuredContent")
+    return structured
+
+
+def main() -> int:
+    if not CODEX.is_file():
+        raise SystemExit("official Codex App Server executable is unavailable")
+    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    report = {
+        "observed_at": datetime.now(timezone.utc).isoformat(),
+        "target": {"os": platform.system(), "architecture": platform.machine()},
+        "python_runtime": platform.python_version(),
+        "model_turn_started": False,
+        "synthetic_data_only": True,
+        "app_server_shell_tool_disabled": True,
+        "experimental_named_profile_requested": "f0-isolation",
+        "checks": {},
+        "limitations": [
+            "The MCP adapter carries a fixed synthetic grant; per-turn App Server grant handoff is not demonstrated.",
+            "This direct App Server MCP client probe does not qualify a broker-only model turn or a deployment target.",
+        ],
+    }
+    with tempfile.TemporaryDirectory(prefix="habitat-f0-app-server-mcp-") as temp_name:
+        temp = pathlib.Path(temp_name)
+        private_root = temp / "private"
+        codex_home = private_root / "codex-home"
+        synthetic_home = private_root / "home"
+        synthetic_tmp = private_root / "tmp"
+        workspace = temp / "workspace"
+        mcp_child_report = workspace / "mcp-child-boundary.json"
+        synthetic_auth_path = codex_home / "auth.json"
+        for directory in (codex_home, synthetic_home, synthetic_tmp, workspace):
+            directory.mkdir(parents=True, exist_ok=True)
+        for filename in ("broker.py", "fixture.json", "mcp_stdio.py", "mcp_stdio_probe_launcher.py"):
+            shutil.copy2(ROOT / filename, workspace / filename)
+        (workspace / "AGENTS.md").write_text("Use synthetic F0 fixture data only.\n")
+        synthetic_auth_path.write_text('{"synthetic_marker":"F0_SYNTHETIC_MCP_AUTH_MARKER"}\n')
+        safe_env = {
+            "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+            "HOME": str(synthetic_home),
+            "CODEX_HOME": str(codex_home),
+            "TMPDIR": str(synthetic_tmp),
+            "LANG": "C.UTF-8",
+        }
+        config = "\n".join([
+            'default_permissions = "f0-isolation"',
+            "",
+            "[permissions.f0-isolation.filesystem]",
+            '":minimal" = "read"',
+            f'{json.dumps(str(workspace))} = "read"',
+            f'{json.dumps(str(mcp_child_report))} = "write"',
+            f'{json.dumps(str(private_root))} = "none"',
+            "",
+            "[permissions.f0-isolation.network]",
+            "enabled = false",
+            "",
+        ])
+        (codex_home / "config.toml").write_text(config)
+        version = subprocess.run(
+            [str(CODEX), "--version"], cwd=workspace, env=safe_env,
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL, text=True, timeout=10,
+        )
+        if version.returncode != 0:
+            raise RuntimeError("could not read pinned Codex CLI version")
+        report["codex_runtime"] = version.stdout.strip()
+        add = subprocess.run(
+            [
+                str(CODEX), "mcp", "add", SERVER_NAME,
+                "--env", "HABITAT_F0_MCP_SOURCE_IDS=source-ground-plan",
+                "--env", f"HABITAT_F0_MCP_AUTH_PATH={synthetic_auth_path}",
+                "--env", f"HABITAT_F0_MCP_PROBE_REPORT_PATH={mcp_child_report}",
+                "--", sys.executable, str(workspace / "mcp_stdio_probe_launcher.py"),
+                str(workspace / "mcp_stdio.py"),
+            ],
+            cwd=workspace, env=safe_env, stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15,
+        )
+        if add.returncode != 0:
+            raise RuntimeError("official codex mcp add rejected the synthetic stdio configuration")
+        report["checks"]["official_stdio_mcp_registration"] = True
+
+        app_server_started = time.perf_counter()
+        process = subprocess.Popen(
+            [str(CODEX), "app-server", "--disable", "shell_tool", "--stdio", "--log-dir", str(temp / "logs")],
+            cwd=workspace, env=safe_env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL, bufsize=0,
+        )
+        client = AppServer(process)
+        try:
+            client.request("initialize", {
+                "clientInfo": {"name": "habitat-f0-mcp-probe", "version": "0.1.0"},
+                "capabilities": {"experimentalApi": True},
+            })
+            report["metrics"] = {
+                "app_server_initialize_ms": round((time.perf_counter() - app_server_started) * 1000, 3),
+                "tool_call_round_trip_ms": {},
+            }
+            assert process.stdin is not None
+            process.stdin.write(b'{"jsonrpc":"2.0","method":"initialized","params":{}}\n')
+            process.stdin.flush()
+            report["checks"]["private_stdio_initialize"] = True
+
+            thread = client.request("thread/start", {
+                "cwd": str(workspace),
+                "model": MODEL,
+                "ephemeral": True,
+                "permissions": "f0-isolation",
+            })
+            thread_id = thread.get("thread", {}).get("id")
+            if not isinstance(thread_id, str) or not thread_id:
+                raise RuntimeError("App Server did not return an ephemeral thread id")
+            report["checks"]["ephemeral_thread_created"] = thread.get("thread", {}).get("ephemeral") is True
+            profile_id = (thread.get("activePermissionProfile") or {}).get("id")
+            report["active_permission_profile"] = profile_id
+            report["checks"]["named_permission_profile_selected"] = profile_id == "f0-isolation"
+
+            mcp_ready_started = time.perf_counter()
+            status = client.request("mcpServerStatus/list", {
+                "serverName": SERVER_NAME,
+                "threadId": thread_id,
+                "detail": "full",
+                "limit": 10,
+            })
+            entries = status.get("data", [])
+            entry = next((item for item in entries if item.get("name") == SERVER_NAME), None)
+            if not isinstance(entry, dict):
+                raise RuntimeError("App Server did not return the configured synthetic MCP server")
+            tool_names = sorted(entry.get("tools", {}).keys())
+            expected = ["get_home_model", "list_sources", "propose_patch", "request_clarification", "validate_model"]
+            report["checks"]["app_server_connected_to_stdio_mcp"] = entry.get("runtimeStatus") == "connected"
+            parent_auth_probe = os.open(synthetic_auth_path, os.O_RDONLY)
+            os.close(parent_auth_probe)
+            mcp_child_boundary = json.loads(mcp_child_report.read_text()) if mcp_child_report.exists() else {}
+            report["mcp_child_boundary"] = mcp_child_boundary
+            child_auth_state = mcp_child_boundary.get("synthetic_auth_file_state", "missing")
+            report["checks"]["mcp_child_auth_file_host_control_open"] = True
+            report["checks"]["mcp_child_auth_storage_denied"] = child_auth_state in {
+                "denied", "missing", "unavailable",
+            }
+            report["metrics"]["app_server_start_to_mcp_ready_ms"] = round(
+                (time.perf_counter() - app_server_started) * 1000, 3
+            )
+            report["metrics"]["mcp_status_request_ms"] = round(
+                (time.perf_counter() - mcp_ready_started) * 1000, 3
+            )
+            report["checks"]["exact_synthetic_tool_catalog"] = tool_names == expected
+            report["tool_names"] = tool_names
+            report["mcp_runtime_status"] = entry.get("runtimeStatus")
+            if tool_names != expected:
+                raise RuntimeError("App Server MCP catalog differed from the five expected synthetic tools")
+
+            call_started = time.perf_counter()
+            sources = _call(client, thread_id, "list_sources", {})
+            report["metrics"]["tool_call_round_trip_ms"]["list_sources"] = round(
+                (time.perf_counter() - call_started) * 1000, 3
+            )
+            report["checks"]["app_server_mcp_list_sources"] = isinstance(sources.get("sources"), list)
+            call_started = time.perf_counter()
+            model = _call(client, thread_id, "get_home_model", {})
+            report["metrics"]["tool_call_round_trip_ms"]["get_home_model"] = round(
+                (time.perf_counter() - call_started) * 1000, 3
+            )
+            model_dto = model.get("model", {})
+            forbidden_model_fields = {"homeassistant", "entities", "states", "bindings", "profiles", "credentials"}
+            report["checks"]["app_server_mcp_get_home_model"] = model.get("version") == 1
+            report["checks"]["home_assistant_fields_absent_from_dto"] = not bool(
+                forbidden_model_fields & set(model_dto)
+            )
+
+            call_started = time.perf_counter()
+            proposal = _call(client, thread_id, "propose_patch", {
+                "expected_version": 1,
+                "operation_key": "app-server-mcp-synthetic-proposal",
+                "operations": [{
+                    "type": "set_wall_length",
+                    "wall_id": "wall-ground-01",
+                    "length_m": 6.8,
+                }],
+                "evidence_ids": ["source-ground-plan"],
+            })
+            report["metrics"]["tool_call_round_trip_ms"]["propose_patch"] = round(
+                (time.perf_counter() - call_started) * 1000, 3
+            )
+            proposal_operations = proposal.get("operations")
+            report["checks"]["typed_draft_proposal"] = (
+                proposal.get("requires_human_review") is True
+                and proposal.get("published") is False
+                and proposal.get("draft_version") == 2
+                and proposal.get("evidence_ids") == ["source-ground-plan"]
+                and isinstance(proposal_operations, list)
+                and len(proposal_operations) == 1
+                and proposal_operations[0].get("after_m") == 6.8
+            )
+            call_started = time.perf_counter()
+            validation = _call(client, thread_id, "validate_model", {"expected_version": 2})
+            report["metrics"]["tool_call_round_trip_ms"]["validate_model"] = round(
+                (time.perf_counter() - call_started) * 1000, 3
+            )
+            report["checks"]["app_server_mcp_validation"] = validation.get("valid") is True
+            denied_scope = client.request("mcpServer/tool/call", {
+                "server": SERVER_NAME,
+                "threadId": thread_id,
+                "tool": "request_clarification",
+                "arguments": {
+                    "question": "This source is outside the synthetic grant.",
+                    "choices": ["Option A", "Option B"],
+                    "evidence_ids": ["source-upper-plan"],
+                },
+            })
+            denied_scope_content = denied_scope.get("structuredContent", {})
+            report["checks"]["source_scope_denied_through_app_server_mcp"] = (
+                denied_scope.get("isError") is True
+                and denied_scope_content.get("error") == "source_scope_denied"
+            )
+            call_started = time.perf_counter()
+            clarification = _call(client, thread_id, "request_clarification", {
+                "question": "Which synthetic wall length should the draft keep?",
+                "choices": ["6.8 m", "7.0 m"],
+                "evidence_ids": ["source-ground-plan"],
+            })
+            report["metrics"]["tool_call_round_trip_ms"]["request_clarification"] = round(
+                (time.perf_counter() - call_started) * 1000, 3
+            )
+            report["checks"]["typed_clarification"] = (
+                clarification.get("status") == "awaiting_human_input"
+                and isinstance(clarification.get("question_id"), str)
+                and clarification.get("evidence_ids") == ["source-ground-plan"]
+            )
+            report["checks"]["publish_tool_absent"] = "publish" not in tool_names
+            report["grant_model"] = "short-lived fixed synthetic grant scoped to source-ground-plan; no per-turn handoff"
+            report["result"] = "pass" if all(
+                value for key, value in report["checks"].items()
+                if key != "publish_tool_absent"
+            ) and report["checks"]["publish_tool_absent"] else "fail"
+        finally:
+            client.close()
+
+    REPORT_PATH.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    print(json.dumps(report, indent=2, sort_keys=True))
+    return 0 if report.get("result") == "pass" else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

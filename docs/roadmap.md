@@ -6,7 +6,7 @@ These phases are proposed. Use the [area specifications](../specs/README.md) for
 
 | Phase and target version | Proposed scope | Required evidence before completion |
 |---|---|---|
-| F0 / Discovery | Pin candidate App Server artifacts, qualify official authentication and scoped MCP, evaluate licenses and hardware, and prepare a synthetic two-floor fixture. | Real isolation checks on Supervisor/HAOS and standalone Compose, with AMD64 and ARM64 qualification where claimed. A target that cannot enforce isolation keeps the agent disabled. |
+| F0 / Discovery | Pin candidate App Server artifacts, qualify official authentication and scoped MCP, evaluate licenses and hardware, and prepare a synthetic two-floor fixture. | Real isolation checks on Supervisor/HAOS and standalone Compose, with AMD64 and ARM64 qualification where claimed. A target that cannot enforce isolation keeps the agent disabled. See the [current F0 record](f0-validation.md). |
 | F1 / 0.1 | App and Compose, single-home setup, Codex sign-in and status, durable jobs and threads, chat, and basic manual editor. | Clean install, authentication, process restart, thread recovery, and cancellation on qualified targets. |
 | F2 / 0.2 | PDF and image intake, evidence, variant selection, calibration, consented crops, and clarification. | Analyze synthetic multi-page PDFs and images. Reject unauthorized sources and retain citations and checkpoints. |
 | F3 / 0.3 | Construction, topology, editing, GLB, floor views, review, export and restore, and a minimum asset-instance contract. | Validate multi-floor synthetic geometry, private M15 locally, reproducible GLB, and independent instances of one repeated asset. |
@@ -90,6 +90,20 @@ remain follow-up decisions.
 
 ## Open contract questions
 
+- **Codex built-in tool policy (F0).** The default pinned v2
+  `ThreadStartParams` and `TurnStartParams` schemas expose no dedicated
+  built-in tool allowlist. The exact runtime's experimental schema adds a
+  named `thread/start.permissions` selector and reports the active profile;
+  a synthetic direct-command denial probe passed on the developer macOS host.
+  A separate probe then found that an App Server-launched stdio MCP child
+  could open a synthetic copy of the Codex auth file under that same profile.
+  This fails the current broker child auth-storage check.
+  This still does not show that a live turn exposes only the scoped
+  architectural broker or that every built-in filesystem/process/network/IPC
+  path is unavailable. Verify a malicious-evidence turn on each supported
+  target while recording the complete tool inventory and effective denials.
+  A prompt, schema, profile name, or startup-configuration response alone is
+  not sufficient.
 - **Retry limit and cancellation states (F0).** The configuration example
   specifies `max_attempts: 3`; the operational budget describes three
   technical retries. Confirm whether the initial attempt counts toward
@@ -111,16 +125,18 @@ remain follow-up decisions.
 
 ## Recommended next F0 work
 
-1. Agree on the host and architecture matrix, licensing decision process,
-   candidate toolchain, and pinned App Server release and protocol artifacts.
-2. Use synthetic data for an authorized App Server proof of concept. Check
-   handshake, official authentication, scoped turns, cancellation, and
-   recovery. Record actual behavior and limitations per target.
-3. Run and record the
-   [runtime isolation gate](../specs/security-and-privacy.md#f0-isolation-gate)
-   on Supervisor/HAOS and standalone. Keep the embedded agent disabled
-   until the corresponding evidence passes.
-4. Calibrate resource budgets with a synthetic two-floor fixture and
-   review the relevant ADRs and unresolved contracts with maintainers.
-   Keep application implementation and repository automation outside
-   this documentation audit.
+1. Replace the failed local filesystem/auth-storage checks and inconclusive
+   loopback mock result with effective controls; establish the complete
+   network boundary on each target and record cancellation's terminal App
+   Server status. Exercise malicious synthetic evidence through built-in
+   tools and retain the broker consent revocation checks.
+2. Qualify an actual standalone Habitat Compose deployment and genuine
+   Supervisor/HAOS separately. Record native or emulated architecture,
+   Ingress identity, storage, lifecycle, runtime versions, and the complete
+   [F0 isolation gate](../specs/security-and-privacy.md#f0-isolation-gate).
+3. Measure startup, turn latency, memory, CPU, recovery, extraction, and
+   compilation on the actual target hardware, and finish dependency,
+   licensing, redistribution, and open-contract review with maintainers.
+4. Keep F1 blocked until the evidence and required maintainer approvals are
+   complete. The [F0 validation record](f0-validation.md) lists the observed
+   results and exact remaining qualification gaps.

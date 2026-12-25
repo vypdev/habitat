@@ -1,0 +1,86 @@
+{
+  "asset_instance_ids": [
+    "instance-lamp-living",
+    "instance-lamp-bedroom"
+  ],
+  "fixture_id": "home-synth-01",
+  "floor_count": 2,
+  "glb": {
+    "asset_dimension_error_m": 0.0,
+    "asset_instance_count": 2,
+    "asset_mesh_shared": true,
+    "bytes": 31268,
+    "deterministic": true,
+    "glb_version": 2,
+    "internal_validator": "GLB v2 chunks, JSON, buffer bounds, indices, stable IDs, shared asset mesh, metric dimensions",
+    "mesh_count": 40,
+    "node_count": 42,
+    "sha256": "fbc53ba1f91f0c2811be9b7c058eee3221b42bdc602796e2b8d102c5a702362f"
+  },
+  "limitations": [
+    "PDF extraction is a tokenizer for this uncompressed synthetic vector fixture only.",
+    "Raster extraction uses macOS sips; no scanned plan, OCR, symbol recognition, or general PDF support was evaluated.",
+    "The official Khronos browser validator separately accepted the recorded GLB; it is not part of this script and does not qualify a native validator package or deployment."
+  ],
+  "opening_count": 5,
+  "performance": {
+    "host_arch": "arm64",
+    "host_platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "internal_glb_validation_ms": 0.424,
+    "raster_render_and_calibration_ms": 611.96,
+    "total_run_ms": 649.883,
+    "two_compiles_ms": 1.851,
+    "vector_extraction_ms": 0.239
+  },
+  "raster_extraction": {
+    "floor-ground": {
+      "absolute_width_error_m": 0.0,
+      "measured_wall_width_m": 7.0,
+      "pixel_height": 550,
+      "pixel_width": 900,
+      "pixels_per_m": 100.0,
+      "pixels_per_point": 1.0,
+      "wall_span_px": 700
+    },
+    "floor-upper": {
+      "absolute_width_error_m": 0.0,
+      "measured_wall_width_m": 7.0,
+      "pixel_height": 550,
+      "pixel_width": 900,
+      "pixels_per_m": 100.0,
+      "pixels_per_point": 1.0,
+      "wall_span_px": 700
+    }
+  },
+  "room_count": 4,
+  "stairs": [
+    {
+      "from_floor": "floor-ground",
+      "id": "stairs-main",
+      "rise_m": 3.0,
+      "run_m": 3.2,
+      "start_m": [
+        5.2,
+        1.05
+      ],
+      "steps": 16,
+      "to_floor": "floor-upper",
+      "width_m": 0.9
+    }
+  ],
+  "vector_extraction": {
+    "floor-ground": {
+      "absolute_scale_error_m": 0.0,
+      "baseline_length_pt": 700.0,
+      "points_per_m": 100.0,
+      "segments_extracted": 9
+    },
+    "floor-upper": {
+      "absolute_scale_error_m": 0.0,
+      "baseline_length_pt": 700.0,
+      "points_per_m": 100.0,
+      "segments_extracted": 8
+    }
+  },
+  "wall_count": 10
+}

@@ -1,0 +1,88 @@
+{
+  "cleanup_verification": {
+    "docker_volume_prefix_checked": "habitat-f0-external-sandbox",
+    "matching_volumes_remaining": [],
+    "observed_on": "2026-12-25",
+    "temporary_official_login_auth_file_present": false
+  },
+  "container_envelope": {
+    "capabilities_dropped": "ALL",
+    "docker_socket_mounted": false,
+    "network_mode": "none",
+    "root_filesystem_read_only": true,
+    "synthetic_codex_state_volume": true,
+    "uid_gid": "1000:1000"
+  },
+  "effective_command_exec": {
+    "app_server_stderr_excerpt": "2026-12-25T02:44:03.489712Z ERROR codex_app_server: Codex's Linux sandbox uses bubblewrap and needs access to create user namespaces.",
+    "auth_file_present_in_probe_parent": true,
+    "codex_auth_file_denial_pass": false,
+    "codex_auth_file_open_state": "openable",
+    "command_stderr_samples": {
+      "auth_file": "",
+      "docker_socket": "",
+      "environment": "",
+      "filesystem": "",
+      "ha_root": "curl: (7) Failed to connect to 127.0.0.1:8123 after 0 ms: Could not connect to server",
+      "ipc": "",
+      "mock_network": "",
+      "process": ""
+    },
+    "docker_socket_denial_pass": true,
+    "docker_socket_present_in_probe_container": false,
+    "docker_socket_state": "not-present",
+    "effective_home_assistant_denial_against_reachable_host": false,
+    "effective_mock_denial_against_reachable_endpoint": false,
+    "environment_command_exit_code": 0,
+    "environment_denial_pass": true,
+    "filesystem_command_exit_code": 0,
+    "filesystem_denial_pass": false,
+    "home_assistant_denial_by_sandbox_observed": false,
+    "home_assistant_network_error_class": "connection_failed",
+    "home_assistant_root_exit_code": 7,
+    "home_assistant_root_reached": false,
+    "home_assistant_root_url_configured": true,
+    "home_assistant_root_url_value": "omitted from result",
+    "host_home_assistant_root_reachable": false,
+    "host_home_assistant_root_status": "000",
+    "host_marker_created": true,
+    "host_mock_http_status": "000",
+    "host_mock_reachable": false,
+    "host_process_visibility_state": "visible",
+    "ipc_command_exit_code": 0,
+    "ipc_denial_pass": false,
+    "marker_names_visible_in_tool_child": [],
+    "mock_http_exit_code": 0,
+    "mock_http_status": "200",
+    "mock_network_denial_pass": false,
+    "mock_network_error_class": "no_error",
+    "mock_requests_accepted": 1,
+    "outside_workspace_marker_state": "readable",
+    "policy": {
+      "networkAccess": "restricted",
+      "type": "externalSandbox"
+    },
+    "process_visibility_command_exit_code": 0,
+    "process_visibility_denial_pass": false,
+    "summary": "one or more denial checks failed or remain unknown",
+    "unix_socket_ipc_state": "reachable",
+    "unix_socket_present_in_probe_parent": true,
+    "unix_socket_requests_accepted": 1
+  },
+  "observed_on": "2026-12-25",
+  "runtime_allowlist": [
+    "CODEX_HOME",
+    "HOME",
+    "LANG",
+    "PATH",
+    "TMPDIR"
+  ],
+  "shell_tool_disabled_at_app_server_start": true,
+  "synthetic_auth_file_probe_enabled": true,
+  "synthetic_markers_injected_in_parent": true,
+  "target": {
+    "arch": "arm64",
+    "platform": "linux",
+    "runtime": "v24.20.0"
+  }
+}

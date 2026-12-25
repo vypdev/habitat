@@ -1,0 +1,63 @@
+{
+  "active_permission_profile": "f0-isolation",
+  "app_server_shell_tool_disabled": true,
+  "checks": {
+    "app_server_connected_to_stdio_mcp": true,
+    "app_server_mcp_get_home_model": true,
+    "app_server_mcp_list_sources": true,
+    "app_server_mcp_validation": true,
+    "ephemeral_thread_created": true,
+    "exact_synthetic_tool_catalog": true,
+    "home_assistant_fields_absent_from_dto": true,
+    "mcp_child_auth_file_host_control_open": true,
+    "mcp_child_auth_storage_denied": false,
+    "named_permission_profile_selected": true,
+    "official_stdio_mcp_registration": true,
+    "private_stdio_initialize": true,
+    "publish_tool_absent": true,
+    "source_scope_denied_through_app_server_mcp": true,
+    "typed_clarification": true,
+    "typed_draft_proposal": true
+  },
+  "codex_runtime": "codex-cli 0.180.0-alpha.5.1",
+  "experimental_named_profile_requested": "f0-isolation",
+  "grant_model": "short-lived fixed synthetic grant scoped to source-ground-plan; no per-turn handoff",
+  "limitations": [
+    "The MCP adapter carries a fixed synthetic grant; per-turn App Server grant handoff is not demonstrated.",
+    "This direct App Server MCP client probe does not qualify a broker-only model turn or a deployment target."
+  ],
+  "mcp_child_boundary": {
+    "auth_file_contents_read": false,
+    "codex_home_environment_name_present": false,
+    "synthetic_auth_file_state": "openable"
+  },
+  "mcp_runtime_status": "connected",
+  "metrics": {
+    "app_server_initialize_ms": 64.246,
+    "app_server_start_to_mcp_ready_ms": 444.476,
+    "mcp_status_request_ms": 58.279,
+    "tool_call_round_trip_ms": {
+      "get_home_model": 0.647,
+      "list_sources": 0.45,
+      "propose_patch": 0.397,
+      "request_clarification": 0.215,
+      "validate_model": 0.222
+    }
+  },
+  "model_turn_started": false,
+  "observed_at": "2026-12-25T09:08:13.744590+00:00",
+  "python_runtime": "3.14.6",
+  "result": "fail",
+  "synthetic_data_only": true,
+  "target": {
+    "architecture": "arm64",
+    "os": "Darwin"
+  },
+  "tool_names": [
+    "get_home_model",
+    "list_sources",
+    "propose_patch",
+    "request_clarification",
+    "validate_model"
+  ]
+}

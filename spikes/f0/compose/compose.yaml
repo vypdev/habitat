@@ -1,0 +1,43 @@
+services:
+  f0-security:
+    platform: linux/arm64
+    build:
+      context: ..
+      dockerfile: compose/Dockerfile
+    image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
+    init: true
+    read_only: true
+    user: "1000:1000"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 768m
+    cpus: 2.0
+    network_mode: none
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=1770
+    volumes:
+      - codex_state:/var/lib/codex
+      - type: bind
+        source: ..
+        target: /workspace
+        read_only: true
+    environment:
+      CODEX_HOME: /var/lib/codex
+      HOME: /home/node
+      LANG: C.UTF-8
+      PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      TMPDIR: /tmp
+      HABITAT_F0_CODEX: /usr/local/bin/codex
+      HABITAT_F0_CODEX_HOME: /var/lib/codex
+      HABITAT_F0_DISABLE_SHELL_TOOL: "1"
+      HABITAT_F0_WRITE_SYNTHETIC_AUTH: "1"
+      HABITAT_F0_SANDBOX_TYPE: workspaceWrite
+      HABITAT_F0_HA_ROOT_URL: http://127.0.0.1:8123/
+    command:
+      - /tmp/security-compose-arm64.json
+
+volumes:
+  codex_state:

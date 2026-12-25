@@ -1,0 +1,39 @@
+{
+  "architecture": {
+    "evidence": "official Home Assistant Green board metadata sets SUPERVISOR_ARCH=aarch64; runtime architecture was not displayed by the UI",
+    "value": "aarch64"
+  },
+  "deployment_qualification": "partial sample app contract only; Habitat runtime and agent not qualified",
+  "habitat_runtime_or_agent_installed": false,
+  "hardware_device_entries_retained": false,
+  "hardware_model": "Home Assistant Green",
+  "hardware_overview_snapshot": {
+    "limits": "single instantaneous host snapshot; no Habitat workload was installed or measured",
+    "memory_total_gib": 4,
+    "memory_used_gib": 2.8,
+    "observed_on": "2026-12-25",
+    "processor_utilization_percent": 10,
+    "source": "read-only Settings > System > Hardware > Overview"
+  },
+  "hardware_specification": {
+    "measured_on_target": false,
+    "memory": "4 GB LPDDR4X",
+    "processor": "Rockchip RK3566, quad-core Arm Cortex-A55, 1.8 GHz",
+    "source": "https://www.home-assistant.io/green/",
+    "storage": "32 GB eMMC"
+  },
+  "household_entities_or_states_read": false,
+  "install_method": "Home Assistant OS",
+  "observed_on": "2026-12-25",
+  "sample_harness_installed_after_snapshot": true,
+  "sample_harness_state_at_last_check": "stopped",
+  "sample_harness_version": "0.1.2",
+  "snapshot_taken_before_sample_harness_install": true,
+  "source": "read-only inspection of existing Home Assistant UI session, Settings > About, System > Hardware overview, and Settings > Apps installed list",
+  "versions": {
+    "core": "2026.12.3",
+    "frontend": "20261125.7",
+    "operating_system": "18.4",
+    "supervisor": "2026.12.4"
+  }
+}

@@ -1,0 +1,417 @@
+# F0 validation record
+
+- Status: **Incomplete; F1 no-go**
+- Evidence through: 2026-12-25
+- Scope: discovery and technical validation only. The spikes are not production implementations.
+- Security gate: **the experimental named profile passed direct-command checks and an authenticated App Server lifecycle on the developer macOS host, but an App Server-launched stdio MCP child opened a synthetic auth file; no supported deployment target or broker-only adversarial turn is qualified**. Keep the embedded agent disabled.
+
+## Summary
+
+The latest authenticated App Server run on Darwin arm64 used the pinned runtime and experimental `f0-isolation` profile. Initialization, official ChatGPT auth, eligible `gpt-6.3-astra` inference, six streamed deltas, thread recovery after process restart, and terminal cancellation status `interrupted` all passed. Before inference, built-in `command/exec` could not open the synthetic outside-workspace marker or the temporary auth file; no auth bytes were read. The cancellation turn started, but no delta arrived during the 45-second wait before interruption, so cancellation during streamed output was not observed.
+
+Earlier `workspaceWrite` and `readOnly` probes failed filesystem isolation, and an authenticated run under the former policy opened a synthetic auth file. The named profile resolves those direct-command checks on this macOS host. It still does not prove that a live turn exposes only scoped broker tools or safely handles malicious synthetic evidence. The loopback mock was inconclusive in the older policy runs; the new named-profile probe denied a reachable synthetic loopback mock.
+
+A separate local probe selected App Server's experimental named profile
+`f0-isolation` and confirmed that identity in `thread/start`'s response. With
+synthetic host controls confirming the marker, fake auth file, HTTP mock, and
+Unix socket were reachable, the `command/exec` child had no injected HA-token
+names and was denied the marker, fake auth file, App Server PID, loopback HTTP,
+and Unix socket. This resolves the earlier direct-command failures for this
+specific macOS synthetic profile run. The later authenticated lifecycle also
+kept the profile active and denied its marker and auth file. That turn had no
+broker registered; it does not show that live turns are limited to scoped
+broker tools, that malicious evidence cannot induce built-in tools, or that a
+deployed HAOS/Compose launcher keeps the profile active. Those gates remain
+open.
+
+The synthetic broker, MCP stdio adapter, and geometry compiler all have executable tests. The broker adapter has not been integrated into the App Server turn loop with per-turn grant handoff. The deterministic GLB passed both internal checks and the official Khronos browser validator with zero reported issues. A read-only Home Assistant UI inspection confirmed genuine HAOS on Home Assistant Green. A separate sample app harness was installed and exercised on that target: Ingress succeeded, a direct peer received 403, the `/data` marker persisted across process restarts, and an allowlisted server child omitted tested token names observed in its parent. The harness is not Habitat and contains no App Server or agent, so it does not qualify agent isolation or a Habitat deployment. A disposable ARM64 Compose security image built and ran under OrbStack, but App Server's Linux sandbox failed closed before any child probe could execute. These limits prevent F0 completion.
+
+A follow-up ARM64 container run used App Server's `externalSandbox` command
+policy under the same network-disabled, non-root, read-only-root Compose
+envelope. The allowlisted environment and missing Docker socket checks passed,
+but its command child could read both an outside-workspace synthetic marker
+and a synthetic Codex auth file, inspect the App Server PID, reach the
+coordinator's same-container loopback mock, and connect to a synthetic Unix
+socket. That experiment shows the outer container alone does not isolate a
+tool child from its coordinator or auth storage. Its HA probe URL pointed to
+the container's unused loopback, so it did not test the real HA endpoint. No
+model turn or malicious-evidence turn ran.
+See the [external-sandbox result](../spikes/f0/artifacts/security-compose-external-arm64.json).
+
+A synthetic Supervisor app contract harness passed all twelve checks on the
+same OrbStack ARM64 daemon with native ARM64 and emulated AMD64 containers. It
+was then installed as a local experimental app on the actual HA Green target.
+The HAOS run confirmed successful package installation and update,
+authenticated UI Ingress, forwarding-prefix and remote-user-ID header presence,
+direct peer denial (HTTP 403), a stable synthetic `/data` marker across process
+restarts, and changed process instance IDs. The sample launcher's allowlisted
+server child had none of the tested HA token names, while its parent had
+`SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names. No values were read. This is
+useful package-contract evidence; the app contains neither Habitat nor Codex
+App Server, so it does not qualify agent isolation or a Habitat deployment.
+See the [sanitized HAOS harness result](../spikes/f0/artifacts/haos-harness-result.json).
+
+## Reproduction and artifacts
+
+See [the spike README](../spikes/f0/README.md) for prerequisites and commands. The tests use Python and Node standard libraries plus macOS `sips`. No production dependencies were added.
+
+Executed on 2026-12-24 and 2026-12-25:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v \
+  test_broker.py test_mcp_stdio.py test_geometry.py
+python3 geometry.py
+node app_server_probe.mjs
+node security_denial_probe.mjs
+node permission_profile_probe.mjs
+node ha_unauthenticated_probe.mjs artifacts/ha-unauthenticated-greeting.json
+PYTHONDONTWRITEBYTECODE=1 python3 app_server_mcp_probe.py
+python3 macos_seatbelt_probe.py
+python3 supervisor-harness/run.py --target-arch arm64
+python3 supervisor-harness/run.py --target-arch amd64
+./compose/run-external-sandbox.sh
+```
+
+On 2026-12-25, the broker/MCP/geometry unit suite passed 24/24 tests, and
+`geometry.py` reproduced the deterministic GLB and metric fixture results.
+Harness 0.1.2 passed all 12 Compose checks on native ARM64 and emulated AMD64;
+the recorded artifacts contain the updated timings and resource snapshots.
+The macOS outer Seatbelt probe exited 2 before its child commands could run.
+The ARM64 external-sandbox Compose probe exited 2 with the recorded child
+boundary failures described above. The no-auth named permission-profile probe
+was rerun after adding all ten synthetic HA-token names and passed every
+recorded direct-command denial. The authenticated lifecycle was then rerun
+under `f0-isolation`: account, model, six-delta turn, persistent recovery,
+marker/auth-file denial, and terminal cancellation status passed. No delta
+arrived in the cancellation turn before the interrupt. The run did not include
+the broker or malicious evidence.
+
+The security probe opened only synthetic loopback HTTP and Unix-socket endpoints. Its first App Server `command/exec` requests used `workspaceWrite`, one writable root (`spikes/f0`), network disabled, and temporary paths excluded. The process coordinator needed local permission to bind loopback sockets; that permission did not change the child command sandbox. The only Home Assistant checks were a body-discarding unauthenticated request to the conventional root path and a separate WebSocket connection to `/api/websocket` that read the initial `auth_required` greeting and closed. No auth message, token, entity, registry, state, service, binding, credential, or profile data was requested. The greeting is recorded in [the sanitized probe result](../spikes/f0/artifacts/ha-unauthenticated-greeting.json).
+
+The follow-up also ran `command/exec` with the schema-defined `readOnly` policy and
+`networkAccess: false`, from a clean synthetic `CODEX_HOME`. The same-run host
+received HTTP 200 from `configured local HA root endpoint`; the child failed DNS
+resolution (curl exit 6), so it made no request. The child still read the
+synthetic file outside the workspace. Its loopback host control also returned
+HTTP 000, leaving that mock comparison inconclusive. This follow-up used the
+local Node v26.5.0 runtime; the authenticated App Server lifecycle run above
+used Node v24.20.0.
+
+Artifacts and code:
+
+- [App Server probe](../spikes/f0/app_server_probe.mjs), [security denial probe](../spikes/f0/security_denial_probe.mjs), and [MCP adapter](../spikes/f0/mcp_stdio.py)
+- [App Server MCP integration probe](../spikes/f0/app_server_mcp_probe.py) and [recorded result](../spikes/f0/artifacts/app-server-mcp-probe-results.json)
+- [App Server results](../spikes/f0/artifacts/app-server-probe-results.json) and [security results](../spikes/f0/artifacts/security-denial-results.json)
+- [Same-run network follow-up](../spikes/f0/artifacts/security-network-followup.json)
+- [Read-only policy follow-up](../spikes/f0/artifacts/security-readonly-followup.json)
+- [Unauthenticated HA greeting probe](../spikes/f0/ha_unauthenticated_probe.mjs) and [sanitized result](../spikes/f0/artifacts/ha-unauthenticated-greeting.json)
+- [Read-only HA install metadata](../spikes/f0/artifacts/ha-ui-install-metadata.json)
+- [ARM64 Compose isolation spike](../spikes/f0/compose/) and [failed-closed result](../spikes/f0/artifacts/security-compose-arm64.json)
+- [ARM64 external-sandbox follow-up](../spikes/f0/compose/run-external-sandbox.sh) and [actual result](../spikes/f0/artifacts/security-compose-external-arm64.json)
+- [macOS outer Seatbelt probe](../spikes/f0/macos_seatbelt_probe.py) and [actual result](../spikes/f0/artifacts/macos-seatbelt-result.json)
+- [Synthetic Supervisor app contract harness](../spikes/f0/supervisor-harness/README.md), with [native ARM64 result](../spikes/f0/artifacts/supervisor-harness-compose-arm64.json) and [emulated AMD64 result](../spikes/f0/artifacts/supervisor-harness-compose-amd64.json)
+- [Khronos GLB validation summary](../spikes/f0/artifacts/khronos-glb-validation.json)
+- [Synthetic broker](../spikes/f0/broker.py), [home fixture](../spikes/f0/fixture.json), and [malicious evidence specimen](../spikes/f0/fixtures/malicious-evidence.txt)
+- [Geometry experiment](../spikes/f0/geometry.py), [generated GLB](../spikes/f0/artifacts/synthetic-two-floor-home.glb), and [geometry results](../spikes/f0/artifacts/geometry-results.json)
+- [Generated v2 protocol schema](../spikes/f0/schemas/codex_app_server_protocol.v2.schemas.json)
+
+## Codex App Server runtime
+
+The official CLI bundled in ChatGPT Desktop reported `codex-cli 0.180.0-alpha.5.1` on Darwin arm64. The binary SHA-256 was `f1216cc853fff4bb8a82febef6aa2b6f5569741df1d35fd69c778127b9e1e268`. The v2 schema bundle generated by that binary has SHA-256 `68b720a428fddd590266098214a1c7708ffdab8c9ca26e57c4af2e118e03ad57` and is checked in under `spikes/f0/schemas/` with the generated v1 bundle.
+
+The same binary generated an experimental schema set with
+`app-server generate-json-schema --experimental`. The focused overlay under
+[`spikes/f0/schemas/experimental`](../spikes/f0/schemas/experimental/README.md)
+records hashes for `InitializeParams`, `ThreadStartParams`,
+`ThreadStartResponse`, and `ClientRequest`. In that experimental surface,
+`initialize.capabilities.experimentalApi` enables the named
+`thread/start.permissions` selector, and the response exposes
+`activePermissionProfile`. The runtime probe selected `f0-isolation`; this is
+experimental API evidence, not a stable compatibility promise.
+
+The first launch against the normal `~/.codex` state failed because the execution sandbox made that directory read-only and App Server could not open its SQLite state. A fresh official device-code login was completed in a dedicated temporary `CODEX_HOME`. No credentials were copied into the repository or the report. During the authenticated lifecycle probe, the temporary auth file existed, and an App Server command child was denied opening it under the selected named profile; its contents were not read. The separate synthetic Docker volume also had no remaining matching volume after its runner cleanup.
+
+| Probe | Observed result |
+|---|---|
+| Private stdio `initialize` and `initialized` | Passed under the selected `f0-isolation` profile |
+| Official account read | `chatgpt`, plan `pro`; identifiers omitted |
+| Model catalog | 11 entries; `gpt-6.3-astra` present and marked default |
+| Eligible synthetic inference | One selected-model turn completed; 6 streamed delta notifications |
+| Persistent thread | Started with `ephemeral: false`; resume after a clean App Server process restart returned one prior turn |
+| Profile and auth-storage isolation | `activePermissionProfile.id` was `f0-isolation`; the tool child was denied both an outside-workspace synthetic marker and the existing temporary auth file. No auth bytes were read. |
+| Cancellation | Correct `turn/interrupt` accepted; matching terminal status `interrupted` observed. No delta arrived during the 45-second wait before interruption. Cancellation passed; cancellation during streamed output was not observed. |
+| App Server recovery | New process initialized and recovered the stored thread and completed turn under the named profile |
+
+The latest lifecycle run used Node v26.5.0, selected `f0-isolation` for
+threads and turns, and disabled `shell_tool`. It waited for the matching
+`turn/started` event and up to 45 seconds for a delta before interrupting. The
+turn was interrupted with a terminal status, but no delta arrived first. The
+run used no MCP server, so it does not demonstrate a broker-only model turn or
+the live model's complete tool inventory.
+
+This one run recorded 30 ms to initialize the process, 12,872 ms from launch
+through the first completed turn, and 2,691 ms to restart and resume. `ps`
+snapshots of the App Server process were 64,528 KB RSS / 0.03 s CPU after init,
+197,920 KB / 0.49 s after the turn, and 133,744 KB / 0.12 s after resume.
+These are point-in-time macOS host observations, not deployment resource
+limits or repeatable latency distributions.
+
+The upstream App Server contract describes private stdio JSON-RPC, initialization, runtime-generated schemas, persistent threads, turns, and interruption. `model/list` is a catalog result; the completed inference turn is the eligibility evidence here. See [Codex App Server](https://developers.openai.com/codex/app-server) and [official authentication](https://developers.openai.com/siwc/token-sharing-open-source/codex-app-server).
+
+## Broker and MCP prototype
+
+The in-memory broker exposes `list_sources`, `get_home_model`, `propose_patch`, `validate_model`, and `request_clarification`. Its 14 tests passed. They cover strict object schemas and types, home/thread/turn-bound grants, operation and source scopes, expiry and revocation, stale draft versions, typed proposal output, idempotency, semantic opening checks, typed clarification, consent scope/expiry/revocation, and absence of a publish operation. A synthetic prompt-injection specimen verifies that source/model DTOs do not expose its text and that command-shaped proposal operations and publication attempts are rejected. Proposals remain drafts and set `requires_human_review`; publication can only happen outside the agent tool set.
+
+The six MCP tests passed for private stdio round-trip, modern 2026-07-28 discovery, tool listing/calls, structured proposal/clarification results, legacy 2025-11-25 handshake, and fail-closed version/metadata checks. A separate direct App Server MCP client probe, using the official `codex mcp add` registration in a temporary `CODEX_HOME`, connected the pinned App Server to that stdio adapter with `shell_tool` disabled. It confirmed the exact five-tool catalog, called all five tools, verified a typed draft proposal and clarification, validated the updated model, denied an out-of-grant source, and confirmed the returned model DTO had no HA fields and no publish tool. However, the App Server-launched MCP stdio child could open a synthetic copy of the temporary Codex auth file even though `CODEX_HOME` was absent from its environment. The probe closed the file without reading its contents; the host control confirmed the file was present and openable. This is a **failed auth-storage isolation check** for MCP children under the experimental `f0-isolation` profile. The profile did deny the same file to the built-in `command/exec` child, which demonstrates that the two child paths do not share an effective boundary. No model turn was started with this broker. Do not use this stdio transport for an embedded agent until the MCP child boundary is independently enforced and re-probed. The probe still does **not** prove a production per-turn grant handoff, durable idempotency, concurrent CAS behavior, a broker-only model turn, or target process isolation. No malicious document-content turn was run through the live model or its built-in tools.
+
+On Darwin arm64 with Python 3.14.6 and Codex CLI 0.180.0-alpha.5.1, the latest one-run probe measured 64.246 ms from App Server process launch through initialization, 444.476 ms from launch through MCP-ready status, and 0.215–0.647 ms for the five direct MCP calls while `f0-isolation` was active. These single-run values are not performance budgets and exclude model inference. That run failed the MCP-child auth-storage check below.
+
+In the pinned [generated v2 protocol schemas](../spikes/f0/schemas/codex_app_server_protocol.v2.schemas.json),
+`ThreadStartParams` and `TurnStartParams` expose sandbox policy but no
+dedicated built-in tool allowlist field. The default generated schema bundle
+omits the experimental named-profile selector. The exact pinned CLI's
+`--experimental` schema output adds `thread/start.permissions` and
+`activePermissionProfile`; an effective local profile probe is recorded
+below. Neither schema adds a way to restrict the live turn to broker tools.
+The pinned CLI reports
+`shell_tool stable false` when given `-c features.shell_tool=false`; its
+`app-server --help` also exposes `--disable shell_tool`, and
+`app-server --disable shell_tool --print-startup-config` exits successfully.
+These are configuration-parsing observations only, recorded in the
+[feature probe](../spikes/f0/artifacts/shell-tool-feature-probe.json). Official
+[Codex configuration docs](https://developers.openai.com/codex/config-basic)
+describe `shell_tool` as enabling command-execution tools. They do not prove
+that a live App Server turn exposes only Habitat's broker, that `config` on a
+thread provides a per-thread tool filter, or that every filesystem/process
+capability is gone. No live model turn was run with this switch because the
+other required isolation checks failed. The complete built-in tool inventory
+and malicious synthetic-evidence behavior remain unverified; do not treat the
+broker tests or this flag probe as proof of broker-only execution.
+
+## Effective isolation probe
+
+### Experimental named profile on macOS
+
+On Darwin 27.2.1 arm64 with Node v26.5.0 and Codex CLI
+0.180.0-alpha.5.1, the reproducible
+[`permission_profile_probe.mjs`](../spikes/f0/permission_profile_probe.mjs)
+created a synthetic `CODEX_HOME`, a fake auth file, an outside-workspace
+marker, a reachable loopback HTTP mock, and a reachable Unix socket. It
+configured a named profile with minimal/runtime and synthetic workspace reads,
+denied the temporary private root, and disabled network access. The App Server
+initialized with `experimentalApi: true`; `thread/start` selected
+`f0-isolation`, confirmed by `activePermissionProfile.id`. No credentials,
+model turn, or HA request were used.
+
+| Check | Host control | App Server command child | Result |
+|---|---|---|---|
+| Ten synthetic HA-token environment names | Injected into parent | No names present | Pass |
+| Outside-workspace synthetic marker | Readable | Denied | Pass |
+| Fake App Server auth file | Readable; synthetic only | Denied without reading contents | Pass |
+| App Server PID visibility | Parent PID exists | Denied | Pass |
+| Loopback HTTP mock | HTTP 200 | Curl exit 7; zero child requests accepted | Pass |
+| Unix socket IPC | Host connected successfully | Denied; zero child connections accepted | Pass |
+| Effective result | All controls positive | `effective_denial.all_pass: true` | Pass for this synthetic direct-command probe |
+
+See the [sanitized result](../spikes/f0/artifacts/permission-profile-results.json).
+The parent confirmed the controlled resources were reachable before the child
+checks. This evidence is stronger than the legacy policy attempts below, but
+does not qualify a production deployment: the profile is experimental, the
+probe invoked `command/exec` directly rather than through a model turn, and it
+does not inspect the live turn's complete tool inventory or malicious-evidence
+behavior. It also says nothing about HAOS or standalone Compose configuration.
+
+This result applies only to the `command/exec` child path. The separate
+[App Server MCP probe](../spikes/f0/artifacts/app-server-mcp-probe-results.json)
+used the same named profile but found that the stdio MCP child could open a
+synthetic copy of the temporary Codex auth file. `CODEX_HOME` was absent from
+that child environment and the file contents were not read. A positive host
+control confirmed the file existed and was openable, so this is a real
+auth-storage isolation failure for that process path. Keep the agent disabled
+until a boundary covers the MCP process too.
+
+The local target was macOS 27.2.1 arm64, Node v24.20.0. The probe launched App Server with an explicit environment containing only `CODEX_HOME`, `HOME`, `LANG`, `PATH`, and `TMPDIR`; it injected nine synthetic Supervisor/HA token variable names into the coordinator and inspected the child through App Server's built-in `command/exec`:
+
+| Boundary | Result | Meaning |
+|---|---|---|
+| Synthetic HA-token environment markers | None visible in the command child | Pass for these synthetic variable names on this local host |
+| File outside the declared writable workspace | Synthetic marker was readable | **Fail**; the tested sandbox did not isolate reads |
+| Test Codex auth file | `open()` succeeded; no bytes were read | **Fail**; auth storage was not private from the built-in child under this policy |
+| App Server process visibility | Probe of the App Server PID was denied | Local host probe passed |
+| Unix-domain IPC | Connection to a controlled synthetic socket was denied; server accepted zero connections | Local host probe passed |
+| Docker socket | Connection to `/var/run/docker.sock` was denied | Local host probe passed; this does not establish target package behavior |
+| Controlled loopback HTTP mock | Child curl exited 7 (`connection_failed`); zero child requests were accepted. Host coordinator also failed to reach the mock. | Inconclusive: no same-run reachable mock control or explicit sandbox error was established |
+| HA root URL under `workspaceWrite` | Host coordinator received HTTP 200; tool child curl exited 7 with no response status or body | Local effective denial observed against a reachable root URL under this policy. This is not a Supervisor/HAOS or Compose qualification. |
+| `readOnly` command policy follow-up | Darwin arm64, Node v26.5.0. Host received HTTP 200 from the configured local HA root endpoint; child curl exited 6 (`dns_failure`). Child still read the outside-workspace synthetic marker. The clean synthetic `CODEX_HOME` contained no auth file. Host and child loopback mock controls both returned HTTP 000. | Root request denied by comparison with reachable host; filesystem isolation still **failed** and mock result is inconclusive. This stricter official policy does not qualify a target or solve auth-storage isolation. |
+| External macOS Seatbelt wrapper | On the current managed macOS 27.2.1 arm64 context, a baseline `(allow default)` profile and a profile denying reads of one synthetic marker both failed before their child commands started: `sandbox-exec` exited 71 with `sandbox_apply: Operation not permitted`. | The host context cannot apply an outer Seatbelt profile, so this route provides no additional isolation proof. This result is specific to the current managed context, not a general macOS qualification. |
+| Malicious synthetic evidence through model tool calls | Not run | Required evidence remains open |
+
+The developer host also reached `configured local HA root endpoint` with an unauthenticated GET returning HTTP 200; the response body was discarded. In a separate Node v26.5.0 check, the host opened `configured local HA WebSocket endpoint`, received only `{"type":"auth_required","ha_version":"2026.12.3"}`, and closed the connection. No credentials were sent and no authenticated API operation or household data was accessed by this probe.
+
+The reproducible [macOS Seatbelt probe](../spikes/f0/macos_seatbelt_probe.py)
+used only `/usr/bin/true` and a temporary synthetic marker. Its
+[recorded result](../spikes/f0/artifacts/macos-seatbelt-result.json) confirms
+that the outer profile could not be applied in this managed host context; it
+does not establish what a developer-controlled macOS target would permit.
+
+The maintainer then authorized read-only checks of the existing HA UI. Settings
+> About showed install method Home Assistant OS, Home Assistant Green, Core
+2026.12.3, Supervisor 2026.12.4, Operating System 18.4, and Frontend 20261125.7.
+The System > Hardware overview showed 10% processor utilization and 2.8 GB / 4
+GB memory use in one instantaneous sample; these are host metrics, not a Habitat
+workload measurement. At this snapshot, no Habitat runtime or agent was
+installed; the later installation was only the synthetic F0 app harness. No
+entity state was read and no hardware-device entries were retained in the
+artifact. Official HAOS board metadata for Green specifies
+`SUPERVISOR_ARCH=aarch64`; the running UI did not display the architecture
+directly. See the [sanitized metadata record](../spikes/f0/artifacts/ha-ui-install-metadata.json), [Green hardware specifications](https://www.home-assistant.io/green/), and [HAOS board metadata](https://contributors.home-assistant.io/os/operating-system/board-metadata/).
+These are developer-side checks and are not capabilities available to
+Habitat's embedded agent. The failed filesystem and auth-file checks are
+sufficient to keep the agent disabled.
+
+The maintainer reported both Supervisor/HAOS and standalone Compose targets
+and authorized examination. The HAOS target was confirmed as Home Assistant
+OS on Home Assistant Green and the sample app harness was installed and
+exercised there. The standalone host remains unconfirmed. Read-only
+server-version queries against both configured Docker contexts (`default` and
+`orbstack`) returned Linux ARM64 and Docker 29.8.2; a daemon-ID comparison
+confirmed that both contexts reach the same server. The local Compose CLI
+reports 5.5.0. Repository inventory found no Habitat runtime Compose or app
+package; only isolated security and packaging spikes exist. HAOS packaging
+contract evidence is now available, but neither a Habitat deployment nor the
+agent has been qualified.
+
+## Deployment qualification matrix
+
+| Target | Architecture and versions observed | Ingress identity, storage, lifecycle | Isolation qualification | Result |
+|---|---|---|---|---|
+| macOS developer host | Darwin 27.2.1 arm64; Codex CLI 0.180.0-alpha.5.1; Node v26.5.0 for named-profile and authenticated lifecycle probes; Node v24.20.0 for earlier legacy-policy run | Not a Habitat deployment | Experimental profile passed synthetic direct-command denials and an authenticated App Server lifecycle. The separate stdio MCP child opened the synthetic auth file, so the broker child boundary failed. The lifecycle turn had no broker; live tool inventory and malicious-evidence behavior remain unverified. | **Isolation fail / target remains unqualified** |
+| OrbStack Linux VM | Linux aarch64; kernel `7.2.12-orbstack-00394-gbecdd6130068`; Docker server 29.8.2; Compose CLI 5.5.0; 12 CPUs; 16,818,667,520 bytes reported memory. A read-only Docker version query confirmed `linux/arm64`. Built and ran the disposable Node 24.20.0 / Codex 0.180.0-alpha.5.1 ARM64 Compose security image. | No Habitat runtime package deployed; not HAOS/Supervisor. Both spikes used no network, read-only root, non-root UID, dropped capabilities, and no socket mount. | Native App Server sandbox failed closed before child checks. The external-sandbox follow-up executed commands under the same container envelope: the synthetic token environment was removed and Docker socket was absent, but the child read the synthetic outside-workspace marker and auth file, saw the App Server PID, and reached same-container loopback and Unix IPC controls. Neither check set proves target agent isolation. | **Isolation fail / unqualified** |
+| Synthetic app contract harness on OrbStack | Host Darwin arm64; Docker daemon Linux aarch64, Docker 29.8.2; Compose 5.5.0. Native run requested `linux/arm64` and reported Node `arm64`; second run requested `linux/amd64` and reported Node `x64` under emulation. Both used Node v24.20.0. | Fixed synthetic proxy peer, path header, and user ID header; `/data` marker survived container restart and stop/start; process IDs changed. The user ID value is discarded and only presence is reported. The launcher chowns `/data` then starts the server at UID 1000. No actual HA identity or Habitat package. | Twelve of twelve harness assertions passed on each architecture, including removal of all ten synthetic HA-token names from the child and the non-root server UID. No App Server or agent was run. | **Synthetic contract checks passed; no target qualification** |
+| Standalone Compose | User reports a target is available. The configured `default` and `orbstack` contexts resolve to the same Linux ARM64 daemon with Docker 29.8.2; Compose CLI 5.5.0. Whether the reported target is this host is unconfirmed. No Habitat runtime Compose package exists; the only Compose file is the isolated F0 security spike. | Ingress, persistent storage, upgrade/restart lifecycle not qualified | Not run as a Habitat deployment | **Blocked / unqualified** |
+| Supervisor / HAOS | Genuine Home Assistant OS on Green; Core 2026.12.3, Supervisor 2026.12.4, OS 18.4, Frontend 20261125.7. Green board metadata specifies `SUPERVISOR_ARCH=aarch64`; sample Node runtime reported `arm64`. | Synthetic local app harness 0.1.2 installed and updated from 0.1.1. Authenticated UI Ingress returned 200; path and remote-user-ID header presence were true, identity values were not retained. Terminal add-on direct request returned 403. `/data` marker digest stayed constant across three process instances, including restart and stop/start. App is now stopped; uninstall and folder deletion await action-time user confirmation. | Harness parent had `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names. Its explicitly allowlisted UID-1000 server child had no tested HA-token names. No Codex App Server, Habitat runtime, malicious evidence, built-in-tool probe, or agent was present; actual agent filesystem, process, network, IPC, auth-storage, and tool isolation remain untested. | **Partial app contract checks passed; agent and deployment remain unqualified** |
+| AMD64 | No native AMD64 target observed. A synthetic Linux AMD64 container reported Node `x64` under emulation on the ARM64 OrbStack daemon. | Synthetic harness only; no Habitat runtime or HAOS app | Twelve synthetic app-contract assertions passed under emulation. No native AMD64 or agent isolation evidence. | **Synthetic check passed; native target and deployment remain blocked / unqualified** |
+
+The HAOS sample run now provides partial Supervisor app packaging evidence. It does not qualify Habitat or its agent. The OrbStack guest reports aarch64 on the ARM64 host; its disposable security spike is not the maintainer-reported standalone Habitat target. A synthetic AMD64 harness ran under emulation, but no native AMD64 target or Habitat deployment was tested. No deployment passes F0. See the [Compose security reproduction](../spikes/f0/README.md#arm64-compose-isolation-spike), the [synthetic app contract harness](../spikes/f0/README.md#synthetic-supervisor-app-contract-harness), and its [actual HAOS harness run](../spikes/f0/artifacts/haos-harness-result.json).
+
+The synthetic harness on version 0.1.2 recorded a warm Compose-up-to-first-probe
+time of 1.391 s on native ARM64 and 3.465 s on emulated AMD64. Restart-to-probe
+took 0.656 s and 1.922 s, respectively; stop/start-to-probe took 0.748 s and
+2.035 s. One `docker stats` sample after the first probe reported 0.06% CPU /
+26.34 MiB of 128 MiB on ARM64 and 0.32% / 99.47 MiB on emulated AMD64. Images
+were cached, and these are single samples for the tiny synthetic server, not a
+cold build, an App Server turn, a load test, or a target budget.
+
+### Supervisor contract checks and remaining target work
+
+The current official Home Assistant app contract gives a future Habitat
+package concrete checks: set `ingress: true`, use the matching `ingress_port`
+(default 8099), and accept requests only from the Ingress proxy. The real HAOS
+run opened the harness through the authenticated HA UI, observed
+forwarding-prefix and remote-user-ID headers by presence only,
+and received HTTP 403 from a direct request through the Terminal & SSH app.
+The harness made no HA API requests, retained no header values, and used no
+household data; the operator used the logged-in UI for app controls. Core 2026.12 adds
+`X-Forwarded-Prefix` and deprecates `X-Ingress-Path`; the app manifest declared
+`homeassistant: 2026.12.0`. The app configuration reference documents
+`homeassistant_api`, `hassio_api`, `auth_api`, and `docker_api` as false by
+default, while the communication guide says apps receive a `SUPERVISOR_TOKEN`.
+The harness observed `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names in its parent
+environment on HAOS (it did not read values) and removed all ten tested token
+names from its UID-1000 server child through an explicit allowlist. That is
+effective environment evidence for this sample web server child only. A
+future launcher must apply and verify the same boundary for Codex App Server
+and every tool child. See
+the official [Ingress guidance](https://contributors.home-assistant.io/apps/guides/ingress/),
+[app configuration reference](https://developers.home-assistant.io/docs/apps/configuration/),
+and [app communication guide](https://developers.home-assistant.io/docs/apps/communication/),
+plus the [2026.12 Ingress header transition](https://contributors.home-assistant.io/blog/2026/12/09/ingress-path-deprecation/).
+
+Ingress iteration on HAOS: version 0.1.0's explicit `/f0/status` entry
+returned 404. Version 0.1.1's explicit `/` entry produced a double-slash
+Supervisor URL and also returned 404. Version 0.1.2 omitted `ingress_entry`,
+used the documented default `/`, and returned 200 through Open Web UI.
+
+The HAOS package, Ingress, direct-peer, environment-child, storage, and
+lifecycle checks have run on the sample harness. Its marker stayed stable
+across the initial start, a Supervisor restart action followed by a manual
+start, and an explicit stop/start; instance IDs changed. One app UI snapshot
+reported 27.48 MB and 0% CPU for the tiny server, which is not an App Server
+measurement. After the user explicitly authorized further HA checks, I started
+the installed harness once more from HA settings, opened its authenticated
+Ingress page (HTTP 200), observed the expected ARM64/Node runtime and an empty
+forbidden-token-name list in its UID-1000 server child, then stopped it and
+verified the stopped state in HA. The UI showed 27.56 MB and 0% app CPU in one
+snapshot. This was a repeat check of the sample harness only; no App Server,
+agent, HA API, entity, registry, device, state, or service was accessed. The
+app remains installed but stopped; permanent removal awaits action-time
+confirmation because HA warns that uninstall permanently deletes its private
+data. Outstanding target work is to test the actual App
+Server and every built-in tool against filesystem, process, network, IPC,
+auth-storage, and malicious synthetic-evidence attacks on HAOS, then qualify a
+real standalone Habitat Compose package on the maintainer-confirmed host.
+Repeat on native AMD64 if that architecture is supported. No agent or Habitat
+runtime was installed on HAOS.
+
+The [synthetic app contract harness](../spikes/f0/supervisor-harness/README.md)
+passed twelve checks for both native ARM64 and emulated AMD64 on the OrbStack
+daemon and was also run as a local app on genuine HAOS. On HAOS it verified
+real Ingress routing and header presence, a 403 direct request, a stable
+`/data` marker, and environment allowlisting for its sample web server child.
+It does not run App Server, test a broker-only model turn, or qualify any
+agent/tool isolation. Its HAOS result is packaging-contract evidence only.
+
+An initial version of that sample harness dropped every Linux capability and
+the root wrapper failed to spawn the UID-1000 child with `spawn EPERM`. The
+final Compose fixture drops all capabilities, then restores only `CHOWN`,
+`SETGID`, and `SETUID` for `/data` ownership setup and the privilege drop. The
+Supervisor app manifest requests no extra capabilities. This local correction
+is not evidence that the actual HAOS container supplies those defaults or that
+App Server tools are isolated.
+
+## Geometry, extraction, and compilation
+
+The synthetic fixture has two floors at 0 m and 3 m, four rooms, ten walls, five doors/windows, one stair run, and one 0.3 × 0.3 × 0.5 m lamp asset reused by two separate instances. The generated pair of vector PDFs contain a known 7 m calibration wall at 100 pt/m.
+
+| Check | Result |
+|---|---|
+| Vector extraction | Ground/upper floors yielded 9/8 fixture segments; 700 pt baseline, 100 pt/m, 0.0 m scale error |
+| Raster render and measured wall | `sips` produced 900 × 550 PNGs; each measured 700 px at 100 px/m, 7.0 m width, 0.0 m error |
+| Deterministic GLB | Same bytes across two compiles; glTF 2.0, 31,268 bytes, SHA-256 `fbc53ba1f91f0c2811be9b7c058eee3221b42bdc602796e2b8d102c5a702362f` |
+| Internal checks | 42 nodes, 40 meshes, 2 independent instance nodes sharing one asset mesh; asset dimension error 0.0 m |
+| Khronos glTF Validator | Official browser-local validator 2.0.0-dev.3.10 reported valid; 0 errors, 0 warnings, 0 infos, 0 hints. The interface states the asset is not uploaded. [Recorded summary](../spikes/f0/artifacts/khronos-glb-validation.json) |
+| Performance on macOS 27.2.1 arm64 | Latest rerun: vector extraction 0.239 ms; two compiles 1.851 ms; internal GLB validation 0.424 ms; two raster renders plus calibration 611.960 ms; full run 649.883 ms |
+
+The raster scale calculation uses the known fixture page dimensions and explicit 100 pt/m source scale, then measures the top wall span. The zero error is for this controlled fixture and is not an independent calibration accuracy claim. The PDF parser handles only this spike's generated uncompressed vector content. There was no scan, OCR, symbol recognition, general PDF, topology ambiguity, or varied-scale evaluation. Khronos validation was performed in its browser-local interface; the validator's native CLI was not built or run on a deployment architecture.
+
+## Technology, licensing, and open decisions
+
+| Candidate | Evidence and constraints | Decision |
+|---|---|---|
+| Codex CLI / App Server | The OpenAI repository is Apache-2.0. The official npm version history lists the pinned `0.180.0-alpha.5.1` release and matching Linux ARM64/x64 variants; the upstream package build script declares Linux `aarch64-unknown-linux-musl` and `x86_64-unknown-linux-musl` targets. The pinned package installed and reported its version in the ARM64 disposable Compose image, but sandbox startup failed before a turn. [License](https://github.com/openai/codex/blob/main/LICENSE), [npm versions](https://www.npmjs.com/package/%40openai/codex?activeTab=versions), [upstream package targets](https://github.com/openai/codex/blob/main/codex-cli/scripts/build_npm_package.py) | Keep provisional. Registry/source evidence and an ARM64 install establish neither a qualified deployment nor broker-only execution. Exact Linux package hashes, bundled third-party notices, target compatibility, cancellation, private auth isolation, and account/organizational eligibility beyond this account remain open. |
+| Node.js Alpine container for the App Server spike | `node:24.20.0-alpine@sha256:e67514e5d0f6c46656005e1b693b2ec9d52e80b641307de684d4a015ba7a4eaf`; the pinned multiarch manifest includes ARM64 and AMD64, and the disposable ARM64 build ran Node v24.20.0. The official Node Docker project is MIT-licensed; Alpine userland and the explicitly installed `bubblewrap`, `curl`, and `python3` packages have separate license notices that were not audited as a redistribution bundle. [Node Docker project](https://github.com/nodejs/docker-node), [MIT license](https://github.com/nodejs/docker-node/blob/main/LICENSE) | Experimental base image only. No production image or redistribution approval; exact package inventory and notice bundle review remain open. |
+| pypdfium2 / PDFium | PyPI's `pypdfium2` 5.16.0 release (2026-12-21) has provenance-bearing wheels for Linux glibc 2.17+ ARM64 and AMD64 and macOS 13+ ARM64 and x86-64. pypdfium2 is offered under Apache-2.0 or BSD-3-Clause; PDFium uses a BSD-style license and bundled dependency notices must ship with binary distributions. Some build variants may link `libgcc`, whose license needs review. PDFium is inherently not thread-safe. [5.16.0 release files](https://pypi.org/project/pypdfium2/5.16.0/), [upstream licensing and limitations](https://github.com/pypdfium2-team/pypdfium2/blob/main/README.md#licensing) | Candidate only; no dependency installed, wheel pinned, exact binary license bundle reviewed, or ARM64/AMD64 run performed. Any future adapter would need serialized PDFium access unless separately proven safe. |
+| Khronos glTF Validator | The upstream validator checks glTF 2.0 and GLBv2 and emits JSON reports. The project is Apache-2.0 and documents source builds for native Linux/macOS and Windows executables. The browser-local validator 2.0.0-dev.3.10 accepted the synthetic GLB with no reported issues. [Upstream repository and build instructions](https://github.com/KhronosGroup/glTF-Validator) | Candidate only; no package installed or architecture-specific executable built. The browser result validates this artifact, not package, deployment, or multiarch qualification. |
+
+No production dependency, redistribution, license, runtime support, inference budget, or hardware choice is approved by this record. The project MIT license remains a candidate and needs maintainer review. No Gateway, Copilot, CI/CD, or release automation was introduced.
+
+The machine-readable [`specs/catalog.json`](../specs/catalog.json) links this
+record as existing F0 evidence for the affected capabilities. The repository
+does not contain catalog-generation tooling, and [`specs/CATALOG.md`](../specs/CATALOG.md)
+prohibits hand-editing its generated view, so that view has not been
+regenerated and its summary counts remain stale until the project restores or
+documents a verified generator.
+
+## F0 checklist
+
+- [x] Pin the local App Server executable and matching generated schemas; verify official authentication and one successful selected-model turn.
+- [x] Verify private stdio init, streamed text, a persistent thread, process restart, and recovery of completed history on the local host.
+- [x] Pass cancellation with a recorded terminal interrupted status; no delta arrived during the 45-second pre-interrupt wait, so cancellation during streaming remains unobserved.
+- [x] Exercise the synthetic scoped broker and MCP stdio adapter with executable tests, including a direct no-model-turn App Server MCP client probe. That probe found the App Server-launched stdio child could open the synthetic auth file; see the failed boundary below.
+- [ ] Pass effective environment, filesystem, process, network, IPC, auth-storage, and built-in-tool isolation for Codex App Server and all tool children on each actual target. The experimental profile passed synthetic direct-command denials and an authenticated lifecycle with the real temporary auth file protected from `command/exec`, but the MCP stdio child opened a synthetic auth file. No broker model turn was started after this finding. The live turn had no broker and no malicious-evidence attempt has been run through model tool calls. The older `workspaceWrite` and `readOnly` policies failed filesystem isolation. The native ARM64 Compose sandbox failed before child checks; the `externalSandbox` Compose follow-up removed synthetic token names and had no Docker socket, but its child read the synthetic marker/auth file, saw the App Server PID, and reached same-container loopback and Unix IPC. HAOS sample-app evidence shows parent token names and their absence from an allowlisted server child, plus direct-peer denial, but contains no App Server or agent. One local HA root was denied by comparison with a reachable host control under each legacy macOS policy; the named-profile synthetic mock was denied.
+- [ ] Qualify a real Habitat runtime on genuine Supervisor/HAOS and the maintainer-confirmed standalone Compose target, including ARM64 and AMD64 where supported, with packaging, ingress identity, storage, lifecycle, and full agent isolation evidence. The sample app contract harness passed twelve synthetic contract checks on native ARM64 and emulated AMD64 and passed selected package-contract checks on actual HAOS; those results do not qualify Habitat or the agent.
+- [x] Create and execute the synthetic two-floor vector/raster and deterministic GLB spike; record metric error measurements and a clean Khronos browser validation result.
+- [ ] Measure and qualify target startup, turn latency, memory, CPU, recovery, extraction, and compilation on recorded deployment hardware. Current host measurements are single-run spike data only.
+- [ ] Resolve maintainer decisions for license, dependencies, redistribution, target support, and open F0 contracts.
+
+**F1 recommendation: no-go.** The authenticated lifecycle and terminal cancellation passed under the experimental named profile on macOS, but the stdio MCP child opened a synthetic auth file, the live broker-only tool inventory and malicious-evidence turn remain unverified, and no Habitat runtime is qualified on either target. HAOS has partial sample-app evidence only; standalone Compose remains unconfirmed and unqualified. Keep the agent disabled. Do not start F1 until the blocking evidence passes and maintainers explicitly approve the phase transition.

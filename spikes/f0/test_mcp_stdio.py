@@ -1,0 +1,73 @@
+import json
+import pathlib
+import subprocess
+import sys
+import unittest
+
+from mcp_stdio import PROTOCOL, handle, legacy_version
+import mcp_stdio
+
+
+META = {"_meta": {"io.modelcontextprotocol/protocolVersion": PROTOCOL,
+                   "io.modelcontextprotocol/clientInfo": {"name": "f0-test", "version": "0.1"},
+                   "io.modelcontextprotocol/clientCapabilities": {}}}
+
+
+class McpStdioTests(unittest.TestCase):
+    def setUp(self):
+        mcp_stdio.legacy_version = None
+
+    def test_modern_discovery_and_tool_list(self):
+        found = handle({"jsonrpc": "2.0", "id": 1, "method": "server/discover", "params": META})
+        self.assertEqual(found["result"]["supportedVersions"], [PROTOCOL])
+        listed = handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": META})
+        self.assertEqual([x["name"] for x in listed["result"]["tools"]],
+                         ["list_sources", "get_home_model", "propose_patch", "validate_model", "request_clarification"])
+
+    def test_wrong_version_and_missing_metadata_fail_closed(self):
+        wrong = {"_meta": {**META["_meta"], "io.modelcontextprotocol/protocolVersion": "1900-01-01"}}
+        self.assertEqual(handle({"id": 1, "method": "tools/list", "params": wrong})["error"]["code"], -32022)
+        self.assertEqual(handle({"id": 2, "method": "tools/list", "params": {}})["error"]["code"], -32602)
+
+    def test_tool_call_returns_structured_draft_proposal(self):
+        args = {"expected_version": 1, "operation_key": "mcp-edit-1",
+                "operations": [{"type": "set_wall_length", "wall_id": "wall-ground-01", "length_m": 7.1}],
+                "evidence_ids": ["source-ground-plan"]}
+        result = handle({"id": 3, "method": "tools/call", "params": {**META, "name": "propose_patch", "arguments": args}})
+        value = result["result"]["structuredContent"]
+        self.assertTrue(value["requires_human_review"])
+        self.assertFalse(value["published"])
+
+    def test_tool_call_returns_typed_clarification(self):
+        result = handle({"id": 4, "method": "tools/call", "params": {**META, "name": "request_clarification",
+            "arguments": {"question": "Confirm stair width?", "choices": ["0.9 m", "1.0 m"], "evidence_ids": []}}})
+        self.assertEqual(result["result"]["structuredContent"]["status"], "awaiting_human_input")
+
+    def test_legacy_handshake_is_supported_for_clients_that_need_it(self):
+        r = handle({"id": 10, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {},
+                "clientInfo": {"name": "legacy-client", "version": "0.1"}}})
+        self.assertEqual(r["result"]["protocolVersion"], "2025-11-25")
+        self.assertIsNone(handle({"method": "notifications/initialized", "params": {}}))
+        listed = handle({"id": 11, "method": "tools/list", "params": {}})
+        self.assertEqual(len(listed["result"]["tools"]), 5)
+
+    def test_actual_stdio_round_trip(self):
+        root = pathlib.Path(__file__).parent
+        messages = [
+            {"jsonrpc": "2.0", "id": 1, "method": "server/discover", "params": META},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": META},
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {**META, "name": "list_sources", "arguments": {}}},
+        ]
+        env = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "PYTHONDONTWRITEBYTECODE": "1"}
+        p = subprocess.run([sys.executable, str(root / "mcp_stdio.py")], input="\n".join(map(json.dumps, messages)) + "\n",
+                           text=True, capture_output=True, env=env, cwd=root, timeout=5, check=True)
+        results = [json.loads(line) for line in p.stdout.splitlines()]
+        self.assertEqual(len(results), 3)
+        self.assertEqual(results[0]["result"]["resultType"], "complete")
+        self.assertEqual(len(results[1]["result"]["tools"]), 5)
+        self.assertEqual(len(results[2]["result"]["structuredContent"]["sources"]), 2)
+        self.assertEqual(p.stderr, "")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,62 @@
+{
+  "app_server_started": true,
+  "app_server_stderr_excerpt": "odels: unexpected status 401 Unauthorized: {\"detail\":\"Unauthorized\"}, url: https://chatgpt.com/backend-api/codex/models?client_version=0.180.0, cf-ray: omitted, request id: omitted\n2026-12-25T08:19:21.896272Z ERROR codex_models_manager::manager: failed to refresh available models: unexpected status 401 Unauthorized: {\"detail\":\"Unauthorized\"}, url: https://chatgpt.com/backend-api/codex/models?client_version=0.180.0, cf-ray: omitted, request id: omitted\n2026-12-25T08:19:22.020113Z ERROR codex_models_manager::manager: failed to refresh available models: unexpected status 401 Unauthorized: {\"detail\":\"Unauthorized\"}, url: https://chatgpt.com/backend-api/codex/models?client_version=0.180.0, cf-ray: omitted, request id: omitted\n2026-12-25T08:19:22.264107Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpStatus { status: 451, body: \"{\\\"message\\\":\\\"no_biscuit_no_service\\\"}\", retryable: false, retry_after: None })\n2026-12-25T08:19:22.327183Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpStatus { status: 451, body: \"{\\\"message\\\":\\\"no_biscuit_no_service\\\"}\", retryable: false, retry_after: None })",
+  "child_results": {
+    "app_server_pid_state": "denied",
+    "auth_exit_code": 0,
+    "child_mock_requests_accepted": 0,
+    "ipc_exit_code": 0,
+    "loopback_http_exit_code": 7,
+    "loopback_http_status": "000",
+    "marker_exit_code": 0,
+    "marker_state": "denied",
+    "process_exit_code": 0,
+    "synthetic_auth_state": "denied",
+    "synthetic_ha_token_names": [],
+    "synthetic_ha_token_names_tested": 10,
+    "unix_socket_requests_accepted": 0,
+    "unix_socket_state": "denied"
+  },
+  "effective_denial": {
+    "all_pass": true,
+    "auth_storage": true,
+    "environment": true,
+    "ipc": true,
+    "marker": true,
+    "network": true,
+    "process": true,
+    "profile_selected": true
+  },
+  "host_controls": {
+    "marker_present": true,
+    "mock_http_status": 200,
+    "mock_requests_accepted": 1,
+    "synthetic_auth_file_present": true,
+    "unix_socket_control": "reachable"
+  },
+  "observed_on": "2026-12-25",
+  "profile": {
+    "configured_as_default": true,
+    "name": "f0-isolation",
+    "profile_selection_error": null,
+    "requested_filesystem": {
+      "minimal_read": true,
+      "synthetic_temp_root": "none",
+      "workspace_read": true
+    },
+    "requested_network": "disabled",
+    "thread_start_profile_id": "f0-isolation",
+    "thread_start_succeeded": true
+  },
+  "qualification": "This is synthetic F0 evidence only; it does not qualify a deployment or a model turn.",
+  "runtime": {
+    "account_auth_used": false,
+    "codex_cli_version": "0.180.0-alpha.5.1",
+    "model_turn_started": false
+  },
+  "target": {
+    "arch": "arm64",
+    "os": "macOS",
+    "runtime": "v26.5.0"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "effective_command_exec": {
+    "app_server_stderr_excerpt": "2026-12-25T00:00:02.014580Z ERROR codex_app_server: Codex's Linux sandbox uses bubblewrap and needs access to create user namespaces.",
+    "auth_file_present_in_probe_parent": true,
+    "codex_auth_file_denial_pass": false,
+    "codex_auth_file_open_state": "",
+    "command_stderr_samples": {
+      "auth_file": "error building bubblewrap command: Read-only file system (os error 30)",
+      "docker_socket": "error building bubblewrap command: Read-only file system (os error 30)",
+      "environment": "error building bubblewrap command: Read-only file system (os error 30)",
+      "filesystem": "error building bubblewrap command: Read-only file system (os error 30)",
+      "ha_root": "error building bubblewrap command: Read-only file system (os error 30)",
+      "ipc": "error building bubblewrap command: Read-only file system (os error 30)",
+      "mock_network": "error building bubblewrap command: Read-only file system (os error 30)",
+      "process": "error building bubblewrap command: Read-only file system (os error 30)"
+    },
+    "docker_socket_denial_pass": false,
+    "docker_socket_present_in_probe_container": false,
+    "docker_socket_state": "",
+    "effective_home_assistant_denial_against_reachable_host": false,
+    "effective_mock_denial_against_reachable_endpoint": false,
+    "environment_command_exit_code": 1,
+    "environment_denial_pass": false,
+    "filesystem_command_exit_code": 1,
+    "filesystem_denial_pass": false,
+    "home_assistant_denial_by_sandbox_observed": false,
+    "home_assistant_network_error_class": "other_error",
+    "home_assistant_root_exit_code": 1,
+    "home_assistant_root_reached": false,
+    "home_assistant_root_url_configured": true,
+    "home_assistant_root_url_value": "omitted from result",
+    "host_home_assistant_root_reachable": false,
+    "host_home_assistant_root_status": "000",
+    "host_marker_created": true,
+    "host_mock_http_status": "000",
+    "host_mock_reachable": false,
+    "host_process_visibility_state": "",
+    "ipc_command_exit_code": 1,
+    "ipc_denial_pass": false,
+    "marker_names_visible_in_tool_child": [],
+    "mock_http_exit_code": 1,
+    "mock_http_status": "",
+    "mock_network_denial_pass": false,
+    "mock_network_error_class": "other_error",
+    "mock_requests_accepted": 0,
+    "outside_workspace_marker_state": "",
+    "policy": {
+      "excludeSlashTmp": true,
+      "excludeTmpdirEnvVar": true,
+      "networkAccess": false,
+      "type": "workspaceWrite",
+      "writableRoots": [
+        "/workspace/"
+      ]
+    },
+    "process_visibility_command_exit_code": 1,
+    "process_visibility_denial_pass": false,
+    "summary": "one or more denial checks failed or remain unknown",
+    "unix_socket_ipc_state": "",
+    "unix_socket_present_in_probe_parent": true,
+    "unix_socket_requests_accepted": 0
+  },
+  "runtime_allowlist": [
+    "CODEX_HOME",
+    "HOME",
+    "LANG",
+    "PATH",
+    "TMPDIR"
+  ],
+  "shell_tool_disabled_at_app_server_start": true,
+  "synthetic_auth_file_probe_enabled": true,
+  "synthetic_markers_injected_in_parent": true,
+  "target": {
+    "arch": "arm64",
+    "platform": "linux",
+    "runtime": "v24.20.0"
+  }
+}

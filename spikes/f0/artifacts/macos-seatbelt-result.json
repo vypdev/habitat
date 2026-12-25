@@ -1,0 +1,30 @@
+{
+  "observed_on": "2026-12-25",
+  "probe": "external Seatbelt profile application",
+  "profile_application_available": false,
+  "qualification": "not qualified; sandbox-exec could not apply even the baseline profile",
+  "runs": [
+    {
+      "exit_code": 71,
+      "label": "baseline_profile",
+      "profile_applied": false,
+      "stderr": "sandbox-exec: sandbox_apply: Operation not permitted",
+      "stdout": ""
+    },
+    {
+      "exit_code": 71,
+      "label": "synthetic_marker_read_denial",
+      "profile_applied": false,
+      "stderr": "sandbox-exec: sandbox_apply: Operation not permitted",
+      "stdout": ""
+    }
+  ],
+  "scope_limit": "Synthetic local files and /usr/bin/true only; no Codex, network, Home Assistant, or user data.",
+  "synthetic_host_control": true,
+  "synthetic_marker_read_denied": false,
+  "target": {
+    "architecture": "arm64",
+    "os": "macOS",
+    "version": "27.2.1"
+  }
+}

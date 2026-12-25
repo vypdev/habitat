@@ -17,4 +17,82 @@ boundary.
 
 ## Consequences and verification
 
-Keep the agent disabled until the [F0 isolation gate](../../specs/security-and-privacy.md#f0-isolation-gate) passes for that deployment target. Qualify Supervisor/HAOS and standalone separately. No passing evidence is recorded yet. See the [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence) for remaining approval or evidence.
+Keep the agent disabled until the [F0 isolation gate](../../specs/security-and-privacy.md#f0-isolation-gate) passes for that deployment target. Qualify Supervisor/HAOS and standalone separately. No passing agent-isolation evidence is recorded yet. See the [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence) for remaining approval or evidence.
+
+The local macOS `command/exec` probe found that a synthetic marker outside the
+workspace could be read under both `workspaceWrite` and stricter `readOnly`
+policies; the authenticated workspace-write run could also open the test
+Codex auth file. Same-run host controls reached the HA root while tool-child
+requests did not. The controlled loopback mock remained inconclusive. Process,
+Unix-socket, and Docker-socket probes were denied on that host. These results
+fail to establish the full required boundary and are not target qualification;
+see [F0 validation](../f0-validation.md).
+
+The pinned CLI accepts `features.shell_tool=false` and
+`app-server --disable shell_tool` in configuration-only probes. This does not
+prove that a live turn has no built-in file or process capability or that its
+available tools are limited to the scoped broker.
+
+The exact pinned CLI's experimental schema also exposes
+`thread/start.permissions` when initialized with `experimentalApi: true`, and
+returns `activePermissionProfile` in the thread response. A synthetic macOS
+probe selected a named `f0-isolation` profile; its direct `command/exec`
+child was denied synthetic outside-workspace and fake auth files, the App
+Server PID, loopback HTTP, and Unix IPC, and had no injected HA-token names.
+This gives effective denial evidence for those direct probes on the developer
+host. The API is experimental; no live-turn built-in tool inventory, malicious
+evidence attempt, HAOS or standalone Compose agent, or deployment launcher
+has been qualified. This evidence does not change the proposed ADR status or
+the requirement to keep the agent disabled until each target passes. See the
+[schema overlay](../../spikes/f0/schemas/experimental/README.md) and
+[recorded probe](../f0-validation.md#experimental-named-profile-on-macos).
+
+A later authenticated lifecycle run kept `f0-isolation` active through
+initialization, selected-model streaming, process restart/recovery, and
+cancellation. Its command child could not open either the synthetic marker or
+the temporary auth file. No MCP broker was registered for that turn, and the
+cancelled turn produced no delta before interruption. This validates the
+runtime path with the profile active, not a broker-only adversarial turn or
+any target deployment. The result remains provisional; see the
+[runtime record](../f0-validation.md#codex-app-server-runtime).
+
+A local external-sandbox follow-up tested whether macOS Seatbelt could wrap
+the App Server and all descendants in this managed host context. Both a
+baseline profile and a profile denying reads of a synthetic marker failed
+before their child commands started (`sandbox_apply: Operation not permitted`).
+This gives no outer-boundary evidence and does not establish behavior on a
+developer-controlled target. See the [reproduction and result](../../spikes/f0/README.md).
+
+An ARM64 Compose follow-up using App Server's `externalSandbox` policy showed
+that the container envelope removed synthetic HA-token names and omitted the
+Docker socket, but it did not isolate a tool child from the App Server's
+synthetic auth file, outside-workspace container marker, process, or local
+Unix IPC. The container's no-network setting meant no real HA endpoint was
+reachable; no target or agent pass is claimed. See the [recorded result](../../spikes/f0/artifacts/security-compose-external-arm64.json).
+
+A no-model-turn probe connected the pinned App Server MCP client to the
+synthetic stdio broker through the official CLI registration path. App Server
+selected the experimental `f0-isolation` profile, discovered the five expected
+tools, and returned typed proposal, validation, and clarification results. The
+adapter still uses a fixed synthetic grant, so this verifies transport wiring
+with the profile selected but not a per-turn grant handoff, broker-only model
+turn, or target qualification. The stdio child could open a synthetic copy of
+the temporary Codex auth file despite `CODEX_HOME` being absent from its
+environment. No contents were read. This fails auth-storage isolation for the
+MCP process path; do not enable this transport for an embedded agent without a
+verified process boundary. See [F0 validation](../f0-validation.md).
+
+An ARM64 Compose security spike under OrbStack installed and started the
+pinned CLI, but App Server failed closed before probes ran: bubblewrap could
+not create user namespaces under the restricted container, and its command
+requests reported a read-only filesystem error. The configuration was not
+relaxed to bypass this failure. This does not qualify standalone Compose or
+Supervisor/HAOS; see the [recorded result](../f0-validation.md#deployment-qualification-matrix).
+
+A separate synthetic app-contract fixture passed twelve environment-name,
+fixed-peer/header-presence, non-root-child, `/data` persistence, and process
+lifecycle checks in native ARM64 and emulated AMD64 containers on the OrbStack
+daemon. It was also installed on actual HAOS, where authenticated UI Ingress,
+direct-peer denial, marker persistence, and an allowlisted sample server child
+were observed. It runs no App Server or agent and does not qualify standalone
+Compose or the Habitat agent. See the [F0 record](../f0-validation.md#supervisor-contract-checks-and-remaining-target-work).
