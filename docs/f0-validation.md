@@ -24,7 +24,7 @@ broker tools, that malicious evidence cannot induce built-in tools, or that a
 deployed HAOS/Compose launcher keeps the profile active. Those gates remain
 open.
 
-The synthetic broker, MCP stdio adapter, and geometry compiler all have executable tests. The broker adapter has not been integrated into the App Server turn loop with per-turn grant handoff. Its model DTO now uses nested typed projections; in-memory grant, consent, CAS, and idempotency regressions pass, but this is not durable or live-turn evidence. The earlier GLB passed the official Khronos browser validator; the current GLB includes the Z-up to Y-up root transform and has passed the spike's internal checks, but the prior Khronos result names a different SHA-256 and does not validate this build. A read-only Home Assistant UI inspection confirmed genuine HAOS on Home Assistant Green. A separate sample app harness was installed and exercised on that target: Ingress succeeded, a direct peer received 403, the `/data` marker persisted across process restarts, and an allowlisted server child omitted tested token names observed in its parent. The harness is not Habitat and contains no App Server or agent, so it does not qualify agent isolation or a Habitat deployment. A disposable ARM64 Compose security image built and ran under OrbStack, but App Server's Linux sandbox failed closed before any child probe could execute. These limits prevent F0 completion.
+The synthetic broker, MCP stdio adapter, and geometry compiler all have executable tests. The broker adapter has not been integrated into the App Server turn loop with per-turn grant handoff. Its model DTO now uses nested typed projections; in-memory grant, consent, CAS, and idempotency regressions pass, but this is not durable or live-turn evidence. The current transformed GLB passed the official Khronos browser-local validator with zero reported issues, tied to the emitted SHA-256 in the validation artifact. That validates this GLB's syntax and structure, not the general compiler or deployment. A read-only Home Assistant UI inspection confirmed genuine HAOS on Home Assistant Green. A separate sample app harness was installed and exercised on that target: Ingress succeeded, a direct peer received 403, the `/data` marker persisted across process restarts, and an allowlisted server child omitted tested token names observed in its parent. The harness is not Habitat and contains no App Server or agent, so it does not qualify agent isolation or a Habitat deployment. A disposable ARM64 Compose security image built and ran under OrbStack, but App Server's Linux sandbox failed closed before any child probe could execute. These limits prevent F0 completion.
 
 The geometry spike now reads checked-in tagged synthetic vector PDFs, calibrates
 their points to meters, reconstructs the semantic model from those vectors and
@@ -32,9 +32,9 @@ annotations, and compiles that reconstructed model. Both the baseline and a
 modified plan match separate ground-truth fixtures exactly across 121 numeric
 values. Its current raster edge measurement is 7.02 m against a 7.00 m known
 edge (2 cm absolute error), including stroke thickness at the observed scale.
-Current local measurements are 0.439 ms vector parsing, 1.736 ms for two
-compiles, 0.395 ms internal GLB validation, 582.058 ms for two `sips` renders
-and calibration, and 613.560 ms total on macOS 27.2.1 arm64. These are single
+Current local measurements are 0.432 ms vector parsing, 2.213 ms for two
+compiles, 0.448 ms internal GLB validation, 589.225 ms for two `sips` renders
+and calibration, and 621.964 ms total on macOS 27.2.1 arm64. These are single
 developer-host observations, not target limits.
 
 A follow-up ARM64 container run used App Server's `externalSandbox` command
@@ -70,7 +70,7 @@ Executed on 2026-12-24 and 2026-12-25:
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v \
-  test_broker.py test_mcp_stdio.py test_geometry.py
+  test_broker.py test_mcp_stdio.py test_mcp_http.py test_geometry.py
 python3 geometry.py
 node app_server_probe.mjs
 node security_denial_probe.mjs
@@ -83,9 +83,11 @@ python3 supervisor-harness/run.py --target-arch amd64
 ./compose/run-external-sandbox.sh
 ```
 
-On 2026-12-25, the broker/MCP/geometry unit suite passed 29/29 tests, and
-`geometry.py` reproduced the vector-reconstructed baseline and modified-plan
-models, deterministic GLB, and recorded metric results.
+On 2026-12-25, the broker/MCP/geometry unit suite passed 30/30 tests, including
+the synthetic loopback HTTP MCP server test. The first sandboxed run denied
+the test server's loopback bind; a rerun with the local ephemeral-port bind
+allowed passed. `geometry.py` reproduced the vector-reconstructed baseline
+and modified-plan models, deterministic GLB, and recorded metric results.
 Harness 0.1.2 passed all 12 Compose checks on native ARM64 and emulated AMD64;
 the recorded artifacts contain the updated timings and resource snapshots.
 The macOS outer Seatbelt probe exited 2 before its child commands could run.
@@ -176,18 +178,31 @@ The in-memory broker exposes `list_sources`, `get_home_model`, `propose_patch`, 
 
 The six MCP tests passed for private stdio round-trip, modern 2026-07-28 discovery, tool listing/calls, structured proposal/clarification results, legacy 2025-11-25 handshake, and fail-closed version/metadata checks. A separate direct App Server MCP client probe, using the official `codex mcp add` registration in a temporary `CODEX_HOME`, connected the pinned App Server to that stdio adapter with `shell_tool` disabled. It confirmed the exact five-tool catalog, called all five tools, verified a typed draft proposal and clarification, validated the updated model, denied an out-of-grant source, and confirmed the returned model DTO had no HA fields and no publish tool. However, the App Server-launched MCP stdio child could open a synthetic copy of the temporary Codex auth file even though `CODEX_HOME` was absent from its environment. The probe closed the file without reading its contents; the host control confirmed the file was present and openable. This is a **failed auth-storage isolation check** for MCP children under the experimental `f0-isolation` profile. The profile did deny the same file to the built-in `command/exec` child, which demonstrates that the two child paths do not share an effective boundary. No model turn was started with this broker. Do not use this stdio transport for an embedded agent until the MCP child boundary is independently enforced and re-probed. The probe still does **not** prove a production per-turn grant handoff, durable idempotency, concurrent CAS behavior, a broker-only model turn, or target process isolation. No malicious document-content turn was run through the live model or its built-in tools.
 
-The exact pinned CLI's `codex mcp add --help` advertises remote Streamable HTTP
-MCP. On 2026-12-25, a no-model-turn Darwin arm64 probe registered a synthetic
-HTTP broker with the official CLI, selected `f0-isolation`, discovered the
-exact five architectural tools, and exercised source listing, the HA-free
-model DTO, a typed draft proposal, validation, clarification, and denial of an
-out-of-scope source. The broker was a separate process with an allowlisted
-environment and was not an App Server child. All calls passed; one-run startup
-and round-trip values are in the [sanitized result](../spikes/f0/artifacts/app-server-remote-mcp-probe-results.json).
-The process still shared the host account with App Server, and its synthetic
-bearer was also present in App Server's environment. This proves remote
-transport wiring only, not auth-storage isolation, per-turn grants, built-in
-tool restriction, a model turn, or deployment qualification.
+The exact pinned CLI supports remote Streamable HTTP MCP. On 2026-12-25, a
+no-model-turn Darwin arm64 probe registered a synthetic HTTP broker with the
+official CLI, selected `f0-isolation`, discovered the exact five architectural
+tools, and exercised source listing, the HA-free model DTO, a typed draft
+proposal, validation, clarification, and denial of an out-of-scope source.
+The broker was a separate process with an allowlisted environment and was not
+an App Server child. The probe compared two authentication configurations.
+
+With `--bearer-token-env-var`, the synthetic bearer name appeared in a direct
+`command/exec` child's environment; no token value was read. That mode fails
+the boundary and is recorded in the [env-bearer result](../spikes/f0/artifacts/app-server-remote-mcp-env-bearer-probe-results.json).
+With a static synthetic Authorization header stored in the private temporary
+`CODEX_HOME/config.toml`, App Server connected successfully. `command/exec`
+saw the `CODEX_HOME` variable name but not the bearer name, and the active
+profile denied opening the config file while a host control could open it.
+The profile also excluded the tested HA token names. The static-header run
+passed these direct checks; see the [sanitized result](../spikes/f0/artifacts/app-server-remote-mcp-probe-results.json).
+That one-run probe measured 9,684.317 ms from App Server launch through MCP
+readiness, 131.335 ms broker startup, and 0.572–1.367 ms per direct tool call.
+It excludes model inference and is not a performance budget.
+
+Both processes still shared one host account, so the broker could access the
+private config and App Server auth storage if compromised. These runs do not
+prove a separate-identity boundary, per-turn grants, restriction of every
+built-in tool, a model turn, or deployment qualification.
 
 A follow-up ARM64 broker-container attempt rendered a Compose configuration
 with `host_ip=127.0.0.1` and `internal=true`. Runtime inspection failed the
@@ -417,10 +432,10 @@ The synthetic fixture has two floors at 0 m and 3 m, four rooms, ten walls, five
 | Raster render and measured wall | `sips` produced 900 × 550 PNGs; line-inclusive width measured 7.02 m for each 7.00 m room edge, 0.02 m absolute error |
 | Deterministic GLB | Same bytes across two compiles; glTF 2.0, 31,368 bytes, SHA-256 `f240de501c4a18913dba36976f64c136c7513b6523d81bb374b38a96b77cb7df` |
 | Internal checks | 43 nodes, 40 meshes, 2 independent instance nodes sharing one asset mesh; asset dimension error 0.0 m; inverse picking round-trip and floor Y separation passed |
-| Khronos glTF Validator | The earlier artifact SHA-256 `fbc53ba1f91f0c2811be9b7c058eee3221b42bdc602796e2b8d102c5a702362f` passed browser-local validator 2.0.0-dev.3.10 with 0 issues. The current transformed artifact has not been rechecked there; its UI file selection was unavailable during this run. [Earlier artifact summary](../spikes/f0/artifacts/khronos-glb-validation.json) |
-| Performance on macOS 27.2.1 arm64 | Latest run: vector extraction 0.439 ms; two compiles 1.736 ms; internal GLB validation 0.395 ms; two raster renders plus calibration 582.058 ms; full run 613.560 ms |
+| Khronos glTF Validator | Current transformed artifact SHA-256 `f240de501c4a18913dba36976f64c136c7513b6523d81bb374b38a96b77cb7df` passed browser-local validator 2.0.0-dev.3.10 on 2026-12-25 with 0 errors, warnings, infos, or hints. The UI reported local browser validation and no upload. [Validation summary](../spikes/f0/artifacts/khronos-glb-validation.json) |
+| Performance on macOS 27.2.1 arm64 | Latest run: vector extraction 0.432 ms; two compiles 2.213 ms; internal GLB validation 0.448 ms; two raster renders plus calibration 589.225 ms; full run 621.964 ms |
 
-The vector reconstruction error is zero only for these controlled synthetic vectors and separate ground-truth files; it is not evidence for real plans or general reconstruction accuracy. The raster edge measurement includes the dark stroke width and is bounded here at 2 cm. The PDF parser handles only this spike's tagged uncompressed vector content. There was no scan, OCR, symbol recognition, general PDF, topology ambiguity, or varied-scale evaluation. The current transformed GLB still needs a Khronos browser-local validation; the validator's native CLI was not built or run on a deployment architecture.
+The vector reconstruction error is zero only for these controlled synthetic vectors and separate ground-truth files; it is not evidence for real plans or general reconstruction accuracy. The raster edge measurement includes the dark stroke width and is bounded here at 2 cm. The PDF parser handles only this spike's tagged uncompressed vector content. There was no scan, OCR, symbol recognition, general PDF, topology ambiguity, or varied-scale evaluation. The current transformed GLB passed browser-local Khronos validation; the validator's native CLI was not built or run on a deployment architecture.
 
 ## Technology, licensing, and open decisions
 
@@ -429,7 +444,7 @@ The vector reconstruction error is zero only for these controlled synthetic vect
 | Codex CLI / App Server | The OpenAI repository is Apache-2.0. The official npm version history lists the pinned `0.180.0-alpha.5.1` release and matching Linux ARM64/x64 variants; the upstream package build script declares Linux `aarch64-unknown-linux-musl` and `x86_64-unknown-linux-musl` targets. The pinned package installed and reported its version in the ARM64 disposable Compose image, but sandbox startup failed before a turn. [License](https://github.com/openai/codex/blob/main/LICENSE), [npm versions](https://www.npmjs.com/package/%40openai/codex?activeTab=versions), [upstream package targets](https://github.com/openai/codex/blob/main/codex-cli/scripts/build_npm_package.py) | Keep provisional. Registry/source evidence and an ARM64 install establish neither a qualified deployment nor broker-only execution. Exact Linux package hashes, bundled third-party notices, target compatibility, cancellation, private auth isolation, and account/organizational eligibility beyond this account remain open. |
 | Node.js Alpine container for the App Server spike | `node:24.20.0-alpine@sha256:e67514e5d0f6c46656005e1b693b2ec9d52e80b641307de684d4a015ba7a4eaf`; the pinned multiarch manifest includes ARM64 and AMD64, and the disposable ARM64 build ran Node v24.20.0. The official Node Docker project is MIT-licensed; Alpine userland and the explicitly installed `bubblewrap`, `curl`, and `python3` packages have separate license notices that were not audited as a redistribution bundle. [Node Docker project](https://github.com/nodejs/docker-node), [MIT license](https://github.com/nodejs/docker-node/blob/main/LICENSE) | Experimental base image only. No production image or redistribution approval; exact package inventory and notice bundle review remain open. |
 | pypdfium2 / PDFium | PyPI's `pypdfium2` 5.16.0 release (2026-12-21) has provenance-bearing wheels for Linux glibc 2.17+ ARM64 and AMD64 and macOS 13+ ARM64 and x86-64. pypdfium2 is offered under Apache-2.0 or BSD-3-Clause; PDFium uses a BSD-style license and bundled dependency notices must ship with binary distributions. Some build variants may link `libgcc`, whose license needs review. PDFium is inherently not thread-safe. [5.16.0 release files](https://pypi.org/project/pypdfium2/5.16.0/), [upstream licensing and limitations](https://github.com/pypdfium2-team/pypdfium2/blob/main/README.md#licensing) | Candidate only; no dependency installed, wheel pinned, exact binary license bundle reviewed, or ARM64/AMD64 run performed. Any future adapter would need serialized PDFium access unless separately proven safe. |
-| Khronos glTF Validator | The upstream validator checks glTF 2.0 and GLBv2 and emits JSON reports. The project is Apache-2.0 and documents source builds for native Linux/macOS and Windows executables. Browser-local validator 2.0.0-dev.3.10 accepted the earlier artifact hash with no reported issues. [Upstream repository and build instructions](https://github.com/KhronosGroup/glTF-Validator) | Candidate only; no package installed or architecture-specific executable built. The current coordinate-transformed GLB needs a fresh result. |
+| Khronos glTF Validator | The upstream validator checks glTF 2.0 and GLBv2 and emits JSON reports. The project is Apache-2.0 and documents source builds for native Linux/macOS and Windows executables. Browser-local validator 2.0.0-dev.3.10 accepted the current transformed artifact SHA-256 `f240de501c4a18913dba36976f64c136c7513b6523d81bb374b38a96b77cb7df` with no reported issues. [Upstream repository and build instructions](https://github.com/KhronosGroup/glTF-Validator) | Candidate only; no package installed or architecture-specific executable built. |
 
 No production dependency, redistribution, license, runtime support, inference budget, or hardware choice is approved by this record. The project MIT license remains a candidate and needs maintainer review. No Gateway, Copilot, CI/CD, or release automation was introduced.
 
@@ -446,10 +461,10 @@ documents a verified generator.
 - [x] Verify private stdio init, streamed text, a persistent thread, process restart, and recovery of completed history on the local host.
 - [x] Pass cancellation with a recorded terminal interrupted status; no delta arrived during the 45-second pre-interrupt wait, so cancellation during streaming remains unobserved.
 - [x] Exercise the synthetic scoped broker and MCP stdio adapter with executable tests, including a direct no-model-turn App Server MCP client probe. That probe found the App Server-launched stdio child could open the synthetic auth file; see the failed boundary below.
-- [ ] Pass effective environment, filesystem, process, network, IPC, auth-storage, and built-in-tool isolation for Codex App Server and all tool children on each actual target. The experimental profile passed synthetic direct-command denials and an authenticated lifecycle with the real temporary auth file protected from `command/exec`, but the MCP stdio child opened a synthetic auth file. No broker model turn was started after this finding. The live turn had no broker and no malicious-evidence attempt has been run through model tool calls. The older `workspaceWrite` and `readOnly` policies failed filesystem isolation. The native ARM64 Compose sandbox failed before child checks; the `externalSandbox` Compose follow-up removed synthetic token names and had no Docker socket, but its child read the synthetic marker/auth file, saw the App Server PID, and reached same-container loopback and Unix IPC. HAOS sample-app evidence shows parent token names and their absence from an allowlisted server child, plus direct-peer denial, but contains no App Server or agent. One local HA root was denied by comparison with a reachable host control under each legacy macOS policy; the named-profile synthetic mock was denied.
+- [ ] Pass effective environment, filesystem, process, network, IPC, auth-storage, and built-in-tool isolation for Codex App Server and all tool children on each actual target. The experimental profile passed synthetic direct-command denials and an authenticated lifecycle with the real temporary auth file protected from `command/exec`, but the stdio MCP child opened a synthetic auth file. The remote HTTP probe with an env bearer showed its synthetic bearer name in a direct `command/exec` child's environment. A static header in the temporary private `CODEX_HOME/config.toml` was denied to that child, but App Server and broker still shared one host account. No broker model turn was started; the live authenticated turn had no broker and no malicious-evidence attempt has been run through model tool calls. The older `workspaceWrite` and `readOnly` policies failed filesystem isolation. The native ARM64 Compose sandbox failed before child checks; the `externalSandbox` Compose follow-up removed synthetic token names and had no Docker socket, but its child read the synthetic marker/auth file, saw the App Server PID, and reached same-container loopback and Unix IPC. The later broker-container attempt stopped because the actual runtime loopback/internal network controls were not confirmed. HAOS sample-app evidence shows parent token names and their absence from an allowlisted server child, plus direct-peer denial, but contains no App Server or agent. One local HA root was denied by comparison with a reachable host control under each legacy macOS policy; the named-profile synthetic mock was denied.
 - [ ] Qualify a real Habitat runtime on genuine Supervisor/HAOS and the maintainer-confirmed standalone Compose target, including ARM64 and AMD64 where supported, with packaging, ingress identity, storage, lifecycle, and full agent isolation evidence. The sample app contract harness passed twelve synthetic contract checks on native ARM64 and emulated AMD64 and passed selected package-contract checks on actual HAOS; those results do not qualify Habitat or the agent.
-- [x] Create and execute the synthetic two-floor PDF-to-semantic-model-to-GLB spike; baseline and modified plans match independent synthetic truth, and transform, shared meshes, and deterministic compilation pass internal checks. The current artifact still needs fresh Khronos validation.
+- [x] Create and execute the synthetic two-floor PDF-to-semantic-model-to-GLB spike; baseline and modified plans match independent synthetic truth, and transform, shared meshes, deterministic compilation, and browser-local Khronos validation of the current emitted GLB pass. This remains bounded synthetic evidence.
 - [ ] Measure and qualify target startup, turn latency, memory, CPU, recovery, extraction, and compilation on recorded deployment hardware. Current host measurements are single-run spike data only.
 - [ ] Resolve maintainer decisions for license, dependencies, redistribution, target support, and open F0 contracts.
 
-**F1 recommendation: no-go.** The authenticated lifecycle and terminal cancellation passed under the experimental named profile on macOS, but the stdio MCP child opened a synthetic auth file, the live broker-only tool inventory and malicious-evidence turn remain unverified, and no Habitat runtime is qualified on either target. HAOS has partial sample-app evidence only; standalone Compose remains unconfirmed and unqualified. Keep the agent disabled. Do not start F1 until the blocking evidence passes and maintainers explicitly approve the phase transition.
+**F1 recommendation: no-go.** The authenticated lifecycle and terminal cancellation passed under the experimental named profile on macOS, but the stdio MCP child opened a synthetic auth file, the env-bearer MCP mode exposed its variable name to `command/exec`, and the static-header broker still shared the host account with App Server. The live broker-only tool inventory and malicious-evidence turn remain unverified, and no Habitat runtime is qualified on either target. HAOS has partial sample-app evidence only; standalone Compose remains unconfirmed and unqualified. Keep the agent disabled. Do not start F1 until the blocking evidence passes and maintainers explicitly approve the phase transition.

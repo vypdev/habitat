@@ -186,14 +186,16 @@ fields, synthetic credential/HA data, source scope, concurrent compare-and-
 swap, idempotency, and consent expiry/revocation. These tests are in-memory
 spike evidence and do not establish a live-turn grant handoff or persistence.
 The pinned CLI's remote Streamable HTTP MCP client passed a no-model-turn
-synthetic transport and DTO probe on the developer macOS host. The broker ran
-as a separate process but shared the App Server host account, and the
-synthetic bearer was supplied to App Server in its environment. A separate
-container spike rendered an internal-network/loopback configuration, but
-runtime inspection did not confirm both restrictions and stopped before the
-App Server connection. Neither experiment proves private auth-storage
-isolation, built-in-tool restriction, per-turn grants, or target qualification.
-The stdio child auth-file failure remains blocking; keep the agent disabled.
+synthetic transport and DTO probe on the developer macOS host. A static
+Authorization header in private `CODEX_HOME/config.toml` was denied to the
+direct `command/exec` child, while an env-bearer negative control showed its
+bearer variable name inherited by that child. The broker and App Server still
+shared one host account, so this does not establish a separate-identity or
+auth-storage boundary for the broker. A separate container attempt rendered
+an internal-network/loopback configuration, but runtime inspection did not
+confirm both restrictions and stopped before App Server connection. Per-turn
+grants, restriction of every built-in tool, and target qualification remain
+open; keep the agent disabled.
 
 ## Requirements
 

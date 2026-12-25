@@ -107,14 +107,17 @@ turn is not integrated, and grants/idempotency are in-memory spike behavior.
 Keep the ADR proposed and the agent disabled until real target evidence passes.
 
 The pinned CLI's remote Streamable HTTP MCP client connected to a separate
-synthetic broker process on loopback. Its no-model-turn probe passed the exact
+synthetic broker process on loopback. The no-model-turn probe passed the exact
 five-tool catalog, typed draft/clarification results, validation, DTO
-projection, and source-scope denial. App Server and broker still shared one
-host account; the synthetic bearer was present in App Server's environment.
-This does not prove auth-storage isolation, per-turn grants, a broker-only
-model turn, or built-in-tool restriction. A separate ARM64 container attempt
-rendered a loopback-only/internal Compose configuration, but actual container
+projection, and source-scope denial. With a static header in private
+`CODEX_HOME/config.toml`, `command/exec` did not see the bearer environment
+name and the `f0-isolation` profile denied opening the config file. The
+negative-control env-bearer mode showed that its bearer name is inherited by
+`command/exec`. Both processes shared one host account, so the broker could
+still access private App Server files if compromised. These probes do not
+prove a separate-identity boundary, per-turn grants, a broker-only model turn,
+or restriction of every built-in tool. A separate ARM64 container attempt
+rendered a loopback-only/internal Compose configuration, but runtime
 inspection did not confirm both network controls and stopped before connecting
-App Server. No container isolation or target qualification is claimed. The
-stdio child auth-file failure remains blocking. Keep the ADR proposed and the
-agent disabled until real target evidence passes.
+App Server. No container isolation or target qualification is claimed. Keep
+the ADR proposed and the agent disabled until real target evidence passes.

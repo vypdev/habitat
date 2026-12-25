@@ -55,8 +55,10 @@ F0's bounded two-floor synthetic spike now exercises a vector-PDF-to-metric-
 model-to-GLB path and compares one baseline plus one modified plan against
 separate synthetic ground-truth fixtures. It does not satisfy this scenario's
 four-floor scope, establish accuracy on real plans, or qualify a production
-compiler. The current transformed GLB still awaits a fresh Khronos Validator
-result; see [F0 validation](../docs/f0-validation.md#geometry-extraction-and-compilation).
+compiler. The current transformed GLB passed browser-local Khronos validation
+with zero reported issues, tied to the emitted hash in the evidence artifact;
+this does not satisfy the four-floor acceptance scenario. See [F0
+validation](../docs/f0-validation.md#geometry-extraction-and-compilation).
 
 ## Related acceptance scenarios
 

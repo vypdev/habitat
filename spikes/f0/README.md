@@ -161,15 +161,30 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v test_mcp_http.py
 python3 app_server_remote_mcp_probe.py
 ```
 
-The recorded Darwin arm64 probe passed all five tool calls, typed draft and
-clarification output, validation, exact inventory, HA-free model DTO, and
-out-of-scope source denial. The broker had an explicit environment allowlist
-and was not an App Server child, but both processes shared the same host
-account. The synthetic bearer was supplied to App Server through its
-environment. This path does not prove that the broker cannot open App Server
-auth storage, that a live turn has only broker tools, or that grants are
-handed off per turn. See
+The probe compares two auth configurations:
+
+```sh
+python3 app_server_remote_mcp_probe.py --auth-mode private-config
+python3 app_server_remote_mcp_probe.py --auth-mode env-bearer
+```
+
+The private-config run keeps a synthetic static Authorization header in the
+private temporary `CODEX_HOME/config.toml`. App Server connected and the
+direct `command/exec` child was denied opening that config file; a host control
+could open it. The child saw the `CODEX_HOME` variable name but not the bearer
+variable name or any tested HA token names. All five tool calls, typed draft
+and clarification output, validation, exact inventory, HA-free model DTO, and
+out-of-scope source denial passed. See
 `artifacts/app-server-remote-mcp-probe-results.json`.
+
+The env-bearer mode is a negative control. App Server connected, but the
+synthetic bearer variable name appeared in the `command/exec` child
+environment. No token value was read. This fails the environment boundary and
+is recorded in `artifacts/app-server-remote-mcp-env-bearer-probe-results.json`.
+Both runs share one host account between App Server and broker, so neither
+proves that the broker cannot read the private config or App Server auth
+storage. They do not prove every built-in capability is absent from model
+turns or implement per-turn grant handoff.
 
 A separate ARM64 broker-container attempt rendered a Compose configuration
 with loopback host binding and an internal network. Runtime inspection failed
@@ -248,7 +263,9 @@ macOS hosts; see `artifacts/macos-seatbelt-result.json`.
   ground-truth fixtures. The GLB applies Habitat Z-up to glTF Y-up, checks the
   inverse picking transform and vertical separation, and validates chunk
   bounds, indices, stable IDs, shared asset meshes, and metric dimensions.
-  The current transformed artifact still needs a fresh Khronos Validator run.
+  The current transformed GLB passed the browser-local Khronos Validator with
+  zero errors, warnings, infos, or hints. Its exact SHA-256 and validation time
+  are recorded in `artifacts/khronos-glb-validation.json`.
 - The App Server test does not qualify network, filesystem, process, IPC,
   environment, Home Assistant, or Docker isolation. It deliberately sends only
   synthetic prompts and runs with a read-only turn sandbox.

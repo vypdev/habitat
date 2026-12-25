@@ -1,9 +1,9 @@
 {
   "asset": {
-    "bytes": 31268,
+    "bytes": 31368,
     "file": "synthetic-two-floor-home.glb",
     "generator": "Habitat F0 deterministic synthetic compiler",
-    "sha256": "fbc53ba1f91f0c2811be9b7c058eee3221b42bdc602796e2b8d102c5a702362f"
+    "sha256": "f240de501c4a18913dba36976f64c136c7513b6523d81bb374b38a96b77cb7df"
   },
   "validator": {
     "execution": "browser-local; the interface states submitted assets are not uploaded",
@@ -17,7 +17,7 @@
     },
     "project": "KhronosGroup/glTF-Validator",
     "result": "valid",
-    "validated_at_utc": "2026-12-24T23:13:53.793Z",
+    "validated_at_utc": "2026-12-25T12:01:18.528Z",
     "version": "2.0.0-dev.3.10"
   }
 }

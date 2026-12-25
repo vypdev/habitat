@@ -21,7 +21,7 @@ reconstructs the semantic model, and compiles that model to a deterministic
 GLB. Baseline and modified plan fixtures match separate synthetic ground truth;
 internal checks cover stable IDs, shared-instance meshes, metric dimensions,
 the Z-up to glTF Y-up root transform, and inverse picking. Khronos's
-browser-local validator 2.0.0-dev.3.10 reported zero issues for the earlier
-artifact hash, but the current transformed GLB has not been rechecked there.
-This remains a fixture spike, not evidence for a production compiler or
-deployment package; see [F0 validation](../f0-validation.md).
+browser-local validator 2.0.0-dev.3.10 reported zero errors, warnings, infos,
+or hints for the current transformed GLB SHA-256 recorded in the validation
+artifact. This remains a fixture spike, not evidence for a production compiler
+or deployment package; see [F0 validation](../f0-validation.md).

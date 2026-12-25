@@ -23,17 +23,17 @@
   "limitations": [
     "PDF extraction is a tokenizer for this uncompressed synthetic vector fixture only.",
     "Raster extraction uses macOS sips; no scanned plan, OCR, symbol recognition, or general PDF support was evaluated.",
-    "The earlier Khronos result applies to a different GLB hash; the current transformed artifact has not been validated by Khronos."
+    "The internal validator is separate from browser-local Khronos validation; correlate external validation to the emitted GLB SHA-256."
   ],
   "opening_count": 5,
   "performance": {
     "host_arch": "arm64",
     "host_platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
-    "internal_glb_validation_ms": 0.395,
-    "raster_render_and_calibration_ms": 582.058,
-    "total_run_ms": 613.56,
-    "two_compiles_ms": 1.736,
-    "vector_extraction_ms": 0.439
+    "internal_glb_validation_ms": 0.448,
+    "raster_render_and_calibration_ms": 589.225,
+    "total_run_ms": 621.964,
+    "two_compiles_ms": 2.213,
+    "vector_extraction_ms": 0.432
   },
   "raster_extraction": {
     "floor-ground": {

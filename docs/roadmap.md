@@ -125,9 +125,10 @@ remain follow-up decisions.
 
 ## Remaining F0 work
 
-1. Retest the current transformed GLB with the Khronos validator and run the
-   geometry spike against more than the bounded synthetic vector fixture.
-   Current regression evidence covers a baseline and one modified plan only.
+1. Extend the geometry spike beyond the bounded synthetic vector fixture.
+   Current regression evidence covers a baseline and one modified plan; the
+   current emitted GLB passed browser-local Khronos validation as recorded in
+   [F0 validation](f0-validation.md#geometry-extraction-and-compilation).
 2. Resolve the App Server child boundary. The synthetic broker now has nested
    DTO allowlists and local grant/consent/CAS/idempotency tests, but its MCP
    child can still read a synthetic auth file. Evaluate broker and worker

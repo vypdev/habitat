@@ -541,7 +541,7 @@ def run(output_dir=ARTIFACTS):
                                 "total_run_ms": round((time.perf_counter() - run_started) * 1000, 3)},
                 "limitations": ["PDF extraction is a tokenizer for this uncompressed synthetic vector fixture only.",
                                 "Raster extraction uses macOS sips; no scanned plan, OCR, symbol recognition, or general PDF support was evaluated.",
-                                "The earlier Khronos result applies to a different GLB hash; the current transformed artifact has not been validated by Khronos."]}
+                                "The internal validator is separate from browser-local Khronos validation; correlate external validation to the emitted GLB SHA-256."]}
     (output_dir / "geometry-results.json").write_text(json.dumps(geometry, indent=2, sort_keys=True) + "\n")
     return geometry
 

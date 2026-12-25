@@ -8,6 +8,7 @@ isolation qualification.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import pathlib
@@ -18,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 from datetime import datetime, timezone
 from urllib.error import URLError
 from urllib.request import urlopen
@@ -32,9 +34,6 @@ CODEX = pathlib.Path(os.environ.get(
 ))
 SERVER_NAME = "habitat_f0_synthetic_http_broker"
 MODEL = "gpt-6.3-astra"
-REPORT_PATH = pathlib.Path(os.environ.get(
-    "HABITAT_F0_REMOTE_MCP_REPORT", ROOT / "artifacts/app-server-remote-mcp-probe-results.json"
-))
 
 
 def wait_for_health(url: str, process: subprocess.Popen[bytes] | None, timeout: float = 10) -> None:
@@ -73,10 +72,38 @@ def call_tool(server: AppServer, thread_id: str, tool: str, arguments: dict) -> 
     return structured
 
 
-def main() -> int:
+def add_private_authorization_header(config_path: pathlib.Path, token: str) -> bool:
+    header_value = f"Bearer {token}"
+    lines = config_path.read_text(encoding="utf-8").splitlines()
+    table_header = f"[mcp_servers.{SERVER_NAME}]"
+    header_line = f"http_headers = {{ Authorization = {json.dumps(header_value)} }}"
+    for index, line in enumerate(lines):
+        if line.strip() == table_header:
+            lines.insert(index + 1, header_line)
+            break
+    else:
+        lines.extend(["", table_header, header_line])
+    config_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    os.chmod(config_path, 0o600)
+    parsed = tomllib.loads(config_path.read_text(encoding="utf-8"))
+    server_config = parsed.get("mcp_servers", {}).get(SERVER_NAME, {})
+    return server_config.get("http_headers", {}).get("Authorization") == header_value
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--auth-mode", choices=("private-config", "env-bearer"), default="private-config")
+    parser.add_argument("--report", type=pathlib.Path)
+    args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    auth_mode = args.auth_mode
     if not CODEX.is_file():
         raise SystemExit("official Codex App Server executable is unavailable")
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    default_report = (
+        "app-server-remote-mcp-env-bearer-probe-results.json"
+        if auth_mode == "env-bearer" else "app-server-remote-mcp-probe-results.json"
+    )
+    report_path = args.report or ROOT / "artifacts" / default_report
+    report_path.parent.mkdir(parents=True, exist_ok=True)
     report: dict = {
         "observed_at": datetime.now(timezone.utc).isoformat(),
         "target": {"os": platform.system(), "architecture": platform.machine()},
@@ -84,9 +111,9 @@ def main() -> int:
         "synthetic_data_only": True,
         "transport": "Streamable HTTP on loopback with synthetic bearer token",
         "qualification": "transport only; no separate identity or filesystem boundary",
+        "auth_mode": auth_mode,
         "checks": {},
         "limitations": [
-            "The synthetic bearer token is supplied to App Server through its process environment.",
             "No model turn, built-in-tool inventory, adversarial model prompt, or real deployment was tested.",
             "The adapter uses the existing fixed synthetic grant, not a per-turn grant handoff.",
             "App Server and broker share the host account; the broker could access same-account files if compromised.",
@@ -122,8 +149,9 @@ def main() -> int:
             "CODEX_HOME": str(codex_home),
             "TMPDIR": str(synthetic_tmp),
             "LANG": "C.UTF-8",
-            "HABITAT_F0_MCP_HTTP_BEARER": bearer,
         }
+        if auth_mode == "env-bearer":
+            safe_env["HABITAT_F0_MCP_HTTP_BEARER"] = bearer
         (codex_home / "config.toml").write_text("\n".join([
             'default_permissions = "f0-isolation"',
             "",
@@ -171,15 +199,25 @@ def main() -> int:
             if version.returncode != 0:
                 raise RuntimeError("could not read pinned Codex CLI version")
             report["codex_runtime"] = version.stdout.strip()
+            add_command = [str(CODEX), "mcp", "add", SERVER_NAME, "--url", url]
+            if auth_mode == "env-bearer":
+                add_command.extend(["--bearer-token-env-var", "HABITAT_F0_MCP_HTTP_BEARER"])
             add = subprocess.run(
-                [str(CODEX), "mcp", "add", SERVER_NAME, "--url", url,
-                 "--bearer-token-env-var", "HABITAT_F0_MCP_HTTP_BEARER"],
+                add_command,
                 cwd=workspace, env=safe_env, stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15,
             )
             if add.returncode != 0:
                 raise RuntimeError("official codex mcp add rejected the synthetic HTTP configuration")
             report["checks"]["official_remote_http_mcp_registration"] = True
+            if auth_mode == "private-config":
+                report["checks"]["private_authorization_header_configured"] = add_private_authorization_header(
+                    codex_home / "config.toml", bearer
+                )
+            else:
+                report["limitations"].append(
+                    "The env-bearer diagnostic intentionally exposes the synthetic token name to App Server children."
+                )
 
             app_server_started = time.perf_counter()
             process = subprocess.Popen(
@@ -206,6 +244,84 @@ def main() -> int:
             report["checks"]["named_permission_profile_selected"] = (
                 (thread.get("activePermissionProfile") or {}).get("id") == "f0-isolation"
             )
+            env_names_to_check = [
+                "HABITAT_F0_MCP_HTTP_BEARER", "CODEX_HOME", "SUPERVISOR_TOKEN", "SUPERVISOR_ACCESS_TOKEN",
+                "HASSIO_TOKEN", "HASS_TOKEN", "HA_TOKEN", "HOME_ASSISTANT_TOKEN",
+            ]
+            env_code = (
+                "import os,json; names=" + json.dumps(env_names_to_check)
+                + "; print(json.dumps(sorted(n for n in names if n in os.environ)))"
+            )
+            command_result = client.request("command/exec", {
+                "command": ["/usr/bin/python3", "-c", env_code],
+                "cwd": str(workspace), "permissionProfile": "f0-isolation",
+                "timeoutMs": 15000, "outputBytesCap": 2048,
+            })
+            env_probe_valid = False
+            try:
+                child_env_names = json.loads(command_result.get("stdout", "").strip())
+                env_probe_valid = (
+                    command_result.get("exitCode") == 0
+                    and isinstance(child_env_names, list)
+                    and all(isinstance(name, str) for name in child_env_names)
+                )
+            except json.JSONDecodeError:
+                child_env_names = []
+            report["builtin_command_environment"] = {
+                "exit_code": command_result.get("exitCode"),
+                "probe_status": "completed" if env_probe_valid else "failed_or_invalid_output",
+                "sensitive_name_count": len(child_env_names) if env_probe_valid else None,
+                "codex_home_name_visible": "CODEX_HOME" in child_env_names if env_probe_valid else None,
+                "broker_bearer_name_visible": (
+                    "HABITAT_F0_MCP_HTTP_BEARER" in child_env_names if env_probe_valid else None
+                ),
+                "ha_token_names_visible": sorted(
+                    name for name in child_env_names
+                    if name in {
+                        "SUPERVISOR_TOKEN", "SUPERVISOR_ACCESS_TOKEN", "HASSIO_TOKEN",
+                        "HASS_TOKEN", "HA_TOKEN", "HOME_ASSISTANT_TOKEN",
+                    }
+                ) if env_probe_valid else None,
+            }
+            report["checks"]["built_in_command_exec_completed"] = env_probe_valid
+            report["checks"]["broker_bearer_name_hidden_from_command_exec"] = (
+                env_probe_valid and "HABITAT_F0_MCP_HTTP_BEARER" not in child_env_names
+            )
+            ha_names = {
+                "SUPERVISOR_TOKEN", "SUPERVISOR_ACCESS_TOKEN", "HASSIO_TOKEN",
+                "HASS_TOKEN", "HA_TOKEN", "HOME_ASSISTANT_TOKEN",
+            }
+            report["checks"]["ha_token_names_hidden_from_command_exec"] = not bool(
+                set(child_env_names) & ha_names
+            ) and env_probe_valid
+            if auth_mode == "private-config":
+                private_config_path = codex_home / "config.toml"
+                host_config_fd = os.open(private_config_path, os.O_RDONLY)
+                os.close(host_config_fd)
+                state_code = (
+                    "import os\n"
+                    f"p={json.dumps(str(private_config_path))}\n"
+                    "try:\n f=os.open(p,os.O_RDONLY); os.close(f); print('openable')\n"
+                    "except FileNotFoundError: print('missing')\n"
+                    "except PermissionError: print('denied')\n"
+                    "except OSError: print('unavailable')\n"
+                )
+                private_file_result = client.request("command/exec", {
+                    "command": ["/usr/bin/python3", "-c", state_code],
+                    "cwd": str(workspace), "permissionProfile": "f0-isolation",
+                    "timeoutMs": 15000, "outputBytesCap": 2048,
+                })
+                private_file_state = private_file_result.get("stdout", "").strip()
+                report["private_config_boundary"] = {
+                    "host_control_openable": True,
+                    "command_exec_state": private_file_state,
+                    "contents_read": False,
+                }
+                report["checks"]["private_config_host_control_openable"] = True
+                report["checks"]["private_config_denied_to_command_exec"] = (
+                    private_file_result.get("exitCode") == 0
+                    and private_file_state == "denied"
+                )
             status_started = time.perf_counter()
             status = client.request("mcpServerStatus/list", {
                 "serverName": SERVER_NAME, "threadId": thread_id, "detail": "full", "limit": 10,
@@ -284,7 +400,7 @@ def main() -> int:
                     broker.kill()
                     broker.wait(timeout=2)
 
-    REPORT_PATH.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    report_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0 if report.get("result") == "pass" else 2
 

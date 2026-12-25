@@ -1,0 +1,70 @@
+{
+  "auth_mode": "env-bearer",
+  "builtin_command_environment": {
+    "broker_bearer_name_visible": true,
+    "codex_home_name_visible": true,
+    "exit_code": 0,
+    "ha_token_names_visible": [],
+    "probe_status": "completed",
+    "sensitive_name_count": 2
+  },
+  "checks": {
+    "app_server_connected_to_remote_http_mcp": true,
+    "broker_bearer_name_hidden_from_command_exec": false,
+    "broker_environment_allowlisted": true,
+    "broker_not_app_server_child": true,
+    "built_in_command_exec_completed": true,
+    "exact_synthetic_tool_catalog": true,
+    "ha_free_model_dto": true,
+    "ha_token_names_hidden_from_command_exec": true,
+    "list_sources": true,
+    "named_permission_profile_selected": true,
+    "official_remote_http_mcp_registration": true,
+    "private_stdio_initialize": true,
+    "publish_tool_absent": true,
+    "registered_transport_is_http": true,
+    "source_scope_denied": true,
+    "synthetic_auth_marker_created": true,
+    "typed_clarification": true,
+    "typed_draft_proposal": true,
+    "validation": true
+  },
+  "codex_runtime": "codex-cli 0.180.0-alpha.5.1",
+  "grant_model": "fixed short-lived synthetic grant; per-turn handoff not tested",
+  "limitations": [
+    "No model turn, built-in-tool inventory, adversarial model prompt, or real deployment was tested.",
+    "The adapter uses the existing fixed synthetic grant, not a per-turn grant handoff.",
+    "App Server and broker share the host account; the broker could access same-account files if compromised.",
+    "The env-bearer diagnostic intentionally exposes the synthetic token name to App Server children."
+  ],
+  "mcp_runtime_status": "connected",
+  "metrics": {
+    "app_server_start_to_mcp_ready_ms": 4459.898,
+    "broker_start_to_ready_ms": 119.541,
+    "mcp_status_request_ms": 1.832,
+    "tool_call_round_trip_ms": {
+      "get_home_model": 1.159,
+      "list_sources": 0.849,
+      "propose_patch": 0.823,
+      "request_clarification": 0.683,
+      "validate_model": 0.604
+    }
+  },
+  "model_turn_started": false,
+  "observed_at": "2026-12-25T11:57:23.520104+00:00",
+  "qualification": "transport only; no separate identity or filesystem boundary",
+  "result": "fail",
+  "synthetic_data_only": true,
+  "target": {
+    "architecture": "arm64",
+    "os": "Darwin"
+  },
+  "tool_names": [
+    "get_home_model",
+    "list_sources",
+    "propose_patch",
+    "request_clarification",
+    "validate_model"
+  ],
+  "transport": "Streamable HTTP on loopback with synthetic bearer token"
+}
