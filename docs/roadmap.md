@@ -190,11 +190,12 @@ remain follow-up decisions.
    [F0 isolation gate](../specs/security-and-privacy.md#f0-isolation-gate).
    The maintainer identified OrbStack ARM64 as the standalone Compose target.
    No Habitat deployment package is present there yet; the ordinary local
-   `homeassistant.local` name did not resolve from the shell. A read-only view
+   `homeassistant.local` name did not resolve from the shell. Before the temporary recheck, a read-only view
    of the already-open HA UI showed the synthetic harness at 0.1.2 as stopped
    while its page was reconnecting. The logs page reported no errors but showed
-   repeated listening lines; that may be stale and is not a health check. No
-   settings changed, and no current HAOS or Supervisor version was read.
+   repeated listening lines; that may have been stale. A temporary
+   start/Ingress/stop recheck confirmed only the harness response and left it
+   stopped. No settings changed, and no current HAOS or Supervisor version was read.
 4. Measure startup, turn latency, memory, CPU, recovery, extraction, and
    compilation on actual target hardware. The runtime pin under test remains
    `0.180.0-alpha.5.1`; an official registry review found stable `0.180.0`,

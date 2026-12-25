@@ -12,19 +12,44 @@
     "credentials_retained": false,
     "harness_identifies_itself_as_not_habitat_runtime": true,
     "logs_page_reported_errors": false,
-    "logs_page_repeated_listening_line": true
+    "logs_page_repeated_listening_line": true,
+    "temporary_start_and_stop_completed": true
   },
   "logs": {
     "sanitized_visible_line": "F0 Supervisor harness listening on port 8099",
     "repeated_count_observed": 6
   },
   "limitations": [
-    "The app info page displayed stopped while its logs page showed repeated listening lines and no reported errors; the UI was reconnecting, so the log view may be stale and is not a current health check.",
+    "Before the recheck, the app info page displayed stopped while its logs page showed repeated listening lines and no reported errors; the UI was reconnecting, so the log view may be stale and is not a current health check. A temporary start/Ingress/stop recheck later confirmed the harness response only.",
+    "The 12.3 percent CPU and 34.25 MB memory values are a single UI snapshot of the tiny harness during recheck, not App Server or agent performance evidence.",
     "This page did not show current Home Assistant Core, Supervisor, or OS versions.",
     "This observation does not qualify Habitat or its agent on HAOS."
   ],
-  "observed_at": "2026-12-25T21:12:41Z",
-  "probe": "Read-only existing Home Assistant UI app and logs observation",
+  "latest_recheck": {
+    "started_from_ui": true,
+    "running_state_observed": true,
+    "ingress_content_loaded": true,
+    "harness_version": "0.1.2",
+    "runtime_architecture": "arm64",
+    "node_version": "v24.20.0",
+    "server_child_uid": 1000,
+    "ingress_prefix_header_present": true,
+    "remote_user_id_header_present": true,
+    "forbidden_token_names_in_child": [],
+    "supervisor_token_name_present_in_launcher": true,
+    "hassio_token_name_present_in_launcher": true,
+    "token_values_read_or_retained": false,
+    "ui_snapshot_while_running": {
+      "cpu_percent": 12.3,
+      "memory_mb": 34.25,
+      "system_memory_total_gb": 3.83
+    },
+    "stopped_after_recheck": true,
+    "configuration_changed": false,
+    "device_or_entity_state_read": false
+  },
+  "observed_at": "2026-12-25T21:17:27Z",
+  "probe": "Home Assistant UI synthetic harness start, Ingress, and stop recheck",
   "result": "partial_observation",
   "synthetic_data_only": true
 }
