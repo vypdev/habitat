@@ -125,11 +125,14 @@ remain follow-up decisions.
 
 ## Remaining F0 work
 
-1. Extend the geometry spike beyond the bounded synthetic vector fixture.
-   Current regression evidence covers a baseline and one modified plan; both
-   reconstructed models compile deterministically and pass internal GLB checks.
-   Both emitted GLBs passed browser-local Khronos validation as recorded in
-   [F0 validation](f0-validation.md#geometry-extraction-and-compilation).
+1. Retain the geometry spike as bounded F0 evidence and defer general
+   reconstruction, roofs, and the four-floor acceptance scenario to F3. The
+   current baseline and modified synthetic plans compile from reconstructed
+   metric models, preserve room polygons, openings, floors, stairs, and
+   independent instances, and match separate truth fixtures across 121 numeric
+   values each. Deterministic GLBs pass internal checks and browser-local
+   Khronos validation. This evidence does not satisfy F3's broader contract;
+   see [F0 validation](f0-validation.md#geometry-extraction-and-compilation).
 2. Resolve the App Server child boundary. The synthetic broker now has nested
    DTO allowlists and local grant/consent/CAS/idempotency tests; a local
    experimental dynamic-only model turn also exercised an actual thread/turn
