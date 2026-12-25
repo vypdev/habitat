@@ -152,7 +152,13 @@ remain follow-up decisions.
    ended it with nonzero status `-2`. The smoke remains failed for clean
    shutdown and sandbox qualification.
    A later no-model host bridge called the five synthetic broker tools with
-   scoped grants and passed on OrbStack. An integrated worker probe started
+   scoped grants and passed on OrbStack. A corrected no-model remote-MCP
+   probe also connected to the separate broker over `/mcp`, listed and called
+   all five tools across UIDs 1000/1001, and passed DTO, proposal, validation,
+   clarification, and scope checks. It used a fixed fixture grant. App Server
+   required SIGKILL after stdin EOF and SIGTERM (exit `-9`); this does not
+   qualify per-turn grants, a live model turn, or effective isolation. An
+   integrated worker probe started
    App Server under a separate UID and passed 30 of 31 checks; graceful
    shutdown failed and no MCP child was launched. The one explicitly approved
    authenticated synthetic turn completed with a delta and zero tool calls,

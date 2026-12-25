@@ -1,0 +1,86 @@
+{
+  "agent_enabled": false,
+  "app_server_clean_shutdown": false,
+  "app_server_environment_keys": [
+    "CODEX_HOME",
+    "HOME",
+    "LANG",
+    "PATH",
+    "TMPDIR"
+  ],
+  "app_server_exit_code": -9,
+  "app_server_shutdown_attempts": [
+    "stdin-eof",
+    "SIGTERM",
+    "SIGKILL"
+  ],
+  "authenticated": false,
+  "bridge_uid": 1000,
+  "broker_host_ports_published": false,
+  "broker_network_internal": true,
+  "broker_uid": "1001",
+  "checks": {
+    "app_server_connected_to_broker": true,
+    "app_server_exited_cleanly": false,
+    "bridge_uid_is_1000": true,
+    "broker_has_no_published_host_port": true,
+    "broker_health_reachable_over_internal_network": true,
+    "broker_network_is_internal": true,
+    "broker_uid_is_1001": true,
+    "docker_socket_absent": true,
+    "ephemeral_thread_created": true,
+    "exact_architectural_tool_inventory": true,
+    "ha_free_model_dto": true,
+    "ha_token_names_absent": true,
+    "mcp_endpoint_path_is_explicit": true,
+    "official_remote_mcp_registration": true,
+    "out_of_scope_evidence_denied": true,
+    "private_stdio_initialized": true,
+    "publish_tool_absent": true,
+    "synthetic_header_written_to_private_config": true,
+    "synthetic_http_bearer_absent_from_app_server_environment": true,
+    "synthetic_source_scope": true,
+    "typed_clarification": true,
+    "typed_draft_proposal": true,
+    "validation": true
+  },
+  "docker_socket_present": false,
+  "functional_result": "pass",
+  "ha_token_names_in_app_server_environment": [],
+  "limitations": [
+    "No model inference, OpenAI authentication, HA endpoint, household data, or device operation was used.",
+    "This proves direct App Server MCP transport and broker separation, not OS isolation of built-in tools or model-originated calls."
+  ],
+  "mcp_runtime_status": "connected",
+  "mcp_tool_count": 5,
+  "mcp_tools_error_present": false,
+  "metrics": {
+    "app_server_rss_kb_after_calls": 143284,
+    "app_server_start_to_thread_ms": 77.805,
+    "codex_mcp_registration_ms": 136.957,
+    "mcp_status_request_ms": 7.869,
+    "tool_call_round_trip_ms": {
+      "get_home_model": 1.144,
+      "list_sources": 0.966,
+      "propose_patch": 1.004,
+      "request_clarification": 0.738,
+      "validate_model": 0.773
+    }
+  },
+  "model_turn_started": false,
+  "observed_at": "2026-12-25T17:33:25.880994+00:00",
+  "probe": "App Server to separate internal HTTP MCP broker",
+  "result": "fail",
+  "synthetic_data_only": true,
+  "target": {
+    "architecture": "aarch64",
+    "os": "Linux"
+  },
+  "tool_names": [
+    "get_home_model",
+    "list_sources",
+    "propose_patch",
+    "request_clarification",
+    "validate_model"
+  ]
+}

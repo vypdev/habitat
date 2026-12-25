@@ -20,9 +20,6 @@ from app_server_remote_mcp_probe import (
     call_tool,
     wait_for_health,
 )
-from broker import tool_schemas
-
-
 MODEL = "gpt-6.3-astra"
 EXPECTED_TOOLS = [
     "get_home_model",
@@ -33,17 +30,29 @@ EXPECTED_TOOLS = [
 ]
 
 
-def build_dynamic_tools() -> list[dict]:
-    return [
-        {
-            "type": "function",
-            "name": item["name"],
-            "description": item["description"],
-            "inputSchema": item["inputSchema"],
-            "outputSchema": {"type": "object"},
-        }
-        for item in tool_schemas()
-    ]
+def stop_app_server(process: subprocess.Popen[bytes] | None) -> list[str]:
+    if process is None or process.poll() is not None:
+        return []
+    attempts: list[str] = []
+    if process.stdin is not None:
+        process.stdin.close()
+        attempts.append("stdin-eof")
+    try:
+        process.wait(timeout=2)
+        return attempts
+    except subprocess.TimeoutExpired:
+        pass
+    process.terminate()
+    attempts.append("SIGTERM")
+    try:
+        process.wait(timeout=2)
+        return attempts
+    except subprocess.TimeoutExpired:
+        pass
+    process.kill()
+    attempts.append("SIGKILL")
+    process.wait(timeout=2)
+    return attempts
 
 
 def main() -> int:
@@ -51,8 +60,11 @@ def main() -> int:
         raise SystemExit("official Codex CLI is unavailable in the container")
     mcp_url = os.environ.get("HABITAT_F0_MCP_URL", "")
     token = os.environ.get("HABITAT_F0_MCP_HTTP_BEARER", "")
-    if not mcp_url.startswith("http://broker:") or not token:
+    if mcp_url != "http://broker:8787" or not token:
         raise SystemExit("synthetic broker URL and bearer are required")
+    mcp_endpoint = mcp_url.rstrip("/")
+    if not mcp_endpoint.endswith("/mcp"):
+        mcp_endpoint += "/mcp"
 
     report: dict = {
         "observed_at": datetime.now(timezone.utc).isoformat(),
@@ -69,6 +81,7 @@ def main() -> int:
             "This proves direct App Server MCP transport and broker separation, not OS isolation of built-in tools or model-originated calls.",
         ],
     }
+    report["checks"]["mcp_endpoint_path_is_explicit"] = mcp_endpoint.endswith("/mcp")
     app_env = {
         "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
         "HOME": "/tmp/f0-bridge-home",
@@ -98,7 +111,7 @@ def main() -> int:
         app_env["CODEX_HOME"] = str(codex_home)
         add_started = time.perf_counter()
         add = subprocess.run(
-            [str(CODEX), "mcp", "add", SERVER_NAME, "--url", mcp_url],
+            [str(CODEX), "mcp", "add", SERVER_NAME, "--url", mcp_endpoint],
             cwd=temp,
             env=app_env,
             stdin=subprocess.DEVNULL,
@@ -151,15 +164,11 @@ def main() -> int:
                 "model": MODEL,
                 "ephemeral": True,
                 "environments": [],
-                "isolatedDynamicTools": True,
-                "dynamicTools": build_dynamic_tools(),
-                "baseInstructions": "Synthetic F0 architectural test thread.",
-                "developerInstructions": "Only the declared typed architectural functions are available.",
+                "baseInstructions": "Synthetic F0 transport diagnostic; no model turn is started.",
             })
             thread_id = (thread.get("thread") or {}).get("id")
             if not isinstance(thread_id, str) or not thread_id:
                 raise RuntimeError("App Server omitted ephemeral thread id")
-            report["checks"]["isolated_dynamic_tools_confirmed"] = thread.get("isolatedDynamicTools") is True
             report["checks"]["ephemeral_thread_created"] = (thread.get("thread") or {}).get("ephemeral") is True
             report["metrics"]["app_server_start_to_thread_ms"] = round((time.perf_counter() - started) * 1000, 3)
 
@@ -174,6 +183,9 @@ def main() -> int:
             entry = next((item for item in status.get("data", []) if item.get("name") == SERVER_NAME), None)
             tool_names = sorted((entry or {}).get("tools", {}).keys())
             report["tool_names"] = tool_names
+            report["mcp_runtime_status"] = (entry or {}).get("runtimeStatus")
+            report["mcp_tool_count"] = len(tool_names)
+            report["mcp_tools_error_present"] = isinstance((entry or {}).get("toolsError"), str)
             report["checks"]["app_server_connected_to_broker"] = isinstance(entry, dict) and entry.get("runtimeStatus") == "connected"
             report["checks"]["exact_architectural_tool_inventory"] = tool_names == EXPECTED_TOOLS
 
@@ -244,18 +256,18 @@ def main() -> int:
         except Exception as exc:
             report["failure_type"] = type(exc).__name__
         finally:
-            if client is not None:
-                client.close()
+            report["app_server_shutdown_attempts"] = stop_app_server(process)
             if process is not None:
                 report["app_server_exit_code"] = process.returncode
+            report["app_server_clean_shutdown"] = process is None or process.returncode == 0
 
     required = [
+        "mcp_endpoint_path_is_explicit",
         "official_remote_mcp_registration",
         "synthetic_header_written_to_private_config",
         "synthetic_http_bearer_absent_from_app_server_environment",
         "private_stdio_initialized",
         "broker_health_reachable_over_internal_network",
-        "isolated_dynamic_tools_confirmed",
         "ephemeral_thread_created",
         "app_server_connected_to_broker",
         "exact_architectural_tool_inventory",
@@ -277,7 +289,14 @@ def main() -> int:
         "bridge_uid_is_1000", "broker_uid_is_1001", "broker_network_is_internal",
         "broker_has_no_published_host_port", "docker_socket_absent", "ha_token_names_absent",
     ])
-    report["result"] = "pass" if all(report["checks"].get(name) is True for name in required) else "fail"
+    report["functional_result"] = (
+        "pass" if all(report["checks"].get(name) is True for name in required) else "fail"
+    )
+    report["checks"]["app_server_exited_cleanly"] = report.get("app_server_exit_code") == 0
+    report["result"] = (
+        "pass" if report["functional_result"] == "pass" and report["checks"]["app_server_exited_cleanly"]
+        else "fail"
+    )
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0 if report["result"] == "pass" else 1
 

@@ -252,8 +252,26 @@ The first no-model Compose approach registered the broker through App
 Server's remote MCP configuration. Although App Server created an
 `isolatedDynamicTools` thread, its MCP status response contained no broker
 tools. The failed result is
-`artifacts/app-server-broker-compose-arm64.json`; the later passing functional
-probe uses the explicit host bridge described below.
+`artifacts/app-server-broker-compose-arm64.json`.
+
+A later no-model Compose probe registered the explicit `http://broker:8787/mcp`
+endpoint without requesting `isolatedDynamicTools`. App Server reported the
+remote server connected, listed the exact five synthetic tools, and completed
+direct calls for each one. The HA-free DTO, typed draft proposal, validation,
+clarification, source-scope denial, and absence of a publish tool all passed.
+The broker ran under UID 1001 and App Server/bridge under UID 1000, on internal
+networks with no host ports or Docker socket. No model turn, OpenAI auth, HA
+endpoint, or household data was used. This probe uses a fixed synthetic grant,
+not per-turn grant handoff. The instrumented run needed SIGTERM and SIGKILL
+after stdin EOF (exit `-9`). It does not qualify the agent's built-in tool set
+or process, filesystem, network, IPC, or auth-storage isolation. Reproduce it
+with:
+
+```sh
+sh ./compose/run-app-server-remote-mcp.sh
+```
+
+The result is `artifacts/app-server-remote-mcp-compose-arm64.json`.
 
 The separate authenticated runner mounts the existing auth file read-only,
 copies it into container tmpfs with owner-only permissions, and starts an

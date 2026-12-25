@@ -170,6 +170,18 @@ and passed 30 of 31 checks. The only failure was forced App Server shutdown
 (exit `-9`). No tool or MCP child ran, so auth-storage isolation of App Server
 descendants remains unproved.
 
+A later no-model Compose probe registered the explicit Streamable HTTP MCP
+endpoint `/mcp` without `isolatedDynamicTools`. App Server reported the
+separate UID-1001 broker as connected, listed all five tools, and passed direct
+synthetic broker calls for each. The run had no OpenAI auth, inference, or
+egress; the bridge/App Server container ran as UID 1000 on internal networks.
+The probe used a fixed fixture grant rather than per-turn grants. App Server
+required SIGKILL after stdin EOF and SIGTERM (exit `-9`). This resolves the
+prior no-catalog result only for the corrected no-model remote-MCP transport
+path; it does not qualify the live model tool inventory, graceful lifecycle,
+or agent isolation. See the [remote-MCP Compose
+result](../spikes/f0/artifacts/app-server-remote-mcp-compose-arm64.json).
+
 The earlier authenticated catalog diagnostic issued one `model/list` RPC and
 no inference; with the two-host proxy it recorded 26 denied `chatgpt.com:443`
 attempts. After explicit approval, one synthetic turn used the exact three
