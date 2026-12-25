@@ -168,6 +168,13 @@ the user can retry or resume. Do not retry an uncertain effect automatically.
 `max_attempts: 3` includes the initial attempt, so the job can have at most two
 retries.
 
+F0 evidence: a bounded synthetic SQLite ledger now exercises the approved
+attempt and cancellation transitions across a child-process exit and reopen.
+Its eight tests pass on the developer host and pinned OrbStack ARM64 image.
+It stores only IDs and lifecycle state, and is not connected to App Server,
+the broker's in-memory grants, or product jobs. This evidence does not satisfy
+the F1 durable job and draft contract.
+
 ## Conversation and turn state
 
 Conversation states are `creating, ready, active, interrupted, auth_required, archived, recovery_required`. App Server reports Codex turn state separately from Habitat job state. A successful `turn/completed` report alone grants no permission to publish and supplies no validation evidence.

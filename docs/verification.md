@@ -130,7 +130,7 @@ This inventory retains the finer capability IDs and proposed test or entrypoint 
 | habitat-architecture-model | [Single home and architectural model](../specs/architecture-model.md) | domain/geometry, revisions | test_geometry, test_revisions |
 | habitat-geometry-compiler | [Geometry reconstruction and compiler](../specs/geometry-compiler.md) | application/publish, infrastructure/compiler | test_glb_manifest, test_multifloor_golden |
 | habitat-single-home | [Single home and architectural model](../specs/architecture-model.md) | domain/home, setup | test_singleton_setup, test_reset_restore |
-| habitat-codex-runtime | [Codex agent contract](../specs/agent-contract.md) | application/agent, infrastructure/codex | test_app_server_contract, test_agent_policy, test_job_recovery |
+| habitat-codex-runtime | [Codex agent contract](../specs/agent-contract.md) | application/agent, infrastructure/codex | test_job_lifecycle (F0 spike), test_app_server_contract, test_agent_policy, test_job_recovery (planned) |
 | habitat-live-projection | [Home Assistant integration](../specs/home-assistant-integration.md) | domain/behavior, application/observe | test_profiles, test_sim_isolation |
 | habitat-spatial-topology | [Spatial export and future presence](../specs/spatial-export.md) | domain/topology, application/export | test_portals, test_spatial_snapshot |
 | habitat-photo-reconciliation | [Evidence ingestion and photo reconciliation](../specs/evidence-ingestion.md) | application/reconstruct | test_photo_alignment |

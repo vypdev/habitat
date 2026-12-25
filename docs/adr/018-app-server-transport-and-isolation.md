@@ -107,6 +107,13 @@ grants/idempotency are in-memory spike behavior. A later host bridge connects
 experimental dynamic functions to the HTTP broker for one live synthetic
 turn, as described below.
 
+A separate synthetic SQLite job/attempt ledger now exercises the approved
+three-attempt and cancellation/recovery contract across a child-process exit.
+Its eight tests pass on the developer host and in the pinned OrbStack ARM64
+image. It stores only lifecycle identifiers and state. It is not integrated
+with the App Server, broker grants, or product jobs, so it does not change the
+runtime qualification or durable F1 job-store decision.
+
 The pinned CLI's remote Streamable HTTP MCP client connected to a separate
 synthetic broker process on loopback. The no-model-turn probe passed the exact
 five-tool catalog, typed draft/clarification results, validation, DTO

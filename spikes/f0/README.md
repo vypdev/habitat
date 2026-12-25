@@ -19,7 +19,8 @@ From `spikes/f0/`:
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v \
   test_broker.py test_mcp_stdio.py test_mcp_http.py test_geometry.py \
-  test_restricted_connect_proxy.py test_registry_connect_proxy.py
+  test_restricted_connect_proxy.py test_registry_connect_proxy.py \
+  test_job_lifecycle.py
 python3 geometry.py
 node app_server_probe.mjs
 node security_denial_probe.mjs
@@ -28,6 +29,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 app_server_mcp_probe.py
 python3 app_server_remote_mcp_probe.py
 python3 runtime_license_probe.py artifacts/runtime-license-inventory-arm64.json
 sh compose/run-app-server-ws-isolated-worker.sh
+sh compose/run-job-lifecycle-arm64.sh
 sh compose/run-codex-stable-runtime.sh
 ```
 
@@ -88,6 +90,15 @@ ground-truth JSON files, PNGs, GLB, and geometry results are synthetic
 reproducibility artifacts. The geometry runner reads those PDFs and compiles
 its reconstructed semantic model; `fixture.json` remains the broker test
 fixture.
+
+`job_lifecycle.py` is a synthetic SQLite spike for the approved limit of three
+attempts total and cancellation contract. Tests leave an active attempt behind
+in a child process and reopen the same ledger, then verify grant revocation and
+fail-closed recovery. The ledger stores lifecycle IDs and state only. It is
+not connected to App Server, broker grant storage, or product jobs.
+Run the same eight tests in the pinned ARM64 Compose image with
+`compose/run-job-lifecycle-arm64.sh`; this has no network and records a
+sanitized result artifact.
 
 ## Experimental named permission profile
 

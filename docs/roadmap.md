@@ -131,7 +131,10 @@ remain follow-up decisions.
 2. Resolve the App Server child boundary. The synthetic broker now has nested
    DTO allowlists and local grant/consent/CAS/idempotency tests; a local
    experimental dynamic-only model turn also exercised an actual thread/turn
-   grant through MCP. The stdio child can still read a synthetic auth file,
+   grant through MCP. A separate SQLite lifecycle spike exercises the approved
+   three-attempt and cancellation/recovery contract across process exit and
+   passes 8/8 in OrbStack ARM64, but it is not integrated with broker grants or
+   App Server. The stdio child can still read a synthetic auth file,
    and the HTTP host bridge and broker share the host identity. Evaluate
    separate broker and worker identities, private storage, and narrow IPC,
    then prove effective denials for process, filesystem, network, IPC,

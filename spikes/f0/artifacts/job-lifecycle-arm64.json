@@ -1,0 +1,79 @@
+{
+  "checks": {
+    "all_tests_passed": true,
+    "authenticated": false,
+    "container_cleanup_verified": true,
+    "home_assistant_access": false,
+    "household_data_used": false,
+    "inference": false,
+    "model_turn_started": false,
+    "temporary_networks_removed": true,
+    "test_count": 8
+  },
+  "cleanup": {
+    "leftover_containers": 0,
+    "leftover_networks": 0
+  },
+  "container_controls": {
+    "capabilities": "dropped-all",
+    "cpus": 2.0,
+    "docker_socket_mounted": false,
+    "memory_limit_mib": 768,
+    "network": "none",
+    "no_new_privileges": true,
+    "pids_limit": 32,
+    "root_filesystem_read_only": true,
+    "user": "1000:1000",
+    "workspace_mount_read_only": true
+  },
+  "image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+  "limitations": [
+    "Synthetic job ledger only; not integrated with App Server, broker grant storage, or product jobs.",
+    "This does not qualify App Server child isolation or a Habitat deployment."
+  ],
+  "metrics": {
+    "test_duration_seconds": 0.06
+  },
+  "observed_at": "2026-12-25T19:27:20.132532+00:00",
+  "probe": "synthetic F0 job lifecycle tests on standalone Compose target",
+  "result": "pass",
+  "target": {
+    "container_platform": "linux/arm64",
+    "daemon_platform": "linux/aarch64",
+    "docker_context": "orbstack"
+  },
+  "tests": [
+    {
+      "name": "test_cancellation_revokes_broker_grant_before_retry",
+      "result": "ok"
+    },
+    {
+      "name": "test_ledger_contains_no_payload_or_secret_fields",
+      "result": "ok"
+    },
+    {
+      "name": "test_parallel_start_attempts_create_only_one_active_turn",
+      "result": "ok"
+    },
+    {
+      "name": "test_restart_recovers_orphaned_attempt_and_revokes_its_grant",
+      "result": "ok"
+    },
+    {
+      "name": "test_restart_with_uncertain_effect_blocks_until_reconciled",
+      "result": "ok"
+    },
+    {
+      "name": "test_revocation_failure_leaves_durable_cancel_barrier",
+      "result": "ok"
+    },
+    {
+      "name": "test_three_total_attempts_allow_only_two_retries",
+      "result": "ok"
+    },
+    {
+      "name": "test_uncertain_cancel_requires_reconciliation_before_retry",
+      "result": "ok"
+    }
+  ]
+}

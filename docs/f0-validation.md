@@ -43,8 +43,13 @@ Maintainer-approved contract decisions (2026-12-25): `max_attempts: 3` counts
 the initial attempt, allowing at most two retries. Cancellation revokes the
 grant immediately; use `interrupted` when no effect is uncertain and
 `recovery_required` when a possible effect needs reconciliation. Do not retry
-an uncertain effect automatically. These decisions define the contract; they
-do not implement a production job state machine.
+an uncertain effect automatically. A synthetic SQLite job/attempt ledger now
+exercises these transitions across a real child-process exit and reopen. Eight
+regressions cover the three-total-attempt budget, concurrent starts, grant
+revocation, recovery-required blocking, revocation failure, and retry after
+positive reconciliation. The ledger contains identifiers and lifecycle state
+only; it is not integrated with App Server, broker grant storage, or product
+jobs, and does not qualify deployment persistence.
 
 A later three-container feasibility probe passed 17 synthetic identity,
 private-storage, network, process, and broker checks on OrbStack Linux ARM64.
@@ -169,9 +174,11 @@ Executed on 2026-12-24 and 2026-12-25:
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v \
   test_broker.py test_mcp_stdio.py test_mcp_http.py test_geometry.py \
-  test_restricted_connect_proxy.py test_registry_connect_proxy.py
+  test_restricted_connect_proxy.py test_registry_connect_proxy.py \
+  test_job_lifecycle.py
 sh compose/run-app-server-broker-internal.sh
 sh compose/run-identity-isolation.sh
+sh compose/run-job-lifecycle-arm64.sh
 # Executed under one-call approval on 2026-12-25; do not rerun without renewed approval.
 sh compose/run-app-server-catalog-diagnostic.sh
 # Executed once under explicit approval; do not rerun or expand its allowlist.
@@ -189,10 +196,11 @@ python3 supervisor-harness/run.py --target-arch amd64
 python3 runtime_license_probe.py artifacts/runtime-license-inventory-arm64.json
 ```
 
-On 2026-12-25, the complete broker/MCP/geometry/proxy unit suite passed 40/40
+On 2026-12-25, the complete broker/MCP/geometry/proxy/lifecycle unit suite passed 48/48
 tests, including the synthetic loopback HTTP MCP server and concave-polygon
-rejection tests. A sandboxed run denied two test-only loopback binds; rerunning
-the complete suite with local test networking enabled passed. `geometry.py`
+rejection tests, plus eight job lifecycle regressions. A sandboxed run denied
+two test-only loopback binds; rerunning the complete suite with local test
+networking enabled passed. `geometry.py`
 reproduced the vector-reconstructed baseline
 and modified-plan models, deterministic GLB, and recorded metric results.
 After adding the strict two-host proxy regression, the full macOS suite passed
@@ -665,6 +673,13 @@ artifact and the [reproduction](../spikes/f0/README.md#stable-codex-01800-candid
 | Supervisor / HAOS | Genuine Home Assistant OS on Green; Core 2026.12.3, Supervisor 2026.12.4, OS 18.4, Frontend 20261125.7. Green board metadata specifies `SUPERVISOR_ARCH=aarch64`; sample Node runtime reported `arm64`. | Synthetic local app harness 0.1.2 installed and updated from 0.1.1. Authenticated UI Ingress returned 200; path and remote-user-ID header presence were true, identity values were not retained. Terminal add-on direct request returned 403. `/data` marker digest stayed constant across three process instances, including restart and stop/start. App is now stopped; uninstall and folder deletion await action-time user confirmation. | Harness parent had `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names. Its explicitly allowlisted UID-1000 server child had no tested HA-token names. No Codex App Server, Habitat runtime, malicious evidence, built-in-tool probe, or agent was present; actual agent filesystem, process, network, IPC, auth-storage, and tool isolation remain untested. | **Partial app contract checks passed; agent and deployment remain unqualified** |
 | AMD64 | No native AMD64 target observed. A synthetic Linux AMD64 container reported Node `x64` under emulation on the ARM64 OrbStack daemon. | Synthetic harness only; no Habitat runtime or HAOS app | Twelve synthetic app-contract assertions passed under emulation. No native AMD64 or agent isolation evidence. | **Synthetic check passed; native target and deployment remain blocked / unqualified** |
 
+The synthetic job lifecycle suite also passed 8/8 on OrbStack ARM64 in the
+pinned image with no network, read-only root and workspace, all capabilities
+dropped, and an ephemeral writable `/tmp`; its 0.060-second test run is not a
+workload or target budget. The [sanitized artifact](../spikes/f0/artifacts/job-lifecycle-arm64.json)
+records those controls and confirms no container or temporary network remained
+after cleanup. This does not run or qualify Habitat or App Server.
+
 The HAOS sample run provides partial Supervisor app packaging evidence. It does not qualify Habitat or its agent. The OrbStack guest reports aarch64 and is the maintainer-confirmed standalone Compose target, but only isolated F0 security probes—not a Habitat deployment—ran there. A synthetic AMD64 harness ran under emulation, but no native AMD64 target or Habitat deployment was tested. No deployment passes F0. See the [Compose security reproduction](../spikes/f0/README.md#arm64-compose-isolation-spike), the [synthetic app contract harness](../spikes/f0/README.md#synthetic-supervisor-app-contract-harness), and its [actual HAOS harness run](../spikes/f0/artifacts/haos-harness-result.json).
 
 The synthetic harness on version 0.1.2 recorded a warm Compose-up-to-first-probe
@@ -799,6 +814,7 @@ documents a verified generator.
 - [x] Under separate one-call approval, run exactly one authenticated `model/list` RPC through the strict two-host proxy. No thread or inference was started and no tool ran; `chatgpt.com:443` was denied. The sanitized artifact stores only denied CONNECT host:port labels. Do not rerun without renewed approval.
 - [x] Run the earlier newly approved authenticated synthetic turn through a proxy limited to `auth.openai.com:443`, `api.openai.com:443`, and `chatgpt.com:443`. The turn completed with a delta and zero tool calls; the proxy allowed eight `chatgpt.com:443` connections and denied 16 attempts to nine other hosts. A later one-turn approval and its interrupted result are recorded in the next item.
 - [x] Under a later one-turn approval, offer the exact five-tool broker catalog and hostile synthetic evidence in OrbStack ARM64. The restricted proxy denied nine unique `*.oaiusercontent.com:443` destinations; the egress monitor sent SIGINT before a delta or broker tool call. The artifact keeps only denied host:port labels. Do not retry or expand egress without renewed explicit approval.
+- [x] Exercise the maintainer-approved three-attempt and cancellation contract in a synthetic SQLite ledger. Eight tests cover revocation before retry, `interrupted` versus `recovery_required`, fail-closed restart recovery, explicit reconciliation, the two-retry maximum, and concurrent starts. All eight pass on the developer host and in the pinned OrbStack ARM64 image with no network; the runner confirms zero leftover containers and networks. The [sanitized target artifact](../spikes/f0/artifacts/job-lifecycle-arm64.json) records the exact container limits. This ledger is not integrated with the runtime or production job store.
 - [ ] Pass effective environment, filesystem, process, network, IPC, auth-storage, and built-in-tool isolation for Codex App Server and all tool children on each actual target. The stdio MCP child opened a synthetic auth file. The HTTP dynamic-only turn ran with App Server, bridge, and broker on one host identity; it does not prove their process or filesystem separation. The remote HTTP probe with an env bearer showed its synthetic bearer name in a direct `command/exec` child's environment. A static header in temporary private `CODEX_HOME/config.toml` was denied to that child, but App Server and broker still shared one host account. The experimental dynamic-only policy response says the model thread had no inherited built-in capabilities, but no synthetic marker, process, network, IPC, or App Server auth-storage denial was tested in that same live turn. The older `workspaceWrite` and `readOnly` policies failed filesystem isolation. The native ARM64 Compose sandbox failed before child checks; the `externalSandbox` Compose follow-up removed synthetic token names and had no Docker socket, but its child read the synthetic marker/auth file, saw the App Server PID, and reached same-container loopback and Unix IPC. The later broker-container attempt stopped because the actual runtime loopback/internal network controls were not confirmed. HAOS sample-app evidence shows parent token names and their absence from an allowlisted server child, plus direct-peer denial, but contains no App Server or agent. One local HA root was denied by comparison with a reachable host control under each legacy macOS policy; the named-profile synthetic mock was denied.
 - [ ] Qualify a real Habitat runtime on genuine Supervisor/HAOS and the maintainer-confirmed OrbStack standalone Compose target, including native ARM64 and native AMD64 where supported, with packaging, ingress identity, storage, lifecycle, and full agent isolation evidence. The sample app contract harness passed twelve synthetic contract checks on native ARM64 and emulated AMD64 and passed selected package-contract checks on actual HAOS; those results do not qualify Habitat or the agent.
 - [x] Create and execute the bounded synthetic two-floor PDF-to-semantic-model-to-GLB spike; baseline and modified plans match independent synthetic truth, both reconstructed models compile deterministically, preserve room polygons, floors, openings and shared meshes with independent IDs, pass internal GLB validation with checksums, and pass browser-local Khronos validation. Concave room polygons are rejected. This remains bounded synthetic evidence and does not satisfy the broader F3 geometry contract.

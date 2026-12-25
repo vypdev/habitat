@@ -101,13 +101,17 @@
       "code": [],
       "tests": [
         "spikes/f0/test_broker.py",
+        "spikes/f0/test_job_lifecycle.py",
         "spikes/f0/test_mcp_stdio.py",
         "spikes/f0/test_mcp_http.py",
-        "spikes/f0/test_registry_connect_proxy.py"
+        "spikes/f0/test_registry_connect_proxy.py",
+        "spikes/f0/test_restricted_connect_proxy.py"
       ],
       "documentation": [
         "specs/README.md",
         "docs/adr/018-app-server-transport-and-isolation.md",
+        "docs/roadmap.md",
+        "docs/verification.md",
         "docs/f0-validation.md",
         "spikes/f0/artifacts/app-server-isolated-dynamic-turn-results.json",
         "spikes/f0/artifacts/compose-identity-isolation-arm64.json",
@@ -120,6 +124,7 @@
         "spikes/f0/artifacts/app-server-catalog-proxy-diagnostic-two-host-arm64.json",
         "spikes/f0/artifacts/app-server-one-inference-compose-arm64.json",
         "spikes/f0/artifacts/app-server-ws-isolated-worker-arm64.json",
+        "spikes/f0/artifacts/job-lifecycle-arm64.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-arm64.json",
         "spikes/f0/artifacts/runtime-license-inventory-arm64.json"
       ]
