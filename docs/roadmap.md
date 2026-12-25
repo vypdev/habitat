@@ -196,7 +196,12 @@ remain follow-up decisions.
    [F0 isolation gate](../specs/security-and-privacy.md#f0-isolation-gate).
    The maintainer identified OrbStack ARM64 as the standalone Compose target.
    No Habitat deployment package is present there yet; the ordinary local
-   `homeassistant.local` name did not resolve from the shell. On 2026-12-26 the
+   `homeassistant.local` name did not resolve from the shell. Two no-auth,
+   no-model ARM64 worker probes with separate bridge, broker, and worker UIDs
+   confirmed that the broker could not open the worker's private synthetic
+   auth marker (`ENOENT`). They do not prove child-to-auth-file denial or full
+   built-in capability isolation; the remote-MCP variant used
+   `isolatedDynamicTools=false`. On 2026-12-26 the
    HA Green sample harness was updated to 0.1.4 and started and stopped from
    the authenticated UI. Ingress returned 200, the direct Terminal peer
    returned 403, and read-only opens of the launcher-parent and container-init

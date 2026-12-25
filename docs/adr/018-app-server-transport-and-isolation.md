@@ -237,10 +237,16 @@ The runtime did not expose the configured server when
 does not establish built-in capability isolation. It used no model turn,
 official auth, real auth file, or HA data. This supports remote transport and
 grant feasibility only; it does not change the proposed ADR or enable the
-agent. The latest one-run sample measured 5,057.996 ms to thread creation,
-11.443 ms across five synthetic broker calls, and 120 ms App Server CPU for
-those calls. RSS was sampled at 93,164 KiB before and 142,388 KiB after. These
-no-model values are not workload budgets. See the
+agent. The 2026-12-26 no-model run measured 5,040.515 ms to thread creation,
+9.562 ms across five synthetic broker calls, and 110 ms App Server CPU for
+those calls. RSS was sampled at 93,556 KiB before and 142,092 KiB after. The
+worker confirmed its mode-0400 synthetic auth marker existed in private tmpfs;
+the distinct UID-1001 broker tried opening that exact worker path and received
+`ENOENT` without reading bytes. Both no-model variants passed required checks,
+observed zero App Server child processes, and cleaned up all containers and
+networks. These observations strengthen sidecar storage evidence but do not
+prove a model-originated turn or full built-in isolation and are not workload
+budgets. See the
 [worker result](../f0-validation.md#remote-mcp-with-separate-websocket-worker).
 
 A disposable stable `0.180.0` package check used a proxy restricted to

@@ -622,16 +622,19 @@ used. The worker has no broker bearer or Docker socket. The bridge performs
 direct synthetic broker calls after App Server confirms
 `isolatedDynamicTools=true` and the exact five architectural tool declarations.
 
-The recorded OrbStack ARM64 run passed 43 checks, including per-turn scoped
-grant behavior, typed proposal/validation/clarification, source-scope denial,
-post-revocation denial, private synthetic marker storage, worker control-plane
-denial, and clean App Server shutdown. Thread startup was 5,020.395 ms; worker
-RSS was 93,588 KiB. Direct bridge-to-broker calls took 8.495 ms total. These
-are single-run measurements, not budgets. No model turn, App Server-launched
-tool child, real auth file, OpenAI authentication, HA endpoint, household data,
-or device was used. This is sidecar feasibility evidence; it does not prove
-that an App Server child cannot read coordinator auth storage or qualify a
-deployment. The result is
+Both OrbStack ARM64 variants were rerun on 2026-12-26. In each, the worker
+confirmed its mode-0400 synthetic auth marker existed in private tmpfs; the
+separate UID-1001 broker attempted to open that exact path and received
+`ENOENT` without reading bytes. Both runs passed their required tool, grant,
+validation, source-scope, network-denial, and clean-shutdown checks and removed
+all temporary containers and networks. With `isolatedDynamicTools=true`, thread
+startup was 5,029.329 ms, worker RSS was 93,080 KiB before and 122,084 KiB after
+five calls, App Server CPU was 90 ms, and direct bridge-to-broker calls took
+11.617 ms total. These are single-run measurements, not budgets. No model turn,
+App Server-launched tool child, real auth file, OpenAI authentication, HA
+endpoint, household data, or device was used. This is sidecar feasibility
+evidence; it does not prove that an App Server child cannot read coordinator
+auth storage or qualify a deployment. The result is
 `artifacts/app-server-ws-isolated-worker-arm64.json`.
 
 ## Remote MCP with separate WebSocket worker
@@ -651,21 +654,24 @@ Run the probe with:
 ./compose/run-app-server-ws-isolated-worker.sh --remote-mcp
 ```
 
-The 2026-12-25 OrbStack ARM64 run listed the exact five tools, passed typed
+The 2026-12-26 OrbStack ARM64 run listed the exact five tools, passed typed
 proposal, validation, clarification, source-scope and post-revocation checks,
 observed zero App Server child processes, exited cleanly on SIGTERM, and
-removed all temporary containers and networks. The latest run measured
-5,057.996 ms to thread creation and 11.443 ms for five broker calls. Process
-CPU was 120 ms during those calls; RSS was sampled at 93,164 KiB before and
-142,388 KiB after. These are one-run no-model observations, not workload
-budgets. The probe used no model turn, official auth, real
+removed all temporary containers and networks. The broker got `ENOENT` when it
+tried opening the worker's private marker path; the worker confirmed the marker
+was present. The run measured 5,040.515 ms to thread creation and 9.562 ms for
+five broker calls. Process CPU was 110 ms during those calls; RSS was sampled
+at 93,556 KiB before and 142,092 KiB after. These are one-run no-model
+observations, not workload budgets. The probe used no model turn, official auth, real
 auth file, Home Assistant endpoint, household data, or devices.
 
 The pinned runtime did not show the configured server when
-`isolatedDynamicTools=true`; the passing remote-MCP probe used `false`. It
-therefore demonstrates transport and broker-grant feasibility only, not a
-model tool inventory, built-in capability isolation, child auth-file denial,
-or a Habitat deployment. See
+`isolatedDynamicTools=true`; the passing remote-MCP probe used `false`. The
+other variant confirmed the five declarations with `isolatedDynamicTools=true`
+but no MCP server. Neither variant started a model turn or App Server child.
+They therefore demonstrate storage, transport, and broker-grant feasibility
+only, not live model tool inventory, built-in capability isolation, child
+auth-file denial, or a Habitat deployment. See
 `artifacts/app-server-ws-remote-mcp-worker-arm64.json`.
 
 ## Stable Codex 0.180.0 candidate check

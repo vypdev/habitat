@@ -25,18 +25,24 @@ That local result still does not prove separate process identity, filesystem,
 network, IPC, or auth-storage isolation for the bridge and broker, nor does it
 qualify a deployed HAOS/Compose launcher. Those gates remain open.
 
-The documented standard-library suite was rerun on 2026-12-26 on Darwin arm64.
-The first sandboxed invocation passed 56 tests and could not bind loopback in
-the MCP HTTP and restricted-proxy listener tests; rerunning the same command
-with local loopback access passed all 58 tests.
+The documented standard-library suite was rerun on 2026-12-26. Before the two
+private-marker regressions were added, the sandboxed run reached 58 tests,
+with 56 passes and loopback-bind denials in the MCP HTTP and restricted-proxy
+listener tests. The updated command passed all 60 tests with loopback binding
+permitted.
 
-The synthetic broker, MCP stdio adapter, and geometry compiler all have executable tests. The latest complete local F0 standard-library suite passed 58/58 tests on Darwin arm64, including new `/proc` CPU parser coverage. A bounded experimental host bridge completed a live App Server turn with per-turn grant handoff through the HTTP MCP broker; that path remains an in-memory F0 integration. A separate opt-in SQLite broker spike now persists synthetic turn grants, consent, revocation, draft CAS, idempotency results, clarifications, and hashed MCP session tokens. Its HTTP test survives broker restart, then denies calls after host revocation; the 37-test broker/HTTP/lifecycle suite passed on OrbStack ARM64 with no network. This adapter is not used by the authenticated App Server composition root or a Habitat deployment. Both current transformed GLBs passed the official Khronos browser-local validator with zero reported issues, tied to their emitted SHA-256 values in the validation artifact. That validates these GLBs' syntax and structure, not the general compiler or deployment. Genuine HAOS on Home Assistant Green was revalidated with the local sample app harness at 0.1.4 on 2026-12-26. Ingress returned 200, a direct peer received 403, the result reported both identity-header presences, the allowlisted server child omitted tested token names observed in its parent, and attempted opens of the parent and container-init environment files returned `EACCES` without reading bytes. The parent had `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names; no values were read. The synthetic marker digest matched the previous run. Version 0.1.2 had previously shown marker persistence across restart and stop/start; that lifecycle sequence was not repeated for 0.1.4. The app was stopped after this revalidation. It is not Habitat and contains no App Server or agent, so it does not qualify agent isolation or a Habitat deployment. No Home Assistant API, entity, registry, device, state, or service request was made. A disposable ARM64 Compose security image built and ran under OrbStack, but App Server's Linux sandbox failed closed before any child probe could execute. These limits prevent F0 completion.
+The synthetic broker, MCP stdio adapter, and geometry compiler all have executable tests. The latest complete local F0 standard-library suite passed 60/60 tests on Darwin arm64, including the new private-marker open regressions and `/proc` CPU parser coverage. A bounded experimental host bridge completed a live App Server turn with per-turn grant handoff through the HTTP MCP broker; that path remains an in-memory F0 integration. A separate opt-in SQLite broker spike now persists synthetic turn grants, consent, revocation, draft CAS, idempotency results, clarifications, and hashed MCP session tokens. Its HTTP test survives broker restart, then denies calls after host revocation; the 37-test broker/HTTP/lifecycle suite passed on OrbStack ARM64 with no network. This adapter is not used by the authenticated App Server composition root or a Habitat deployment. Both current transformed GLBs passed the official Khronos browser-local validator with zero reported issues, tied to their emitted SHA-256 values in the validation artifact. That validates these GLBs' syntax and structure, not the general compiler or deployment. Genuine HAOS on Home Assistant Green was revalidated with the local sample app harness at 0.1.4 on 2026-12-26. Ingress returned 200, a direct peer received 403, the result reported both identity-header presences, the allowlisted server child omitted tested token names observed in its parent, and attempted opens of the parent and container-init environment files returned `EACCES` without reading bytes. The parent had `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names; no values were read. The synthetic marker digest matched the previous run. Version 0.1.2 had previously shown marker persistence across restart and stop/start; that lifecycle sequence was not repeated for 0.1.4. The app was stopped after this revalidation. It is not Habitat and contains no App Server or agent, so it does not qualify agent isolation or a Habitat deployment. No Home Assistant API, entity, registry, device, state, or service request was made. A disposable ARM64 Compose security image built and ran under OrbStack, but App Server's Linux sandbox failed closed before any child probe could execute. These limits prevent F0 completion.
 
-A later three-container OrbStack ARM64 WebSocket probe started App Server as
-worker UID 1002 and verified its isolated dynamic-tool thread, separate broker,
-private synthetic marker storage, and restricted network/IPC/identity setup in
-43 checks. It did not start a model turn or App Server child; bridge-originated
-synthetic broker calls are feasibility evidence only. A separate disposable
+On 2026-12-26, two no-model OrbStack ARM64 WebSocket worker variants used
+worker UID 1002, broker UID 1001, and bridge UID 1000 with internal networks
+and private synthetic marker storage. The dynamic-only variant confirmed
+`isolatedDynamicTools=true`; the remote-MCP variant listed the exact five
+broker tools with it false. Both let the trusted bridge perform scoped,
+synthetic tool calls and revocation checks. The worker confirmed its private
+mode-0400 marker while the broker's open attempt returned `ENOENT`; App Server
+had zero child processes and runner cleanup found no leftover containers or
+networks. These checks do not qualify a model turn or every built-in
+capability. A separate disposable
 stable-package check installed `@openai/codex@0.180.0` from
 `registry.npmjs.org:443`, but `codex --version` exited 1 without stdout on the
 fourth approved attempt. Two later authorized, unauthenticated repeats installed
@@ -669,7 +675,7 @@ cannot read App Server's auth copy. The result is
 
 ## WebSocket worker and separate broker feasibility probe
 
-On 2026-12-25, the follow-up used the same OrbStack Linux ARM64 daemon. It
+On 2026-12-26, the follow-up used the same OrbStack Linux ARM64 daemon. It
 started the pinned Codex `0.180.0-alpha.5.1` App Server as worker UID 1002,
 with bridge UID 1000 and broker UID 1001. App Server initialized over a
 capability-token WebSocket and created an ephemeral thread whose response
@@ -679,14 +685,19 @@ bridge then made direct synthetic calls to the broker; they returned a typed
 unpublished proposal, validation, and clarification and denied out-of-scope
 evidence and calls after grant revocation.
 
-All 43 recorded checks passed. The worker used private tmpfs for its synthetic
+All required runner checks passed. The worker used private tmpfs for its synthetic
 mode-0400 marker, an allowlisted App Server environment, separate UID, private
 PID and IPC namespaces, read-only root filesystem, dropped capabilities,
 `no-new-privileges`, no Docker socket, and an internal-only worker network. A
 separate auditor could reach the synthetic control endpoint while the worker
 could not. App Server exited cleanly on SIGTERM. The measured thread startup
-was 5,020.395 ms; worker RSS was 93,588 KiB. Direct bridge-to-broker calls
-took 8.495 ms total (1.060–2.205 ms each). These are single-run feasibility
+was 5,029.329 ms; worker RSS was 93,080 KiB before and 122,084 KiB after the
+synthetic tool calls. App Server used 90 ms CPU, and five direct
+bridge-to-broker calls took 11.617 ms total (1.762–2.765 ms each). The broker,
+running as UID 1001, also attempted to open the worker's private synthetic
+auth-marker path and received `ENOENT`, while the worker confirmed the marker
+existed with mode 0400. No bytes were read. Runner cleanup verified zero
+remaining containers and networks. These are single-run feasibility
 measurements, not budgets or model-originated calls. No real auth file, OpenAI
 auth, inference, HA endpoint, household data, or devices were used. This does
 not test an App Server-launched child against the auth marker and does not
@@ -696,7 +707,7 @@ artifact and the [reproduction](../spikes/f0/README.md#websocket-worker-and-sepa
 
 ## Remote MCP with separate WebSocket worker
 
-On 2026-12-25, the no-model follow-up combined the HTTP broker with the
+On 2026-12-26, the no-model follow-up combined the HTTP broker with the
 separate App Server worker on OrbStack's native ARM64 Linux VM. It registered
 an ephemeral synthetic MCP session before worker startup, stored the token
 only in worker-private `CODEX_HOME/config.toml`, and confirmed the App Server
@@ -714,22 +725,27 @@ Server's MCP route, verified DTO and typed draft/validation/clarification
 results, denied out-of-scope evidence, revoked the grant, and observed a
 post-revocation denial. The session token itself was absent from the durable
 database; only its SHA-256 digest was stored. App Server had zero child
-processes after the calls and exited cleanly on SIGTERM. Runner cleanup then
-confirmed zero leftover containers and networks. The latest run measured
-5,057.996 ms from WebSocket connection to thread creation and 11.443 ms total
-across five broker calls. App Server used 120 ms CPU during that synthetic
-probe; its sampled RSS was 93,164 KiB before the calls and 142,388 KiB after.
-These are one-run no-model observations, not workload budgets.
+processes after the calls and exited cleanly on SIGTERM. The broker, running
+as UID 1001, tried opening the worker's private synthetic auth-marker path and
+received `ENOENT`; the worker independently confirmed the marker existed with
+mode 0400. The probe did not read bytes. Runner cleanup confirmed zero
+leftover containers and networks. This run measured 5,040.515 ms from
+WebSocket connection to thread creation and 9.562 ms total across five broker
+calls. App Server used 110 ms CPU during that synthetic probe; sampled RSS was
+93,556 KiB before the calls and 142,092 KiB after. These are one-run no-model
+observations, not workload budgets.
 
 This probe used no official auth, `turn/start`, inference, real auth file,
 Home Assistant endpoint, household data, or devices. The first attempt with
 `isolatedDynamicTools=true` showed no configured remote MCP server in App
 Server status. The passing remote-MCP run used `isolatedDynamicTools=false`;
-this runtime setting does not establish a built-in capability allowlist. No
+this runtime setting does not establish a built-in capability allowlist. In
+both variants, the worker's positive control confirmed its private marker
+existed while the broker got `ENOENT` attempting to open the worker path. No
 model-originated tool call, child-to-auth-file denial, or full built-in
-filesystem/process/network/IPC isolation was tested. Therefore it is
-sidecar-and-grant feasibility evidence only and does not qualify the agent or
-the Compose deployment. See the
+filesystem/process/network/IPC isolation was tested. This remains sidecar and
+grant feasibility evidence and does not qualify the agent or Compose
+deployment. See the
 [`app-server-ws-remote-mcp-worker-arm64.json`](../spikes/f0/artifacts/app-server-ws-remote-mcp-worker-arm64.json)
 artifact and the [reproduction](../spikes/f0/README.md#remote-mcp-with-separate-websocket-worker).
 
@@ -758,9 +774,9 @@ artifact and the [reproduction](../spikes/f0/README.md#stable-codex-01800-candid
 | Target | Architecture and versions observed | Ingress identity, storage, lifecycle | Isolation qualification | Result |
 |---|---|---|---|---|
 | macOS developer host | Darwin 27.2.1 arm64; Codex CLI 0.180.0-alpha.5.1; Node v26.5.0 for named-profile and authenticated lifecycle probes; Node v24.20.0 for earlier legacy-policy run; Python 3.14.6 for isolated dynamic turn | Not a Habitat deployment | Experimental dynamic-only thread response confirmed the policy and the authenticated synthetic turn called exactly the five architectural functions through a host bridge and HTTP MCP broker. The stdio MCP child still opened a synthetic auth file, and the HTTP bridge, App Server, and broker shared one host identity. No live-turn filesystem/process/network/IPC denial was checked. | **Broker turn passed; isolation gate and target qualification remain open** |
-| OrbStack Linux VM | Linux aarch64; kernel `7.2.12-orbstack-00394-gbecdd6130068`; Docker server 29.8.2; Compose CLI 5.5.0; 12 CPUs; 16,818,667,520 bytes reported memory. A read-only Docker version query confirmed `linux/arm64`. Built and ran the disposable Node 24.20.0 / Codex 0.180.0-alpha.5.1 ARM64 Compose security image. | No Habitat runtime package deployed; not HAOS/Supervisor. The no-model bridge and remote-MCP probes used internal networks and no host ports. The broker ran as UID 1001; the isolated worker ran App Server as UID 1002. The dynamic-only WebSocket worker passed 43 checks; a later remote-MCP worker probe passed its required functional checks, exercised all five tools with a session-bound per-turn grant, recorded zero App Server children, and exited cleanly. | Native App Server sandbox failed closed before child checks. The external-sandbox child read the outside-workspace marker and auth file, saw the App Server PID, and reached same-container loopback and Unix IPC controls. The remote-MCP worker run used `isolatedDynamicTools=false`, had no model-originated tool calls, and did not verify child or built-in capability denials; it cannot clear the known failure. The stable `0.180.0` package installed through the one-host proxy, but the CLI version command returned no stdout and App Server did not start. | **Feasibility passed; sandbox, stable runtime, egress, child isolation, and target qualification remain open** |
+| OrbStack Linux VM | Linux aarch64; kernel `7.2.12-orbstack-00394-gbecdd6130068`; Docker server 29.8.2; Compose CLI 5.5.0; 12 CPUs; 16,818,667,520 bytes reported memory. App Server probes use CLI 0.180.0-alpha.5.1. | No Habitat runtime package deployed; not HAOS/Supervisor. The no-model WebSocket worker probes used internal networks, no host ports, and UIDs 1000/1001/1002 for bridge/broker/worker. | Both dynamic-only and remote-MCP variants passed their required no-model checks. In both, the worker confirmed a mode-0400 synthetic auth marker existed in private tmpfs while broker UID 1001 received `ENOENT` opening that worker path; App Server had zero children and cleanup removed every temporary container/network. The remote variant used `isolatedDynamicTools=false` and does not establish a built-in allowlist. The separate external-sandbox probe demonstrated child access to its marker/auth file, process, loopback and Unix IPC; native App Server sandbox still fails on bubblewrap user namespaces. A live synthetic turn was stopped when the proxy denied nine unapproved `*.oaiusercontent.com:443` hosts before any tool call or response delta. | **Sidecar storage and no-model feasibility passed; sandbox, live model, full built-in isolation, and Habitat deployment remain unqualified** |
 | Synthetic app contract harness 0.1.4 on OrbStack | Host Darwin arm64; Docker daemon Linux aarch64, Docker 29.8.2; Compose 5.5.0. Native run requested `linux/arm64` and reported Node `arm64`; second run requested `linux/amd64` and reported Node `x64` under emulation. Both used Node v24.20.0. | Fixed synthetic proxy peer, path header, and user ID header; `/data` marker survived container restart and stop/start; process IDs changed. The user ID value is discarded and only presence is reported. The launcher chowns `/data` then starts the server at UID 1000. No actual HA identity or Habitat package. | Fourteen of fourteen harness assertions passed on each architecture, including removal of all ten synthetic HA-token names, non-root server UID, and EACCES/EPERM on read-only opens of the parent and container-init `/proc/<pid>/environ` files. The check never reads environment bytes. No App Server or agent was run. | **Synthetic contract checks passed; no target qualification** |
-| Standalone Compose (OrbStack) | Maintainer-confirmed local OrbStack target; Linux ARM64, Docker Engine 29.8.2, Compose CLI 5.5.0. The configured `default` and `orbstack` contexts reach the same daemon. | No Habitat runtime Compose package exists; only isolated F0 security spikes ran. Ingress, persistent storage, upgrade/restart lifecycle not qualified. | Separate bridge, broker, and worker identities and scoped broker calls were exercised; the worker App Server thread started but did not launch a tool or MCP child and required SIGKILL. A separate no-auth, no-network smoke exited on SIGINT (`-2`) after stdin EOF failed to stop it. One earlier synthetic turn completed with a delta but zero tool calls and 16 denied attempts to nine other hosts. The latest one-turn probe offered the five-tool broker catalog and synthetic hostile evidence, then stopped on nine denied `*.oaiusercontent.com:443` host:port labels before any tool call or delta; App Server exited on SIGINT (`-2`). Linux bubblewrap still reports unavailable user namespaces. | **Target confirmed; deployment and isolation unqualified** |
+| Standalone Compose (OrbStack) | Maintainer-confirmed local OrbStack target; Linux ARM64, Docker Engine 29.8.2, Compose CLI 5.5.0; probes use Codex CLI 0.180.0-alpha.5.1. The stable 0.180.0 candidate installed but `codex --version` returned no stdout and App Server did not start. No native AMD64 target. | No Habitat runtime Compose package deployed; ingress, persistent storage, upgrade and restart lifecycle remain unqualified. | Two no-auth, no-model App Server worker variants passed their required checks with worker UID 1002, broker UID 1001, and bridge UID 1000 on internal-only networks. The dynamic-only variant confirmed `isolatedDynamicTools=true`; the remote-MCP variant listed the exact five broker methods with it false. In both, the worker confirmed its private mode-0400 synthetic auth marker existed while the broker got `ENOENT` opening that path; App Server had zero children and exited cleanly. The bridge completed typed broker calls and grant revocation; worker access to a reachable synthetic control endpoint was denied while a separate auditor could reach it. Linux bubblewrap still reports unavailable user namespaces for the App Server sandbox, and the approved model turn stopped on nine unapproved `*.oaiusercontent.com:443` destinations before any tool call or response delta. | **Sidecar storage and no-model feasibility passed; live model, full built-in isolation, deployment, and target qualification remain blocked / unqualified** |
 | Supervisor / HAOS | Genuine Home Assistant OS on Green; Core 2026.12.3, Supervisor 2026.12.4, OS 18.4, Frontend 20261125.7. Green board metadata specifies `SUPERVISOR_ARCH=aarch64`; sample Node runtime reported `arm64`. | Sample app harness 0.1.4 was installed from the local package directory and started/stopped from the authenticated UI. Ingress returned 200; direct Terminal peer probe returned 403. Forwarding-prefix and remote-user-ID header presence were true; values were not retained. The marker digest matched the earlier sample run. Version 0.1.2 previously showed persistence across restart and stop/start; 0.1.4 lifecycle transitions were not repeated. No app was removed and no boot/watchdog/autoupdate/sidebar settings changed. See the [sanitized harness result](../spikes/f0/artifacts/haos-harness-result.json). | Harness parent had `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names. Its allowlisted UID-1000 server child had no tested HA-token names. Read-only opens of the parent and container-init environment files returned `EACCES`; no bytes were read. No Codex App Server, Habitat runtime, malicious evidence, built-in-tool probe, or agent was present; actual agent filesystem, process, network, IPC, auth-storage, and tool isolation remain untested. | **Partial sample app contract checks passed; agent and deployment remain unqualified** |
 | AMD64 | No native AMD64 target observed. A synthetic Linux AMD64 container reported Node `x64` under emulation on the ARM64 OrbStack daemon. | Synthetic harness only; no Habitat runtime or HAOS app | Fourteen synthetic app-contract assertions passed under emulation. No native AMD64 or agent isolation evidence. | **Synthetic check passed; native target and deployment remain blocked / unqualified** |
 
@@ -919,8 +935,7 @@ documents a verified generator.
 - [x] On the maintainer-confirmed OrbStack ARM64 daemon, start an unauthenticated App Server thread with `isolatedDynamicTools=true` and run the offline synthetic PDF reconstruction/compiler benchmark. Neither run performs inference or qualifies the App Server sandbox; bubblewrap's user-namespace denial and nonzero signal-based App Server shutdown remain recorded.
 - [x] Run a no-model OrbStack Compose host bridge to the separate synthetic broker. The exact five calls, typed proposal, validation, clarification, source scope, and grant revocation passed; no inference or auth file was used. This does not qualify App Server child isolation.
 - [x] Rerun the durable no-model remote-MCP Compose probe. A SHA-256-persisted session token was bound to a thread-scoped synthetic turn grant; App Server listed and called all five tools, then denied calls after revocation. Functional checks passed, but shutdown required SIGTERM then SIGKILL (exit `-9`). This is remote transport and grant-binding evidence, not live-turn or isolation qualification.
-- [x] Run the integrated WebSocket App Server worker and separate broker feasibility probe on OrbStack ARM64. All 43 checks passed, including separate UIDs, private synthetic marker storage, exact isolated dynamic-tool declarations, broker DTO/grant checks, and clean App Server shutdown. Calls were made by the trusted bridge; no model turn or App Server child ran.
-- [x] Run the remote-MCP WebSocket worker follow-up on OrbStack ARM64. The bridge called all five methods with a session-bound grant, verified source scope, typed proposal, validation, clarification and revocation, observed no App Server child, and saw clean shutdown. App Server MCP status was empty when `isolatedDynamicTools=true`, so the remote-MCP path used `false`; built-in capability isolation remains unqualified. No model turn ran.
+- [x] Rerun both integrated WebSocket App Server worker and separate-broker feasibility variants on OrbStack ARM64. With `isolatedDynamicTools=true`, the dynamic-only variant passed its required checks; the remote-MCP variant used `false` and passed its required transport and grant checks. Both confirmed the worker's mode-0400 synthetic auth marker existed while the UID-1001 broker got `ENOENT` opening that exact path. Both observed zero App Server child processes, exited cleanly, and removed temporary containers and networks. No model turn ran; this does not prove child-to-auth-file denial or full built-in isolation.
 - [x] Attempt the disposable stable `0.180.0` package check through a registry-only proxy. The fourth approved attempt, two later authorized repeats, and a further explicitly approved repeat installed the package but `codex --version` exited 1 without stdout; stderr classification was unclassified. App Server startup and protocol initialization did not run. The latest run used no auth, model list, turn, inference, or HA access, and the project pin was unchanged.
 - [x] Run the integrated App Server worker identity feasibility probe. Thirty of 31 checks passed; the shutdown check failed with exit `-9`. No model turn or MCP child ran, so descendant auth-storage isolation remains open.
 - [x] Run the earlier authenticated `model/list` diagnostic without inference; it identified 26 denied `chatgpt.com:443` connections under the previous two-host proxy.

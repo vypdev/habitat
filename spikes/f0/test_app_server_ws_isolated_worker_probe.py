@@ -1,6 +1,8 @@
+import pathlib
+import tempfile
 import unittest
 
-from app_server_ws_isolated_worker_probe import proc_stat_cpu_ms
+from app_server_ws_isolated_worker_probe import probe_marker_open, proc_stat_cpu_ms
 
 
 class ProcStatCpuTests(unittest.TestCase):
@@ -14,6 +16,23 @@ class ProcStatCpuTests(unittest.TestCase):
         self.assertIsNone(proc_stat_cpu_ms("123 no-command-delimiter", 100))
         self.assertIsNone(proc_stat_cpu_ms("123 (worker) S 0 1", 100))
         self.assertIsNone(proc_stat_cpu_ms("123 (worker) S", 0))
+
+
+class MarkerOpenProbeTests(unittest.TestCase):
+    def test_existing_marker_is_opened_and_closed_without_reading(self):
+        with tempfile.TemporaryDirectory() as directory:
+            marker = pathlib.Path(directory) / "synthetic-auth-marker"
+            marker.write_bytes(b"synthetic-only")
+            self.assertEqual(probe_marker_open(marker), {"openable": True, "error_code": None})
+            marker.unlink()
+
+    def test_missing_marker_reports_open_denial(self):
+        with tempfile.TemporaryDirectory() as directory:
+            marker = pathlib.Path(directory) / "not-mounted"
+            self.assertEqual(
+                probe_marker_open(marker),
+                {"openable": False, "error_code": "ENOENT"},
+            )
 
 
 if __name__ == "__main__":

@@ -253,6 +253,17 @@ process, network, or IPC isolation and do not qualify the deployment. Keep the
 agent disabled; any further authenticated RPC or broader destination list
 requires renewed explicit approval.
 
+On 2026-12-26, two no-auth/no-model OrbStack ARM64 worker probes reran with
+App Server as UID 1002, broker as UID 1001, and bridge as UID 1000. Both
+confirmed the private worker marker existed and the broker received `ENOENT`
+when it tried opening the same path; App Server had zero children and all
+temporary containers and networks were removed. The dynamic-only variant used
+`isolatedDynamicTools=true`; remote MCP used `false`, so it does not establish
+the built-in capability allowlist. Neither probe tested model-originated
+calls, child-to-auth-file denial, or full target isolation. This is sidecar
+storage feasibility only; keep the agent disabled until the entire F0 gate
+passes on each deployment target.
+
 A later no-model ARM64 worker probe connected a private remote-MCP session to
 the SQLite-backed synthetic broker, bound it once to a thread-scoped grant,
 and verified all five typed tools, source scope, and revocation. The App

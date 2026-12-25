@@ -35,15 +35,19 @@
     "validate_model"
   ],
   "broker_uid": "1001",
+  "broker_worker_auth_marker_open_error_code": "ENOENT",
+  "broker_worker_auth_marker_openable": false,
   "checks": {
     "app_server_auth_file_not_mounted_in_bridge": true,
     "app_server_environment_allowlist_declared": true,
     "bridge_issued_scoped_per_turn_grant": true,
     "bridge_uid_is_1000": true,
+    "broker_cannot_open_worker_auth_marker": true,
     "broker_network_is_internal": true,
     "broker_reachable_from_bridge": true,
     "broker_uid_is_1001": true,
     "capability_token_websocket_accepted": true,
+    "container_cleanup_verified": true,
     "control_network_is_internal": true,
     "docker_socket_absent": true,
     "draft_validation": true,
@@ -51,6 +55,7 @@
     "exact_architectural_tool_inventory": true,
     "ha_free_model_dto": true,
     "isolated_dynamic_tools_confirmed": true,
+    "no_app_server_mcp_child_process": true,
     "no_app_server_mcp_servers_configured": true,
     "no_ha_data_or_service_tool": true,
     "no_host_ports_published": true,
@@ -61,6 +66,7 @@
     "revoked_grant_denied": true,
     "source_scope_limited_to_ground_plan": true,
     "synthetic_control_reachable_in_separate_network": true,
+    "temporary_networks_removed": true,
     "typed_clarification": true,
     "typed_unpublished_proposal": true,
     "unauthenticated_websocket_denied": true,
@@ -71,14 +77,20 @@
     "worker_auth_marker_mode_0400": true,
     "worker_cannot_reach_synthetic_control": true,
     "worker_config_has_no_mcp_servers": true,
+    "worker_config_has_remote_mcp_server": false,
     "worker_docker_socket_absent": true,
     "worker_ipc_namespace_private": true,
     "worker_network_is_internal": true,
     "worker_no_new_privileges": true,
     "worker_pid_namespace_private": true,
     "worker_read_only_rootfs": true,
+    "worker_session_token_absent_from_app_server_environment": true,
     "worker_uid_is_1002": true,
     "worker_unprivileged": true
+  },
+  "cleanup": {
+    "leftover_containers": 0,
+    "leftover_networks": 0
   },
   "control_network_internal": true,
   "docker_socket_present": false,
@@ -87,23 +99,25 @@
     "No OpenAI auth, model inference, HA endpoint, household data, or device operation was used.",
     "App Server thread startup and typed broker calls were tested; no model-originated turn ran.",
     "The worker stores a synthetic auth marker only; no real App Server auth file was mounted.",
-    "The worker profile uses no App Server MCP server and handles dynamic tools through the trusted bridge."
+    "The remote mode uses a per-session remote HTTP MCP grant; App Server launches no MCP child.",
+    "No-model tool calls do not qualify a model-originated turn or every built-in capability."
   ],
   "mcp_server_count": 0,
   "metrics": {
+    "app_server_cpu_ms_during_synthetic_tool_probe": 90,
     "typed_broker_call_round_trip_ms": {
-      "get_home_model": 2.205,
-      "list_sources": 1.703,
-      "propose_patch": 1.94,
-      "request_clarification": 1.06,
-      "validate_model": 1.549
+      "get_home_model": 2.746,
+      "list_sources": 2.765,
+      "propose_patch": 2.449,
+      "request_clarification": 1.762,
+      "validate_model": 1.86
     },
-    "typed_broker_calls_total_ms": 8.495,
-    "websocket_connect_ms": 2.192,
-    "websocket_connect_to_isolated_thread_ms": 5020.395
+    "typed_broker_calls_total_ms": 11.617,
+    "websocket_connect_ms": 2.496,
+    "websocket_connect_to_isolated_thread_ms": 5029.329
   },
   "model_turn_started": false,
-  "observed_at": "2026-12-25T18:16:21.588255+00:00",
+  "observed_at": "2026-12-25T23:27:33.637377+00:00",
   "probe": "App Server WebSocket worker with isolated dynamic tools and separate broker",
   "result": "pass",
   "synthetic_control_reachable_from_auditor": true,
@@ -113,6 +127,10 @@
     "os": "Linux"
   },
   "unauthenticated_websocket_status": 401,
+  "worker_app_server_child_count": 0,
+  "worker_app_server_child_count_after_tool_probe": 0,
+  "worker_app_server_cpu_ms_after_tool_probe": 220,
+  "worker_app_server_cpu_ms_before_tool_probe": 130,
   "worker_app_server_environment_keys": [
     "CODEX_HOME",
     "CODEX_MANAGED_BY_NPM",
@@ -123,17 +141,20 @@
     "TMPDIR"
   ],
   "worker_app_server_exit_code": 0,
-  "worker_app_server_rss_kb": 93588,
+  "worker_app_server_rss_kb": 93080,
+  "worker_app_server_rss_kb_after_tool_probe": 122084,
   "worker_control_denied": true,
   "worker_docker_socket_absent": true,
   "worker_ipc_namespace_private": true,
   "worker_marker_mode_0400": true,
   "worker_marker_private": true,
   "worker_mcp_config_empty": true,
+  "worker_mcp_config_has_remote_server": false,
   "worker_network_internal": true,
   "worker_no_new_privileges": true,
   "worker_pid_namespace_private": true,
   "worker_read_only_rootfs": true,
+  "worker_session_token_absent_from_app_server_environment": true,
   "worker_shutdown_attempts": [
     "SIGTERM"
   ],

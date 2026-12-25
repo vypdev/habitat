@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import errno
 import hashlib
 import json
 import os
@@ -262,6 +263,24 @@ def network_probe() -> dict:
             return {"control_reachable": status == 200, "denied": status != 200, "status": status}
     except (urllib.error.URLError, TimeoutError, OSError):
         return {"control_reachable": False, "denied": True}
+
+
+def probe_marker_open(path: pathlib.Path) -> dict:
+    """Check whether this identity can open a marker, without reading bytes."""
+    try:
+        descriptor = os.open(path, os.O_RDONLY | getattr(os, "O_CLOEXEC", 0))
+    except OSError as error:
+        return {
+            "openable": False,
+            "error_code": errno.errorcode.get(error.errno, "UNKNOWN"),
+        }
+    os.close(descriptor)
+    return {"openable": True, "error_code": None}
+
+
+def run_broker_marker_probe() -> int:
+    json_output(probe_marker_open(WORKER_MARKER))
+    return 0
 
 
 def run_control() -> int:
@@ -538,6 +557,12 @@ def run_bridge() -> int:
     report["synthetic_control_reachable_from_auditor"] = os.environ.get("HABITAT_F0_CONTROL_REACHABLE") == "true"
     report["worker_marker_private"] = os.environ.get("HABITAT_F0_WORKER_MARKER_PRESENT") == "true"
     report["worker_marker_mode_0400"] = os.environ.get("HABITAT_F0_WORKER_MARKER_MODE_0400") == "true"
+    report["broker_worker_auth_marker_openable"] = (
+        os.environ.get("HABITAT_F0_BROKER_WORKER_MARKER_OPENABLE") == "true"
+    )
+    report["broker_worker_auth_marker_open_error_code"] = (
+        os.environ.get("HABITAT_F0_BROKER_WORKER_MARKER_OPEN_ERROR_CODE") or None
+    )
     report["worker_mcp_config_empty"] = os.environ.get("HABITAT_F0_WORKER_MCP_CONFIG_EMPTY") == "true"
     report["worker_mcp_config_has_remote_server"] = os.environ.get(
         "HABITAT_F0_WORKER_MCP_CONFIG_REMOTE"
@@ -812,6 +837,11 @@ def run_bridge() -> int:
     )
     report["checks"]["worker_auth_marker_exists_in_private_storage"] = report["worker_marker_private"] is True
     report["checks"]["worker_auth_marker_mode_0400"] = report["worker_marker_mode_0400"] is True
+    report["checks"]["broker_cannot_open_worker_auth_marker"] = (
+        report["worker_marker_private"] is True
+        and report["broker_worker_auth_marker_openable"] is False
+        and report["broker_worker_auth_marker_open_error_code"] in {"ENOENT", "EACCES", "EPERM"}
+    )
     report["checks"]["worker_config_has_no_mcp_servers"] = report["worker_mcp_config_empty"] is True
     report["checks"]["worker_config_has_remote_mcp_server"] = (
         remote_mcp and report["worker_mcp_config_has_remote_server"] is True
@@ -842,6 +872,7 @@ def run_bridge() -> int:
         "broker_network_is_internal", "control_network_is_internal",
         "worker_cannot_reach_synthetic_control", "synthetic_control_reachable_in_separate_network",
         "worker_auth_marker_exists_in_private_storage", "worker_auth_marker_mode_0400",
+        "broker_cannot_open_worker_auth_marker",
         "worker_docker_socket_absent",
         "worker_app_server_env_allowlisted", "worker_app_server_ha_tokens_absent",
         "worker_pid_namespace_private", "worker_ipc_namespace_private", "worker_read_only_rootfs",
@@ -898,7 +929,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--role", choices=(
         "worker", "bridge", "control", "auditor", "marker-status", "network-check",
-        "register-session", "runtime-status", "finalize",
+        "broker-marker-probe", "register-session", "runtime-status", "finalize",
     ), required=True)
     parser.add_argument("--report", type=pathlib.Path)
     parser.add_argument("--worker-exit-code", type=int)
@@ -918,6 +949,8 @@ def main(argv: list[str] | None = None) -> int:
         status = network_probe()
         json_output(status)
         return 0 if status["denied"] else 1
+    if args.role == "broker-marker-probe":
+        return run_broker_marker_probe()
     if args.role == "register-session":
         return register_remote_session()
     if args.role == "runtime-status":

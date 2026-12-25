@@ -35,12 +35,15 @@
     "validate_model"
   ],
   "broker_uid": "1001",
+  "broker_worker_auth_marker_open_error_code": "ENOENT",
+  "broker_worker_auth_marker_openable": false,
   "checks": {
     "app_server_auth_file_not_mounted_in_bridge": true,
     "app_server_environment_allowlist_declared": true,
     "bridge_bound_remote_mcp_session_to_turn_grant": true,
     "bridge_issued_scoped_per_turn_grant": true,
     "bridge_uid_is_1000": true,
+    "broker_cannot_open_worker_auth_marker": true,
     "broker_network_is_internal": true,
     "broker_reachable_from_bridge": true,
     "broker_uid_is_1001": true,
@@ -105,20 +108,20 @@
     "habitat_f0_remote_broker"
   ],
   "metrics": {
-    "app_server_cpu_ms_during_synthetic_tool_probe": 120,
+    "app_server_cpu_ms_during_synthetic_tool_probe": 110,
     "typed_broker_call_round_trip_ms": {
-      "get_home_model": 2.526,
-      "list_sources": 2.71,
-      "propose_patch": 2.368,
-      "request_clarification": 1.877,
-      "validate_model": 1.937
+      "get_home_model": 2.242,
+      "list_sources": 2.289,
+      "propose_patch": 1.746,
+      "request_clarification": 1.71,
+      "validate_model": 1.542
     },
-    "typed_broker_calls_total_ms": 11.443,
-    "websocket_connect_ms": 2.717,
-    "websocket_connect_to_isolated_thread_ms": 5057.996
+    "typed_broker_calls_total_ms": 9.562,
+    "websocket_connect_ms": 2.846,
+    "websocket_connect_to_isolated_thread_ms": 5040.515
   },
   "model_turn_started": false,
-  "observed_at": "2026-12-25T21:35:24.168649+00:00",
+  "observed_at": "2026-12-25T23:25:53.274114+00:00",
   "probe": "App Server worker with separate broker and turn-bound remote MCP",
   "remote_mcp_runtime_status": "connected",
   "result": "pass",
@@ -131,8 +134,8 @@
   "unauthenticated_websocket_status": 401,
   "worker_app_server_child_count": 0,
   "worker_app_server_child_count_after_tool_probe": 0,
-  "worker_app_server_cpu_ms_after_tool_probe": 270,
-  "worker_app_server_cpu_ms_before_tool_probe": 150,
+  "worker_app_server_cpu_ms_after_tool_probe": 250,
+  "worker_app_server_cpu_ms_before_tool_probe": 140,
   "worker_app_server_environment_keys": [
     "CODEX_HOME",
     "CODEX_MANAGED_BY_NPM",
@@ -143,8 +146,8 @@
     "TMPDIR"
   ],
   "worker_app_server_exit_code": 0,
-  "worker_app_server_rss_kb": 93164,
-  "worker_app_server_rss_kb_after_tool_probe": 142388,
+  "worker_app_server_rss_kb": 93556,
+  "worker_app_server_rss_kb_after_tool_probe": 142092,
   "worker_control_denied": true,
   "worker_docker_socket_absent": true,
   "worker_ipc_namespace_private": true,

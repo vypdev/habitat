@@ -85,6 +85,10 @@ marker_result=$(docker compose --project-name "$project_name" --file "$compose_f
   /usr/bin/python3 /workspace/app_server_ws_isolated_worker_probe.py --role marker-status)
 marker_present=$(printf %s "$marker_result" | python3 -c 'import json,sys; print("true" if json.load(sys.stdin).get("marker_present") is True else "false")')
 marker_mode_0400=$(printf %s "$marker_result" | python3 -c 'import json,sys; print("true" if json.load(sys.stdin).get("marker_mode_0400") is True else "false")')
+broker_marker_result=$(docker compose --project-name "$project_name" --file "$compose_file" exec -T broker \
+  /usr/bin/python3 /workspace/app_server_ws_isolated_worker_probe.py --role broker-marker-probe)
+broker_marker_openable=$(printf %s "$broker_marker_result" | python3 -c 'import json,sys; print("true" if json.load(sys.stdin).get("openable") is True else "false")')
+broker_marker_error_code=$(printf %s "$broker_marker_result" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("error_code") or "")')
 mcp_config_empty=$(printf %s "$marker_result" | python3 -c 'import json,sys; print("true" if json.load(sys.stdin).get("mcp_config_has_no_servers") is True else "false")')
 mcp_config_remote=$(printf %s "$marker_result" | python3 -c 'import json,sys; print("true" if json.load(sys.stdin).get("mcp_config_has_remote_server") is True else "false")')
 session_token_absent=$(printf %s "$marker_result" | python3 -c 'import json,sys; print("true" if json.load(sys.stdin).get("mcp_session_token_absent_from_app_server_environment") is True else "false")')
@@ -109,6 +113,8 @@ if docker compose --project-name "$project_name" --file "$compose_file" run --rm
   -e HABITAT_F0_CONTROL_REACHABLE="$control_reachable" \
   -e HABITAT_F0_WORKER_MARKER_PRESENT="$marker_present" \
   -e HABITAT_F0_WORKER_MARKER_MODE_0400="$marker_mode_0400" \
+  -e HABITAT_F0_BROKER_WORKER_MARKER_OPENABLE="$broker_marker_openable" \
+  -e HABITAT_F0_BROKER_WORKER_MARKER_OPEN_ERROR_CODE="$broker_marker_error_code" \
   -e HABITAT_F0_WORKER_MCP_CONFIG_EMPTY="$mcp_config_empty" \
   -e HABITAT_F0_WORKER_MCP_CONFIG_REMOTE="$mcp_config_remote" \
   -e HABITAT_F0_WORKER_SESSION_TOKEN_ABSENT="$session_token_absent" \
