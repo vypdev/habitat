@@ -17,15 +17,17 @@ class RestrictedConnectProxyTests(unittest.TestCase):
     def test_exact_approved_hosts_on_tls_port_are_allowed(self):
         self.assertEqual(parse_connect_target("auth.openai.com:443"), ("auth.openai.com", 443))
         self.assertEqual(parse_connect_target("API.OPENAI.COM:443"), ("api.openai.com", 443))
+        self.assertEqual(parse_connect_target("chatgpt.com:443"), ("chatgpt.com", 443))
 
     def test_other_hosts_and_ports_are_denied(self):
         for target in (
-            "chatgpt.com:443",
             "homeassistant.local:8123",
             "127.0.0.1:443",
             "api.openai.com:80",
             "api.openai.com:444",
             "api.openai.com.evil.example:443",
+            "chatgpt.com:444",
+            "chatgpt.com.evil.example:443",
         ):
             with self.subTest(target=target):
                 self.assertIsNone(parse_connect_target(target))

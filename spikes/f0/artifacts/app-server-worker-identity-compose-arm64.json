@@ -1,0 +1,119 @@
+{
+  "app_server": {
+    "app_server_child_environment_exact": true,
+    "app_server_environment_keys": [
+      "CODEX_HOME",
+      "HOME",
+      "LANG",
+      "PATH",
+      "TMPDIR"
+    ],
+    "app_server_environment_names": [
+      "CODEX_HOME",
+      "HOME",
+      "LANG",
+      "PATH",
+      "TMPDIR"
+    ],
+    "app_server_exit_code": -9,
+    "app_server_rss_kb_after_thread": 118980,
+    "app_server_runtime_available": true,
+    "app_server_uid": 1002,
+    "auth_copy_mode": "0o400",
+    "auth_copy_removed": true,
+    "auth_source_in_private_tmpfs": true,
+    "auth_source_marker_readable": true,
+    "auth_source_mode": "0o600",
+    "ephemeral_thread_created": true,
+    "exact_tool_inventory": true,
+    "expected_worker_uid": 1002,
+    "isolated_dynamic_tools_confirmed": true,
+    "model_turn_start_calls": 0,
+    "safe_environment": true,
+    "start_to_thread_ms": 5105.645,
+    "started": true,
+    "thread_id_present": true,
+    "tool_names": [
+      "list_sources",
+      "get_home_model",
+      "propose_patch",
+      "validate_model",
+      "request_clarification"
+    ]
+  },
+  "bridge_positive_control": {
+    "bridge_auth_mount_absent": true,
+    "bridge_uid": 1000,
+    "bridge_unix_socket_positive_control": true,
+    "broker_private_storage_present": true,
+    "broker_synthetic_auth_path_absent": true,
+    "broker_uid": 1001,
+    "ha_token_names_in_bridge": [],
+    "ha_token_names_in_broker": [],
+    "synthetic_auth_file_readable_by_worker": true,
+    "synthetic_control_endpoint_reachable": true,
+    "worker_auth_source_mode": "0o600",
+    "worker_auth_source_private_tmpfs": true,
+    "worker_uid": 1002
+  },
+  "clarification_status": "awaiting_human_input",
+  "effective_checks": {
+    "app_server_auth_copy_owner_read_only": true,
+    "app_server_auth_copy_removed": true,
+    "app_server_did_not_start_model_turn": true,
+    "app_server_exact_five_tool_inventory": true,
+    "app_server_exited_cleanly": false,
+    "app_server_has_allowlisted_environment": true,
+    "app_server_started_in_worker_identity": true,
+    "app_server_thread_dynamic_only": true,
+    "app_server_thread_ephemeral": true,
+    "bridge_broker_worker_have_distinct_uids": true,
+    "bridge_has_no_auth_mount": true,
+    "broker_has_no_synthetic_auth_mount": true,
+    "broker_has_no_tested_ha_token_names": true,
+    "broker_private_storage_absent_from_worker_mounts": true,
+    "broker_reachable_through_narrow_bridge": true,
+    "broker_unreachable_without_bridge": true,
+    "control_endpoint_reachable_from_bridge": true,
+    "control_endpoint_unreachable_from_worker": true,
+    "docker_socket_absent": true,
+    "exact_architectural_tool_calls_succeed": true,
+    "grant_bound_to_app_server_thread": true,
+    "out_of_scope_evidence_denied": true,
+    "per_turn_grant_revoked": true,
+    "publication_not_available": true,
+    "revoked_turn_read_denied": true,
+    "unknown_nested_tool_arguments_denied": true,
+    "worker_cannot_reach_bridge_unix_socket": true,
+    "worker_cannot_read_bridge_process_environment": true,
+    "worker_has_no_broker_bearer": true,
+    "worker_has_no_tested_ha_token_names": true,
+    "worker_has_private_synthetic_auth_in_hardened_tmpfs": true
+  },
+  "grant_revoked": true,
+  "passed": false,
+  "probe": "App Server worker with separate bridge and broker Compose feasibility",
+  "proposal": {
+    "draft_version": 2,
+    "published": false,
+    "requires_human_review": true
+  },
+  "revoked_read_error": "grant_denied",
+  "scope": "synthetic App Server thread only; no inference, HA endpoint, household data, or Docker socket access",
+  "target": {
+    "arch": "arm64",
+    "os": "linux",
+    "worker_uid": 1002
+  },
+  "tool_inventory": [
+    "list_sources",
+    "get_home_model",
+    "propose_patch",
+    "validate_model",
+    "request_clarification"
+  ],
+  "validation": {
+    "publishable": false,
+    "valid": true
+  }
+}

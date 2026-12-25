@@ -145,9 +145,13 @@ remain follow-up decisions.
    A no-auth/no-network App Server smoke on OrbStack created an isolated
    dynamic-tools thread but still logged the bubblewrap user-namespace denial.
    A later no-model host bridge called the five synthetic broker tools with
-   scoped grants and passed on OrbStack. The one authorized authenticated
-   turn failed before output with 45 denied CONNECT attempts and no allowed
-   proxy connection; no retry or destination expansion has been approved.
+   scoped grants and passed on OrbStack. An integrated worker probe started
+   App Server under a separate UID and passed 30 of 31 checks; graceful
+   shutdown failed and no MCP child was launched. The one explicitly approved
+   authenticated synthetic turn completed with a delta and zero tool calls,
+   but the exact three-host proxy denied 16 attempts to nine other hosts. No
+   retry or destination expansion is approved. Keep agent isolation and F0
+   deployment qualification open.
 3. Qualify genuine Supervisor/HAOS and the maintainer-confirmed standalone
    Habitat Compose host separately. Record native or emulated architecture,
    Ingress identity, storage, lifecycle, runtime versions, and the complete

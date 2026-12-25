@@ -227,14 +227,19 @@ qualifies HAOS. Keep the agent disabled until real target evidence passes.
 
 A later OrbStack Compose no-model bridge pass exercised the separate synthetic
 broker identity and all five typed tools, including scoped evidence and grant
-revocation. The single approved authenticated turn through a proxy restricted
-to the two approved OpenAI hosts failed before output with 45 denied CONNECT
-attempts and no allowed connection. The proxy retained no denied hostnames,
-and the turn was not retried. This adds transport evidence only; it does not
-pass App Server child, auth-storage, filesystem, process, network, or IPC
-isolation and does not qualify the deployment. Keep the agent disabled; any
-further authenticated turn or broader destination list requires renewed
-explicit approval.
+revocation. The integrated worker probe started App Server under a distinct
+UID and placed a synthetic auth marker in worker-private hardened tmpfs; 30 of
+31 checks passed, with forced App Server shutdown as the only failed check.
+It launched no MCP child, so child access to App Server auth storage remains
+unverified. The authenticated catalog diagnostic issued one `model/list` RPC
+and no inference, observing 26 denied `chatgpt.com:443` connections under the
+earlier two-host proxy. One later explicitly approved synthetic turn through
+an exact three-host proxy completed with a delta and zero tool calls, but the
+proxy denied 16 CONNECT attempts to nine other hosts. No additional
+destinations are approved. This does not pass App Server child, auth-storage,
+filesystem, process, network, or IPC isolation and does not qualify the
+deployment. Keep the agent disabled; any further authenticated turn or broader
+destination list requires renewed explicit approval.
 
 ## Requirements
 

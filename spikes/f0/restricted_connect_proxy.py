@@ -12,7 +12,7 @@ from collections import Counter
 from http.server import BaseHTTPRequestHandler
 
 
-ALLOWED_HOSTS = frozenset({"auth.openai.com", "api.openai.com"})
+ALLOWED_HOSTS = frozenset({"auth.openai.com", "api.openai.com", "chatgpt.com"})
 COUNTERS = Counter()
 COUNTER_LOCK = threading.Lock()
 MAX_CONNECT_IDLE_SECONDS = 180

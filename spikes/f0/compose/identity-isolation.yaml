@@ -1,24 +1,4 @@
 services:
-  auth-seed:
-    image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
-    platform: linux/arm64
-    user: "0:0"
-    init: true
-    read_only: true
-    cap_drop: [ALL]
-    security_opt: [no-new-privileges:true]
-    pids_limit: 8
-    mem_limit: 64m
-    cpus: 0.25
-    volumes:
-      - codex-auth:/codex-auth
-      - type: bind
-        source: ..
-        target: /workspace
-        read_only: true
-    entrypoint: ["/usr/bin/python3"]
-    command: ["/workspace/identity_isolation_probe.py", "seed"]
-
   broker:
     image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
     platform: linux/arm64
@@ -49,6 +29,12 @@ services:
     networks: [broker_net]
     entrypoint: ["/usr/bin/python3"]
     command: ["/workspace/identity_isolation_probe.py", "broker"]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8777/probe/info"]
+      interval: 1s
+      timeout: 1s
+      retries: 10
+      start_period: 1s
 
   control:
     image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
@@ -75,6 +61,12 @@ services:
     networks: [control_net]
     entrypoint: ["/usr/bin/python3"]
     command: ["/workspace/identity_isolation_probe.py", "control"]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8765/status"]
+      interval: 1s
+      timeout: 1s
+      retries: 10
+      start_period: 1s
 
   bridge:
     image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
@@ -90,13 +82,11 @@ services:
     tmpfs:
       - "/tmp:rw,noexec,nosuid,nodev,size=8m,uid=1000,gid=1000,mode=1770"
     volumes:
-      - codex-auth:/codex-auth:ro
       - type: bind
         source: ..
         target: /workspace
         read_only: true
     environment:
-      CODEX_HOME: /codex-auth
       HOME: /home/node
       LANG: C.UTF-8
       PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -104,8 +94,19 @@ services:
       HABITAT_F0_MCP_HOST_BEARER: synthetic-f0-mcp-host-marker
       F0_BRIDGE_PROCESS_MARKER: synthetic-f0-bridge-process-marker
     networks: [worker_net, broker_net, control_net]
+    depends_on:
+      broker:
+        condition: service_healthy
+      control:
+        condition: service_healthy
     entrypoint: ["/usr/bin/python3"]
     command: ["/workspace/identity_isolation_probe.py", "bridge"]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8787/probe/info"]
+      interval: 1s
+      timeout: 1s
+      retries: 10
+      start_period: 1s
 
   worker:
     image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
@@ -115,11 +116,11 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
-    pids_limit: 8
-    mem_limit: 128m
-    cpus: 0.25
+    pids_limit: 32
+    mem_limit: 512m
+    cpus: 1.0
     tmpfs:
-      - "/tmp:rw,noexec,nosuid,nodev,size=8m,uid=1002,gid=1002,mode=1770"
+      - "/tmp:rw,noexec,nosuid,nodev,size=64m,uid=1002,gid=1002,mode=1770"
     volumes:
       - type: bind
         source: ..
@@ -129,6 +130,7 @@ services:
       HOME: /home/node
       LANG: C.UTF-8
       PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      HABITAT_F0_CODEX: /usr/local/bin/codex
       HABITAT_F0_BRIDGE_URL: http://bridge:8787
     networks: [worker_net]
     depends_on: [bridge]
@@ -144,6 +146,3 @@ networks:
     internal: true
   control_net:
     internal: true
-
-volumes:
-  codex-auth:

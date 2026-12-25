@@ -101,7 +101,9 @@ def main() -> int:
     report["auth_source_available"] = AUTH_SOURCE.is_file()
     report["auth_source_mount_read_only"] = readonly_auth_mount()
     report["docker_socket_present"] = pathlib.Path("/var/run/docker.sock").exists()
-    report["proxy_endpoints_configured"] = ["auth.openai.com:443", "api.openai.com:443"]
+    report["proxy_endpoints_configured"] = [
+        "auth.openai.com:443", "api.openai.com:443", "chatgpt.com:443",
+    ]
     report["app_server_environment_keys"] = [
         "CODEX_HOME", "HOME", "HTTPS_PROXY", "HTTP_PROXY", "LANG", "NO_PROXY", "PATH", "TMPDIR",
     ]
@@ -231,11 +233,14 @@ def main() -> int:
         counters = report["metrics"]["proxy_counters"]
         report["checks"]["only_approved_proxy_hosts_observed"] = all(
             key in {"allowed", "denied", "connect_error", "allowed:auth.openai.com",
-                    "allowed:api.openai.com", "connect_error:auth.openai.com", "connect_error:api.openai.com"}
+                    "allowed:api.openai.com", "allowed:chatgpt.com",
+                    "connect_error:auth.openai.com", "connect_error:api.openai.com",
+                    "connect_error:chatgpt.com"}
             for key in counters
         ) and counters.get("denied", 0) == 0
         report["checks"]["proxy_connected_to_approved_host"] = any(
-            counters.get(f"allowed:{host}", 0) > 0 for host in ("auth.openai.com", "api.openai.com")
+            counters.get(f"allowed:{host}", 0) > 0
+            for host in ("auth.openai.com", "api.openai.com", "chatgpt.com")
         )
     except UnexpectedToolCall:
         report["failure"] = "App Server requested a tool; process stopped before a tool result or second inference"
@@ -265,7 +270,7 @@ def main() -> int:
     report["checks"]["auth_source_mount_read_only"] = report["auth_source_mount_read_only"] is True
     report["checks"]["docker_socket_absent"] = report["docker_socket_present"] is False
     report["checks"]["proxy_destinations_exact"] = report["proxy_endpoints_configured"] == [
-        "auth.openai.com:443", "api.openai.com:443",
+        "auth.openai.com:443", "api.openai.com:443", "chatgpt.com:443",
     ]
     report["checks"]["auth_copy_removed"] = report.get("auth_copy_removed") is True
     report["checks"]["at_most_one_model_turn"] = report["model_turn_start_calls"] <= 1

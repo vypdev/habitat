@@ -17,7 +17,7 @@
   "auth_source_available": true,
   "auth_source_mount_read_only": true,
   "checks": {
-    "agent_delta_received": false,
+    "agent_delta_received": true,
     "app_server_environment_is_allowlisted": true,
     "at_most_one_model_turn": true,
     "auth_copy_removed": true,
@@ -27,10 +27,10 @@
     "ephemeral_thread_created": true,
     "exact_architectural_tool_inventory": true,
     "isolated_dynamic_tools_confirmed": true,
-    "model_turn_completed": false,
+    "model_turn_completed": true,
     "no_tool_calls_executed": true,
     "only_approved_proxy_hosts_observed": false,
-    "proxy_connected_to_approved_host": false,
+    "proxy_connected_to_approved_host": true,
     "proxy_destinations_exact": true,
     "restricted_proxy_health": true
   },
@@ -44,18 +44,30 @@
     "OrbStack ARM64 is standalone Compose evidence only, not Supervisor/HAOS deployment qualification."
   ],
   "metrics": {
-    "app_server_start_to_thread_ms": 3189.814,
-    "model_turn_total_ms": 13217.952,
+    "app_server_start_to_thread_ms": 526.172,
+    "model_turn_total_ms": 3076.694,
     "proxy_counters": {
-      "denied": 45
+      "allowed": 8,
+      "allowed:chatgpt.com": 8,
+      "denied": 16,
+      "denied:sdmntprcentralus.oaiusercontent.com:443": 3,
+      "denied:sdmntprdenmarkeast.oaiusercontent.com:443": 1,
+      "denied:sdmntpreastus3.oaiusercontent.com:443": 2,
+      "denied:sdmntpritalynorth.oaiusercontent.com:443": 1,
+      "denied:sdmntprnorthcentralus.oaiusercontent.com:443": 1,
+      "denied:sdmntprnortheu.oaiusercontent.com:443": 1,
+      "denied:sdmntprsouthcentralus.oaiusercontent.com:443": 3,
+      "denied:sdmntprwestus.oaiusercontent.com:443": 3,
+      "denied:sdmntprwestus3.oaiusercontent.com:443": 1
     }
   },
   "model_turn_start_calls": 1,
-  "observed_at": "2026-12-25T15:01:57.477878+00:00",
+  "observed_at": "2026-12-25T15:44:28.584569+00:00",
   "probe": "OrbStack ARM64 single synthetic authenticated App Server turn via restricted CONNECT proxy",
   "proxy_endpoints_configured": [
     "auth.openai.com:443",
-    "api.openai.com:443"
+    "api.openai.com:443",
+    "chatgpt.com:443"
   ],
   "result": "fail",
   "synthetic_data_only": true,
@@ -72,6 +84,6 @@
     "request_clarification"
   ],
   "turn_started": true,
-  "turn_status": "failed",
+  "turn_status": "completed",
   "uid": 502
 }

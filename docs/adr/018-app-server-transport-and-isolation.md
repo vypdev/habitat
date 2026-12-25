@@ -162,11 +162,18 @@ A later no-model Compose run on the same ARM64 daemon connected an ephemeral
 App Server thread to a separate synthetic HTTP broker through the host bridge.
 All five typed tools, source scope, proposal, validation, clarification, and
 grant revocation passed; the broker had a separate UID, no host port, and an
-internal-only network. An approved one-turn probe mounted auth read-only and
-copied it into tmpfs, but the model turn failed with no output after 45 denied
-CONNECT attempts and zero allowed connections through the exact two-host
-proxy. The proxy does not retain denied hostnames, so the cause is unresolved.
-This does not qualify the child boundary or deployment. The one-turn allowance
-has been consumed; no retry or allowlist expansion is authorized by this
-result. Keep the ADR proposed and the agent disabled. See the [OrbStack
+internal-only network. An integrated worker follow-up started App Server
+under worker UID 1002 with a synthetic auth marker in private hardened tmpfs
+and passed 30 of 31 checks. The only failure was forced App Server shutdown
+(exit `-9`). No tool or MCP child ran, so auth-storage isolation of App Server
+descendants remains unproved.
+
+The authenticated catalog diagnostic issued one `model/list` RPC and no
+inference; with the two-host proxy it recorded 26 denied `chatgpt.com:443`
+attempts. After explicit approval, one synthetic turn used the exact three
+allowed destinations `auth.openai.com:443`, `api.openai.com:443`, and
+`chatgpt.com:443`. The turn completed and returned a delta with zero tool
+calls, but the proxy denied 16 attempts to nine other hosts. No additional
+destination is approved. This does not qualify the child boundary or
+deployment. Keep the ADR proposed and the agent disabled. See the [OrbStack
 evidence](../f0-validation.md#deployment-qualification-matrix).

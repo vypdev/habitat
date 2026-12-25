@@ -256,32 +256,43 @@ tools. The failed result is
 probe uses the explicit host bridge described below.
 
 The separate authenticated runner mounts the existing auth file read-only,
-copies it into container tmpfs with owner-only permissions, and configures the
-proxy to allow CONNECT only to `auth.openai.com:443` and `api.openai.com:443`.
-It starts one ephemeral dynamic-only thread with the exact five synthetic
-tools and is designed to start at most one model turn. Its one authorized run
-attempted one turn, received no model output, and recorded 45 denied CONNECT
-attempts with zero allowed connections. The proxy intentionally does not
-retain rejected hostnames or request data, so the destination or formatting
-cause remains unknown. The auth copy was removed at exit. No Home Assistant
-endpoint or data was configured. The one-turn allowance has been consumed;
-do not rerun this command or expand the destination allowlist without renewed
-explicit approval:
+copies it into container tmpfs with owner-only permissions, and starts an
+ephemeral dynamic-only thread with the exact five synthetic tools. The first
+run, under a two-host proxy, failed its turn after 45 denied CONNECT attempts;
+the subsequent single `model/list` diagnostic identified 26 denied
+`chatgpt.com:443` attempts and made no inference. After explicit approval, one
+synthetic turn ran with CONNECT allowed only to
+`auth.openai.com:443`, `api.openai.com:443`, and `chatgpt.com:443`. It completed
+and returned a delta with zero tool calls. The proxy allowed eight connections
+to `chatgpt.com:443` and denied 16 attempts to nine other hosts, logging only
+host:port labels. The auth copy was removed at exit, and no Home Assistant
+endpoint or household data was configured. This is a restricted-egress
+failure, not a pass. Do not rerun the model-list or turn command, and do not
+expand the allowlist without renewed explicit approval:
 
 ```sh
 ./compose/run-app-server-one-inference.sh
 ```
 
 The sanitized result is
-`artifacts/app-server-one-inference-compose-arm64.json`. It is failure
-evidence, not a deployment or isolation pass. The App Server agent remains
-disabled on OrbStack and HAOS.
+`artifacts/app-server-one-inference-compose-arm64.json`. It records the
+completed one-turn output and the denied destinations. It is failure evidence,
+not a deployment or isolation pass. The App Server agent remains disabled on
+OrbStack and HAOS.
 
-`./compose/run-app-server-catalog-diagnostic.sh` is a catalog-only diagnostic
-that would issue one `model/list` RPC and no inference turn. It has not been
-run, so it provides no evidence. Any use requires explicit authorization
-after the one-turn probe; the two-host proxy allowlist and host:port-only
-denied metrics remain fixed.
+`./compose/run-app-server-catalog-diagnostic.sh` issued its one authorized
+`model/list` RPC and no inference turn. The result is
+`artifacts/app-server-catalog-proxy-diagnostic-arm64.json`. Do not rerun it.
+
+The worker identity follow-up uses three internal network segments and
+distinct bridge/broker/worker UIDs 1000/1001/1002. It starts App Server in the
+worker with a synthetic auth marker created in its private hardened `tmpfs`,
+then checks tool grants and effective network, process, and storage denials.
+Thirty of 31 checks passed; App Server required SIGKILL during cleanup. No
+tool or MCP child ran, so child access to App Server auth storage is still
+unverified. See
+`artifacts/app-server-worker-identity-compose-arm64.json` and reproduce the
+no-model probe with `./compose/run-identity-isolation.sh`.
 
 ## Linux App Server dynamic-only smoke
 

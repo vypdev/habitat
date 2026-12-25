@@ -1,0 +1,79 @@
+{
+  "app_server_environment_keys": [
+    "CODEX_HOME",
+    "HOME",
+    "HTTPS_PROXY",
+    "HTTP_PROXY",
+    "LANG",
+    "NO_PROXY",
+    "PATH",
+    "TMPDIR"
+  ],
+  "app_server_exit_code": 0,
+  "auth_copy_mode": "0o600",
+  "auth_copy_removed": true,
+  "auth_source_available": true,
+  "auth_source_mount_read_only": true,
+  "checks": {
+    "app_server_environment_allowlisted": true,
+    "app_server_exited_cleanly": true,
+    "auth_copy_removed": true,
+    "auth_source_available": true,
+    "auth_source_mount_read_only": true,
+    "docker_socket_absent": true,
+    "ephemeral_thread_created": true,
+    "exact_architectural_tool_inventory": true,
+    "isolated_dynamic_tools_confirmed": true,
+    "model_list_rpc_completed": true,
+    "no_inference_turn_started": true,
+    "no_tool_calls_executed": true,
+    "only_approved_hosts_connected": true,
+    "proxy_destinations_exact": true,
+    "proxy_health": true,
+    "proxy_metrics_observed": true
+  },
+  "docker_socket_present": false,
+  "home_assistant_accessed": false,
+  "household_evidence_sent": false,
+  "limitations": [
+    "model/list is a metadata RPC, not a model inference; no turn/start request is made.",
+    "Proxy metrics retain only safe denied host and port labels, never paths, headers, or payloads.",
+    "This diagnostic does not qualify App Server child or target isolation."
+  ],
+  "metrics": {
+    "app_server_start_to_thread_ms": 3319.184,
+    "denied_connect_attempt_count": 26,
+    "denied_connect_targets": {
+      "chatgpt.com:443": 26
+    },
+    "proxy_counters": {
+      "denied": 26,
+      "denied:chatgpt.com:443": 26
+    }
+  },
+  "model_list_result_keys": [
+    "data",
+    "nextCursor"
+  ],
+  "model_list_rpc_calls": 1,
+  "observed_at": "2026-12-25T15:27:46.482750+00:00",
+  "probe": "OrbStack ARM64 authenticated model-list diagnostic; no inference turn",
+  "proxy_endpoints_configured": [
+    "auth.openai.com:443",
+    "api.openai.com:443"
+  ],
+  "result": "complete",
+  "target": {
+    "architecture": "aarch64",
+    "os": "Linux"
+  },
+  "tool_names": [
+    "list_sources",
+    "get_home_model",
+    "propose_patch",
+    "validate_model",
+    "request_clarification"
+  ],
+  "turn_start_calls": 0,
+  "uid": 502
+}

@@ -49,7 +49,9 @@ def main() -> int:
         "household_evidence_sent": False,
         "turn_start_calls": 0,
         "model_list_rpc_calls": 0,
-        "proxy_endpoints_configured": ["auth.openai.com:443", "api.openai.com:443"],
+        "proxy_endpoints_configured": [
+            "auth.openai.com:443", "api.openai.com:443", "chatgpt.com:443",
+        ],
         "tool_names": [],
         "checks": {
             "auth_source_available": False,
@@ -180,7 +182,8 @@ def main() -> int:
             counters = report["metrics"]["proxy_counters"]
             report["checks"]["only_approved_hosts_connected"] = all(
                 key in {"allowed", "allowed:auth.openai.com", "allowed:api.openai.com",
-                        "connect_error", "connect_error:auth.openai.com", "connect_error:api.openai.com"}
+                        "allowed:chatgpt.com", "connect_error", "connect_error:auth.openai.com",
+                        "connect_error:api.openai.com", "connect_error:chatgpt.com"}
                 for key in counters if key == "allowed" or key.startswith("allowed:")
                 or key == "connect_error" or key.startswith("connect_error:")
             )
@@ -197,7 +200,7 @@ def main() -> int:
         report["checks"]["docker_socket_absent"] = report["docker_socket_present"] is False
         report["checks"]["app_server_exited_cleanly"] = report.get("app_server_exit_code") == 0
         report["checks"]["proxy_destinations_exact"] = report["proxy_endpoints_configured"] == [
-            "auth.openai.com:443", "api.openai.com:443",
+            "auth.openai.com:443", "api.openai.com:443", "chatgpt.com:443",
         ]
 
     report["result"] = "complete" if all(report["checks"].values()) else "incomplete"
