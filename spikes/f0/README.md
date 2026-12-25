@@ -580,8 +580,8 @@ former is accepted. A synthetic marker under `/data` is checked across
 container restart and stop/start.
 
 On the recorded Darwin arm64 host with the OrbStack Linux arm64 Docker 29.8.2
-daemon and Compose CLI 5.5.0, both target selections passed all twelve harness
-checks:
+daemon and Compose CLI 5.5.0, harness 0.1.3 passed all fourteen checks on
+native ARM64 and emulated AMD64:
 
 ```sh
 python3 spikes/f0/supervisor-harness/run.py --target-arch arm64
@@ -589,13 +589,21 @@ python3 spikes/f0/supervisor-harness/run.py --target-arch amd64
 ```
 
 The first run used a native ARM64 container; the second requested Linux AMD64
-and reported an x64 container under emulation on the same ARM64 daemon. Twelve
-checks include synthetic `X-Forwarded-Prefix` and `X-Remote-User-Id` presence,
-removal of ten synthetic HA-token names from the child, and a UID-1000 server;
-the ID value is discarded by the server. The script removes its project
+and reported an x64 container under emulation on the same ARM64 daemon. Checks
+include synthetic `X-Forwarded-Prefix` and `X-Remote-User-Id` presence,
+removal of ten synthetic HA-token names from the child, UID 1000, and denial
+of read-only `open()` on the parent and container-init `/proc/<pid>/environ`
+files. The process-environment check closes each descriptor without reading
+bytes. The user-ID value is discarded. The script removes its project
 containers, network, and synthetic volume after each run. Sanitized outputs are
 `artifacts/supervisor-harness-compose-arm64.json` and
 `artifacts/supervisor-harness-compose-amd64.json`.
+
+ARM64 measured 1.414 s warm startup-to-probe, 0.748 s restart-to-probe, and
+0.772 s stop/start-to-probe; one stats sample was 0.04% CPU and 26.54 MiB of
+128 MiB. Emulated AMD64 measured 3.627 s, 1.975 s, and 2.071 s, respectively;
+its sample was 0.18% CPU and 70 MiB of 128 MiB. These are single samples for
+the synthetic server, not workload budgets or App Server measurements.
 
 This validates only the sample launcher and app contract mechanics in the
 disposable Docker harness. The ingress peer and `X-Forwarded-Prefix` header

@@ -55,6 +55,12 @@ const checks = {
   all_synthetic_ha_token_names_removed_from_child:
     Array.isArray(body.forbidden_token_names_in_child) &&
     body.forbidden_token_names_in_child.length === 0,
+  server_child_cannot_open_parent_environment:
+    body.process_environment_access?.parent?.openable === false &&
+    ['EACCES', 'EPERM'].includes(body.process_environment_access?.parent?.error_code),
+  server_child_cannot_open_container_init_environment:
+    body.process_environment_access?.container_init?.openable === false &&
+    ['EACCES', 'EPERM'].includes(body.process_environment_access?.container_init?.error_code),
   synthetic_supervisor_token_name_seen_by_launcher:
     body.parent_token_name_presence?.SUPERVISOR_TOKEN === true,
   synthetic_hassio_token_name_seen_by_launcher:

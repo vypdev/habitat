@@ -89,10 +89,12 @@ requests reported a read-only filesystem error. The configuration was not
 relaxed to bypass this failure. This does not qualify standalone Compose or
 Supervisor/HAOS; see the [recorded result](../f0-validation.md#deployment-qualification-matrix).
 
-A separate synthetic app-contract fixture passed twelve environment-name,
-fixed-peer/header-presence, non-root-child, `/data` persistence, and process
+A separate synthetic app-contract fixture version 0.1.3 passed fourteen
+environment-name, fixed-peer/header-presence, non-root-child, parent and
+container-init environment-file open-denial, `/data` persistence, and process
 lifecycle checks in native ARM64 and emulated AMD64 containers on the OrbStack
-daemon. It was also installed on actual HAOS, where authenticated UI Ingress,
+daemon. The environment-file probe closes successful opens without reading
+bytes. Version 0.1.2 was also installed on actual HAOS, where authenticated UI Ingress,
 direct-peer denial, marker persistence, and an allowlisted sample server child
 were observed. It runs no App Server or agent and does not qualify standalone
 Compose or the Habitat agent. See the [F0 record](../f0-validation.md#supervisor-contract-checks-and-remaining-target-work).

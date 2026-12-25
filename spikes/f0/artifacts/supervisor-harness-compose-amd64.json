@@ -7,6 +7,8 @@
     "ingress_user_identity_header_seen": true,
     "marker_digest_present": true,
     "process_recreated_on_restart_and_start": true,
+    "server_child_cannot_open_container_init_environment": true,
+    "server_child_cannot_open_parent_environment": true,
     "server_child_non_root": true,
     "synthetic_data_persisted_across_restart": true,
     "synthetic_ha_alias_names_seen_by_launcher": true,
@@ -19,12 +21,12 @@
     "It does not qualify HAOS Supervisor, actual Ingress identity, or agent isolation."
   ],
   "measurements": {
-    "app_restart_marker_sha256": "05b28caf63b25220fb3536038fc21448f14da2bc64edb04dc5d94bca69a0f329",
-    "app_stop_start_marker_sha256": "05b28caf63b25220fb3536038fc21448f14da2bc64edb04dc5d94bca69a0f329",
-    "compose_up_to_first_probe_seconds": 3.465,
-    "docker_stats_after_first_probe": "0.32%|99.47MiB / 128MiB",
-    "restart_to_probe_seconds": 1.922,
-    "stop_start_to_probe_seconds": 2.035
+    "app_restart_marker_sha256": "eb347a0ac7cbe35593a49b05d7bcd9fdb89b11343c613acbe377e21bd8cddda9",
+    "app_stop_start_marker_sha256": "eb347a0ac7cbe35593a49b05d7bcd9fdb89b11343c613acbe377e21bd8cddda9",
+    "compose_up_to_first_probe_seconds": 3.627,
+    "docker_stats_after_first_probe": "0.18%|70MiB / 128MiB",
+    "restart_to_probe_seconds": 1.975,
+    "stop_start_to_probe_seconds": 2.071
   },
   "synthetic_data_only": true,
   "target": {

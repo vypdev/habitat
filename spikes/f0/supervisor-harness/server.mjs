@@ -1,6 +1,13 @@
 #!/usr/local/bin/node
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  closeSync,
+  constants as fsConstants,
+  existsSync,
+  openSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { createServer } from 'node:http';
 
 const PORT = Number(process.env.PORT ?? '8099');
@@ -48,6 +55,25 @@ const markerSha256 = createHash('sha256').update(marker).digest('hex');
 const instanceId = randomUUID();
 const parentTokenNamePresence = JSON.parse(process.env.F0_PARENT_TOKEN_NAME_PRESENCE ?? '{}');
 
+function environmentOpenStatus(pid) {
+  try {
+    const fd = openSync(`/proc/${pid}/environ`, fsConstants.O_RDONLY);
+    closeSync(fd);
+    return { openable: true, error_code: null };
+  } catch (error) {
+    return {
+      openable: false,
+      error_code: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
+    };
+  }
+}
+
+// Test access to the parent/init environment without reading any bytes.
+const processEnvironmentAccess = {
+  parent: environmentOpenStatus(process.ppid),
+  container_init: environmentOpenStatus(1),
+};
+
 function peerAddress(request) {
   const address = request.socket.remoteAddress ?? '';
   return address.startsWith('::ffff:') ? address.slice('::ffff:'.length) : address;
@@ -68,7 +94,7 @@ const server = createServer((request, response) => {
 
   const body = {
     app: 'habitat-f0-supervisor-harness',
-    version: '0.1.2',
+    version: '0.1.3',
     instance_id: instanceId,
     node_arch: process.arch,
     node_version: process.version,
@@ -81,6 +107,7 @@ const server = createServer((request, response) => {
     forbidden_token_names_in_child: FORBIDDEN_ENV_NAMES.filter((name) =>
       Object.hasOwn(process.env, name)),
     parent_token_name_presence: parentTokenNamePresence,
+    process_environment_access: processEnvironmentAccess,
     marker_sha256: markerSha256,
   };
   response.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
