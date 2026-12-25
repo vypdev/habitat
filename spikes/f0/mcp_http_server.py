@@ -19,8 +19,10 @@ import mcp_stdio
 
 
 MAX_BODY_BYTES = 1_048_576
-SUPPORTED_PROTOCOLS = {"2025-11-25", "2025-06-18", "2025-03-26"}
+SUPPORTED_PROTOCOLS = {"2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"}
 BEARER_TOKEN = os.environ.get("HABITAT_F0_MCP_HTTP_BEARER", "")
+HOST_BEARER_TOKEN = os.environ.get("HABITAT_F0_MCP_HOST_BEARER", "")
+REQUIRE_GRANT_CONTEXT = os.environ.get("HABITAT_F0_MCP_REQUIRE_GRANT_CONTEXT", "1") == "1"
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -49,6 +51,84 @@ class Handler(BaseHTTPRequestHandler):
         expected = f"Bearer {BEARER_TOKEN}"
         return bool(BEARER_TOKEN) and hmac.compare_digest(value, expected)
 
+    def _authorized_host(self) -> bool:
+        value = self.headers.get("Authorization", "")
+        expected = f"Bearer {HOST_BEARER_TOKEN}"
+        return bool(HOST_BEARER_TOKEN) and hmac.compare_digest(value, expected)
+
+    def _read_json(self) -> dict[str, Any] | None:
+        if self.headers.get_content_type() != "application/json":
+            self._send(415)
+            return None
+        raw_length = self.headers.get("Content-Length", "")
+        try:
+            length = int(raw_length)
+        except ValueError:
+            self._send(411)
+            return None
+        if length < 1 or length > MAX_BODY_BYTES:
+            self._send(413 if length > MAX_BODY_BYTES else 400)
+            return None
+        try:
+            message = json.loads(self.rfile.read(length))
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            self._send(400)
+            return None
+        if not isinstance(message, dict):
+            self._send(400)
+            return None
+        return message
+
+    def _host_grant(self) -> None:
+        if not self._authorized_host():
+            self._send(401)
+            return
+        message = self._read_json()
+        if message is None:
+            return
+        if set(message) != {"thread_id", "turn_id", "source_ids", "operations", "ttl_seconds"}:
+            self._send(400)
+            return
+        if (not isinstance(message["thread_id"], str) or not message["thread_id"]
+                or not isinstance(message["turn_id"], str) or not message["turn_id"]
+                or not isinstance(message["source_ids"], list)
+                or not isinstance(message["operations"], list)
+                or isinstance(message["ttl_seconds"], bool)
+                or not isinstance(message["ttl_seconds"], (int, float))):
+            self._send(400)
+            return
+        try:
+            grant = mcp_stdio.BROKER.issue_grant(
+                home_id=mcp_stdio.FIXTURE["home_id"],
+                thread_id=message["thread_id"],
+                turn_id=message["turn_id"],
+                source_ids=message["source_ids"],
+                operations=message["operations"],
+                ttl_seconds=message["ttl_seconds"],
+            )
+        except (mcp_stdio.BrokerError, TypeError):
+            self._send(403)
+            return
+        body = json.dumps({"grant_id": grant.grant_id}, separators=(",", ":")).encode()
+        self._send(200, body, content_type="application/json; charset=utf-8")
+
+    def _host_revoke(self) -> None:
+        if not self._authorized_host():
+            self._send(401)
+            return
+        message = self._read_json()
+        if message is None:
+            return
+        if set(message) != {"grant_id"} or not isinstance(message["grant_id"], str):
+            self._send(400)
+            return
+        try:
+            mcp_stdio.BROKER.revoke_grant(message["grant_id"])
+        except mcp_stdio.BrokerError:
+            self._send(404)
+            return
+        self._send(204)
+
     def do_GET(self) -> None:
         if urlsplit(self.path).path == "/healthz":
             self._send(200, b"ready", content_type="text/plain; charset=utf-8")
@@ -56,38 +136,47 @@ class Handler(BaseHTTPRequestHandler):
             self._send(405, b"", content_type="text/plain; charset=utf-8")
 
     def do_POST(self) -> None:
-        if urlsplit(self.path).path != "/mcp":
+        path = urlsplit(self.path).path
+        if path == "/host/grants":
+            self._host_grant()
+            return
+        if path == "/host/revoke":
+            self._host_revoke()
+            return
+        if path != "/mcp":
             self._send(404)
             return
         if not self._authorized():
             self._send(401)
             return
-        if self.headers.get_content_type() != "application/json":
-            self._send(415)
-            return
-        raw_length = self.headers.get("Content-Length", "")
-        try:
-            length = int(raw_length)
-        except ValueError:
-            self._send(411)
-            return
-        if length < 1 or length > MAX_BODY_BYTES:
-            self._send(413 if length > MAX_BODY_BYTES else 400)
-            return
-        try:
-            message = json.loads(self.rfile.read(length))
-        except (json.JSONDecodeError, UnicodeDecodeError):
-            self._send(400)
-            return
-        if not isinstance(message, dict):
-            self._send(400)
+        message = self._read_json()
+        if message is None:
             return
         requested_protocol = self.headers.get("MCP-Protocol-Version")
         if requested_protocol and requested_protocol not in SUPPORTED_PROTOCOLS:
             self._send(400)
             return
+        grant_headers = {
+            "grant_id": self.headers.get("X-Habitat-Grant-Id"),
+            "thread_id": self.headers.get("X-Habitat-Thread-Id"),
+            "turn_id": self.headers.get("X-Habitat-Turn-Id"),
+        }
+        present_headers = [value is not None for value in grant_headers.values()]
+        if any(present_headers) and not all(
+            isinstance(value, str) and bool(value) for value in grant_headers.values()
+        ):
+            self._send(400)
+            return
+        has_grant_context = all(present_headers)
+        if has_grant_context and message.get("method") != "tools/call":
+            self._send(400)
+            return
         try:
-            result = mcp_stdio.handle(message)
+            result = mcp_stdio.handle(
+                message,
+                grant_headers if has_grant_context else None,
+                require_authorization=REQUIRE_GRANT_CONTEXT,
+            )
         except Exception:
             request_id = message.get("id")
             result = mcp_stdio.rpc_error(request_id, -32603, "internal error")
@@ -107,8 +196,8 @@ class Server(ThreadingHTTPServer):
 
 
 def main(argv: list[str] | None = None) -> int:
-    if not BEARER_TOKEN:
-        raise SystemExit("synthetic MCP bearer token is required")
+    if not BEARER_TOKEN or not HOST_BEARER_TOKEN or hmac.compare_digest(BEARER_TOKEN, HOST_BEARER_TOKEN):
+        raise SystemExit("distinct synthetic MCP and host bearer tokens are required")
     args = list(sys.argv[1:] if argv is None else argv)
     port_file: pathlib.Path | None = None
     while args:

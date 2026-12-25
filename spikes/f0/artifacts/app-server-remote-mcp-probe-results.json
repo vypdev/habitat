@@ -5,6 +5,7 @@
     "codex_home_name_visible": true,
     "exit_code": 0,
     "ha_token_names_visible": [],
+    "host_bearer_name_visible": false,
     "probe_status": "completed",
     "sensitive_name_count": 1
   },
@@ -12,6 +13,7 @@
     "app_server_connected_to_remote_http_mcp": true,
     "broker_bearer_name_hidden_from_command_exec": true,
     "broker_environment_allowlisted": true,
+    "broker_host_bearer_name_hidden_from_command_exec": true,
     "broker_not_app_server_child": true,
     "built_in_command_exec_completed": true,
     "exact_synthetic_tool_catalog": true,
@@ -41,19 +43,19 @@
   ],
   "mcp_runtime_status": "connected",
   "metrics": {
-    "app_server_start_to_mcp_ready_ms": 9684.317,
-    "broker_start_to_ready_ms": 131.335,
-    "mcp_status_request_ms": 2.059,
+    "app_server_start_to_mcp_ready_ms": 8847.147,
+    "broker_start_to_ready_ms": 129.885,
+    "mcp_status_request_ms": 1.707,
     "tool_call_round_trip_ms": {
-      "get_home_model": 1.367,
-      "list_sources": 1.059,
-      "propose_patch": 0.843,
-      "request_clarification": 0.572,
-      "validate_model": 0.614
+      "get_home_model": 1.022,
+      "list_sources": 0.777,
+      "propose_patch": 0.754,
+      "request_clarification": 0.525,
+      "validate_model": 0.514
     }
   },
   "model_turn_started": false,
-  "observed_at": "2026-12-25T12:07:04.189980+00:00",
+  "observed_at": "2026-12-25T12:58:16.893055+00:00",
   "private_config_boundary": {
     "command_exec_state": "denied",
     "contents_read": false,

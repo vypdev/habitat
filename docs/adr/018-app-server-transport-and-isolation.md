@@ -102,9 +102,10 @@ architectural sources, floors, rooms, openings, walls, stairs, assets, and
 instances. Unknown top-level data is omitted; unknown nested fields fail
 closed. Local tests also exercise concurrent compare-and-swap, idempotency,
 consent expiry, and revocation. These checks do not change the App Server
-boundary result: the MCP child still opened a synthetic auth file, the broker
-turn is not integrated, and grants/idempotency are in-memory spike behavior.
-Keep the ADR proposed and the agent disabled until real target evidence passes.
+boundary result: the stdio MCP child still opened a synthetic auth file, and
+grants/idempotency are in-memory spike behavior. A later host bridge connects
+experimental dynamic functions to the HTTP broker for one live synthetic
+turn, as described below.
 
 The pinned CLI's remote Streamable HTTP MCP client connected to a separate
 synthetic broker process on loopback. The no-model-turn probe passed the exact
@@ -115,9 +116,24 @@ name and the `f0-isolation` profile denied opening the config file. The
 negative-control env-bearer mode showed that its bearer name is inherited by
 `command/exec`. Both processes shared one host account, so the broker could
 still access private App Server files if compromised. These probes do not
-prove a separate-identity boundary, per-turn grants, a broker-only model turn,
-or restriction of every built-in tool. A separate ARM64 container attempt
-rendered a loopback-only/internal Compose configuration, but runtime
-inspection did not confirm both network controls and stopped before connecting
-App Server. No container isolation or target qualification is claimed. Keep
-the ADR proposed and the agent disabled until real target evidence passes.
+prove a separate-identity boundary or target qualification. A separate ARM64
+container attempt rendered a loopback-only/internal Compose configuration, but
+runtime inspection did not confirm both network controls and stopped before
+connecting App Server. No container isolation is claimed.
+
+A later Darwin arm64 spike used the pinned runtime's experimental
+`isolatedDynamicTools` startup policy. The thread response confirmed the
+dynamic-only policy, and a live authenticated synthetic turn called exactly
+the five architectural functions through a host bridge to the HTTP MCP broker.
+The host issued a 180-second grant for the actual App Server thread and turn;
+the broker returned a typed unpublished proposal, validation, and
+clarification, denied an out-of-scope source, and denied calls after grant
+revocation. The prompt included synthetic hostile evidence. This verifies the
+model-visible tool allowlist and grant handoff on the developer Mac, but the
+API is experimental, all processes shared one OS identity, and no live-turn
+filesystem, process, network, IPC, or App Server auth-storage denial was
+proven. A separate isolated thread also ended in terminal `interrupted` state
+and revoked its grant, although no streamed delta arrived before the wait and
+interrupt. HAOS and standalone Compose are not qualified. Keep the ADR proposed
+and the agent disabled until the effective target boundaries and remaining
+approvals pass. See the [isolated dynamic-turn result](../f0-validation.md#isolated-dynamic-tools-broker-turn).

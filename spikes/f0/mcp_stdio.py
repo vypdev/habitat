@@ -61,7 +61,7 @@ def requested_version(params: dict) -> str | None:
     return meta.get("io.modelcontextprotocol/protocolVersion") if isinstance(meta, dict) else None
 
 
-def handle(message: dict):
+def handle(message: dict, authorization: dict | None = None, *, require_authorization: bool = False):
     global legacy_version
     if not isinstance(message, dict) or not isinstance(message.get("method"), str):
         return rpc_error(message.get("id") if isinstance(message, dict) else None, -32600, "invalid request")
@@ -97,9 +97,26 @@ def handle(message: dict):
     if method == "tools/call":
         if set(params) - {"name", "arguments", "_meta"} or not isinstance(params.get("name"), str):
             return rpc_error(request_id, -32602, "invalid tools/call params")
+        if require_authorization and authorization is None:
+            denied = {"error": "grant_context_required", "message": "a scoped turn grant is required"}
+            return response(request_id, {"resultType": "complete",
+                "content": [{"type": "text", "text": json.dumps(denied)}],
+                "structuredContent": denied, "isError": True, "_meta": server_meta()})
+        if authorization is None:
+            authorization = {
+                "grant_id": GRANT.grant_id,
+                "thread_id": GRANT.thread_id,
+                "turn_id": GRANT.turn_id,
+            }
+        if (not isinstance(authorization, dict)
+                or set(authorization) != {"grant_id", "thread_id", "turn_id"}
+                or any(not isinstance(authorization[key], str) or not authorization[key]
+                       for key in authorization)):
+            return rpc_error(request_id, -32602, "invalid broker authorization context")
         try:
-            result = BROKER.call(params["name"], params.get("arguments", {}), grant_id=GRANT.grant_id,
-                                 turn_id="turn-mcp-synthetic")
+            result = BROKER.call(params["name"], params.get("arguments", {}),
+                                 grant_id=authorization["grant_id"],
+                                 thread_id=authorization["thread_id"], turn_id=authorization["turn_id"])
         except BrokerError as exc:
             result = {"error": exc.code, "message": str(exc)}
             return response(request_id, {"resultType": "complete", "content": [{"type": "text", "text": json.dumps(result)}],

@@ -182,9 +182,10 @@ broker-only adversarial turn passes on each target.
 
 The F0 broker prototype now projects nested architectural DTOs through
 explicit allowlists and has local regression coverage for unknown nested
-fields, synthetic credential/HA data, source scope, concurrent compare-and-
-swap, idempotency, and consent expiry/revocation. These tests are in-memory
-spike evidence and do not establish a live-turn grant handoff or persistence.
+fields, synthetic credential/HA data, source scope, thread and turn binding,
+concurrent compare-and-swap, idempotency, and consent expiry/revocation.
+These tests are in-memory spike evidence and do not establish durable grant or
+draft persistence.
 The pinned CLI's remote Streamable HTTP MCP client passed a no-model-turn
 synthetic transport and DTO probe on the developer macOS host. A static
 Authorization header in private `CODEX_HOME/config.toml` was denied to the
@@ -193,9 +194,20 @@ bearer variable name inherited by that child. The broker and App Server still
 shared one host account, so this does not establish a separate-identity or
 auth-storage boundary for the broker. A separate container attempt rendered
 an internal-network/loopback configuration, but runtime inspection did not
-confirm both restrictions and stopped before App Server connection. Per-turn
-grants, restriction of every built-in tool, and target qualification remain
-open; keep the agent disabled.
+confirm both restrictions and stopped before App Server connection. A later
+experimental dynamic-only thread completed an authenticated synthetic model
+turn through a host bridge and HTTP MCP broker. It confirmed the five
+architectural functions, an actual-thread/turn-scoped 180-second synthetic
+grant, a typed draft proposal, validation, clarification, source-scope denial,
+and grant revocation. A second isolated thread ended with terminal status
+`interrupted`, revoked its turn grant, and denied a subsequent source read;
+no streamed delta arrived before the 15-second interruption wait. The runtime
+response explicitly reported that its
+dynamic-only startup policy was applied. App Server, bridge, and broker still
+shared one OS identity, and no effective filesystem, process, network, IPC, or
+auth-storage denial was tested in that live turn. The experimental API is not
+qualified on HAOS or standalone Compose, and grants are in-memory. Keep the
+agent disabled until full isolation and target qualification pass.
 
 ## Requirements
 

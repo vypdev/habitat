@@ -96,7 +96,8 @@
       "documentation": [
         "specs/README.md",
         "docs/adr/018-app-server-transport-and-isolation.md",
-        "docs/f0-validation.md"
+        "docs/f0-validation.md",
+        "spikes/f0/artifacts/app-server-isolated-dynamic-turn-results.json"
       ]
     },
     {

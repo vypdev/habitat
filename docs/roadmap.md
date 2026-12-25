@@ -92,18 +92,18 @@ remain follow-up decisions.
 
 - **Codex built-in tool policy (F0).** The default pinned v2
   `ThreadStartParams` and `TurnStartParams` schemas expose no dedicated
-  built-in tool allowlist. The exact runtime's experimental schema adds a
-  named `thread/start.permissions` selector and reports the active profile;
-  a synthetic direct-command denial probe passed on the developer macOS host.
-  A separate probe then found that an App Server-launched stdio MCP child
-  could open a synthetic copy of the Codex auth file under that same profile.
-  This fails the current broker child auth-storage check.
-  This still does not show that a live turn exposes only the scoped
-  architectural broker or that every built-in filesystem/process/network/IPC
-  path is unavailable. Verify a malicious-evidence turn on each supported
-  target while recording the complete tool inventory and effective denials.
-  A prompt, schema, profile name, or startup-configuration response alone is
-  not sufficient.
+  stable built-in tool allowlist. The exact runtime's experimental schema adds
+  a named `thread/start.permissions` selector and reports its active profile;
+  it also adds `isolatedDynamicTools`, whose thread response is true only when
+  the host applied dynamic-only startup. On developer macOS, one authenticated
+  synthetic turn returned that signal, called exactly the five declared
+  architectural functions through a host bridge and HTTP MCP broker, handled
+  hostile synthetic evidence, created a typed unpublished draft, validated,
+  clarified, rejected an out-of-scope source, and denied a revoked grant.
+  App Server, bridge, and broker still shared the host identity, the runtime
+  API is experimental, and effective filesystem/process/network/IPC/auth-file
+  denials and deployment qualification remain open. Verify those boundaries
+  on each supported target. See the [turn result](f0-validation.md#isolated-dynamic-tools-broker-turn).
 - **Retry limit and cancellation states (F0).** The configuration example
   specifies `max_attempts: 3`; the operational budget describes three
   technical retries. Confirm whether the initial attempt counts toward
@@ -130,10 +130,13 @@ remain follow-up decisions.
    current emitted GLB passed browser-local Khronos validation as recorded in
    [F0 validation](f0-validation.md#geometry-extraction-and-compilation).
 2. Resolve the App Server child boundary. The synthetic broker now has nested
-   DTO allowlists and local grant/consent/CAS/idempotency tests, but its MCP
-   child can still read a synthetic auth file. Evaluate broker and worker
-   identities, private storage, and a narrow IPC channel, then prove effective
-   denials for all built-in capabilities and MCP children on each target.
+   DTO allowlists and local grant/consent/CAS/idempotency tests; a local
+   experimental dynamic-only model turn also exercised an actual thread/turn
+   grant through MCP. The stdio child can still read a synthetic auth file,
+   and the HTTP host bridge and broker share the host identity. Evaluate
+   separate broker and worker identities, private storage, and narrow IPC,
+   then prove effective denials for process, filesystem, network, IPC,
+   auth-storage, built-in capability, and MCP child paths on each target.
 3. Qualify genuine Supervisor/HAOS and the maintainer-confirmed standalone
    Habitat Compose host separately. Record native or emulated architecture,
    Ingress identity, storage, lifecycle, runtime versions, and the complete

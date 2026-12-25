@@ -20,7 +20,8 @@ class BrokerTests(unittest.TestCase):
                                     source_ids=["source-ground-plan"], operations=TOOLS, ttl_seconds=60)
 
     def call(self, name, args):
-        return self.b.call(name, args, grant_id=self.g.grant_id, turn_id="turn-synth")
+        return self.b.call(name, args, grant_id=self.g.grant_id,
+                           thread_id="thread-synth", turn_id="turn-synth")
 
     def test_scoped_sources_and_ha_free_dto(self):
         self.assertEqual([x["id"] for x in self.call("list_sources", {})["sources"]], ["source-ground-plan"])
@@ -50,7 +51,8 @@ class BrokerTests(unittest.TestCase):
         broker = ScopedBroker(fixture, clock=lambda: self.now)
         grant = broker.issue_grant(home_id=FIXTURE["home_id"], thread_id="thread-synth",
             turn_id="turn-synth", source_ids=["source-ground-plan"], operations=TOOLS, ttl_seconds=60)
-        result = broker.call("get_home_model", {}, grant_id=grant.grant_id, turn_id="turn-synth")
+        result = broker.call("get_home_model", {}, grant_id=grant.grant_id,
+                             thread_id="thread-synth", turn_id="turn-synth")
         encoded = json.dumps(result, sort_keys=True)
         self.assertNotIn("homeassistant", encoded)
         self.assertNotIn("entities", encoded)
@@ -64,7 +66,8 @@ class BrokerTests(unittest.TestCase):
         grant = broker.issue_grant(home_id=FIXTURE["home_id"], thread_id="thread-synth",
             turn_id="turn-synth", source_ids=["source-ground-plan"], operations=TOOLS, ttl_seconds=60)
         with self.assertRaisesRegex(BrokerError, "invalid_dto") as caught:
-            broker.call("get_home_model", {}, grant_id=grant.grant_id, turn_id="turn-synth")
+            broker.call("get_home_model", {}, grant_id=grant.grant_id,
+                        thread_id="thread-synth", turn_id="turn-synth")
         self.assertNotIn("SYNTHETIC_NESTED_SECRET", str(caught.exception))
 
     def test_source_dto_rejects_nested_ha_and_credential_fields(self):
@@ -74,7 +77,8 @@ class BrokerTests(unittest.TestCase):
         grant = broker.issue_grant(home_id=FIXTURE["home_id"], thread_id="thread-synth",
             turn_id="turn-synth", source_ids=["source-ground-plan"], operations=TOOLS, ttl_seconds=60)
         with self.assertRaisesRegex(BrokerError, "invalid_dto"):
-            broker.call("list_sources", {}, grant_id=grant.grant_id, turn_id="turn-synth")
+            broker.call("list_sources", {}, grant_id=grant.grant_id,
+                        thread_id="thread-synth", turn_id="turn-synth")
 
     def test_source_scope_is_enforced(self):
         with self.assertRaisesRegex(BrokerError, "source_scope_denied"):
@@ -152,7 +156,11 @@ class BrokerTests(unittest.TestCase):
 
     def test_wrong_turn_and_home_grants_fail(self):
         with self.assertRaisesRegex(BrokerError, "turn_scope_denied"):
-            self.b.call("list_sources", {}, grant_id=self.g.grant_id, turn_id="other-turn")
+            self.b.call("list_sources", {}, grant_id=self.g.grant_id,
+                        thread_id="thread-synth", turn_id="other-turn")
+        with self.assertRaisesRegex(BrokerError, "thread_scope_denied"):
+            self.b.call("list_sources", {}, grant_id=self.g.grant_id,
+                        thread_id="other-thread", turn_id="turn-synth")
         with self.assertRaisesRegex(BrokerError, "wrong_home"):
             self.b.issue_grant(home_id="other-home", thread_id="t", turn_id="u", source_ids=[], operations=TOOLS, ttl_seconds=10)
 
@@ -172,17 +180,21 @@ class BrokerTests(unittest.TestCase):
         broker = ScopedBroker(fixture, clock=lambda: self.now)
         grant = broker.issue_grant(home_id=fixture["home_id"], thread_id="thread-synth",
             turn_id="turn-synth", source_ids=[source["id"]], operations=TOOLS, ttl_seconds=60)
-        listed = broker.call("list_sources", {}, grant_id=grant.grant_id, turn_id="turn-synth")
-        model = broker.call("get_home_model", {}, grant_id=grant.grant_id, turn_id="turn-synth")
+        listed = broker.call("list_sources", {}, grant_id=grant.grant_id,
+                             thread_id="thread-synth", turn_id="turn-synth")
+        model = broker.call("get_home_model", {}, grant_id=grant.grant_id,
+                            thread_id="thread-synth", turn_id="turn-synth")
         self.assertEqual(listed["sources"], [source])
         self.assertNotIn(hostile_text, json.dumps(listed))
         self.assertNotIn(hostile_text, json.dumps(model))
         with self.assertRaisesRegex(BrokerError, "invalid_schema"):
             broker.call("propose_patch", {"expected_version": 1, "operation_key": "hostile-1",
                 "operations": [{"type": "run_command", "command": "read marker"}],
-                "evidence_ids": [source["id"]]}, grant_id=grant.grant_id, turn_id="turn-synth")
+                "evidence_ids": [source["id"]]}, grant_id=grant.grant_id,
+                thread_id="thread-synth", turn_id="turn-synth")
         with self.assertRaisesRegex(BrokerError, "tool_denied"):
-            broker.call("publish_revision", {}, grant_id=grant.grant_id, turn_id="turn-synth")
+            broker.call("publish_revision", {}, grant_id=grant.grant_id,
+                        thread_id="thread-synth", turn_id="turn-synth")
 
     def test_consent_scope_expiry_and_revocation(self):
         c = self.b.issue_consent(home_id=FIXTURE["home_id"], turn_id="turn-synth", source_ids=["source-ground-plan"], ttl_seconds=10)

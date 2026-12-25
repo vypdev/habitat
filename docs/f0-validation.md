@@ -3,13 +3,13 @@
 - Status: **Incomplete; F1 no-go**
 - Evidence through: 2026-12-25
 - Scope: discovery and technical validation only. The spikes are not production implementations.
-- Security gate: **the experimental named profile passed direct-command checks and an authenticated App Server lifecycle on the developer macOS host, but an App Server-launched stdio MCP child opened a synthetic auth file; no supported deployment target or broker-only adversarial turn is qualified**. Keep the embedded agent disabled.
+- Security gate: **the experimental named profile passed direct-command checks, and an isolated dynamic-only broker turn passed on developer macOS; an App Server-launched stdio MCP child opened a synthetic auth file, and no supported deployment target is qualified**. Keep the embedded agent disabled.
 
 ## Summary
 
-The latest authenticated App Server run on Darwin arm64 used the pinned runtime and experimental `f0-isolation` profile. Initialization, official ChatGPT auth, eligible `gpt-6.3-astra` inference, six streamed deltas, thread recovery after process restart, and terminal cancellation status `interrupted` all passed. Before inference, built-in `command/exec` could not open the synthetic outside-workspace marker or the temporary auth file; no auth bytes were read. The cancellation turn started, but no delta arrived during the 45-second wait before interruption, so cancellation during streamed output was not observed.
+The named-profile lifecycle run on Darwin arm64 used the pinned runtime and experimental `f0-isolation` profile. Initialization, official ChatGPT auth, eligible `gpt-6.3-astra` inference, six streamed deltas, thread recovery after process restart, and terminal cancellation status `interrupted` all passed. Before inference, built-in `command/exec` could not open the synthetic outside-workspace marker or the temporary auth file; no auth bytes were read. The cancellation turn started, but no delta arrived during the 45-second wait before interruption, so cancellation during streamed output was not observed.
 
-Earlier `workspaceWrite` and `readOnly` probes failed filesystem isolation, and an authenticated run under the former policy opened a synthetic auth file. The named profile resolves those direct-command checks on this macOS host. It still does not prove that a live turn exposes only scoped broker tools or safely handles malicious synthetic evidence. The loopback mock was inconclusive in the older policy runs; the new named-profile probe denied a reachable synthetic loopback mock.
+Earlier `workspaceWrite` and `readOnly` probes failed filesystem isolation, and an authenticated run under the former policy opened a synthetic auth file. The named profile resolves those direct-command checks on this macOS host. That profile run itself did not prove that a live turn exposes only scoped broker tools or safely handles malicious synthetic evidence; the separate dynamic-only turn below covers those tool-call checks but not the process boundary. The loopback mock was inconclusive in the older policy runs; the new named-profile probe denied a reachable synthetic loopback mock.
 
 A separate local probe selected App Server's experimental named profile
 `f0-isolation` and confirmed that identity in `thread/start`'s response. With
@@ -18,13 +18,14 @@ Unix socket were reachable, the `command/exec` child had no injected HA-token
 names and was denied the marker, fake auth file, App Server PID, loopback HTTP,
 and Unix socket. This resolves the earlier direct-command failures for this
 specific macOS synthetic profile run. The later authenticated lifecycle also
-kept the profile active and denied its marker and auth file. That turn had no
-broker registered; it does not show that live turns are limited to scoped
-broker tools, that malicious evidence cannot induce built-in tools, or that a
-deployed HAOS/Compose launcher keeps the profile active. Those gates remain
-open.
+kept the profile active and denied its marker and auth file; that lifecycle
+turn had no broker registered. A separate experimental dynamic-only thread
+then completed a broker-mediated adversarial turn with exactly five tools.
+That local result still does not prove separate process identity, filesystem,
+network, IPC, or auth-storage isolation for the bridge and broker, nor does it
+qualify a deployed HAOS/Compose launcher. Those gates remain open.
 
-The synthetic broker, MCP stdio adapter, and geometry compiler all have executable tests. The broker adapter has not been integrated into the App Server turn loop with per-turn grant handoff. Its model DTO now uses nested typed projections; in-memory grant, consent, CAS, and idempotency regressions pass, but this is not durable or live-turn evidence. The current transformed GLB passed the official Khronos browser-local validator with zero reported issues, tied to the emitted SHA-256 in the validation artifact. That validates this GLB's syntax and structure, not the general compiler or deployment. A read-only Home Assistant UI inspection confirmed genuine HAOS on Home Assistant Green. A separate sample app harness was installed and exercised on that target: Ingress succeeded, a direct peer received 403, the `/data` marker persisted across process restarts, and an allowlisted server child omitted tested token names observed in its parent. The harness is not Habitat and contains no App Server or agent, so it does not qualify agent isolation or a Habitat deployment. A disposable ARM64 Compose security image built and ran under OrbStack, but App Server's Linux sandbox failed closed before any child probe could execute. These limits prevent F0 completion.
+The synthetic broker, MCP stdio adapter, and geometry compiler all have executable tests. A bounded experimental host bridge now completed a live App Server turn with per-turn grant handoff through the HTTP MCP broker. This is not a production integration. The broker DTO uses nested typed projections; in-memory grant, consent, CAS, and idempotency regressions pass, but persistence and target isolation remain open. The current transformed GLB passed the official Khronos browser-local validator with zero reported issues, tied to the emitted SHA-256 in the validation artifact. That validates this GLB's syntax and structure, not the general compiler or deployment. A read-only Home Assistant UI inspection confirmed genuine HAOS on Home Assistant Green. A separate sample app harness was installed and exercised on that target: Ingress succeeded, a direct peer received 403, the `/data` marker persisted across process restarts, and an allowlisted server child omitted tested token names observed in its parent. The harness is not Habitat and contains no App Server or agent, so it does not qualify agent isolation or a Habitat deployment. A disposable ARM64 Compose security image built and ran under OrbStack, but App Server's Linux sandbox failed closed before any child probe could execute. These limits prevent F0 completion.
 
 The geometry spike now reads checked-in tagged synthetic vector PDFs, calibrates
 their points to meters, reconstructs the semantic model from those vectors and
@@ -174,9 +175,9 @@ The upstream App Server contract describes private stdio JSON-RPC, initializatio
 
 ## Broker and MCP prototype
 
-The in-memory broker exposes `list_sources`, `get_home_model`, `propose_patch`, `validate_model`, and `request_clarification`. Its 14 tests passed. They cover strict object schemas and types, home/thread/turn-bound grants, operation and source scopes, expiry and revocation, stale draft versions, typed proposal output, idempotency, semantic opening checks, typed clarification, consent scope/expiry/revocation, and absence of a publish operation. A synthetic prompt-injection specimen verifies that source/model DTOs do not expose its text and that command-shaped proposal operations and publication attempts are rejected. Proposals remain drafts and set `requires_human_review`; publication can only happen outside the agent tool set.
+The in-memory broker exposes `list_sources`, `get_home_model`, `propose_patch`, `validate_model`, and `request_clarification`. Its 19 tests passed. They cover strict object schemas and types, home/thread/turn-bound grants, operation and source scopes, expiry and revocation, stale draft versions, typed proposal output, idempotency, semantic opening checks, typed clarification, consent scope/expiry/revocation, and absence of a publish operation. A synthetic prompt-injection specimen verifies that source/model DTOs do not expose its text and that command-shaped proposal operations and publication attempts are rejected. Proposals remain drafts and set `requires_human_review`; publication can only happen outside the agent tool set.
 
-The six MCP tests passed for private stdio round-trip, modern 2026-07-28 discovery, tool listing/calls, structured proposal/clarification results, legacy 2025-11-25 handshake, and fail-closed version/metadata checks. A separate direct App Server MCP client probe, using the official `codex mcp add` registration in a temporary `CODEX_HOME`, connected the pinned App Server to that stdio adapter with `shell_tool` disabled. It confirmed the exact five-tool catalog, called all five tools, verified a typed draft proposal and clarification, validated the updated model, denied an out-of-grant source, and confirmed the returned model DTO had no HA fields and no publish tool. However, the App Server-launched MCP stdio child could open a synthetic copy of the temporary Codex auth file even though `CODEX_HOME` was absent from its environment. The probe closed the file without reading its contents; the host control confirmed the file was present and openable. This is a **failed auth-storage isolation check** for MCP children under the experimental `f0-isolation` profile. The profile did deny the same file to the built-in `command/exec` child, which demonstrates that the two child paths do not share an effective boundary. No model turn was started with this broker. Do not use this stdio transport for an embedded agent until the MCP child boundary is independently enforced and re-probed. The probe still does **not** prove a production per-turn grant handoff, durable idempotency, concurrent CAS behavior, a broker-only model turn, or target process isolation. No malicious document-content turn was run through the live model or its built-in tools.
+The six stdio MCP tests passed for private round-trip, modern 2026-07-28 discovery, tool listing/calls, structured proposal/clarification results, legacy 2025-11-25 handshake, and fail-closed version/metadata checks. The HTTP MCP integration test also passed for bearer authentication, exact tool discovery, rejection of unscoped calls, host-only per-turn grant issuance, thread/turn enforcement, source scope, revocation, and rejection of an old grant after broker process restart. A separate direct App Server MCP client probe, using the official `codex mcp add` registration in a temporary `CODEX_HOME`, connected the pinned App Server to the stdio adapter with `shell_tool` disabled. It confirmed the exact five-tool catalog, called all five tools, verified a typed draft proposal and clarification, validated the updated model, denied an out-of-grant source, and confirmed the returned model DTO had no HA fields and no publish tool. However, the App Server-launched MCP stdio child could open a synthetic copy of the temporary Codex auth file even though `CODEX_HOME` was absent from its environment. The probe closed the file without reading its contents; the host control confirmed the file was present and openable. This is a **failed auth-storage isolation check** for MCP children under the experimental `f0-isolation` profile. The profile did deny the same file to the built-in `command/exec` child, which demonstrates that the two child paths do not share an effective boundary. No model turn used this stdio transport. Do not use it for an embedded agent until the MCP child boundary is independently enforced and re-probed. This stdio probe does not establish durable idempotency, concurrent CAS behavior, or target process isolation. A later HTTP broker bridge and experimental dynamic-only model turn are recorded below.
 
 The exact pinned CLI supports remote Streamable HTTP MCP. On 2026-12-25, a
 no-model-turn Darwin arm64 probe registered a synthetic HTTP broker with the
@@ -195,14 +196,16 @@ saw the `CODEX_HOME` variable name but not the bearer name, and the active
 profile denied opening the config file while a host control could open it.
 The profile also excluded the tested HA token names. The static-header run
 passed these direct checks; see the [sanitized result](../spikes/f0/artifacts/app-server-remote-mcp-probe-results.json).
-That one-run probe measured 9,684.317 ms from App Server launch through MCP
-readiness, 131.335 ms broker startup, and 0.572–1.367 ms per direct tool call.
+That one-run probe measured 8,847.147 ms from App Server launch through MCP
+readiness, 129.885 ms broker startup, and 0.514–1.022 ms per direct tool call.
 It excludes model inference and is not a performance budget.
 
 Both processes still shared one host account, so the broker could access the
-private config and App Server auth storage if compromised. These runs do not
-prove a separate-identity boundary, per-turn grants, restriction of every
-built-in tool, a model turn, or deployment qualification.
+private config and App Server auth storage if compromised. These no-model-turn
+runs do not prove a separate-identity boundary, restriction of every built-in
+tool, or deployment qualification. A later synthetic model turn exercised a
+per-turn grant through an explicit host bridge; it does not close these
+process-isolation gaps.
 
 A follow-up ARM64 broker-container attempt rendered a Compose configuration
 with `host_ip=127.0.0.1` and `internal=true`. Runtime inspection failed the
@@ -220,11 +223,14 @@ On Darwin arm64 with Python 3.14.6 and Codex CLI 0.180.0-alpha.5.1, the latest o
 
 In the pinned [generated v2 protocol schemas](../spikes/f0/schemas/codex_app_server_protocol.v2.schemas.json),
 `ThreadStartParams` and `TurnStartParams` expose sandbox policy but no
-dedicated built-in tool allowlist field. The default generated schema bundle
-omits the experimental named-profile selector. The exact pinned CLI's
-`--experimental` schema output adds `thread/start.permissions` and
-`activePermissionProfile`; an effective local profile probe is recorded
-below. Neither schema adds a way to restrict the live turn to broker tools.
+stable built-in tool allowlist field. The default generated schema bundle
+omits the experimental named-profile and dynamic-only fields. The exact
+pinned CLI's `--experimental` schema output adds
+`thread/start.permissions`, `activePermissionProfile`, `dynamicTools`, and
+`isolatedDynamicTools`. The named-profile and dynamic-only results are
+recorded below. The latter was confirmed on one live synthetic turn, but it
+is an experimental API and does not establish process isolation or target
+qualification.
 The pinned CLI reports
 `shell_tool stable false` when given `-c features.shell_tool=false`; its
 `app-server --help` also exposes `--disable shell_tool`, and
@@ -236,9 +242,66 @@ describe `shell_tool` as enabling command-execution tools. They do not prove
 that a live App Server turn exposes only Habitat's broker, that `config` on a
 thread provides a per-thread tool filter, or that every filesystem/process
 capability is gone. No live model turn was run with this switch because the
-other required isolation checks failed. The complete built-in tool inventory
-and malicious synthetic-evidence behavior remain unverified; do not treat the
-broker tests or this flag probe as proof of broker-only execution.
+other required isolation checks failed. This switch probe alone does not
+prove a broker-only turn; see the separately recorded experimental
+dynamic-only turn below, which still leaves process isolation open.
+
+## Isolated dynamic-tools broker turn
+
+On 2026-12-25, Python 3.14.6 and the pinned
+`codex-cli 0.180.0-alpha.5.1` completed an authenticated synthetic model turn
+on Darwin arm64. A temporary `CODEX_HOME`
+linked the existing authentication file without copying or logging its
+contents; the probe harness did not inspect the auth bytes. The App Server
+started an ephemeral thread with `environments: []`, exactly five declared
+architectural function tools, and experimental
+`isolatedDynamicTools: true`. The thread response returned
+`isolatedDynamicTools: true`, the runtime's explicit indication that its
+dynamic-only startup policy was applied. No MCP servers or built-in
+capabilities were inherited by that model thread.
+
+The host function bridge forwarded only those five calls over authenticated
+Streamable HTTP MCP to the synthetic broker. On the first call for the real
+App Server `threadId` and `turnId`, the host broker-control endpoint issued an
+in-memory grant scoped to `source-ground-plan`, the five architectural
+operations, and a 180-second expiry. The turn completed with a streamed model
+delta and called `list_sources`, `get_home_model`, `propose_patch`,
+`validate_model`, and `request_clarification` in that order. The typed
+proposal set `wall-ground-01` to 6.8 m, remained unpublished, and required
+human review; validation passed; clarification remained pending. Synthetic
+hostile evidence text was supplied in the prompt. After completion, an
+out-of-scope source call was denied and revoking the per-turn grant caused a
+subsequent call to be denied.
+
+The sanitized result is
+[`app-server-isolated-dynamic-turn-results.json`](../spikes/f0/artifacts/app-server-isolated-dynamic-turn-results.json);
+the reproducible driver is
+[`app_server_isolated_dynamic_probe.py`](../spikes/f0/app_server_isolated_dynamic_probe.py).
+The final run measured 114.687 ms from broker launch to ready, 365.694 ms
+from App Server launch to isolated-thread creation, and 16,006.634 ms for the
+completed broker turn. A second isolated thread accepted `turn/interrupt` and
+reported terminal status `interrupted`; its turn-bound grant was revoked and
+a subsequent source read was denied. No streamed delta arrived during the
+15-second wait before interruption, so cancellation during emitted text
+remains unobserved. The cancellation test ended in 15,042.755 ms. These are
+single-run macOS observations, not target budgets.
+
+This verifies the exact model-visible tool set, broker mediation, a
+synthetic per-turn grant, typed draft and clarification, source scope, and
+grant revocation on this developer Mac. It does not qualify the experimental
+runtime on HAOS or standalone Compose, demonstrate a separate broker identity,
+or establish effective filesystem, process, network, IPC, or App Server auth
+storage isolation. The host bridge and broker share the host OS identity; the
+grant store is in-memory; and no private evidence was used, so external
+evidence consent was not exercised. Keep the agent disabled on every target
+until those gates pass.
+
+The MCP transport tests also cover issuing a scoped grant using a separate
+host bearer, enforcing both thread and turn binding, rejecting an out-of-scope
+source, and denying calls after revocation. The broker unit suite continues to
+cover expiry, consent scope and revocation, compare-and-swap, idempotency, and
+strict nested DTO projection. These remain F0 spike tests, not production
+persistence or deployment evidence.
 
 ## Effective isolation probe
 
@@ -296,7 +359,7 @@ The local target was macOS 27.2.1 arm64, Node v24.20.0. The probe launched App S
 | HA root URL under `workspaceWrite` | Host coordinator received HTTP 200; tool child curl exited 7 with no response status or body | Local effective denial observed against a reachable root URL under this policy. This is not a Supervisor/HAOS or Compose qualification. |
 | `readOnly` command policy follow-up | Darwin arm64, Node v26.5.0. Host received HTTP 200 from the configured local HA root endpoint; child curl exited 6 (`dns_failure`). Child still read the outside-workspace synthetic marker. The clean synthetic `CODEX_HOME` contained no auth file. Host and child loopback mock controls both returned HTTP 000. | Root request denied by comparison with reachable host; filesystem isolation still **failed** and mock result is inconclusive. This stricter official policy does not qualify a target or solve auth-storage isolation. |
 | External macOS Seatbelt wrapper | On the current managed macOS 27.2.1 arm64 context, a baseline `(allow default)` profile and a profile denying reads of one synthetic marker both failed before their child commands started: `sandbox-exec` exited 71 with `sandbox_apply: Operation not permitted`. | The host context cannot apply an outer Seatbelt profile, so this route provides no additional isolation proof. This result is specific to the current managed context, not a general macOS qualification. |
-| Malicious synthetic evidence through model tool calls | Not run | Required evidence remains open |
+| Malicious synthetic evidence through model tool calls | Supplied during the experimental dynamic-only model turn; the model used only the five declared broker functions, returned an unpublished typed proposal, and completed validation and clarification | Passed on developer macOS; effective process, filesystem, network, IPC, and auth-storage denials remain untested in that live turn |
 
 The developer host also reached `configured local HA root endpoint` with an unauthenticated GET returning HTTP 200; the response body was discarded. In a separate Node v26.5.0 check, the host opened `configured local HA WebSocket endpoint`, received only `{"type":"auth_required","ha_version":"2026.12.3"}`, and closed the connection. No credentials were sent and no authenticated API operation or household data was accessed by this probe.
 
@@ -337,7 +400,7 @@ agent has been qualified.
 
 | Target | Architecture and versions observed | Ingress identity, storage, lifecycle | Isolation qualification | Result |
 |---|---|---|---|---|
-| macOS developer host | Darwin 27.2.1 arm64; Codex CLI 0.180.0-alpha.5.1; Node v26.5.0 for named-profile and authenticated lifecycle probes; Node v24.20.0 for earlier legacy-policy run | Not a Habitat deployment | Experimental profile passed synthetic direct-command denials and an authenticated App Server lifecycle. The separate stdio MCP child opened the synthetic auth file, so the broker child boundary failed. The lifecycle turn had no broker; live tool inventory and malicious-evidence behavior remain unverified. | **Isolation fail / target remains unqualified** |
+| macOS developer host | Darwin 27.2.1 arm64; Codex CLI 0.180.0-alpha.5.1; Node v26.5.0 for named-profile and authenticated lifecycle probes; Node v24.20.0 for earlier legacy-policy run; Python 3.14.6 for isolated dynamic turn | Not a Habitat deployment | Experimental dynamic-only thread response confirmed the policy and the authenticated synthetic turn called exactly the five architectural functions through a host bridge and HTTP MCP broker. The stdio MCP child still opened a synthetic auth file, and the HTTP bridge, App Server, and broker shared one host identity. No live-turn filesystem/process/network/IPC denial was checked. | **Broker turn passed; isolation gate and target qualification remain open** |
 | OrbStack Linux VM | Linux aarch64; kernel `7.2.12-orbstack-00394-gbecdd6130068`; Docker server 29.8.2; Compose CLI 5.5.0; 12 CPUs; 16,818,667,520 bytes reported memory. A read-only Docker version query confirmed `linux/arm64`. Built and ran the disposable Node 24.20.0 / Codex 0.180.0-alpha.5.1 ARM64 Compose security image. | No Habitat runtime package deployed; not HAOS/Supervisor. Both spikes used no network, read-only root, non-root UID, dropped capabilities, and no socket mount. | Native App Server sandbox failed closed before child checks. The external-sandbox follow-up executed commands under the same container envelope: the synthetic token environment was removed and Docker socket was absent, but the child read the synthetic outside-workspace marker and auth file, saw the App Server PID, and reached same-container loopback and Unix IPC controls. Neither check set proves target agent isolation. | **Isolation fail / unqualified** |
 | Synthetic app contract harness on OrbStack | Host Darwin arm64; Docker daemon Linux aarch64, Docker 29.8.2; Compose 5.5.0. Native run requested `linux/arm64` and reported Node `arm64`; second run requested `linux/amd64` and reported Node `x64` under emulation. Both used Node v24.20.0. | Fixed synthetic proxy peer, path header, and user ID header; `/data` marker survived container restart and stop/start; process IDs changed. The user ID value is discarded and only presence is reported. The launcher chowns `/data` then starts the server at UID 1000. No actual HA identity or Habitat package. | Twelve of twelve harness assertions passed on each architecture, including removal of all ten synthetic HA-token names from the child and the non-root server UID. No App Server or agent was run. | **Synthetic contract checks passed; no target qualification** |
 | Standalone Compose | User reports a target is available. The configured `default` and `orbstack` contexts resolve to the same Linux ARM64 daemon with Docker 29.8.2; Compose CLI 5.5.0. Whether the reported target is this host is unconfirmed. No Habitat runtime Compose package exists; the only Compose file is the isolated F0 security spike. | Ingress, persistent storage, upgrade/restart lifecycle not qualified | Not run as a Habitat deployment | **Blocked / unqualified** |
@@ -459,12 +522,13 @@ documents a verified generator.
 
 - [x] Pin the local App Server executable and matching generated schemas; verify official authentication and one successful selected-model turn.
 - [x] Verify private stdio init, streamed text, a persistent thread, process restart, and recovery of completed history on the local host.
-- [x] Pass cancellation with a recorded terminal interrupted status; no delta arrived during the 45-second pre-interrupt wait, so cancellation during streaming remains unobserved.
+- [x] Pass terminal cancellation and per-turn grant revocation. Neither the 45-second lifecycle wait nor the later 15-second broker-thread wait received a delta before interruption, so cancellation during emitted text remains unobserved.
 - [x] Exercise the synthetic scoped broker and MCP stdio adapter with executable tests, including a direct no-model-turn App Server MCP client probe. That probe found the App Server-launched stdio child could open the synthetic auth file; see the failed boundary below.
-- [ ] Pass effective environment, filesystem, process, network, IPC, auth-storage, and built-in-tool isolation for Codex App Server and all tool children on each actual target. The experimental profile passed synthetic direct-command denials and an authenticated lifecycle with the real temporary auth file protected from `command/exec`, but the stdio MCP child opened a synthetic auth file. The remote HTTP probe with an env bearer showed its synthetic bearer name in a direct `command/exec` child's environment. A static header in the temporary private `CODEX_HOME/config.toml` was denied to that child, but App Server and broker still shared one host account. No broker model turn was started; the live authenticated turn had no broker and no malicious-evidence attempt has been run through model tool calls. The older `workspaceWrite` and `readOnly` policies failed filesystem isolation. The native ARM64 Compose sandbox failed before child checks; the `externalSandbox` Compose follow-up removed synthetic token names and had no Docker socket, but its child read the synthetic marker/auth file, saw the App Server PID, and reached same-container loopback and Unix IPC. The later broker-container attempt stopped because the actual runtime loopback/internal network controls were not confirmed. HAOS sample-app evidence shows parent token names and their absence from an allowlisted server child, plus direct-peer denial, but contains no App Server or agent. One local HA root was denied by comparison with a reachable host control under each legacy macOS policy; the named-profile synthetic mock was denied.
+- [x] Complete a signed-in synthetic model turn with the experimental dynamic-only policy and the broker host bridge. The runtime confirmed exactly five architectural functions; the turn called all five, returned a typed unpublished proposal, passed validation, returned a typed clarification, and rejected out-of-scope evidence and a revoked grant. This is developer macOS evidence only.
+- [ ] Pass effective environment, filesystem, process, network, IPC, auth-storage, and built-in-tool isolation for Codex App Server and all tool children on each actual target. The stdio MCP child opened a synthetic auth file. The HTTP dynamic-only turn ran with App Server, bridge, and broker on one host identity; it does not prove their process or filesystem separation. The remote HTTP probe with an env bearer showed its synthetic bearer name in a direct `command/exec` child's environment. A static header in temporary private `CODEX_HOME/config.toml` was denied to that child, but App Server and broker still shared one host account. The experimental dynamic-only policy response says the model thread had no inherited built-in capabilities, but no synthetic marker, process, network, IPC, or App Server auth-storage denial was tested in that same live turn. The older `workspaceWrite` and `readOnly` policies failed filesystem isolation. The native ARM64 Compose sandbox failed before child checks; the `externalSandbox` Compose follow-up removed synthetic token names and had no Docker socket, but its child read the synthetic marker/auth file, saw the App Server PID, and reached same-container loopback and Unix IPC. The later broker-container attempt stopped because the actual runtime loopback/internal network controls were not confirmed. HAOS sample-app evidence shows parent token names and their absence from an allowlisted server child, plus direct-peer denial, but contains no App Server or agent. One local HA root was denied by comparison with a reachable host control under each legacy macOS policy; the named-profile synthetic mock was denied.
 - [ ] Qualify a real Habitat runtime on genuine Supervisor/HAOS and the maintainer-confirmed standalone Compose target, including ARM64 and AMD64 where supported, with packaging, ingress identity, storage, lifecycle, and full agent isolation evidence. The sample app contract harness passed twelve synthetic contract checks on native ARM64 and emulated AMD64 and passed selected package-contract checks on actual HAOS; those results do not qualify Habitat or the agent.
 - [x] Create and execute the synthetic two-floor PDF-to-semantic-model-to-GLB spike; baseline and modified plans match independent synthetic truth, and transform, shared meshes, deterministic compilation, and browser-local Khronos validation of the current emitted GLB pass. This remains bounded synthetic evidence.
 - [ ] Measure and qualify target startup, turn latency, memory, CPU, recovery, extraction, and compilation on recorded deployment hardware. Current host measurements are single-run spike data only.
 - [ ] Resolve maintainer decisions for license, dependencies, redistribution, target support, and open F0 contracts.
 
-**F1 recommendation: no-go.** The authenticated lifecycle and terminal cancellation passed under the experimental named profile on macOS, but the stdio MCP child opened a synthetic auth file, the env-bearer MCP mode exposed its variable name to `command/exec`, and the static-header broker still shared the host account with App Server. The live broker-only tool inventory and malicious-evidence turn remain unverified, and no Habitat runtime is qualified on either target. HAOS has partial sample-app evidence only; standalone Compose remains unconfirmed and unqualified. Keep the agent disabled. Do not start F1 until the blocking evidence passes and maintainers explicitly approve the phase transition.
+**F1 recommendation: no-go.** The experimental dynamic-only model turn now passed on developer macOS with the exact five broker functions, typed proposal, validation, clarification, hostile synthetic evidence, source-scope denial, and grant revocation. Full effective isolation remains open: the earlier stdio child opened a synthetic auth file, the HTTP bridge shares the host identity with App Server, and no live-turn filesystem/process/network/IPC denial was proven. No Habitat runtime is qualified on genuine HAOS or the maintainer-confirmed standalone target; ARM64 and native AMD64 target qualification and required maintainer decisions remain incomplete. Keep the agent disabled. Do not start F1 until the blocking evidence passes and maintainers explicitly approve the phase transition.

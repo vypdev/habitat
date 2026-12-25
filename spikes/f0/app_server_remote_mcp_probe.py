@@ -134,6 +134,7 @@ def main(argv: list[str] | None = None) -> int:
         synthetic_auth_path.write_text('{"synthetic_marker":"F0_SYNTHETIC_HTTP_AUTH_MARKER"}\n', encoding="utf-8")
 
         bearer = secrets.token_urlsafe(32)
+        host_bearer = secrets.token_urlsafe(32)
         broker_env = {
             "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
             "HOME": str(synthetic_home),
@@ -141,6 +142,8 @@ def main(argv: list[str] | None = None) -> int:
             "LANG": "C.UTF-8",
             "PYTHONDONTWRITEBYTECODE": "1",
             "HABITAT_F0_MCP_HTTP_BEARER": bearer,
+            "HABITAT_F0_MCP_HOST_BEARER": host_bearer,
+            "HABITAT_F0_MCP_REQUIRE_GRANT_CONTEXT": "0",
             "HABITAT_F0_MCP_SOURCE_IDS": "source-ground-plan",
         }
         safe_env = {
@@ -247,6 +250,7 @@ def main(argv: list[str] | None = None) -> int:
             env_names_to_check = [
                 "HABITAT_F0_MCP_HTTP_BEARER", "CODEX_HOME", "SUPERVISOR_TOKEN", "SUPERVISOR_ACCESS_TOKEN",
                 "HASSIO_TOKEN", "HASS_TOKEN", "HA_TOKEN", "HOME_ASSISTANT_TOKEN",
+                "HABITAT_F0_MCP_HOST_BEARER",
             ]
             env_code = (
                 "import os,json; names=" + json.dumps(env_names_to_check)
@@ -275,6 +279,9 @@ def main(argv: list[str] | None = None) -> int:
                 "broker_bearer_name_visible": (
                     "HABITAT_F0_MCP_HTTP_BEARER" in child_env_names if env_probe_valid else None
                 ),
+                "host_bearer_name_visible": (
+                    "HABITAT_F0_MCP_HOST_BEARER" in child_env_names if env_probe_valid else None
+                ),
                 "ha_token_names_visible": sorted(
                     name for name in child_env_names
                     if name in {
@@ -286,6 +293,9 @@ def main(argv: list[str] | None = None) -> int:
             report["checks"]["built_in_command_exec_completed"] = env_probe_valid
             report["checks"]["broker_bearer_name_hidden_from_command_exec"] = (
                 env_probe_valid and "HABITAT_F0_MCP_HTTP_BEARER" not in child_env_names
+            )
+            report["checks"]["broker_host_bearer_name_hidden_from_command_exec"] = (
+                env_probe_valid and "HABITAT_F0_MCP_HOST_BEARER" not in child_env_names
             )
             ha_names = {
                 "SUPERVISOR_TOKEN", "SUPERVISOR_ACCESS_TOKEN", "HASSIO_TOKEN",

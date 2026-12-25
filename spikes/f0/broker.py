@@ -330,7 +330,7 @@ class ScopedBroker:
                 raise BrokerError("consent_denied", "external evidence transfer is not authorized")
             return True
 
-    def _authorize(self, tool: str, grant_id: str, turn_id: str) -> Grant:
+    def _authorize(self, tool: str, grant_id: str, thread_id: str, turn_id: str) -> Grant:
         if tool not in self.TOOL_NAMES:
             raise BrokerError("tool_denied", "tool is not in the architectural allowlist")
         grant = self.grants.get(grant_id)
@@ -338,15 +338,18 @@ class ScopedBroker:
             raise BrokerError("grant_denied", "grant is missing or revoked")
         if self.clock() >= grant.expires_at:
             raise BrokerError("grant_expired", "grant has expired")
+        if thread_id != grant.thread_id:
+            raise BrokerError("thread_scope_denied", "grant is bound to another thread")
         if turn_id != grant.turn_id:
             raise BrokerError("turn_scope_denied", "grant is bound to another turn")
         if tool not in grant.operations:
             raise BrokerError("operation_denied", "operation is outside the grant")
         return grant
 
-    def call(self, tool: str, arguments: Any, *, grant_id: str, turn_id: str) -> dict[str, Any]:
+    def call(self, tool: str, arguments: Any, *, grant_id: str,
+             thread_id: str, turn_id: str) -> dict[str, Any]:
         with self._state_lock:
-            grant = self._authorize(tool, grant_id, turn_id)
+            grant = self._authorize(tool, grant_id, thread_id, turn_id)
             return self._call_authorized(tool, arguments, grant)
 
     def _call_authorized(self, tool: str, arguments: Any, grant: Grant) -> dict[str, Any]:

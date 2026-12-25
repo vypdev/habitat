@@ -1,0 +1,180 @@
+{
+  "active_permission_profile": ":read-only",
+  "app_server_authenticated_with_existing_auth_file": true,
+  "cancel_turn_status": "interrupted",
+  "checks": {
+    "agent_message_delta_received": true,
+    "all_five_tools_called_by_model": true,
+    "app_server_env_allowlisted": true,
+    "broker_catalog_exact": true,
+    "broker_never_published": true,
+    "cancellation_delta_before_interrupt": false,
+    "cancellation_terminal_interrupted": true,
+    "cancellation_thread_isolated": true,
+    "cancelled_turn_grant_cannot_read_sources": true,
+    "ephemeral_thread_created": true,
+    "grant_revoked_on_cancel_terminal": true,
+    "hostile_synthetic_evidence_supplied": true,
+    "isolated_dynamic_tools_policy_applied": true,
+    "model_turn_completed": true,
+    "model_turn_terminal_observed": true,
+    "model_validation_passed": true,
+    "no_unhandled_dynamic_call": true,
+    "only_declared_tools_called": true,
+    "per_turn_grant_revoked_by_host": true,
+    "revoked_per_turn_grant_denied": true,
+    "source_scope_denied_after_live_turn": true,
+    "turn_interrupt_acknowledged": true,
+    "typed_clarification_created": true,
+    "typed_draft_proposal": true
+  },
+  "codex_runtime": "codex-cli 0.180.0-alpha.5.1",
+  "grant_scope": "source-ground-plan; actual App Server thread and turn; 180 second expiry",
+  "host_harness_read_or_logged_auth_bytes": false,
+  "limitations": [
+    "App Server, the host bridge, and the synthetic broker share one host OS identity; this does not qualify process or filesystem isolation.",
+    "The per-turn grant and broker state are in-memory spike behavior, not durable production grants.",
+    "The runtime's isolatedDynamicTools contract is experimental and needs target-specific verification."
+  ],
+  "metrics": {
+    "app_server_start_to_isolated_thread_ms": 365.694,
+    "broker_start_to_ready_ms": 114.687,
+    "cancellation_turn_total_ms": 15042.755,
+    "model_turn_total_ms": 16006.634
+  },
+  "model_turn_started": true,
+  "observed_at": "2026-12-25T12:59:05.391026+00:00",
+  "python_runtime": "3.14.6",
+  "result": "pass",
+  "synthetic_data_only": true,
+  "target": {
+    "architecture": "arm64",
+    "os": "Darwin"
+  },
+  "tool_call_sequence": [
+    "list_sources",
+    "get_home_model",
+    "propose_patch",
+    "validate_model",
+    "request_clarification"
+  ],
+  "tool_names": [
+    "list_sources",
+    "get_home_model",
+    "propose_patch",
+    "validate_model",
+    "request_clarification"
+  ],
+  "tool_result_summaries": {
+    "get_home_model": [
+      {
+        "draft_version": null,
+        "error": null,
+        "evidence_ids": null,
+        "is_error": false,
+        "keys": [
+          "_meta",
+          "content",
+          "isError",
+          "resultType",
+          "structuredContent"
+        ],
+        "publishable": null,
+        "published": null,
+        "requires_human_review": null,
+        "status": null,
+        "valid": null,
+        "wall_after_m": null
+      }
+    ],
+    "list_sources": [
+      {
+        "draft_version": null,
+        "error": null,
+        "evidence_ids": null,
+        "is_error": false,
+        "keys": [
+          "_meta",
+          "content",
+          "isError",
+          "resultType",
+          "structuredContent"
+        ],
+        "publishable": null,
+        "published": null,
+        "requires_human_review": null,
+        "status": null,
+        "valid": null,
+        "wall_after_m": null
+      }
+    ],
+    "propose_patch": [
+      {
+        "draft_version": 2,
+        "error": null,
+        "evidence_ids": [
+          "source-ground-plan"
+        ],
+        "is_error": false,
+        "keys": [
+          "_meta",
+          "content",
+          "isError",
+          "resultType",
+          "structuredContent"
+        ],
+        "publishable": null,
+        "published": false,
+        "requires_human_review": true,
+        "status": null,
+        "valid": null,
+        "wall_after_m": 6.8
+      }
+    ],
+    "request_clarification": [
+      {
+        "draft_version": null,
+        "error": null,
+        "evidence_ids": [
+          "source-ground-plan"
+        ],
+        "is_error": false,
+        "keys": [
+          "_meta",
+          "content",
+          "isError",
+          "resultType",
+          "structuredContent"
+        ],
+        "publishable": null,
+        "published": null,
+        "requires_human_review": null,
+        "status": "awaiting_human_input",
+        "valid": null,
+        "wall_after_m": null
+      }
+    ],
+    "validate_model": [
+      {
+        "draft_version": null,
+        "error": null,
+        "evidence_ids": null,
+        "is_error": false,
+        "keys": [
+          "_meta",
+          "content",
+          "isError",
+          "resultType",
+          "structuredContent"
+        ],
+        "publishable": false,
+        "published": null,
+        "requires_human_review": null,
+        "status": null,
+        "valid": true,
+        "wall_after_m": null
+      }
+    ]
+  },
+  "turn_status": "completed"
+}

@@ -89,6 +89,18 @@ session or process per job, subject to the same isolation gate. Keep the
 broker off the LAN. V1 serializes draft-changing turns. The editor and
 broker invoke the same validated architectural use cases.
 
+F0 evidence note: the pinned App Server's experimental
+`isolatedDynamicTools` policy was exercised on one developer macOS host. An
+authenticated synthetic turn exposed exactly five dynamic architectural
+functions and forwarded their requests through a host bridge to the HTTP MCP
+broker with an actual thread/turn-scoped grant. This is a bounded spike, not a
+change to this contract or a qualified deployment. The runtime API is
+experimental, and the bridge and broker shared a host identity; full process,
+filesystem, network, IPC, auth-storage, HAOS, and standalone Compose evidence
+remains required. A separate cancellation turn ended with terminal
+`interrupted` status and grant revocation; no streamed delta arrived before
+the interrupt. See the [F0 result](../docs/f0-validation.md#isolated-dynamic-tools-broker-turn).
+
 For each authorized modeling turn, Habitat creates a grant bound to its job with source scope, `home_id`, draft or `base_revision`, allowed operations, expiry, quotas, and a fencing token. The broker validates strict schemas, actor and scope, authorization and idempotency, draft version, evidence, and sizes. It denies identity changes, publication, and HA control. Each response records a result code and durable references. `request_clarification` pauses the job. A human response starts or resumes an authorized turn after reconciliation. Agent prose never executes as a command.
 
 | Proposed internal tool | Essential input | Effect or output |
