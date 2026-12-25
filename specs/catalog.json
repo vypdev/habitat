@@ -92,7 +92,7 @@
       "status": "proposed",
       "scope": "App Server, authorized source access, typed tools, session lifecycle, and recovery.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "specs": [
         "specs/agent-contract.md"
       ],
@@ -128,6 +128,7 @@
         "spikes/f0/artifacts/app-server-remote-mcp-compose-arm64.json",
         "spikes/f0/artifacts/app-server-ws-remote-mcp-worker-arm64.json",
         "spikes/f0/artifacts/ha-ui-harness-status.json",
+        "spikes/f0/artifacts/haos-harness-result.json",
         "spikes/f0/artifacts/app-server-catalog-proxy-diagnostic-arm64.json",
         "spikes/f0/artifacts/app-server-catalog-proxy-diagnostic-two-host-arm64.json",
         "spikes/f0/artifacts/app-server-one-inference-compose-arm64.json",

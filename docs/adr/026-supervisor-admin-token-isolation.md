@@ -68,8 +68,13 @@ and [Ingress guide](https://contributors.home-assistant.io/apps/guides/ingress/)
 Synthetic Compose harness 0.1.4 also denied read-only opens of the launcher
 parent and container-init `/proc/<pid>/environ` files in native ARM64 and
 emulated AMD64 runs. The probe closed successful opens without reading bytes.
-This supplements the sample-launcher contract evidence only: the HAOS-installed
-app remains 0.1.2, and neither run included App Server or an agent.
+On 2026-12-26, the HA Green sample app was updated and revalidated at 0.1.4:
+Ingress returned 200, a direct peer returned 403, and the same environment-file
+opens returned `EACCES`. The sample launcher's allowlisted UID-1000 child
+omitted the tested HA-token names; its parent retained `SUPERVISOR_TOKEN` and
+`HASSIO_TOKEN` names. This supplements package-contract evidence only; neither
+HAOS run included App Server or an agent, so no target passes the F0 agent
+isolation gate.
 
 The named-profile MCP probe separately found that the App Server-launched
 stdio broker child could open a synthetic copy of the Codex auth file. It did

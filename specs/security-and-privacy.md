@@ -137,16 +137,19 @@ harness 0.1.4 passed fourteen synthetic launcher environment, non-root-child,
 parent and container-init environment-file open-denial,
 fixed-peer/header-presence, `/data` persistence, and restart checks on native
 ARM64 and emulated AMD64. The environment-file probe closes successful opens
-without reading bytes. Version 0.1.2 of that sample app was installed on actual
-HA Green HAOS (Core 2026.12.3, Supervisor 2026.12.4, OS 18.4): authenticated UI Ingress
-returned 200, a direct request returned 403, `SUPERVISOR_TOKEN` and
-`HASSIO_TOKEN` names were present in its launcher environment, and all ten
-tested token names were absent from its allowlisted server child. The marker
-remained stable across restart and stop/start while process instance IDs
-changed. Token values and the remote user ID were not read or retained. This
-demonstrates package-contract behavior for a sample server only; the app did
-not contain App Server or an agent, and the standalone Habitat target remains
-unconfirmed. Neither target has passed the F0 agent isolation gate. If any
+without reading bytes. The sample app was updated and revalidated at version
+0.1.4 on actual HA Green HAOS (Core 2026.12.3, Supervisor 2026.12.4, OS 18.4)
+on 2026-12-26: authenticated UI Ingress returned 200, a direct request
+returned 403, `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names were present in its
+launcher environment, and all ten tested token names were absent from its
+allowlisted server child. Read-only opens of the launcher-parent and
+container-init environment files returned `EACCES` without reading bytes. The
+revalidation returned the same synthetic marker digest as the earlier run;
+the 0.1.2 restart and stop/start persistence checks were not repeated at 0.1.4.
+Token values and the remote user ID were not read or retained. This demonstrates
+package-contract behavior for a sample server only; the app did not contain
+App Server or an agent, and the standalone Habitat target remains unconfirmed.
+Neither target has passed the F0 agent isolation gate. If any
 boundary cannot be demonstrated on a supported target, the embedded agent
 MUST remain disabled there until maintainers approve and verify a solution.
 Manual modeling remains available. Recheck the actual Supervisor credential

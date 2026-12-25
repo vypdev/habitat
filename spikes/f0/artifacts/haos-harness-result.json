@@ -79,6 +79,40 @@
     },
     "version_reported_by_ingress": "0.1.2"
   },
+  "revalidation_2026_12_26": {
+    "direct_terminal_probe_status": 403,
+    "environment_file_open_denials": {
+      "container_init": {
+        "error_code": "EACCES",
+        "openable": false
+      },
+      "parent": {
+        "error_code": "EACCES",
+        "openable": false
+      }
+    },
+    "forbidden_token_names_in_server_child": [],
+    "hassio_token_name_present_in_harness_launcher": true,
+    "ingress_http_status": 200,
+    "ingress_prefix_header_present": true,
+    "node_version": "v24.20.0",
+    "package_file_sha256": {
+      "Dockerfile": "dae1b45f965fca0935493b6cde9a981fe66c631e9aaf3aac73f72f647d7ede63",
+      "config.yaml": "9491f485b70837870b971fed7ef1aaf06d19467f78d0bd3fd930761582099af9",
+      "launcher.mjs": "02b3aac1049ca61cac60e06e08be23377a68a8e99837b16efc6bf2520b2a8666",
+      "probe.mjs": "2de27291d37e1d7b7cf47c11f4c80c415bfc23d4dc79bc61f7c911bb745baa7e",
+      "server.mjs": "9a1dbb500a884c064239f0ef47473706e77b24e238469df521ce51650a028843"
+    },
+    "remote_user_id_header_present": true,
+    "runtime_architecture": "arm64",
+    "scope_limit": "Sample app only; no App Server, agent, Home Assistant APIs, entities, devices, states, services, or token values accessed.",
+    "server_child_uid": 1000,
+    "started_from_home_assistant_ui": true,
+    "stopped_after_revalidation": true,
+    "supervisor_token_name_present_in_harness_launcher": true,
+    "synthetic_marker_sha256": "b5ef7770f7c18755b21a173e1cde5a85ec0ff0c7ac26d531e42d202290c98216",
+    "version_reported_by_ingress": "0.1.4"
+  },
   "storage_and_lifecycle": {
     "distinct_process_instance_ids_observed": 3,
     "explicit_stop_start_observation": "The app returned to running state; Ingress returned HTTP 200 with a new instance ID and the same marker digest.",
