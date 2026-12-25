@@ -20,7 +20,7 @@ From `spikes/f0/`:
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v \
   test_broker.py test_mcp_stdio.py test_mcp_http.py test_geometry.py \
   test_restricted_connect_proxy.py test_registry_connect_proxy.py \
-  test_job_lifecycle.py
+  test_job_lifecycle.py test_app_server_ws_isolated_worker_probe.py
 python3 geometry.py
 node app_server_probe.mjs
 node security_denial_probe.mjs
@@ -641,8 +641,10 @@ The 2026-12-25 OrbStack ARM64 run listed the exact five tools, passed typed
 proposal, validation, clarification, source-scope and post-revocation checks,
 observed zero App Server child processes, exited cleanly on SIGTERM, and
 removed all temporary containers and networks. The latest run measured
-5,034.575 ms to thread creation, 93,376 KiB App Server RSS, and 10.964 ms for
-five broker calls. It used no model turn, official auth, real
+5,057.996 ms to thread creation and 11.443 ms for five broker calls. Process
+CPU was 120 ms during those calls; RSS was sampled at 93,164 KiB before and
+142,388 KiB after. These are one-run no-model observations, not workload
+budgets. The probe used no model turn, official auth, real
 auth file, Home Assistant endpoint, household data, or devices.
 
 The pinned runtime did not show the configured server when
@@ -664,10 +666,13 @@ starts App Server and sends `initialize` without selecting a model or starting
 a turn. It does not use authentication, inference, HA, or household data. It
 does not update the project's runtime pin.
 
-The fourth approved package install and two later authorized repeats succeeded
+The fourth approved package install, two later authorized repeats, and a
+further explicitly approved repeat succeeded
 with two allowed registry CONNECTs and no denied destinations each. The
 installed CLI entrypoint was present and executable, but `codex --version`
-exited 1 without stdout on all three checks. The captured stderr
+exited 1 without stdout on the recorded checks. The latest package install
+took 3,998.112 ms and used two allowed registry CONNECTs, with no denied
+destinations. The captured stderr
 classification is unclassified; no cause is inferred. App Server did not
 start, and the latest check used no auth, model list, turn, or inference. See
 `artifacts/codex-stable-0.180.0-arm64.json`. This runtime candidate remains

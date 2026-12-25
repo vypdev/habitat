@@ -94,6 +94,7 @@ worker_env_keys=$(printf %s "$marker_result" | python3 -c 'import json,sys; prin
 worker_ha_tokens=$(printf %s "$marker_result" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin).get("app_server_ha_token_names", []),separators=(",", ":")))')
 worker_version=$(printf %s "$marker_result" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("app_server_version") or "unavailable")')
 worker_rss_kb=$(printf %s "$marker_result" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("app_server_rss_kb") or 0)')
+worker_cpu_ms=$(printf %s "$marker_result" | python3 -c 'import json,sys; value=json.load(sys.stdin).get("app_server_cpu_ms"); print(value if value is not None else "")')
 worker_control_result=$(docker compose --project-name "$project_name" --file "$compose_file" exec -T worker \
   /usr/bin/python3 /workspace/app_server_ws_isolated_worker_probe.py --role network-check)
 worker_control_denied=$(printf %s "$worker_control_result" | python3 -c 'import json,sys; print("true" if json.load(sys.stdin).get("denied") is True else "false")')
@@ -117,6 +118,7 @@ if docker compose --project-name "$project_name" --file "$compose_file" run --rm
   -e HABITAT_F0_WORKER_APP_SERVER_HA_TOKEN_NAMES="$worker_ha_tokens" \
   -e HABITAT_F0_WORKER_APP_SERVER_VERSION="$worker_version" \
   -e HABITAT_F0_WORKER_APP_SERVER_RSS_KB="$worker_rss_kb" \
+  -e HABITAT_F0_WORKER_APP_SERVER_CPU_MS="$worker_cpu_ms" \
   -e HABITAT_F0_WORKER_PID_PRIVATE="$worker_pid_private" \
   -e HABITAT_F0_WORKER_IPC_PRIVATE="$worker_ipc_private" \
   -e HABITAT_F0_WORKER_READ_ONLY="$worker_readonly" \
@@ -129,11 +131,12 @@ else
   bridge_status=$?
 fi
 
-if [ "$remote_mcp" = "true" ]; then
-  runtime_status=$(docker compose --project-name "$project_name" --file "$compose_file" exec -T worker \
-    /usr/bin/python3 /workspace/app_server_ws_isolated_worker_probe.py --role runtime-status)
-  runtime_child_count=$(printf %s "$runtime_status" | python3 -c 'import json,sys; value=json.load(sys.stdin).get("app_server_child_count"); print(value if value is not None else -1)')
-  python3 - "$artifact" "$runtime_child_count" <<'PY'
+runtime_status=$(docker compose --project-name "$project_name" --file "$compose_file" exec -T worker \
+  /usr/bin/python3 /workspace/app_server_ws_isolated_worker_probe.py --role runtime-status)
+runtime_child_count=$(printf %s "$runtime_status" | python3 -c 'import json,sys; value=json.load(sys.stdin).get("app_server_child_count"); print(value if value is not None else -1)')
+runtime_cpu_ms=$(printf %s "$runtime_status" | python3 -c 'import json,sys; value=json.load(sys.stdin).get("app_server_cpu_ms"); print(value if value is not None else "")')
+runtime_rss_kb=$(printf %s "$runtime_status" | python3 -c 'import json,sys; value=json.load(sys.stdin).get("app_server_rss_kb"); print(value if value is not None else "")')
+python3 - "$artifact" "$runtime_child_count" "$runtime_cpu_ms" "$runtime_rss_kb" <<'PY'
 import json
 import pathlib
 import sys
@@ -144,14 +147,27 @@ try:
     child_count = int(sys.argv[2])
 except ValueError:
     child_count = -1
-report["worker_app_server_child_count_after_remote_mcp_calls"] = child_count
+def optional_int(value):
+    try:
+        return int(value)
+    except ValueError:
+        return None
+
+report["worker_app_server_child_count_after_tool_probe"] = child_count
+report["worker_app_server_cpu_ms_after_tool_probe"] = optional_int(sys.argv[3])
+report["worker_app_server_rss_kb_after_tool_probe"] = optional_int(sys.argv[4])
+cpu_before = report.get("worker_app_server_cpu_ms_before_tool_probe")
+cpu_after = report.get("worker_app_server_cpu_ms_after_tool_probe")
+report.setdefault("metrics", {})["app_server_cpu_ms_during_synthetic_tool_probe"] = (
+    max(0, cpu_after - cpu_before)
+    if isinstance(cpu_before, int) and isinstance(cpu_after, int) else None
+)
 report.setdefault("checks", {})["no_app_server_mcp_child_process"] = child_count == 0
 if report.get("functional_result") == "pass" and child_count != 0:
     report["functional_result"] = "fail"
     report["result"] = "fail"
 path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 PY
-fi
 
 docker compose --project-name "$project_name" --file "$compose_file" stop --timeout 10 worker >/dev/null 2>&1 || true
 worker_exit_code=$(docker inspect --format '{{.State.ExitCode}}' "$worker_id" 2>/dev/null || true)

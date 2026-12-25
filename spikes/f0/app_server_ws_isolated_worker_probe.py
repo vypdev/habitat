@@ -55,6 +55,24 @@ def json_output(value: dict) -> None:
     print(json.dumps(value, indent=2, sort_keys=True))
 
 
+def proc_stat_cpu_ms(stat_text: str, ticks_per_second: int) -> int | None:
+    """Return user+system process CPU milliseconds from Linux proc stat."""
+    if ticks_per_second <= 0:
+        return None
+    close_paren = stat_text.rfind(")")
+    if close_paren < 0:
+        return None
+    fields = stat_text[close_paren + 1 :].split()
+    # Tail begins at field 3 (state); utime/stime are fields 14 and 15.
+    if len(fields) < 13:
+        return None
+    try:
+        ticks = int(fields[11]) + int(fields[12])
+    except ValueError:
+        return None
+    return round(ticks * 1000 / ticks_per_second)
+
+
 def expected_tool_specs() -> list[dict]:
     return [
         {
@@ -154,6 +172,8 @@ def report_runtime_status() -> int:
             "mcp_session_token_absent_from_app_server_environment", False
         ),
         "app_server_child_count": status["app_server_child_count"],
+        "app_server_rss_kb": status["app_server_rss_kb"],
+        "app_server_cpu_ms": status["app_server_cpu_ms"],
     })
     return 0 if status["app_server_child_count"] is not None else 1
 
@@ -167,6 +187,7 @@ def private_status() -> dict:
         "mcp_config_has_remote_server": False,
         "app_server_child_count": None,
         "app_server_rss_kb": None,
+        "app_server_cpu_ms": None,
         "app_server_environment_keys": [],
         "app_server_ha_token_names": [],
         "app_server_version": "unavailable",
@@ -212,6 +233,13 @@ def private_status() -> dict:
             )
             children_path = proc_dir / "task" / proc_dir.name / "children"
             status["app_server_child_count"] = len(children_path.read_text(encoding="ascii").split())
+            try:
+                stat_text = (proc_dir / "stat").read_text(encoding="ascii")
+                status["app_server_cpu_ms"] = proc_stat_cpu_ms(
+                    stat_text, int(os.sysconf("SC_CLK_TCK"))
+                )
+            except (OSError, ValueError):
+                pass
             status["app_server_ha_token_names"] = sorted(
                 key for key in status["app_server_environment_keys"]
                 if any(marker in key.upper() for marker in ("SUPERVISOR", "HASSIO", "HASS_TOKEN", "HA_TOKEN", "HOME_ASSISTANT_TOKEN"))
@@ -477,6 +505,10 @@ def run_bridge() -> int:
     remote_mcp = bool(session_token)
     tools = expected_tool_specs()
     names = [item["name"] for item in tools]
+    try:
+        app_server_cpu_before = int(os.environ.get("HABITAT_F0_WORKER_APP_SERVER_CPU_MS", ""))
+    except ValueError:
+        app_server_cpu_before = None
     report: dict = {
         "observed_at": datetime.now(timezone.utc).isoformat(),
         "probe": "App Server worker with separate broker and turn-bound remote MCP" if remote_mcp
@@ -521,6 +553,7 @@ def run_bridge() -> int:
         os.environ.get("HABITAT_F0_WORKER_APP_SERVER_ENV_KEYS", "[]")
     )
     report["worker_app_server_rss_kb"] = int(os.environ.get("HABITAT_F0_WORKER_APP_SERVER_RSS_KB", "0")) or None
+    report["worker_app_server_cpu_ms_before_tool_probe"] = app_server_cpu_before
     report["worker_pid_namespace_private"] = os.environ.get("HABITAT_F0_WORKER_PID_PRIVATE") == "true"
     report["worker_ipc_namespace_private"] = os.environ.get("HABITAT_F0_WORKER_IPC_PRIVATE") == "true"
     report["worker_read_only_rootfs"] = os.environ.get("HABITAT_F0_WORKER_READ_ONLY") == "true"
