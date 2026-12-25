@@ -67,6 +67,11 @@ See the [sanitized HAOS harness result](../spikes/f0/artifacts/haos-harness-resu
 
 See [the spike README](../spikes/f0/README.md) for prerequisites and commands. The tests use Python and Node standard libraries plus macOS `sips`. No production dependencies were added.
 
+The repository ignore rules exclude local auth/config files, secret manifests,
+Codex state directories, SQLite databases and WAL/SHM companions, caches, and
+temporary build output. Sanitized F0 result artifacts under `spikes/f0/artifacts`
+remain intentionally tracked.
+
 Executed on 2026-12-24 and 2026-12-25:
 
 ```sh
