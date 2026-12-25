@@ -160,6 +160,14 @@ conversation when appropriate.
 
 **Recovery.** When a process is lost, reconcile the thread, turn, local state, and tool ledger. Validate the effects of any completed turn before recording a successful job. If the result is uncertain, set `recovery_required`, show the last checkpoint, and ask the user to resume. Deduplicate effects by turn, operation key, and intent hash. A reused key with a different intent is a conflict. UI closure leaves the job and agent running.
 
+**Approved cancellation contract (F0, 2026-12-25).** A cancellation request
+revokes the turn's grant immediately and prevents new tool calls. Set the turn
+and job to `interrupted` when no effect is uncertain. If a tool effect may have
+committed, set the job to `recovery_required`; reconcile the tool ledger before
+the user can retry or resume. Do not retry an uncertain effect automatically.
+`max_attempts: 3` includes the initial attempt, so the job can have at most two
+retries.
+
 ## Conversation and turn state
 
 Conversation states are `creating, ready, active, interrupted, auth_required, archived, recovery_required`. App Server reports Codex turn state separately from Habitat job state. A successful `turn/completed` report alone grants no permission to publish and supplies no validation evidence.

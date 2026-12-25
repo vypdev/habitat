@@ -27,6 +27,24 @@ qualify a deployed HAOS/Compose launcher. Those gates remain open.
 
 The synthetic broker, MCP stdio adapter, and geometry compiler all have executable tests. A bounded experimental host bridge now completed a live App Server turn with per-turn grant handoff through the HTTP MCP broker. This is not a production integration. The broker DTO uses nested typed projections; in-memory grant, consent, CAS, and idempotency regressions pass, but persistence and target isolation remain open. Both current transformed GLBs passed the official Khronos browser-local validator with zero reported issues, tied to their emitted SHA-256 values in the validation artifact. That validates these GLBs' syntax and structure, not the general compiler or deployment. A read-only Home Assistant UI inspection confirmed genuine HAOS on Home Assistant Green. A separate sample app harness was installed and exercised on that target: Ingress succeeded, a direct peer received 403, the `/data` marker persisted across process restarts, and an allowlisted server child omitted tested token names observed in its parent. The harness is not Habitat and contains no App Server or agent, so it does not qualify agent isolation or a Habitat deployment. A disposable ARM64 Compose security image built and ran under OrbStack, but App Server's Linux sandbox failed closed before any child probe could execute. These limits prevent F0 completion.
 
+A later three-container OrbStack ARM64 WebSocket probe started App Server as
+worker UID 1002 and verified its isolated dynamic-tool thread, separate broker,
+private synthetic marker storage, and restricted network/IPC/identity setup in
+43 checks. It did not start a model turn or App Server child; bridge-originated
+synthetic broker calls are feasibility evidence only. A separate disposable
+stable-package check installed `@openai/codex@0.180.0` from
+`registry.npmjs.org:443`, but its CLI version command produced no stdout and
+did not pass the recorded version check.
+The App Server startup check therefore did not pass, and the project pin did
+not change.
+
+Maintainer-approved contract decisions (2026-12-25): `max_attempts: 3` counts
+the initial attempt, allowing at most two retries. Cancellation revokes the
+grant immediately; use `interrupted` when no effect is uncertain and
+`recovery_required` when a possible effect needs reconciliation. Do not retry
+an uncertain effect automatically. These decisions define the contract; they
+do not implement a production job state machine.
+
 A later three-container feasibility probe passed 17 synthetic identity,
 private-storage, network, process, and broker checks on OrbStack Linux ARM64.
 Its integrated follow-up started the pinned native App Server in worker UID
@@ -224,6 +242,8 @@ Artifacts and code:
 - [Read-only HA install metadata](../spikes/f0/artifacts/ha-ui-install-metadata.json)
 - [ARM64 Compose isolation spike](../spikes/f0/compose/) and [failed-closed result](../spikes/f0/artifacts/security-compose-arm64.json)
 - [ARM64 external-sandbox follow-up](../spikes/f0/compose/run-external-sandbox.sh) and [actual result](../spikes/f0/artifacts/security-compose-external-arm64.json)
+- [WebSocket worker feasibility probe](../spikes/f0/compose/run-app-server-ws-isolated-worker.sh) and [actual result](../spikes/f0/artifacts/app-server-ws-isolated-worker-arm64.json)
+- [Stable Codex 0.180.0 candidate probe](../spikes/f0/compose/run-codex-stable-runtime.sh) and [actual result](../spikes/f0/artifacts/codex-stable-0.180.0-arm64.json)
 - [macOS outer Seatbelt probe](../spikes/f0/macos_seatbelt_probe.py) and [actual result](../spikes/f0/artifacts/macos-seatbelt-result.json)
 - [Synthetic Supervisor app contract harness](../spikes/f0/supervisor-harness/README.md), with [native ARM64 result](../spikes/f0/artifacts/supervisor-harness-compose-arm64.json) and [emulated AMD64 result](../spikes/f0/artifacts/supervisor-harness-compose-amd64.json)
 - [Khronos GLB validation summary](../spikes/f0/artifacts/khronos-glb-validation.json)
@@ -578,12 +598,55 @@ tool/MCP child was launched, so this is not evidence that an App Server child
 cannot read App Server's auth copy. The result is
 [`app-server-worker-identity-compose-arm64.json`](../spikes/f0/artifacts/app-server-worker-identity-compose-arm64.json).
 
+## WebSocket worker and separate broker feasibility probe
+
+On 2026-12-25, the follow-up used the same OrbStack Linux ARM64 daemon. It
+started the pinned Codex `0.180.0-alpha.5.1` App Server as worker UID 1002,
+with bridge UID 1000 and broker UID 1001. App Server initialized over a
+capability-token WebSocket and created an ephemeral thread whose response
+confirmed `isolatedDynamicTools=true` and the exact five architectural tools.
+There was no configured App Server MCP server and no model turn. The trusted
+bridge then made direct synthetic calls to the broker; they returned a typed
+unpublished proposal, validation, and clarification and denied out-of-scope
+evidence and calls after grant revocation.
+
+All 43 recorded checks passed. The worker used private tmpfs for its synthetic
+mode-0400 marker, an allowlisted App Server environment, separate UID, private
+PID and IPC namespaces, read-only root filesystem, dropped capabilities,
+`no-new-privileges`, no Docker socket, and an internal-only worker network. A
+separate auditor could reach the synthetic control endpoint while the worker
+could not. App Server exited cleanly on SIGTERM. The measured thread startup
+was 5,020.395 ms; worker RSS was 93,588 KiB. Direct bridge-to-broker calls
+took 8.495 ms total (1.060–2.205 ms each). These are single-run feasibility
+measurements, not budgets or model-originated calls. No real auth file, OpenAI
+auth, inference, HA endpoint, household data, or devices were used. This does
+not test an App Server-launched child against the auth marker and does not
+resolve the Linux bubblewrap failure. See the
+[`app-server-ws-isolated-worker-arm64.json`](../spikes/f0/artifacts/app-server-ws-isolated-worker-arm64.json)
+artifact and the [reproduction](../spikes/f0/README.md#websocket-worker-and-separate-broker-feasibility-probe).
+
+## Stable Codex 0.180.0 candidate check
+
+The maintainer-approved disposable ARM64 Compose check installed the exact
+`@openai/codex@0.180.0` package in temporary container storage. Its only
+allowed external CONNECT destination was `registry.npmjs.org:443`; the proxy
+recorded two allowed CONNECTs and no denied destinations. The installed CLI
+entrypoint was present and executable, but `codex --version` produced no
+stdout and failed the recorded version check, so App Server was not started
+and no protocol initialization ran. The
+artifact records no auth, model selection, model listing, inference, HA access,
+or project-pin change. No further attempt ran after the automated approval
+review rejected another invocation. This candidate remains unqualified; the
+project stays pinned to `0.180.0-alpha.5.1`. See the
+[`codex-stable-0.180.0-arm64.json`](../spikes/f0/artifacts/codex-stable-0.180.0-arm64.json)
+artifact and the [reproduction](../spikes/f0/README.md#stable-codex-01800-candidate-check).
+
 ## Deployment qualification matrix
 
 | Target | Architecture and versions observed | Ingress identity, storage, lifecycle | Isolation qualification | Result |
 |---|---|---|---|---|
 | macOS developer host | Darwin 27.2.1 arm64; Codex CLI 0.180.0-alpha.5.1; Node v26.5.0 for named-profile and authenticated lifecycle probes; Node v24.20.0 for earlier legacy-policy run; Python 3.14.6 for isolated dynamic turn | Not a Habitat deployment | Experimental dynamic-only thread response confirmed the policy and the authenticated synthetic turn called exactly the five architectural functions through a host bridge and HTTP MCP broker. The stdio MCP child still opened a synthetic auth file, and the HTTP bridge, App Server, and broker shared one host identity. No live-turn filesystem/process/network/IPC denial was checked. | **Broker turn passed; isolation gate and target qualification remain open** |
-| OrbStack Linux VM | Linux aarch64; kernel `7.2.12-orbstack-00394-gbecdd6130068`; Docker server 29.8.2; Compose CLI 5.5.0; 12 CPUs; 16,818,667,520 bytes reported memory. A read-only Docker version query confirmed `linux/arm64`. Built and ran the disposable Node 24.20.0 / Codex 0.180.0-alpha.5.1 ARM64 Compose security image. | No Habitat runtime package deployed; not HAOS/Supervisor. The no-model bridge and remote-MCP probes used internal networks and no host ports. The broker ran as UID 1001 and App Server/bridge as UID 1000. The worker feasibility probe placed App Server under UID 1002 with a synthetic auth marker in private tmpfs; its 0400 copy was removed. | Native App Server sandbox failed closed before child checks. The external-sandbox child read the outside-workspace marker and auth file, saw the App Server PID, and reached same-container loopback and Unix IPC controls. The worker bridge probe passed 30/31 checks and force-killed App Server during cleanup. The corrected remote-MCP probe listed and called all five synthetic tools, passed DTO/proposal/validation/clarification/source-scope checks, and used no model or auth; it used a fixed fixture grant and required SIGKILL after stdin EOF and SIGTERM (exit `-9`). An earlier synthetic authenticated turn completed with a delta but zero tool calls; its three-host proxy denied 16 attempts to nine other hosts. The latest one-turn probe stopped on nine denied `*.oaiusercontent.com:443` host:port labels before any tool call or delta. The strict `model/list` probe created no thread and denied `chatgpt.com:443`. | **Transport feasibility passed; sandbox, lifecycle, egress, child isolation, and target qualification remain open** |
+| OrbStack Linux VM | Linux aarch64; kernel `7.2.12-orbstack-00394-gbecdd6130068`; Docker server 29.8.2; Compose CLI 5.5.0; 12 CPUs; 16,818,667,520 bytes reported memory. A read-only Docker version query confirmed `linux/arm64`. Built and ran the disposable Node 24.20.0 / Codex 0.180.0-alpha.5.1 ARM64 Compose security image. | No Habitat runtime package deployed; not HAOS/Supervisor. The no-model bridge and remote-MCP probes used internal networks and no host ports. The broker ran as UID 1001; the isolated worker ran App Server as UID 1002. A new WebSocket worker check passed 43/43 synthetic checks and App Server exited on SIGTERM. | Native App Server sandbox failed closed before child checks. The external-sandbox child read the outside-workspace marker and auth file, saw the App Server PID, and reached same-container loopback and Unix IPC controls. The new WebSocket result has separate identities and private synthetic marker storage, but no model-originated tool call, real auth file, App Server child, or effective child denial. The stable `0.180.0` package installed through the one-host proxy, but the CLI version command returned no stdout and App Server did not start. Previous no-model remote-MCP and authenticated-turn outcomes remain as recorded above. | **Feasibility passed; sandbox, stable runtime, lifecycle, egress, child isolation, and target qualification remain open** |
 | Synthetic app contract harness on OrbStack | Host Darwin arm64; Docker daemon Linux aarch64, Docker 29.8.2; Compose 5.5.0. Native run requested `linux/arm64` and reported Node `arm64`; second run requested `linux/amd64` and reported Node `x64` under emulation. Both used Node v24.20.0. | Fixed synthetic proxy peer, path header, and user ID header; `/data` marker survived container restart and stop/start; process IDs changed. The user ID value is discarded and only presence is reported. The launcher chowns `/data` then starts the server at UID 1000. No actual HA identity or Habitat package. | Twelve of twelve harness assertions passed on each architecture, including removal of all ten synthetic HA-token names from the child and the non-root server UID. No App Server or agent was run. | **Synthetic contract checks passed; no target qualification** |
 | Standalone Compose (OrbStack) | Maintainer-confirmed local OrbStack target; Linux ARM64, Docker Engine 29.8.2, Compose CLI 5.5.0. The configured `default` and `orbstack` contexts reach the same daemon. | No Habitat runtime Compose package exists; only isolated F0 security spikes ran. Ingress, persistent storage, upgrade/restart lifecycle not qualified. | Separate bridge, broker, and worker identities and scoped broker calls were exercised; the worker App Server thread started but did not launch a tool or MCP child and required SIGKILL. A separate no-auth, no-network smoke exited on SIGINT (`-2`) after stdin EOF failed to stop it. One earlier synthetic turn completed with a delta but zero tool calls and 16 denied attempts to nine other hosts. The latest one-turn probe offered the five-tool broker catalog and synthetic hostile evidence, then stopped on nine denied `*.oaiusercontent.com:443` host:port labels before any tool call or delta; App Server exited on SIGINT (`-2`). Linux bubblewrap still reports unavailable user namespaces. | **Target confirmed; deployment and isolation unqualified** |
 | Supervisor / HAOS | Genuine Home Assistant OS on Green; Core 2026.12.3, Supervisor 2026.12.4, OS 18.4, Frontend 20261125.7. Green board metadata specifies `SUPERVISOR_ARCH=aarch64`; sample Node runtime reported `arm64`. | Synthetic local app harness 0.1.2 installed and updated from 0.1.1. Authenticated UI Ingress returned 200; path and remote-user-ID header presence were true, identity values were not retained. Terminal add-on direct request returned 403. `/data` marker digest stayed constant across three process instances, including restart and stop/start. App is now stopped; uninstall and folder deletion await action-time user confirmation. | Harness parent had `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names. Its explicitly allowlisted UID-1000 server child had no tested HA-token names. No Codex App Server, Habitat runtime, malicious evidence, built-in-tool probe, or agent was present; actual agent filesystem, process, network, IPC, auth-storage, and tool isolation remain untested. | **Partial app contract checks passed; agent and deployment remain unqualified** |
@@ -692,7 +755,7 @@ image; it is not native AMD64 or HAOS evidence.
 
 | Candidate | Evidence and constraints | Decision |
 |---|---|---|
-| Codex CLI / App Server | The OpenAI repository and both tested npm package records declare Apache-2.0. The local ARM64 `0.180.0-alpha.5.1` source manifest matched all 38 listed package-file hashes and carries a voice notice plus seven license files. A registry review on 2026-12-25 found stable `0.180.0` and preview `0.181.0-alpha.22`; neither has been qualified here, and the project remains pinned to `0.180.0-alpha.5.1`. The upstream package build script declares Linux `aarch64-unknown-linux-musl` and `x86_64-unknown-linux-musl` targets. [License](https://github.com/openai/codex/blob/main/LICENSE), [npm versions](https://www.npmjs.com/package/%40openai/codex?activeTab=versions), [upstream package targets](https://github.com/openai/codex/blob/main/codex-cli/scripts/build_npm_package.py) | Keep provisional. Image metadata includes 147 npm package manifests, including one package without a license declaration; the vendored voice notices do not reconcile the full npm, Alpine, or bundled dependency inventory. Target compatibility, cancellation, private auth isolation, and account/organizational eligibility beyond this account remain open. |
+| Codex CLI / App Server | The OpenAI repository and both tested npm package records declare Apache-2.0. The local ARM64 `0.180.0-alpha.5.1` source manifest matched all 38 listed package-file hashes and carries a voice notice plus seven license files. The stable `0.180.0` package installed in a disposable ARM64 container through `registry.npmjs.org:443`, but `codex --version` produced no stdout and failed the recorded version check; no App Server protocol check ran. The project remains pinned to `0.180.0-alpha.5.1`. The upstream package build script declares Linux `aarch64-unknown-linux-musl` and `x86_64-unknown-linux-musl` targets. [License](https://github.com/openai/codex/blob/main/LICENSE), [npm versions](https://www.npmjs.com/package/%40openai/codex?activeTab=versions), [upstream package targets](https://github.com/openai/codex/blob/main/codex-cli/scripts/build_npm_package.py) | Keep provisional. Image metadata includes 147 npm package manifests, including one package without a license declaration; the vendored voice notices do not reconcile the full npm, Alpine, or bundled dependency inventory. Target compatibility, cancellation, private auth isolation, and account/organizational eligibility beyond this account remain open. |
 | Node.js Alpine container for the App Server spike | `node:24.20.0-alpine@sha256:e67514e5d0f6c46656005e1b693b2ec9d52e80b641307de684d4a015ba7a4eaf`; the pinned multiarch manifest includes ARM64 and AMD64, and the disposable ARM64 build ran Node v24.20.0. The official Node Docker project is MIT-licensed. The actual image inventory contained 45 Alpine package records, including GPL/LGPL license expressions for base and runtime packages. [Node Docker project](https://github.com/nodejs/docker-node), [MIT license](https://github.com/nodejs/docker-node/blob/main/LICENSE) | Experimental base image only. Package metadata is recorded, but full notice text, transitive licenses, applicable distribution obligations, and redistribution approval remain open. |
 | pypdfium2 / PDFium | PyPI's `pypdfium2` 5.16.0 release (2026-12-21) has provenance-bearing wheels for Linux glibc 2.17+ ARM64 and AMD64 and macOS 13+ ARM64 and x86-64. pypdfium2 is offered under Apache-2.0 or BSD-3-Clause; PDFium uses a BSD-style license and bundled dependency notices must ship with binary distributions. Some build variants may link `libgcc`, whose license needs review. PDFium is inherently not thread-safe. [5.16.0 release files](https://pypi.org/project/pypdfium2/5.16.0/), [upstream licensing and limitations](https://github.com/pypdfium2-team/pypdfium2/blob/main/README.md#licensing) | Candidate only; no dependency installed, wheel pinned, exact binary license bundle reviewed, or ARM64/AMD64 run performed. Any future adapter would need serialized PDFium access unless separately proven safe. |
 | Khronos glTF Validator | The upstream validator checks glTF 2.0 and GLBv2 and emits JSON reports. The project is Apache-2.0 and documents source builds for native Linux/macOS and Windows executables. Browser-local validator 2.0.0-dev.3.10 accepted both current transformed artifact hashes with no reported issues. [Upstream repository and build instructions](https://github.com/KhronosGroup/glTF-Validator) | Candidate only; no package installed or architecture-specific executable built. |
@@ -716,6 +779,8 @@ documents a verified generator.
 - [x] On the maintainer-confirmed OrbStack ARM64 daemon, start an unauthenticated App Server thread with `isolatedDynamicTools=true` and run the offline synthetic PDF reconstruction/compiler benchmark. Neither run performs inference or qualifies the App Server sandbox; bubblewrap's user-namespace denial and nonzero signal-based App Server shutdown remain recorded.
 - [x] Run a no-model OrbStack Compose host bridge to the separate synthetic broker. The exact five calls, typed proposal, validation, clarification, source scope, and grant revocation passed; no inference or auth file was used. This does not qualify App Server child isolation.
 - [x] Correct and rerun the no-model remote-MCP Compose probe. The explicit `/mcp` endpoint connected to the broker on an internal network; App Server listed and called all five synthetic tools and passed DTO, proposal, validation, clarification, and source-scope checks. The broker used a fixed fixture grant, no model/auth/HA was used, and App Server required SIGTERM then SIGKILL after stdin EOF (exit `-9`). This is transport evidence, not live-turn or isolation qualification.
+- [x] Run the integrated WebSocket App Server worker and separate broker feasibility probe on OrbStack ARM64. All 43 checks passed, including separate UIDs, private synthetic marker storage, exact isolated dynamic-tool declarations, broker DTO/grant checks, and clean App Server shutdown. Calls were made by the trusted bridge; no model turn or App Server child ran.
+- [x] Attempt the disposable stable `0.180.0` package check through a registry-only proxy. The package installed, but `codex --version` returned no stdout. App Server startup and protocol initialization did not run, and the project pin was unchanged.
 - [x] Run the integrated App Server worker identity feasibility probe. Thirty of 31 checks passed; the shutdown check failed with exit `-9`. No model turn or MCP child ran, so descendant auth-storage isolation remains open.
 - [x] Run the earlier authenticated `model/list` diagnostic without inference; it identified 26 denied `chatgpt.com:443` connections under the previous two-host proxy.
 - [x] Under separate one-call approval, run exactly one authenticated `model/list` RPC through the strict two-host proxy. No thread or inference was started and no tool ran; `chatgpt.com:443` was denied. The sanitized artifact stores only denied CONNECT host:port labels. Do not rerun without renewed approval.

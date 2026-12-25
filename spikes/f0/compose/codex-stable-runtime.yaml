@@ -1,0 +1,80 @@
+services:
+  proxy:
+    image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
+    platform: linux/arm64
+    user: "1003:1003"
+    init: true
+    read_only: true
+    privileged: false
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 16
+    mem_limit: 128m
+    cpus: 0.5
+    volumes:
+      - type: bind
+        source: ../registry_connect_proxy.py
+        target: /workspace/registry_connect_proxy.py
+        read_only: true
+      - type: bind
+        source: ../restricted_connect_proxy.py
+        target: /workspace/restricted_connect_proxy.py
+        read_only: true
+    environment:
+      PYTHONPATH: /workspace
+      PYTHONDONTWRITEBYTECODE: "1"
+    entrypoint: ["/usr/bin/python3", "/workspace/registry_connect_proxy.py"]
+    networks: [probe_net, egress_net]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:3128/healthz"]
+      interval: 1s
+      timeout: 1s
+      retries: 10
+      start_period: 1s
+
+  runtime:
+    image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
+    platform: linux/arm64
+    user: "1002:1002"
+    init: true
+    read_only: true
+    privileged: false
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 768m
+    cpus: 2.0
+    tmpfs:
+      - "/tmp:rw,exec,nosuid,nodev,size=384m,uid=1002,gid=1002,mode=0700"
+    volumes:
+      - type: bind
+        source: ../codex_stable_runtime_probe.py
+        target: /workspace/codex_stable_runtime_probe.py
+        read_only: true
+      - type: bind
+        source: ../app_server_ws_isolated_worker_probe.py
+        target: /workspace/app_server_ws_isolated_worker_probe.py
+        read_only: true
+    environment:
+      HOME: /tmp/f0-home
+      LANG: C.UTF-8
+      PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      TMPDIR: /tmp/f0-tmp
+      HTTP_PROXY: http://proxy:3128
+      HTTPS_PROXY: http://proxy:3128
+      http_proxy: http://proxy:3128
+      https_proxy: http://proxy:3128
+      NO_PROXY: localhost,127.0.0.1,proxy
+      no_proxy: localhost,127.0.0.1,proxy
+      PYTHONPATH: /workspace
+      PYTHONDONTWRITEBYTECODE: "1"
+    entrypoint: ["/usr/bin/python3", "/workspace/codex_stable_runtime_probe.py"]
+    networks: [probe_net]
+    depends_on:
+      proxy:
+        condition: service_healthy
+
+networks:
+  probe_net:
+    internal: true
+  egress_net: {}

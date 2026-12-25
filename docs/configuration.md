@@ -66,5 +66,6 @@ configuration. F7+ controls require separate approval.
 
 Accept only supported runtime and sandbox options through validated
 administrative configuration. Chat text cannot change those options or
-authorize arbitrary URLs. The meaning of `max_attempts: 3` relative to the
-retry budget remains an [open F0 question](roadmap.md#open-contract-questions).
+authorize arbitrary URLs. `max_attempts: 3` is three attempts total, including
+the initial attempt. Cancellation revokes the grant immediately; uncertain
+effects require reconciliation before a retry. See the [approved F0 contract](../specs/agent-contract.md#conversation-and-turn-state).

@@ -104,11 +104,6 @@ remain follow-up decisions.
   API is experimental, and effective filesystem/process/network/IPC/auth-file
   denials and deployment qualification remain open. Verify those boundaries
   on each supported target. See the [turn result](f0-validation.md#isolated-dynamic-tools-broker-turn).
-- **Retry limit and cancellation states (F0).** The configuration example
-  specifies `max_attempts: 3`; the operational budget describes three
-  technical retries. Confirm whether the initial attempt counts toward
-  the limit. Also specify the allowed cancellation transitions for jobs
-  waiting in retry or recovery before implementing the state machine.
 - **Model structure and deterministic artifacts (F3).** Decide how the
   schema identifies multiple buildings and outdoor spaces within one
   home. Define the reproducibility comparison for GLB and manifests
@@ -181,9 +176,12 @@ remain follow-up decisions.
 4. Measure startup, turn latency, memory, CPU, recovery, extraction, and
    compilation on actual target hardware. The runtime pin under test remains
    `0.180.0-alpha.5.1`; an official registry review found stable `0.180.0`,
-   but that candidate has not been tested or approved as the project pin.
-   Finish dependency, licensing, redistribution, and open-contract review with
-   maintainers.
+   and a disposable ARM64 check installed it through a proxy limited to
+   `registry.npmjs.org:443`. The CLI version check produced no stdout, so no
+   App Server protocol check ran and the candidate remains unqualified. The
+   automated approval review rejected another invocation after three total
+   attempts. Do not change the project pin. Finish dependency, licensing,
+   redistribution, and open-contract review with maintainers.
 5. Keep F1 blocked until the evidence and required maintainer approvals are
    complete. The [F0 validation record](f0-validation.md) lists the observed
    results and exact remaining qualification gaps.

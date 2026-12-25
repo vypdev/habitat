@@ -19,7 +19,7 @@ From `spikes/f0/`:
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v \
   test_broker.py test_mcp_stdio.py test_mcp_http.py test_geometry.py \
-  test_restricted_connect_proxy.py
+  test_restricted_connect_proxy.py test_registry_connect_proxy.py
 python3 geometry.py
 node app_server_probe.mjs
 node security_denial_probe.mjs
@@ -27,6 +27,8 @@ node ha_unauthenticated_probe.mjs artifacts/ha-unauthenticated-greeting.json
 PYTHONDONTWRITEBYTECODE=1 python3 app_server_mcp_probe.py
 python3 app_server_remote_mcp_probe.py
 python3 runtime_license_probe.py artifacts/runtime-license-inventory-arm64.json
+sh compose/run-app-server-ws-isolated-worker.sh
+sh compose/run-codex-stable-runtime.sh
 ```
 
 `runtime_license_probe.py` expects the existing pinned ARM64 security image in
@@ -532,3 +534,45 @@ disposable Docker harness. The ingress peer and `X-Forwarded-Prefix` header
 are synthetic, so this is not authenticated HA Ingress or an identity check. The
 fixture is not installed on HAOS and is not the Habitat runtime or App Server;
 it does not pass the F0 isolation gate or qualify either deployment target.
+
+## WebSocket worker and separate broker feasibility probe
+
+`compose/run-app-server-ws-isolated-worker.sh` starts the pinned ARM64 App
+Server in a worker container under UID 1002, with a bridge under UID 1000 and a
+synthetic broker under UID 1001. Internal networks, private worker tmpfs,
+read-only root filesystems, dropped capabilities, and `no-new-privileges` are
+used. The worker has no broker bearer or Docker socket. The bridge performs
+direct synthetic broker calls after App Server confirms
+`isolatedDynamicTools=true` and the exact five architectural tool declarations.
+
+The recorded OrbStack ARM64 run passed 43 checks, including per-turn scoped
+grant behavior, typed proposal/validation/clarification, source-scope denial,
+post-revocation denial, private synthetic marker storage, worker control-plane
+denial, and clean App Server shutdown. Thread startup was 5,020.395 ms; worker
+RSS was 93,588 KiB. Direct bridge-to-broker calls took 8.495 ms total. These
+are single-run measurements, not budgets. No model turn, App Server-launched
+tool child, real auth file, OpenAI authentication, HA endpoint, household data,
+or device was used. This is sidecar feasibility evidence; it does not prove
+that an App Server child cannot read coordinator auth storage or qualify a
+deployment. The result is
+`artifacts/app-server-ws-isolated-worker-arm64.json`.
+
+## Stable Codex 0.180.0 candidate check
+
+`compose/run-codex-stable-runtime.sh` uses the existing pinned ARM64 security
+image as a disposable base and installs exact package `@openai/codex@0.180.0`
+in tmpfs. The runtime container can reach only an internal proxy; that proxy
+allows CONNECT only to `registry.npmjs.org:443`. Its root filesystem is
+read-only, it has no host ports or Docker socket, and it runs without extra
+capabilities. The script runs `codex --version` and, only if that succeeds,
+starts App Server and sends `initialize` without selecting a model or starting
+a turn. It does not use authentication, inference, HA, or household data. It
+does not update the project's runtime pin.
+
+The recorded package install succeeded with two allowed registry CONNECTs and
+no denied destinations. The installed CLI entrypoint was present and
+executable, but the version command produced no stdout and failed the recorded
+version check; App Server did not start. No additional attempt ran after the
+automated approval review rejected another invocation after three attempts.
+See `artifacts/codex-stable-0.180.0-arm64.json`. This runtime candidate remains
+unqualified.

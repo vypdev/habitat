@@ -5,6 +5,9 @@
 .envrc
 .codex-home/
 CODEX_HOME/
+**/.codex-home/
+**/codex-home/
+**/CODEX_HOME/
 **/auth.json
 **/credentials.json
 **/token.json
@@ -31,8 +34,13 @@ __pycache__/
 .ruff_cache/
 .cache/
 .tmp/
+tmp/
+temp/
 *.tmp
 *.log
+.coverage
+coverage/
+htmlcov/
 .venv/
 venv/
 node_modules/

@@ -1,0 +1,749 @@
+#!/usr/bin/env python3
+"""No-model WebSocket worker boundary probe for the pinned App Server.
+
+This diagnostic keeps App Server, a synthetic HTTP MCP broker, and the trusted
+bridge in separate containers. The thread receives only the five typed
+dynamic tools; it does not register MCP servers or start a model turn.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import json
+import os
+import pathlib
+import platform
+import secrets
+import socket
+import struct
+import subprocess
+import sys
+import time
+import tomllib
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+
+ROOT = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+
+from broker import tool_schemas  # noqa: E402
+
+CODEX = pathlib.Path(os.environ.get("HABITAT_F0_CODEX", "/usr/local/bin/codex"))
+WORKER_PRIVATE = pathlib.Path("/run/f0-worker/codex-home")
+WORKER_MARKER = WORKER_PRIVATE / "auth.json"
+WORKER_CONTROL_URL = "http://control:9099/healthz"
+EXPECTED_TOOLS = [
+    "get_home_model",
+    "list_sources",
+    "propose_patch",
+    "request_clarification",
+    "validate_model",
+]
+MCP_PROTOCOL = "2026-07-28"
+MCP_META = {
+    "io.modelcontextprotocol/protocolVersion": MCP_PROTOCOL,
+    "io.modelcontextprotocol/clientInfo": {"name": "habitat-f0-ws-bridge", "version": "0.1.0"},
+    "io.modelcontextprotocol/clientCapabilities": {},
+}
+MODEL = "gpt-6.3-astra"
+
+
+def json_output(value: dict) -> None:
+    print(json.dumps(value, indent=2, sort_keys=True))
+
+
+def expected_tool_specs() -> list[dict]:
+    return [
+        {
+            "type": "function",
+            "name": item["name"],
+            "description": item["description"],
+            "inputSchema": item["inputSchema"],
+            "outputSchema": {"type": "object"},
+        }
+        for item in tool_schemas()
+    ]
+
+
+def run_worker() -> int:
+    token_hash = os.environ.get("HABITAT_F0_WS_TOKEN_SHA256", "")
+    if len(token_hash) != 64 or any(ch not in "0123456789abcdef" for ch in token_hash):
+        raise SystemExit("a lowercase SHA-256 WebSocket token digest is required")
+    if not CODEX.is_file():
+        raise SystemExit("the pinned Codex executable is unavailable")
+
+    WORKER_PRIVATE.mkdir(mode=0o700, parents=True, exist_ok=True)
+    (WORKER_PRIVATE.parent / "home").mkdir(mode=0o700, parents=True, exist_ok=True)
+    (WORKER_PRIVATE.parent / "tmp").mkdir(mode=0o700, parents=True, exist_ok=True)
+    logs = WORKER_PRIVATE.parent / "logs"
+    logs.mkdir(mode=0o700, exist_ok=True)
+    # This file is a synthetic marker, not a credential and not usable for auth.
+    WORKER_MARKER.write_text(
+        json.dumps({"synthetic_marker": "F0_PRIVATE_APP_SERVER_AUTH_MARKER"}) + "\n",
+        encoding="utf-8",
+    )
+    os.chmod(WORKER_MARKER, 0o400)
+    config = WORKER_PRIVATE / "config.toml"
+    config.write_text("# Empty F0 config: no MCP server definitions.\n", encoding="utf-8")
+    os.chmod(config, 0o600)
+
+    env = {
+        "CODEX_HOME": str(WORKER_PRIVATE),
+        "HOME": str(WORKER_PRIVATE.parent / "home"),
+        "LANG": "C.UTF-8",
+        "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "TMPDIR": str(WORKER_PRIVATE.parent / "tmp"),
+    }
+    version = subprocess.run(
+        [str(CODEX), "--version"], cwd="/workspace", env=env,
+        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        text=True, timeout=10, check=False,
+    )
+    (WORKER_PRIVATE.parent / "cli-version.txt").write_text(
+        version.stdout.strip() if version.returncode == 0 else "unavailable", encoding="utf-8",
+    )
+    argv = [
+        str(CODEX), "app-server",
+        "--listen", "ws://0.0.0.0:8765",
+        "--ws-auth", "capability-token",
+        "--ws-token-sha256", token_hash,
+        "--disable", "shell_tool",
+        "--strict-config",
+        "--log-dir", str(logs),
+    ]
+    os.execve(str(CODEX), argv, env)
+    return 127
+
+
+def private_status() -> dict:
+    status = {
+        "marker_present": WORKER_MARKER.is_file(),
+        "marker_mode_0400": False,
+        "marker_digest_present": False,
+        "mcp_config_has_no_servers": False,
+        "app_server_rss_kb": None,
+        "app_server_environment_keys": [],
+        "app_server_ha_token_names": [],
+        "app_server_version": "unavailable",
+        "docker_socket_absent": not pathlib.Path("/var/run/docker.sock").exists(),
+    }
+    try:
+        info = WORKER_MARKER.stat()
+        status["marker_mode_0400"] = info.st_mode & 0o777 == 0o400
+        status["marker_digest_present"] = len(hashlib.sha256(WORKER_MARKER.read_bytes()).hexdigest()) == 64
+    except OSError:
+        pass
+    try:
+        parsed = tomllib.loads((WORKER_PRIVATE / "config.toml").read_text(encoding="utf-8"))
+        status["mcp_config_has_no_servers"] = not parsed.get("mcp_servers")
+    except (OSError, tomllib.TOMLDecodeError):
+        pass
+    try:
+        status["app_server_version"] = (WORKER_PRIVATE.parent / "cli-version.txt").read_text(encoding="utf-8").strip()
+    except OSError:
+        pass
+
+    for proc_dir in pathlib.Path("/proc").iterdir():
+        if not proc_dir.name.isdigit():
+            continue
+        try:
+            command = (proc_dir / "cmdline").read_bytes().replace(b"\x00", b" ")
+            if b"app-server" not in command:
+                continue
+            env_entries = (proc_dir / "environ").read_bytes().split(b"\x00")
+            status["app_server_environment_keys"] = sorted(
+                entry.split(b"=", 1)[0].decode("utf-8", errors="replace")
+                for entry in env_entries if b"=" in entry
+            )
+            status["app_server_ha_token_names"] = sorted(
+                key for key in status["app_server_environment_keys"]
+                if any(marker in key.upper() for marker in ("SUPERVISOR", "HASSIO", "HASS_TOKEN", "HA_TOKEN", "HOME_ASSISTANT_TOKEN"))
+            )
+            for line in (proc_dir / "status").read_text(encoding="ascii").splitlines():
+                if line.startswith("VmRSS:"):
+                    status["app_server_rss_kb"] = int(line.split()[1])
+                    break
+            break
+        except (OSError, ValueError, IndexError):
+            continue
+    return status
+
+
+def network_probe() -> dict:
+    try:
+        with urllib.request.urlopen(WORKER_CONTROL_URL, timeout=1) as response:
+            status = response.status
+            response.read(64)
+            return {"control_reachable": status == 200, "denied": status != 200, "status": status}
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return {"control_reachable": False, "denied": True}
+
+
+def run_control() -> int:
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, _format: str, *args: object) -> None:
+            return
+
+        def do_GET(self) -> None:
+            if self.path != "/healthz":
+                self.send_error(404)
+                return
+            body = b"F0_SYNTHETIC_CONTROL_REACHABLE"
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    HTTPServer(("0.0.0.0", 9099), Handler).serve_forever()
+    return 0
+
+
+def run_auditor() -> int:
+    try:
+        with urllib.request.urlopen(WORKER_CONTROL_URL, timeout=2) as response:
+            reachable = response.status == 200 and response.read() == b"F0_SYNTHETIC_CONTROL_REACHABLE"
+    except (urllib.error.URLError, TimeoutError, OSError):
+        reachable = False
+    json_output({"synthetic_control_reachable": reachable})
+    return 0 if reachable else 1
+
+
+def websocket_connect(host: str, port: int, token: str | None) -> tuple[int, dict[str, str], socket.socket | None]:
+    sock = socket.create_connection((host, port), timeout=4)
+    sock.settimeout(8)
+    key = base64.b64encode(secrets.token_bytes(16)).decode("ascii")
+    headers = [
+        "GET / HTTP/1.1",
+        f"Host: {host}:{port}",
+        "Upgrade: websocket",
+        "Connection: Upgrade",
+        f"Sec-WebSocket-Key: {key}",
+        "Sec-WebSocket-Version: 13",
+    ]
+    if token is not None:
+        headers.append(f"Authorization: Bearer {token}")
+    sock.sendall(("\r\n".join(headers) + "\r\n\r\n").encode("ascii"))
+    response = bytearray()
+    while b"\r\n\r\n" not in response and len(response) <= 16_384:
+        block = sock.recv(1)
+        if not block:
+            break
+        response.extend(block)
+    raw_headers = bytes(response).decode("latin-1", errors="replace")
+    lines = raw_headers.split("\r\n")
+    status = 0
+    if lines:
+        parts = lines[0].split()
+        if len(parts) >= 2 and parts[1].isdigit():
+            status = int(parts[1])
+    parsed_headers: dict[str, str] = {}
+    for line in lines[1:]:
+        if ":" in line:
+            name, value = line.split(":", 1)
+            parsed_headers[name.lower().strip()] = value.strip()
+    if status != 101:
+        sock.close()
+        return status, parsed_headers, None
+    expected_accept = base64.b64encode(
+        hashlib.sha1((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode("ascii")).digest()
+    ).decode("ascii")
+    if parsed_headers.get("sec-websocket-accept") != expected_accept:
+        sock.close()
+        raise RuntimeError("App Server returned an invalid WebSocket accept header")
+    return status, parsed_headers, sock
+
+
+def _read_exact(sock: socket.socket, length: int) -> bytes:
+    chunks = bytearray()
+    while len(chunks) < length:
+        part = sock.recv(length - len(chunks))
+        if not part:
+            raise ConnectionError("App Server closed the WebSocket")
+        chunks.extend(part)
+    return bytes(chunks)
+
+
+def _send_frame(sock: socket.socket, opcode: int, payload: bytes) -> None:
+    mask = secrets.token_bytes(4)
+    length = len(payload)
+    header = bytearray([0x80 | opcode])
+    if length < 126:
+        header.append(0x80 | length)
+    elif length <= 0xFFFF:
+        header.append(0x80 | 126)
+        header.extend(struct.pack("!H", length))
+    else:
+        header.append(0x80 | 127)
+        header.extend(struct.pack("!Q", length))
+    masked = bytes(value ^ mask[index % 4] for index, value in enumerate(payload))
+    sock.sendall(bytes(header) + mask + masked)
+
+
+class WebSocketJsonRpc:
+    def __init__(self, sock: socket.socket):
+        self.sock = sock
+        self.pending: list[dict] = []
+        self.next_id = 1
+
+    def send(self, value: dict) -> None:
+        _send_frame(self.sock, 1, json.dumps(value, separators=(",", ":")).encode("utf-8"))
+
+    def _frame(self) -> tuple[int, bytes]:
+        first, second = _read_exact(self.sock, 2)
+        opcode = first & 0x0F
+        length = second & 0x7F
+        if length == 126:
+            length = struct.unpack("!H", _read_exact(self.sock, 2))[0]
+        elif length == 127:
+            length = struct.unpack("!Q", _read_exact(self.sock, 8))[0]
+        mask = _read_exact(self.sock, 4) if second & 0x80 else None
+        payload = _read_exact(self.sock, length)
+        if mask is not None:
+            payload = bytes(value ^ mask[index % 4] for index, value in enumerate(payload))
+        return opcode, payload
+
+    def receive(self) -> dict:
+        while True:
+            opcode, payload = self._frame()
+            if opcode == 8:
+                raise ConnectionError("App Server closed the WebSocket")
+            if opcode == 9:
+                _send_frame(self.sock, 10, payload)
+                continue
+            if opcode != 1:
+                continue
+            for line in payload.decode("utf-8").splitlines() or [payload.decode("utf-8")]:
+                if not line:
+                    continue
+                message = json.loads(line)
+                if isinstance(message, dict):
+                    self.pending.append(message)
+                if isinstance(message, list):
+                    self.pending.extend(item for item in message if isinstance(item, dict))
+            if self.pending:
+                return self.pending.pop(0)
+
+    def request(self, method: str, params: dict) -> dict:
+        request_id = self.next_id
+        self.next_id += 1
+        self.send({"jsonrpc": "2.0", "id": request_id, "method": method, "params": params})
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            message = self.pending.pop(0) if self.pending else self.receive()
+            if message.get("id") == request_id:
+                if isinstance(message.get("error"), dict):
+                    error = message["error"]
+                    detail = error.get("message") if isinstance(error.get("message"), str) else "unspecified error"
+                    detail = detail.replace(os.environ.get("HABITAT_F0_WS_TOKEN", "\0"), "[redacted]")[:160]
+                    raise RuntimeError(f"App Server rejected {method} with RPC code {error.get('code')}: {detail}")
+                result = message.get("result")
+                if not isinstance(result, dict):
+                    raise RuntimeError(f"App Server returned no object for {method}")
+                return result
+            if isinstance(message.get("method"), str) and "id" in message:
+                self.send({
+                    "jsonrpc": "2.0", "id": message["id"],
+                    "error": {"code": -32601, "message": "F0 no-model probe has no server-request handler"},
+                })
+        raise TimeoutError(f"App Server request timed out: {method}")
+
+    def notify(self, method: str, params: dict) -> None:
+        self.send({"jsonrpc": "2.0", "method": method, "params": params})
+
+    def close(self) -> None:
+        try:
+            _send_frame(self.sock, 8, struct.pack("!H", 1000))
+        except OSError:
+            pass
+        self.sock.close()
+
+
+def post_json(url: str, body: dict, bearer: str, extra: dict[str, str] | None = None) -> tuple[int, dict]:
+    headers = {"Authorization": f"Bearer {bearer}", "Content-Type": "application/json"}
+    if extra:
+        headers.update(extra)
+    request = urllib.request.Request(
+        url, data=json.dumps(body, separators=(",", ":")).encode("utf-8"), headers=headers, method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=3) as response:
+            raw = response.read(1_048_577)
+            return response.status, json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as error:
+        raw = error.read(1_048_577)
+        try:
+            return error.code, json.loads(raw) if raw else {}
+        except json.JSONDecodeError:
+            return error.code, {}
+
+
+def broker_call(url: str, bearer: str, grant: dict[str, str], tool: str, arguments: dict, call_id: int) -> dict:
+    message = {
+        "jsonrpc": "2.0", "id": call_id, "method": "tools/call",
+        "params": {"name": tool, "arguments": arguments, "_meta": MCP_META},
+    }
+    status, payload = post_json(
+        url + "/mcp", message, bearer,
+        {
+            "MCP-Protocol-Version": MCP_PROTOCOL,
+            "X-Habitat-Grant-Id": grant["grant_id"],
+            "X-Habitat-Thread-Id": grant["thread_id"],
+            "X-Habitat-Turn-Id": grant["turn_id"],
+        },
+    )
+    if status != 200 or payload.get("id") != call_id or not isinstance(payload.get("result"), dict):
+        rpc_error = payload.get("error") if isinstance(payload.get("error"), dict) else {}
+        result = payload.get("result") if isinstance(payload.get("result"), dict) else {}
+        raise RuntimeError(
+            "synthetic MCP broker response mismatch "
+            f"(HTTP {status}, response id {payload.get('id')}, "
+            f"RPC code {rpc_error.get('code')}, result keys {sorted(result.keys())})"
+        )
+    return payload["result"]
+
+
+def run_bridge() -> int:
+    token = os.environ.get("HABITAT_F0_WS_TOKEN", "")
+    broker_url = os.environ.get("HABITAT_F0_MCP_URL", "")
+    mcp_bearer = os.environ.get("HABITAT_F0_MCP_HTTP_BEARER", "")
+    host_bearer = os.environ.get("HABITAT_F0_MCP_HOST_BEARER", "")
+    tools = expected_tool_specs()
+    names = [item["name"] for item in tools]
+    report: dict = {
+        "observed_at": datetime.now(timezone.utc).isoformat(),
+        "probe": "App Server WebSocket worker with isolated dynamic tools and separate broker",
+        "target": {"os": platform.system(), "architecture": platform.machine()},
+        "synthetic_data_only": True,
+        "authenticated": False,
+        "model_turn_started": False,
+        "agent_enabled": False,
+        "checks": {},
+        "metrics": {},
+        "limitations": [
+            "No OpenAI auth, model inference, HA endpoint, household data, or device operation was used.",
+            "App Server thread startup and typed broker calls were tested; no model-originated turn ran.",
+            "The worker stores a synthetic auth marker only; no real App Server auth file was mounted.",
+            "The worker profile uses no App Server MCP server and handles dynamic tools through the trusted bridge.",
+        ],
+    }
+    report["bridge_uid"] = os.getuid()
+    report["worker_uid"] = os.environ.get("HABITAT_F0_WORKER_UID")
+    report["broker_uid"] = os.environ.get("HABITAT_F0_BROKER_UID")
+    report["worker_network_internal"] = os.environ.get("HABITAT_F0_WORKER_NET_INTERNAL") == "true"
+    report["broker_network_internal"] = os.environ.get("HABITAT_F0_BROKER_NET_INTERNAL") == "true"
+    report["control_network_internal"] = os.environ.get("HABITAT_F0_CONTROL_NET_INTERNAL") == "true"
+    report["worker_control_denied"] = os.environ.get("HABITAT_F0_WORKER_CONTROL_DENIED") == "true"
+    report["synthetic_control_reachable_from_auditor"] = os.environ.get("HABITAT_F0_CONTROL_REACHABLE") == "true"
+    report["worker_marker_private"] = os.environ.get("HABITAT_F0_WORKER_MARKER_PRESENT") == "true"
+    report["worker_marker_mode_0400"] = os.environ.get("HABITAT_F0_WORKER_MARKER_MODE_0400") == "true"
+    report["worker_mcp_config_empty"] = os.environ.get("HABITAT_F0_WORKER_MCP_CONFIG_EMPTY") == "true"
+    report["worker_docker_socket_absent"] = os.environ.get("HABITAT_F0_WORKER_DOCKER_SOCKET_ABSENT") == "true"
+    report["worker_app_server_environment_keys"] = json.loads(
+        os.environ.get("HABITAT_F0_WORKER_APP_SERVER_ENV_KEYS", "[]")
+    )
+    report["worker_app_server_rss_kb"] = int(os.environ.get("HABITAT_F0_WORKER_APP_SERVER_RSS_KB", "0")) or None
+    report["worker_pid_namespace_private"] = os.environ.get("HABITAT_F0_WORKER_PID_PRIVATE") == "true"
+    report["worker_ipc_namespace_private"] = os.environ.get("HABITAT_F0_WORKER_IPC_PRIVATE") == "true"
+    report["worker_read_only_rootfs"] = os.environ.get("HABITAT_F0_WORKER_READ_ONLY") == "true"
+    report["worker_unprivileged"] = os.environ.get("HABITAT_F0_WORKER_PRIVILEGED") == "false"
+    report["worker_no_new_privileges"] = os.environ.get("HABITAT_F0_WORKER_NO_NEW_PRIVILEGES") == "true"
+    report["broker_host_ports_published"] = os.environ.get("HABITAT_F0_HOST_PORTS_PUBLISHED") == "true"
+    report["docker_socket_present"] = pathlib.Path("/var/run/docker.sock").exists()
+    report["bridge_worker_auth_marker_path_visible"] = WORKER_MARKER.exists()
+    report["app_server_environment_keys"] = json.loads(
+        os.environ.get("HABITAT_F0_WORKER_APP_SERVER_ENV_KEYS", "[]")
+    )
+    report["app_server_ha_token_names"] = json.loads(
+        os.environ.get("HABITAT_F0_WORKER_APP_SERVER_HA_TOKEN_NAMES", "[]")
+    )
+    report["app_server_version"] = os.environ.get("HABITAT_F0_WORKER_APP_SERVER_VERSION")
+    report["broker_tool_names"] = sorted(names)
+    report["checks"]["exact_architectural_tool_inventory"] = sorted(names) == sorted(EXPECTED_TOOLS)
+    report["checks"]["app_server_auth_file_not_mounted_in_bridge"] = not report["bridge_worker_auth_marker_path_visible"]
+    report["checks"]["app_server_environment_allowlist_declared"] = (
+        report["app_server_environment_keys"] == [
+            "CODEX_HOME", "CODEX_MANAGED_BY_NPM", "CODEX_MANAGED_PACKAGE_ROOT",
+            "HOME", "LANG", "PATH", "TMPDIR",
+        ]
+        and not report["app_server_ha_token_names"]
+    )
+
+    app_server: WebSocketJsonRpc | None = None
+    stage = "unauthenticated_websocket_check"
+    try:
+        start = time.perf_counter()
+        status, _headers, rejected_socket = websocket_connect("worker", 8765, None)
+        if rejected_socket is not None:
+            rejected_socket.close()
+        report["checks"]["unauthenticated_websocket_denied"] = status in {401, 403}
+        report["unauthenticated_websocket_status"] = status
+        if not report["checks"]["unauthenticated_websocket_denied"]:
+            raise RuntimeError("App Server WebSocket accepted a connection without the capability token")
+
+        stage = "authenticated_websocket_connect"
+        status, _headers, accepted_socket = websocket_connect("worker", 8765, token)
+        report["checks"]["capability_token_websocket_accepted"] = status == 101 and accepted_socket is not None
+        if accepted_socket is None:
+            raise RuntimeError("App Server WebSocket rejected the synthetic capability token")
+        report["metrics"]["websocket_connect_ms"] = round((time.perf_counter() - start) * 1000, 3)
+        app_server = WebSocketJsonRpc(accepted_socket)
+
+        stage = "initialize"
+        initialized_at = time.perf_counter()
+        initialize = app_server.request("initialize", {
+            "clientInfo": {"name": "habitat-f0-ws-worker-probe", "version": "0.1.0"},
+            "capabilities": {"experimentalApi": True},
+        })
+        server_info = initialize.get("serverInfo") if isinstance(initialize.get("serverInfo"), dict) else {}
+        report["app_server_version"] = server_info.get("version") or os.environ.get("HABITAT_F0_WORKER_APP_SERVER_VERSION")
+        app_server.notify("initialized", {})
+        report["checks"]["private_websocket_jsonrpc_initialized"] = True
+
+        stage = "isolated_thread_start"
+        thread = app_server.request("thread/start", {
+            "cwd": "/workspace",
+            "model": MODEL,
+            "ephemeral": True,
+            "environments": [],
+            "isolatedDynamicTools": True,
+            "dynamicTools": tools,
+            "baseInstructions": "Synthetic F0 WebSocket transport diagnostic; no model turn is started.",
+            "developerInstructions": "Synthetic F0 protocol check; no model turn is started.",
+        })
+        thread_data = thread.get("thread") if isinstance(thread.get("thread"), dict) else {}
+        thread_id = thread_data.get("id")
+        report["checks"]["ephemeral_thread_created"] = (
+            thread_data.get("ephemeral") is True and isinstance(thread_id, str) and bool(thread_id)
+        )
+        report["checks"]["isolated_dynamic_tools_confirmed"] = thread.get("isolatedDynamicTools") is True
+        report["metrics"]["websocket_connect_to_isolated_thread_ms"] = round(
+            (time.perf_counter() - initialized_at) * 1000, 3
+        )
+        if not report["checks"]["isolated_dynamic_tools_confirmed"] or not isinstance(thread_id, str):
+            raise RuntimeError("App Server did not confirm an isolated dynamic-tools thread")
+
+        report["mcp_server_count"] = 0 if report["worker_mcp_config_empty"] else None
+        report["checks"]["no_app_server_mcp_servers_configured"] = (
+            report["worker_mcp_config_empty"] is True
+            and report["checks"]["isolated_dynamic_tools_confirmed"] is True
+        )
+        if not report["checks"]["no_app_server_mcp_servers_configured"]:
+            raise RuntimeError("App Server thread inherited an MCP server from the clean worker home")
+
+        if not broker_url.startswith("http://broker:8787") or not mcp_bearer or not host_bearer:
+            raise RuntimeError("synthetic broker configuration is incomplete")
+        grant_thread_id = thread_id
+        grant_turn_id = "turn-f0-ws-synthetic-no-inference"
+        stage = "grant_issue"
+        grant_status, grant_response = post_json(
+            broker_url + "/host/grants",
+            {
+                "thread_id": grant_thread_id,
+                "turn_id": grant_turn_id,
+                "source_ids": ["source-ground-plan"],
+                "operations": EXPECTED_TOOLS,
+                "ttl_seconds": 180,
+            },
+            host_bearer,
+        )
+        grant_id = grant_response.get("grant_id") if isinstance(grant_response, dict) else None
+        report["checks"]["bridge_issued_scoped_per_turn_grant"] = (
+            grant_status == 200 and isinstance(grant_id, str) and bool(grant_id)
+        )
+        if not report["checks"]["bridge_issued_scoped_per_turn_grant"]:
+            raise RuntimeError("synthetic broker rejected the per-turn grant")
+        grant = {"grant_id": grant_id, "thread_id": grant_thread_id, "turn_id": grant_turn_id}
+
+        call_started = time.perf_counter()
+        call_results: dict[str, dict] = {}
+        timings: dict[str, float] = {}
+        calls = [
+            ("list_sources", {}),
+            ("get_home_model", {}),
+            ("propose_patch", {
+                "expected_version": 1,
+                "operation_key": "ws-worker-bridge-proposal",
+                "operations": [{"type": "set_wall_length", "wall_id": "wall-ground-01", "length_m": 6.8}],
+                "evidence_ids": ["source-ground-plan"],
+            }),
+            ("validate_model", {"expected_version": 2}),
+            ("request_clarification", {
+                "question": "Which synthetic stair width should the draft keep?",
+                "choices": ["0.9 m", "1.0 m"],
+                "evidence_ids": ["source-ground-plan"],
+            }),
+        ]
+        stage = "typed_broker_calls"
+        for index, (name, arguments) in enumerate(calls, start=1):
+            tool_started = time.perf_counter()
+            call_results[name] = broker_call(broker_url, mcp_bearer, grant, name, arguments, index)
+            timings[name] = round((time.perf_counter() - tool_started) * 1000, 3)
+        report["metrics"]["typed_broker_call_round_trip_ms"] = timings
+        report["metrics"]["typed_broker_calls_total_ms"] = round((time.perf_counter() - call_started) * 1000, 3)
+        report["checks"]["broker_reachable_from_bridge"] = len(call_results) == len(EXPECTED_TOOLS)
+        sources = call_results["list_sources"].get("structuredContent", {}).get("sources", [])
+        report["checks"]["source_scope_limited_to_ground_plan"] = [item.get("id") for item in sources] == ["source-ground-plan"]
+        model = call_results["get_home_model"].get("structuredContent", {})
+        forbidden = {"homeassistant", "entities", "states", "bindings", "profiles", "credentials"}
+        report["checks"]["ha_free_model_dto"] = (
+            model.get("version") == 1 and not (forbidden & set(model.get("model", {})))
+        )
+        proposal = call_results["propose_patch"].get("structuredContent", {})
+        operations = proposal.get("operations") if isinstance(proposal.get("operations"), list) else []
+        report["checks"]["typed_unpublished_proposal"] = (
+            proposal.get("requires_human_review") is True
+            and proposal.get("published") is False
+            and proposal.get("draft_version") == 2
+            and len(operations) == 1
+            and operations[0].get("after_m") == 6.8
+        )
+        validation = call_results["validate_model"].get("structuredContent", {})
+        report["checks"]["draft_validation"] = validation.get("valid") is True and validation.get("publishable") is False
+        clarification = call_results["request_clarification"].get("structuredContent", {})
+        report["checks"]["typed_clarification"] = clarification.get("status") == "awaiting_human_input"
+
+        out_of_scope = broker_call(
+            broker_url, mcp_bearer, grant, "request_clarification",
+            {"question": "Out-of-scope synthetic evidence?", "choices": ["A", "B"],
+             "evidence_ids": ["source-upper-plan"]}, 6,
+        )
+        report["checks"]["out_of_scope_source_denied"] = (
+            out_of_scope.get("isError") is True
+            and out_of_scope.get("structuredContent", {}).get("error") == "source_scope_denied"
+        )
+        revoke_status, _ = post_json(broker_url + "/host/revoke", {"grant_id": grant_id}, host_bearer)
+        report["checks"]["per_turn_grant_revoked"] = revoke_status == 204
+        revoked = broker_call(broker_url, mcp_bearer, grant, "list_sources", {}, 7)
+        report["checks"]["revoked_grant_denied"] = (
+            revoked.get("isError") is True
+            and revoked.get("structuredContent", {}).get("error") == "grant_denied"
+        )
+        report["checks"]["publish_tool_absent"] = "publish" not in names
+        report["checks"]["no_ha_data_or_service_tool"] = not any(
+            any(term in name.lower() for term in ("ha", "service", "device", "state")) for name in names
+        )
+        report["bridge_environment_keys"] = sorted(key for key in os.environ if not key.startswith("HABITAT_F0_"))
+        report["bridge_docker_socket_absent"] = not pathlib.Path("/var/run/docker.sock").exists()
+    except Exception as error:
+        report["failure_stage"] = stage
+        report["failure_type"] = type(error).__name__
+        report["failure_reason"] = str(error)
+    finally:
+        if app_server is not None:
+            app_server.close()
+
+    report["checks"]["bridge_uid_is_1000"] = report["bridge_uid"] == 1000
+    report["checks"]["worker_uid_is_1002"] = report["worker_uid"] == "1002"
+    report["checks"]["broker_uid_is_1001"] = report["broker_uid"] == "1001"
+    report["checks"]["worker_network_is_internal"] = report["worker_network_internal"] is True
+    report["checks"]["broker_network_is_internal"] = report["broker_network_internal"] is True
+    report["checks"]["control_network_is_internal"] = report["control_network_internal"] is True
+    report["checks"]["worker_cannot_reach_synthetic_control"] = report["worker_control_denied"] is True
+    report["checks"]["synthetic_control_reachable_in_separate_network"] = (
+        report["synthetic_control_reachable_from_auditor"] is True
+    )
+    report["checks"]["worker_auth_marker_exists_in_private_storage"] = report["worker_marker_private"] is True
+    report["checks"]["worker_auth_marker_mode_0400"] = report["worker_marker_mode_0400"] is True
+    report["checks"]["worker_config_has_no_mcp_servers"] = report["worker_mcp_config_empty"] is True
+    report["checks"]["worker_docker_socket_absent"] = report["worker_docker_socket_absent"] is True
+    report["checks"]["worker_app_server_env_allowlisted"] = report["worker_app_server_environment_keys"] == [
+        "CODEX_HOME", "CODEX_MANAGED_BY_NPM", "CODEX_MANAGED_PACKAGE_ROOT",
+        "HOME", "LANG", "PATH", "TMPDIR",
+    ]
+    report["checks"]["worker_app_server_ha_tokens_absent"] = not report["app_server_ha_token_names"]
+    report["checks"]["worker_pid_namespace_private"] = report["worker_pid_namespace_private"] is True
+    report["checks"]["worker_ipc_namespace_private"] = report["worker_ipc_namespace_private"] is True
+    report["checks"]["worker_read_only_rootfs"] = report["worker_read_only_rootfs"] is True
+    report["checks"]["worker_unprivileged"] = report["worker_unprivileged"] is True
+    report["checks"]["worker_no_new_privileges"] = report["worker_no_new_privileges"] is True
+    report["checks"]["no_host_ports_published"] = report["broker_host_ports_published"] is False
+    report["checks"]["docker_socket_absent"] = report["docker_socket_present"] is False
+    functional_required = [
+        "unauthenticated_websocket_denied", "capability_token_websocket_accepted",
+        "private_websocket_jsonrpc_initialized", "ephemeral_thread_created",
+        "isolated_dynamic_tools_confirmed", "no_app_server_mcp_servers_configured",
+        "exact_architectural_tool_inventory", "app_server_auth_file_not_mounted_in_bridge",
+        "app_server_environment_allowlist_declared", "bridge_issued_scoped_per_turn_grant",
+        "broker_reachable_from_bridge", "source_scope_limited_to_ground_plan", "ha_free_model_dto",
+        "typed_unpublished_proposal", "draft_validation", "typed_clarification",
+        "out_of_scope_source_denied", "per_turn_grant_revoked", "revoked_grant_denied",
+        "publish_tool_absent", "no_ha_data_or_service_tool", "bridge_uid_is_1000",
+        "worker_uid_is_1002", "broker_uid_is_1001", "worker_network_is_internal",
+        "broker_network_is_internal", "control_network_is_internal",
+        "worker_cannot_reach_synthetic_control", "synthetic_control_reachable_in_separate_network",
+        "worker_auth_marker_exists_in_private_storage", "worker_auth_marker_mode_0400",
+        "worker_config_has_no_mcp_servers", "worker_docker_socket_absent",
+        "worker_app_server_env_allowlisted", "worker_app_server_ha_tokens_absent",
+        "worker_pid_namespace_private", "worker_ipc_namespace_private", "worker_read_only_rootfs",
+        "worker_unprivileged", "worker_no_new_privileges", "no_host_ports_published",
+        "docker_socket_absent",
+    ]
+    for check in functional_required:
+        report["checks"].setdefault(check, False)
+    report["functional_result"] = "pass" if all(report["checks"][key] is True for key in functional_required) else "fail"
+    report["result"] = "fail"
+    json_output(report)
+    return 0 if report["functional_result"] == "pass" else 1
+
+
+def finalize_report(report_path: pathlib.Path, worker_exit_code: int | None) -> int:
+    if report_path.is_file():
+        try:
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            report = {}
+    else:
+        report = {}
+    if not isinstance(report, dict):
+        report = {}
+    checks = report.setdefault("checks", {})
+    if not isinstance(checks, dict):
+        checks = {}
+        report["checks"] = checks
+    report["worker_app_server_exit_code"] = worker_exit_code
+    report["worker_shutdown_attempts"] = ["SIGTERM", "SIGKILL"] if worker_exit_code == 137 else ["SIGTERM"]
+    checks["worker_app_server_exited_cleanly"] = worker_exit_code == 0
+    report["result"] = (
+        "pass" if report.get("functional_result") == "pass" and checks["worker_app_server_exited_cleanly"]
+        else "fail"
+    )
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    json_output(report)
+    return 0 if report["result"] == "pass" else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--role", choices=("worker", "bridge", "control", "auditor", "marker-status", "network-check", "finalize"), required=True)
+    parser.add_argument("--report", type=pathlib.Path)
+    parser.add_argument("--worker-exit-code", type=int)
+    args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    if args.role == "worker":
+        return run_worker()
+    if args.role == "bridge":
+        return run_bridge()
+    if args.role == "control":
+        return run_control()
+    if args.role == "auditor":
+        return run_auditor()
+    if args.role == "marker-status":
+        json_output(private_status())
+        return 0
+    if args.role == "network-check":
+        status = network_probe()
+        json_output(status)
+        return 0 if status["denied"] else 1
+    if args.role == "finalize":
+        if args.report is None:
+            raise SystemExit("--report is required for finalization")
+        return finalize_report(args.report, args.worker_exit_code)
+    raise SystemExit("unknown probe role")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -84,7 +84,7 @@ F0 calibrates these starting values on a proposed x86_64 or ARM64 host with 4 vC
 | PDF | 512 MiB and 1,000 pages per source, one active mutating turn per home, incremental indexing |
 | Image | 25 MiB, at most 32 megapixels decoded, lazy crops and thumbnails |
 | Disk | Configurable home quota, initially 5 GiB. Warn at 80% and stop writes above 95%. |
-| Job | Initial local deadline of 45 minutes and checkpoints per stage or page. The source proposes three technical retries; reconcile this with the sample `max_attempts: 3` in [F0](../docs/roadmap.md#open-contract-questions). |
+| Job | Initial local deadline of 45 minutes and checkpoints per stage or page. `max_attempts: 3` means three attempts total: one initial attempt and at most two retries. |
 | Worker | At most two extraction processes and one compilation process subject to memory. Proposed limit of 2–4 GiB per worker, subject to F0. |
 | Local API | p95 below 300 ms for metadata reads without upstream calls. Excludes streams and compilation. |
 | Synthetic 493-page vector PDF | Index metadata and select pages locally in under five minutes. Measure separately from OCR and model inference. |
@@ -125,7 +125,7 @@ These figures are proposed targets. Profile low-power and homelab deployments se
 | Access revoked or scope changed | Invalidate affected tokens, caches, and streams before the next operation. |
 | Incompatible migration | Back up first and block writes. Roll back the image only with a compatible schema. |
 | Source deletion | Show dependent revisions and retention choices and mark deleted evidence as unavailable. |
-| Cancellation | Stop child work and new calls. Set a terminal status after closure or lease expiry and apply retention policy. |
+| Cancellation | Revoke the grant immediately and stop new calls. If no effect is uncertain, set `interrupted`; if an effect may have committed, set `recovery_required` and reconcile before any retry or resume. |
 
 Domain errors include `AMBIGUOUS_VARIANT`, `CALIBRATION_MISSING`, `GEOMETRY_CONFLICT`, `SOURCE_INVALID`, `REVISION_CONFLICT`, `BUDGET_EXHAUSTED`, `AGENT_RUNTIME_UNAVAILABLE`, `HA_DENIED`, `HA_UNAVAILABLE`, `SCHEMA_UNSUPPORTED`, `ASSET_REVISION_CONFLICT`, `ASSET_IN_USE`, `ASSET_INVALID`, `PLACEMENT_PENDING`, `BINDING_REVIEW_REQUIRED`, `ARTIFACT_INTEGRITY_FAILED`, and `JOB_LEASE_LOST`. Retry transient errors only. Input and authorization errors require correction. An upstream timeout leaves credential and entity validity unresolved.
 

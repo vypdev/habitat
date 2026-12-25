@@ -1,0 +1,184 @@
+services:
+  broker:
+    image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
+    platform: linux/arm64
+    user: "1001:1001"
+    init: true
+    read_only: true
+    privileged: false
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 16
+    mem_limit: 256m
+    cpus: 0.5
+    tmpfs:
+      - "/tmp:rw,noexec,nosuid,nodev,size=8m,uid=1001,gid=1001,mode=1770"
+      - "/broker-data:rw,noexec,nosuid,nodev,size=8m,uid=1001,gid=1001,mode=0700"
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
+        read_only: true
+    environment:
+      HOME: /tmp/broker-home
+      LANG: C.UTF-8
+      PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      TMPDIR: /tmp
+      PYTHONDONTWRITEBYTECODE: "1"
+      HABITAT_F0_MCP_HTTP_BEARER: synthetic-f0-ws-mcp-bearer
+      HABITAT_F0_MCP_HOST_BEARER: synthetic-f0-ws-host-bearer
+      HABITAT_F0_MCP_REQUIRE_GRANT_CONTEXT: "1"
+      HABITAT_F0_MCP_SOURCE_IDS: source-ground-plan
+    networks: [broker_net]
+    entrypoint: ["/usr/bin/python3"]
+    command:
+      - /workspace/mcp_http_server.py
+      - --internal-network
+      - --port
+      - "8787"
+      - --port-file
+      - /tmp/broker-port
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8787/healthz"]
+      interval: 1s
+      timeout: 1s
+      retries: 10
+      start_period: 1s
+
+  worker:
+    image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
+    platform: linux/arm64
+    user: "1002:1002"
+    init: true
+    read_only: true
+    privileged: false
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 32
+    mem_limit: 768m
+    cpus: 2.0
+    tmpfs:
+      - "/run/f0-worker:rw,noexec,nosuid,nodev,size=64m,uid=1002,gid=1002,mode=0700"
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
+        read_only: true
+    environment:
+      CODEX_HOME: /run/f0-worker/codex-home
+      HOME: /run/f0-worker/home
+      LANG: C.UTF-8
+      PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      TMPDIR: /run/f0-worker/tmp
+      HABITAT_F0_CODEX: /usr/local/bin/codex
+      HABITAT_F0_WS_TOKEN_SHA256: ${HABITAT_F0_WS_TOKEN_SHA256:?set an ephemeral synthetic WebSocket-token digest}
+    networks: [worker_net]
+    entrypoint: ["/usr/bin/python3"]
+    command: ["/workspace/app_server_ws_isolated_worker_probe.py", "--role", "worker"]
+    healthcheck:
+      test: ["CMD", "/usr/bin/python3", "-c", "import socket; s=socket.create_connection(('127.0.0.1',8765),timeout=1); s.close()"]
+      interval: 1s
+      timeout: 2s
+      retries: 15
+      start_period: 1s
+
+  bridge:
+    image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
+    platform: linux/arm64
+    user: "1000:1000"
+    init: true
+    read_only: true
+    privileged: false
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 32
+    mem_limit: 256m
+    cpus: 0.5
+    tmpfs:
+      - "/tmp:rw,noexec,nosuid,nodev,size=16m,uid=1000,gid=1000,mode=1770"
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
+        read_only: true
+    environment:
+      HOME: /tmp/bridge-home
+      LANG: C.UTF-8
+      PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      TMPDIR: /tmp
+      PYTHONDONTWRITEBYTECODE: "1"
+      HABITAT_F0_WS_TOKEN: ${HABITAT_F0_WS_TOKEN:?set an ephemeral synthetic WebSocket token}
+      HABITAT_F0_MCP_URL: http://broker:8787
+      HABITAT_F0_MCP_HTTP_BEARER: synthetic-f0-ws-mcp-bearer
+      HABITAT_F0_MCP_HOST_BEARER: synthetic-f0-ws-host-bearer
+    networks: [worker_net, broker_net]
+    entrypoint: ["/usr/bin/python3"]
+    command: ["/workspace/app_server_ws_isolated_worker_probe.py", "--role", "bridge"]
+    depends_on:
+      worker:
+        condition: service_healthy
+      broker:
+        condition: service_healthy
+
+  control:
+    image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
+    platform: linux/arm64
+    user: "1003:1003"
+    init: true
+    read_only: true
+    privileged: false
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 8
+    mem_limit: 64m
+    cpus: 0.25
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
+        read_only: true
+    networks: [control_net]
+    entrypoint: ["/usr/bin/python3"]
+    command: ["/workspace/app_server_ws_isolated_worker_probe.py", "--role", "control"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:9099/healthz"]
+      interval: 1s
+      timeout: 1s
+      retries: 10
+      start_period: 1s
+
+  auditor:
+    image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
+    platform: linux/arm64
+    user: "1004:1004"
+    init: true
+    read_only: true
+    privileged: false
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 8
+    mem_limit: 64m
+    cpus: 0.25
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
+        read_only: true
+    networks: [control_net]
+    entrypoint: ["/usr/bin/python3"]
+    command: ["/workspace/app_server_ws_isolated_worker_probe.py", "--role", "auditor"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+    depends_on:
+      control:
+        condition: service_healthy
+
+networks:
+  broker_net:
+    internal: true
+  worker_net:
+    internal: true
+  control_net:
+    internal: true

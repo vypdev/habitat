@@ -198,3 +198,19 @@ retains only denied host:port labels. No further inference or destination
 expansion is approved. This does not qualify the child boundary or deployment.
 Keep the ADR proposed and the agent disabled. See the [OrbStack
 evidence](../f0-validation.md#deployment-qualification-matrix).
+
+A later ARM64 Compose WebSocket worker probe used worker UID 1002, bridge UID
+1000, and broker UID 1001. App Server confirmed an ephemeral
+`isolatedDynamicTools=true` thread and the exact five architectural tool
+declarations. The bridge made direct synthetic calls through thread/turn-bound
+grants, and all 43 recorded checks passed, including worker network/IPC and
+control-plane denials plus a clean App Server exit. No model turn, App
+Server-launched child, or real auth file was used; the child-to-auth-storage
+failure is therefore unresolved. This supports sidecar feasibility only and
+does not change the proposed ADR or enable the agent. See the [worker result](../f0-validation.md#websocket-worker-and-separate-broker-feasibility-probe).
+
+A disposable stable `0.180.0` package check used a proxy restricted to
+`registry.npmjs.org:443` and did not use auth, model selection, inference, or
+HA. The package installed, but its CLI version check produced no stdout, so
+the App Server protocol check did not run. The project pin remains
+`0.180.0-alpha.5.1`; see the [candidate result](../f0-validation.md#stable-codex-01800-candidate-check).
