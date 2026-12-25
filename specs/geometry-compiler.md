@@ -54,14 +54,14 @@ Golden fixtures cover a two-room home, a wall opening, a concave polygon, a stai
 F0's bounded two-floor synthetic spike exercises a vector-PDF-to-metric-model-
 to-GLB path and compares one baseline plus one modified plan against separate
 synthetic ground-truth fixtures. Both reconstructed models compile twice to
-identical GLB bytes and pass internal GLB 2.0 validation. The modified GLB has
-its own recorded SHA-256. A single offline ARM64 run on OrbStack measured this
-tiny fixture; it does not satisfy this scenario's four-floor scope, establish
-accuracy on real plans, or qualify a production compiler. The baseline
-transformed GLB passed browser-local Khronos validation with zero reported
-issues, tied to its emitted hash in the evidence artifact. The modified GLB
-also passed with zero reported issues, and its own hash is recorded in that
-artifact. See [F0
+identical GLB bytes and pass internal GLB 2.0 validation. Each room polygon is
+compiled as its own floor mesh with an independent room ID; opening nodes and
+wall gaps are retained. The bounded compiler rejects concave room polygons.
+Both emitted GLBs passed browser-local Khronos validation with zero reported
+issues, tied to their current hashes in the evidence artifact. One offline run
+of this revision on OrbStack Linux ARM64 measured the synthetic fixture; it
+does not satisfy this scenario's four-floor scope, establish accuracy on real
+plans, or qualify a production compiler. See [F0
 validation](../docs/f0-validation.md#geometry-extraction-and-compilation).
 
 ## Related acceptance scenarios

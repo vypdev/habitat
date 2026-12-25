@@ -1,10 +1,10 @@
 {
   "assets": [
     {
-      "bytes": 31368,
+      "bytes": 35548,
       "file": "synthetic-two-floor-home.glb",
       "generator": "Habitat F0 deterministic synthetic compiler",
-      "sha256": "f240de501c4a18913dba36976f64c136c7513b6523d81bb374b38a96b77cb7df",
+      "sha256": "d47abd4e98bf45f2c53d5c0ee8776f472e32022b1730cb23c30dded7ac3b5ddf",
       "validation": {
         "issues": {
           "errors": 0,
@@ -14,14 +14,14 @@
           "warnings": 0
         },
         "result": "valid",
-        "validated_at_utc": "2026-12-25T12:01:18.528Z"
+        "validated_at_utc": "2026-12-25T16:03:41.043Z"
       }
     },
     {
-      "bytes": 31960,
+      "bytes": 36156,
       "file": "synthetic-two-floor-home-modified.glb",
       "generator": "Habitat F0 deterministic synthetic compiler",
-      "sha256": "814eddaede0dc6ed6fde55023fccbe0d32551db07d24d7a52ef90d68efccdfed",
+      "sha256": "05ed5c2a13451bcbebb3169ecaf67d942d1b7ea3aa64098dfa63e9f7b601c554",
       "validation": {
         "issues": {
           "errors": 0,
@@ -31,7 +31,7 @@
           "warnings": 0
         },
         "result": "valid",
-        "validated_at_utc": "2026-12-25T14:13:03.772Z"
+        "validated_at_utc": "2026-12-25T16:03:56.268Z"
       }
     }
   ],

@@ -17,6 +17,13 @@ Select a minimal robust geometry and triangulation stack and represent roofs wit
 Use synthetic golden fixtures and a proof of concept before approving libraries and tolerances. See the [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence) for remaining approval or evidence.
 
 A standard-library fixture spike extracted the known vector/raster wall scale
-and compiled one deterministic two-floor GLB. It did not evaluate general PDF
-extraction, roof topology, a triangulation library, or target packaging; see
-[F0 validation](../f0-validation.md). The geometry stack decision remains open.
+and compiled a deterministic two-floor GLB from the reconstructed semantic
+model. Its current synthetic output preserves four room polygon floor meshes,
+five opening identities and empty wall spans at those openings, and sixteen
+stair steps. Baseline and modified synthetic plans match independent truth
+across 121 numeric values. One current-revision run completed on macOS ARM64
+and one in the OrbStack Linux ARM64 security image; neither is workload or
+HAOS qualification. The bounded spike rejects concave room polygons; it did
+not evaluate general PDF extraction, robust triangulation, roof topology,
+native AMD64, or target packaging. These fixture results do not settle the
+geometry stack choice. See [F0 validation](../f0-validation.md).

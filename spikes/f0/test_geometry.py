@@ -38,6 +38,9 @@ class GeometryTests(unittest.TestCase):
         self.assertNotEqual(glb, geometry.compile_glb(baseline_model))
         report = geometry.validate_glb(glb, model)
         self.assertTrue(report["inverse_picking_round_trip"])
+        self.assertTrue(report["room_topology_preserved"])
+        self.assertTrue(report["wall_opening_gaps_preserved"])
+        self.assertEqual(report["opening_node_count"], 5)
         self.assertEqual(report["glb_version"], 2)
 
     def test_glb_is_deterministic_valid_and_has_y_up_root(self):
@@ -52,6 +55,25 @@ class GeometryTests(unittest.TestCase):
         self.assertEqual(report["coordinate_transform"], "(x,y,z)->(x,z,-y)")
         self.assertEqual(geometry.z_up_to_gltf_y_up((1, 2, 3)), (1, 3, -2))
         self.assertEqual(geometry.gltf_y_up_to_z_up((1, 3, -2)), (1, 2, 3))
+
+    def test_glb_validator_rejects_lost_openings_and_room_topology(self):
+        model = geometry.reconstruct_model(self.vector_pdfs())
+        glb = geometry.compile_glb(model)
+        missing_opening = json.loads(json.dumps(model))
+        missing_opening["walls"][0]["openings"].clear()
+        with self.assertRaisesRegex(ValueError, "opening nodes differ"):
+            geometry.validate_glb(glb, missing_opening)
+
+        changed_room = json.loads(json.dumps(model))
+        changed_room["rooms"][0]["polygon_m"][1][0] -= 0.2
+        with self.assertRaisesRegex(ValueError, "room-floor mesh does not preserve"):
+            geometry.validate_glb(glb, changed_room)
+
+    def test_bounded_compiler_rejects_concave_room_polygon(self):
+        model = geometry.reconstruct_model(self.vector_pdfs())
+        model["rooms"][0]["polygon_m"][2] = [1.0, 1.0]
+        with self.assertRaisesRegex(ValueError, "requires a convex polygon"):
+            geometry.compile_glb(model)
 
     def test_raster_calibration_and_result_artifacts(self):
         with tempfile.TemporaryDirectory(prefix="habitat-f0-geometry-") as temp:

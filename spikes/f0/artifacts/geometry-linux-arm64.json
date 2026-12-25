@@ -7,23 +7,23 @@
     "topology_match": true
   },
   "compiled_model_source": "reconstructed model from PDF vectors",
-  "cpu_system_ms": 0.0,
-  "cpu_user_ms": 5.642,
+  "cpu_system_ms": 0.814,
+  "cpu_user_ms": 5.713,
   "deterministic": true,
-  "glb_bytes": 31368,
-  "glb_sha256": "f240de501c4a18913dba36976f64c136c7513b6523d81bb374b38a96b77cb7df",
+  "glb_bytes": 35548,
+  "glb_sha256": "d47abd4e98bf45f2c53d5c0ee8776f472e32022b1730cb23c30dded7ac3b5ddf",
   "input": "checked-in synthetic tagged vector PDFs and annotations",
-  "internal_validation_ms": 0.867,
+  "internal_validation_ms": 1.186,
   "modified_deterministic": true,
-  "modified_glb_bytes": 31960,
-  "modified_glb_sha256": "814eddaede0dc6ed6fde55023fccbe0d32551db07d24d7a52ef90d68efccdfed",
+  "modified_glb_bytes": 36156,
+  "modified_glb_sha256": "05ed5c2a13451bcbebb3169ecaf67d942d1b7ea3aa64098dfa63e9f7b601c554",
   "modified_ground_truth": {
     "ground_truth": "independent synthetic semantic fixture",
     "max_absolute_metric_error_m": 0.0,
     "numeric_values_compared": 121,
     "topology_match": true
   },
-  "modified_two_compiles_ms": 1.649,
+  "modified_two_compiles_ms": 1.781,
   "modified_validation": {
     "asset_dimension_error_m": 0.0,
     "asset_instance_count": 2,
@@ -32,22 +32,34 @@
     "floor_vertical_axis": "glTF Y",
     "glb_version": 2,
     "inverse_picking_round_trip": true,
-    "mesh_count": 41,
-    "node_count": 43
+    "mesh_count": 42,
+    "node_count": 50,
+    "opening_ids_preserved": [
+      "door-bath",
+      "door-front",
+      "door-kitchen",
+      "window-bedroom",
+      "window-living"
+    ],
+    "opening_node_count": 5,
+    "room_floor_node_count": 4,
+    "room_topology_preserved": true,
+    "stair_step_count": 16,
+    "wall_opening_gaps_preserved": true
   },
   "network_used": false,
   "pdf_count": 2,
-  "peak_rss_kb": 16700,
+  "peak_rss_kb": 18168,
   "platform": "Linux-7.2.12-orbstack-00394-gbecdd6130068-aarch64-with-musl1",
   "probe": "synthetic PDF vector reconstruction and GLB compilation on Linux ARM64",
   "raster_rendered": false,
-  "reconstruction_and_independent_comparison_ms": 0.815,
+  "reconstruction_and_independent_comparison_ms": 0.763,
   "tagged_segments_by_floor": {
     "floor-ground": 40,
     "floor-upper": 20
   },
-  "total_ms": 7.244,
-  "two_compiles_ms": 1.843,
+  "total_ms": 8.553,
+  "two_compiles_ms": 2.256,
   "validation": {
     "asset_dimension_error_m": 0.0,
     "asset_instance_count": 2,
@@ -56,8 +68,20 @@
     "floor_vertical_axis": "glTF Y",
     "glb_version": 2,
     "inverse_picking_round_trip": true,
-    "mesh_count": 40,
-    "node_count": 43
+    "mesh_count": 41,
+    "node_count": 50,
+    "opening_ids_preserved": [
+      "door-bath",
+      "door-front",
+      "door-kitchen",
+      "window-bedroom",
+      "window-living"
+    ],
+    "opening_node_count": 5,
+    "room_floor_node_count": 4,
+    "room_topology_preserved": true,
+    "stair_step_count": 16,
+    "wall_opening_gaps_preserved": true
   },
-  "vector_extraction_ms": 0.462
+  "vector_extraction_ms": 0.533
 }

@@ -66,14 +66,18 @@ and [single-turn result](../spikes/f0/artifacts/app-server-one-inference-compose
 
 The geometry spike now reads checked-in tagged synthetic vector PDFs, calibrates
 their points to meters, reconstructs the semantic model from those vectors and
-annotations, and compiles that reconstructed model. Both the baseline and a
-modified plan match separate ground-truth fixtures exactly across 121 numeric
-values. Its current raster edge measurement is 7.02 m against a 7.00 m known
+annotations, and compiles that reconstructed model. The GLB now contains one
+polygon floor mesh per room, stable opening nodes, wall segments that leave the
+opening spans empty, and floor references on semantic nodes. Both the baseline
+and modified plan match separate ground-truth fixtures exactly across 121
+numeric values. Its raster edge measurement is 7.02 m against a 7.00 m known
 edge (2 cm absolute error), including stroke thickness at the observed scale.
-Current local measurements are 0.432 ms vector parsing, 2.213 ms for two
-compiles, 0.448 ms internal GLB validation, 589.225 ms for two `sips` renders
-and calibration, and 621.964 ms total on macOS 27.2.1 arm64. These are single
-developer-host observations, not target limits.
+The latest local run measured 0.409 ms vector parsing, 1.738 ms for two
+baseline compiles, 1.905 ms for two modified-plan compiles, 0.536 ms internal
+GLB validation, 590.529 ms for two `sips` renders and calibration, and 627.720
+ms total on macOS 27.2.1 arm64. These are single developer-host observations,
+not target limits. Concave room polygons are rejected by this bounded spike;
+general triangulation and production geometry remain open.
 
 A follow-up ARM64 container run used App Server's `externalSandbox` command
 policy under the same network-disabled, non-root, read-only-root Compose
@@ -109,6 +113,12 @@ Codex state directories, SQLite databases and WAL/SHM companions, caches, and
 temporary build output. Sanitized F0 result artifacts under `spikes/f0/artifacts`
 remain intentionally tracked.
 
+The geometry capability remains `proposed`; its catalog JSON now links the
+synthetic test and current result artifacts without listing the spike as core
+product code. `specs/CATALOG.md` remains stale: the repository docs require a
+generated view and no generator command or script is present. It was not
+edited by hand; regenerate it when maintainers provide the approved tooling.
+
 Executed on 2026-12-24 and 2026-12-25:
 
 ```sh
@@ -134,10 +144,11 @@ python3 supervisor-harness/run.py --target-arch amd64
 python3 runtime_license_probe.py artifacts/runtime-license-inventory-arm64.json
 ```
 
-On 2026-12-25, the broker/MCP/geometry unit suite passed 30/30 tests, including
-the synthetic loopback HTTP MCP server test. The first sandboxed run denied
-the test server's loopback bind; a rerun with the local ephemeral-port bind
-allowed passed. `geometry.py` reproduced the vector-reconstructed baseline
+On 2026-12-25, the broker/MCP/geometry unit suite passed 38/38 tests, including
+the synthetic loopback HTTP MCP server and concave-polygon rejection tests.
+The first sandboxed run denied the test server's loopback bind; a rerun with
+local test networking enabled passed. `geometry.py` reproduced the
+vector-reconstructed baseline
 and modified-plan models, deterministic GLB, and recorded metric results.
 Harness 0.1.2 passed all 12 Compose checks on native ARM64 and emulated AMD64;
 the recorded artifacts contain the updated timings and resource snapshots.
@@ -633,18 +644,18 @@ The synthetic fixture has two floors at 0 m and 3 m, four rooms, ten walls, five
 | Vector extraction | Ground/upper floors yielded 40/20 tagged segments; both 700 pt calibration baselines produced 100 pt/m and 0.0 pt/m scale error |
 | Independent semantic truth | Baseline and modified 6.8 m ground-floor plan both matched separate fixtures; 121 numeric values per model, maximum absolute error 0.0 m, topology matched |
 | Raster render and measured wall | `sips` produced 900 × 550 PNGs; line-inclusive width measured 7.02 m for each 7.00 m room edge, 0.02 m absolute error |
-| Deterministic GLB | Baseline: same bytes across two compiles; glTF 2.0, 31,368 bytes, SHA-256 `f240de501c4a18913dba36976f64c136c7513b6523d81bb374b38a96b77cb7df`. Modified plan: same bytes across two compiles; glTF 2.0, 31,960 bytes, SHA-256 `814eddaede0dc6ed6fde55023fccbe0d32551db07d24d7a52ef90d68efccdfed`; [artifact](../spikes/f0/artifacts/synthetic-two-floor-home-modified.glb) |
-| Internal checks | Baseline: 43 nodes, 40 meshes; modified: 43 nodes, 41 meshes. Both retain 2 independent instance nodes sharing one asset mesh, 0.0 m asset-dimension error, inverse-picking round-trip, floor Y separation, and valid GLB 2.0 structure. |
-| Khronos glTF Validator | Baseline SHA-256 `f240de501c4a18913dba36976f64c136c7513b6523d81bb374b38a96b77cb7df` passed browser-local validator 2.0.0-dev.3.10 at 12:01 UTC; modified-plan SHA-256 `814eddaede0dc6ed6fde55023fccbe0d32551db07d24d7a52ef90d68efccdfed` passed at 14:13 UTC. Both reported 0 errors, warnings, infos, or hints. The UI states validation is local and assets are not uploaded. [Validation summary](../spikes/f0/artifacts/khronos-glb-validation.json) |
-| Performance on macOS 27.2.1 arm64 | Latest run: vector extraction 0.409 ms; baseline two compiles 1.441 ms; modified two compiles 1.816 ms; baseline GLB validation 0.375 ms; two raster renders plus calibration 558.484 ms; full run 595.585 ms |
-| Performance on OrbStack Linux ARM64 | One offline run in the existing security image (2 CPU, 768 MiB limit): 0.462 ms vector extraction, 0.815 ms reconstruction and independent comparisons, 1.843 ms for two baseline compiles, 1.649 ms for two modified-plan compiles, 0.867 ms to validate both GLBs, 7.244 ms total, 16,700 KiB peak RSS, 5.642 ms user CPU and 0.000 ms system CPU. Raster rendering was not run in this Linux container. [Result](../spikes/f0/artifacts/geometry-linux-arm64.json) |
+| Deterministic GLB | Baseline: same bytes across two compiles; glTF 2.0, 35,548 bytes, SHA-256 `d47abd4e98bf45f2c53d5c0ee8776f472e32022b1730cb23c30dded7ac3b5ddf`. Modified plan: same bytes across two compiles; glTF 2.0, 36,156 bytes, SHA-256 `05ed5c2a13451bcbebb3169ecaf67d942d1b7ea3aa64098dfa63e9f7b601c554`; [artifact](../spikes/f0/artifacts/synthetic-two-floor-home-modified.glb) |
+| Internal checks | Baseline: 50 nodes, 41 meshes; modified: 50 nodes, 42 meshes. Both retain four independent room-floor nodes with source polygon topology, five stable opening nodes, wall gaps at openings, 16 identified stair steps, two independent instance nodes sharing one asset mesh, 0.0 m asset-dimension error, inverse-picking round-trip, floor Y separation, and valid GLB 2.0 structure. |
+| Khronos glTF Validator | Baseline SHA-256 `d47abd4e98bf45f2c53d5c0ee8776f472e32022b1730cb23c30dded7ac3b5ddf` passed browser-local validator 2.0.0-dev.3.10 at 16:03:41 UTC; modified-plan SHA-256 `05ed5c2a13451bcbebb3169ecaf67d942d1b7ea3aa64098dfa63e9f7b601c554` passed at 16:03:56 UTC. Both reported 0 errors, warnings, infos, or hints. The UI states validation is local and assets are not uploaded. [Validation summary](../spikes/f0/artifacts/khronos-glb-validation.json) |
+| Performance on macOS 27.2.1 arm64 | Latest run: vector extraction 0.409 ms; baseline two compiles 1.738 ms; modified two compiles 1.905 ms; internal GLB validation 0.536 ms; two raster renders plus calibration 590.529 ms; full run 627.720 ms |
+| Performance on OrbStack Linux ARM64 | One offline run in the existing security image (2 CPU, 768 MiB limit): 0.533 ms vector extraction, 0.763 ms reconstruction and independent comparisons, 2.256 ms for two baseline compiles, 1.781 ms for two modified-plan compiles, 1.186 ms internal validation, 8.553 ms total, 18,168 KiB peak RSS, 5.713 ms user CPU and 0.814 ms system CPU. Raster rendering was not run in this Linux container. Both compiled hashes match the browser-validated GLBs. [Result](../spikes/f0/artifacts/geometry-linux-arm64.json) |
 
 The vector reconstruction error is zero only for these controlled synthetic vectors and separate ground-truth files; it is not evidence for real plans or general reconstruction accuracy. The raster edge measurement includes the dark stroke width and is bounded here at 2 cm. The PDF parser handles only this spike's tagged uncompressed vector content. There was no scan, OCR, symbol recognition, general PDF, topology ambiguity, or varied-scale evaluation. Both current transformed GLBs passed browser-local Khronos validation; the validator's native CLI was not built or run on a deployment architecture.
 
-The OrbStack measurement is a single warm run of this tiny fixture under the
-Compose security image's limits. It measures no extraction or compiler tail
-latency and does not qualify HAOS hardware or general workloads. Both emitted
-GLBs passed the browser-local Khronos validator above.
+The macOS and OrbStack measurements are single runs of this tiny fixture and
+do not qualify HAOS hardware or general workloads. The Linux benchmark excludes
+raster rendering and runs inside the pinned, network-disabled ARM64 security
+image; it is not native AMD64 or HAOS evidence.
 
 ## Technology, licensing, and open decisions
 

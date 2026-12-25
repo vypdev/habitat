@@ -111,6 +111,31 @@ def rotate_quaternion(point, quaternion):
             z + qw * tz + (qx * ty - qy * tx))
 
 
+def wall_segment_specs(wall):
+    """Return solid wall spans; opening gaps are deliberately absent."""
+    result = []
+    cursor = 0.0
+    openings = sorted(wall["openings"], key=lambda item: item["offset_m"])
+    for opening in openings:
+        start = float(opening["offset_m"])
+        end = start + float(opening["width_m"])
+        sill = float(opening["sill_m"])
+        head = float(opening["head_m"])
+        if (start < cursor - 1e-7 or end <= start or end > wall["length_m"] + 1e-7
+                or sill < 0 or head <= sill or head > wall["height_m"]):
+            raise ValueError(f"invalid wall opening bounds: {opening.get('id', '<missing-id>')}")
+        if start > cursor + 1e-7:
+            result.append((cursor, start, 0.0, wall["height_m"], "solid", None))
+        if sill > 0:
+            result.append((start, end, 0.0, sill, f"{opening['id']}-sill", opening["id"]))
+        if head < wall["height_m"]:
+            result.append((start, end, head, wall["height_m"], f"{opening['id']}-lintel", opening["id"]))
+        cursor = end
+    if cursor < wall["length_m"] - 1e-7:
+        result.append((cursor, wall["length_m"], 0.0, wall["height_m"], "solid", None))
+    return result
+
+
 def reconstruct_model(pdf_by_floor, annotations=ANNOTATIONS):
     """Reconstruct the metric semantic DTO only from PDF vectors and annotations."""
     model = {key: json.loads(json.dumps(annotations[key])) for key in ("version", "home_id", "draft_id", "sources", "assets")}
@@ -289,13 +314,9 @@ def box_positions(dx, dy, dz):
 def compile_glb(model):
     meshes, mesh_cache, nodes, binary, views, accessors = [], {}, [], bytearray(), [], []
 
-    def add_box_mesh(dx, dy, dz):
-        key = tuple(round(v, 7) for v in (dx, dy, dz))
+    def add_mesh(key, name, positions, indices):
         if key in mesh_cache:
             return mesh_cache[key]
-        positions = box_positions(*key)
-        indices = [0,2,1, 0,3,2, 4,5,6, 4,6,7, 0,1,5, 0,5,4,
-                   1,2,6, 1,6,5, 2,3,7, 2,7,6, 3,0,4, 3,4,7]
         while len(binary) % 4:
             binary.append(0)
         vertex_offset = len(binary)
@@ -320,9 +341,46 @@ def compile_glb(model):
         accessors.append({"bufferView": view_index, "byteOffset": 0, "componentType": 5123,
                           "count": len(indices), "type": "SCALAR", "min": [min(indices)], "max": [max(indices)]})
         mesh_index = len(meshes)
-        meshes.append({"name": f"box-{len(meshes):03d}", "primitives": [{"attributes": {"POSITION": acc_pos}, "indices": acc_index, "mode": 4}]})
+        meshes.append({"name": f"{name}-{len(meshes):03d}", "primitives": [{"attributes": {"POSITION": acc_pos}, "indices": acc_index, "mode": 4}]})
         mesh_cache[key] = mesh_index
         return mesh_index
+
+    def add_box_mesh(dx, dy, dz):
+        dimensions = tuple(round(float(value), 7) for value in (dx, dy, dz))
+        positions = box_positions(*dimensions)
+        indices = [0,2,1, 0,3,2, 4,5,6, 4,6,7, 0,1,5, 0,5,4,
+                   1,2,6, 1,6,5, 2,3,7, 2,7,6, 3,0,4, 3,4,7]
+        return add_mesh(("box", dimensions), "box", positions, indices)
+
+    def add_room_floor_mesh(polygon, thickness):
+        points = tuple((round(float(point[0]), 7), round(float(point[1]), 7)) for point in polygon)
+        if len(points) < 3 or len(set(points)) != len(points):
+            raise ValueError("room floor polygon must have at least three unique vertices")
+        turns = []
+        for index, point in enumerate(points):
+            following = points[(index + 1) % len(points)]
+            after = points[(index + 2) % len(points)]
+            turns.append((following[0] - point[0]) * (after[1] - following[1])
+                         - (following[1] - point[1]) * (after[0] - following[0]))
+        nonzero_turns = [turn for turn in turns if abs(turn) > 1e-8]
+        if not nonzero_turns or min(nonzero_turns) < 0 < max(nonzero_turns):
+            raise ValueError("bounded F0 room-floor compiler requires a convex polygon")
+        if sum(points[index][0] * points[(index + 1) % len(points)][1]
+               - points[(index + 1) % len(points)][0] * points[index][1]
+               for index in range(len(points))) < 0:
+            points = tuple(reversed(points))
+        thickness = round(float(thickness), 7)
+        count = len(points)
+        positions = [(x, y, 0.0) for x, y in points] + [(x, y, thickness) for x, y in points]
+        indices = []
+        for index in range(1, count - 1):
+            indices.extend((count, count + index, count + index + 1))
+            indices.extend((0, index + 1, index))
+        for index in range(count):
+            following = (index + 1) % count
+            indices.extend((index, following, count + following,
+                            index, count + following, count + index))
+        return add_mesh(("room-floor", points, thickness), "room-floor", positions, indices)
 
     def add_node(name, object_id, kind, dims, translation, **extra):
         mesh_index = add_box_mesh(*dims)
@@ -331,43 +389,46 @@ def compile_glb(model):
         return mesh_index
 
     floors = {f["id"]: f for f in model["floors"]}
-    for floor in model["floors"]:
-        # A slab is a simple bounding rectangle; rooms remain separate semantic polygons in the source model.
-        max_x = max(point[0] for r in model["rooms"] if r["floor_id"] == floor["id"] for point in r["polygon_m"])
-        max_y = max(point[1] for r in model["rooms"] if r["floor_id"] == floor["id"] for point in r["polygon_m"])
-        add_node(f"slab-{floor['id']}", f"slab-{floor['id']}", "slab", (max_x, max_y, 0.12),
-                 (0.0, 0.0, floor["elevation_m"] - 0.12))
+    room_floor_thickness = 0.12
+    for room in model["rooms"]:
+        floor = floors.get(room["floor_id"])
+        if floor is None:
+            raise ValueError(f"room references missing floor: {room['id']}")
+        mesh_index = add_room_floor_mesh(room["polygon_m"], room_floor_thickness)
+        nodes.append({"name": f"room-floor-{room['id']}", "mesh": mesh_index,
+                      "translation": [0.0, 0.0, floor["elevation_m"] - room_floor_thickness],
+                      "extras": {"object_id": room["id"], "kind": "room_floor",
+                                 "room_id": room["id"], "floor_id": room["floor_id"]}})
     for wall in model["walls"]:
         floor_z = floors[wall["floor_id"]]["elevation_m"]
         sx, sy = wall["start_m"]
-        cursor = 0.0
-        segments = []
-        for opening in sorted(wall["openings"], key=lambda x: x["offset_m"]):
-            start, end = opening["offset_m"], opening["offset_m"] + opening["width_m"]
-            if start > cursor:
-                segments.append((cursor, start, 0.0, wall["height_m"], "solid"))
-            if opening["sill_m"] > 0:
-                segments.append((start, end, 0.0, opening["sill_m"], f"{opening['id']}-sill"))
-            if opening["head_m"] < wall["height_m"]:
-                segments.append((start, end, opening["head_m"], wall["height_m"], f"{opening['id']}-lintel"))
-            cursor = end
-        if cursor < wall["length_m"]:
-            segments.append((cursor, wall["length_m"], 0.0, wall["height_m"], "solid"))
-        for index, (a, b, z0, z1, tag) in enumerate(segments):
+        for index, (a, b, z0, z1, tag, opening_id) in enumerate(wall_segment_specs(wall)):
             length = b - a
             if wall["axis"] == "x":
                 dims, pos = (length, wall["thickness_m"], z1-z0), (sx+a, sy, floor_z+z0)
             else:
                 dims, pos = (wall["thickness_m"], length, z1-z0), (sx, sy+a, floor_z+z0)
             add_node(f"{wall['id']}-{tag}-{index}", f"{wall['id']}:{tag}:{index}", "wall_segment", dims, pos,
-                     wall_id=wall["id"], opening_id=tag if tag != "solid" else None)
+                     wall_id=wall["id"], floor_id=wall["floor_id"], opening_id=opening_id)
+        for opening in wall["openings"]:
+            if wall["axis"] == "x":
+                opening_pos = (sx + opening["offset_m"], sy, floor_z + opening["sill_m"])
+            else:
+                opening_pos = (sx, sy + opening["offset_m"], floor_z + opening["sill_m"])
+            nodes.append({"name": opening["id"], "translation": [float(value) for value in opening_pos],
+                          "extras": {"object_id": opening["id"], "kind": "wall_opening",
+                                     "wall_id": wall["id"], "floor_id": wall["floor_id"],
+                                     "opening_kind": opening["kind"], "offset_m": opening["offset_m"],
+                                     "width_m": opening["width_m"], "sill_m": opening["sill_m"],
+                                     "head_m": opening["head_m"]}})
     for stair in model["stairs"]:
         tread, rise = stair["run_m"] / stair["steps"], stair["rise_m"] / stair["steps"]
         x0, y0 = stair["start_m"]
         z0 = floors[stair["from_floor"]]["elevation_m"]
         for step in range(stair["steps"]):
             add_node(f"{stair['id']}-step-{step+1:02d}", f"{stair['id']}:step:{step+1:02d}", "stair_step",
-                     (tread, stair["width_m"], rise*(step+1)), (x0+step*tread, y0, z0))
+                     (tread, stair["width_m"], rise*(step+1)), (x0+step*tread, y0, z0),
+                     from_floor=stair["from_floor"], to_floor=stair["to_floor"], stair_id=stair["id"])
     asset_meshes = {}
     for asset in model["assets"]:
         asset_meshes[asset["id"]] = add_box_mesh(*asset["dimensions_m"])
@@ -376,7 +437,9 @@ def compile_glb(model):
             raise ValueError("instance references missing asset")
         nodes.append({"name": instance["id"], "mesh": asset_meshes[instance["asset_id"]],
                       "translation": [float(v) for v in instance["pose_m"]],
-                      "extras": {"object_id": instance["id"], "kind": "asset_instance", "asset_id": instance["asset_id"]}})
+                      "extras": {"object_id": instance["id"], "kind": "asset_instance",
+                                 "asset_id": instance["asset_id"], "floor_id": instance["floor_id"],
+                                 "room_id": instance["room_id"]}})
 
     child_nodes = list(range(len(nodes)))
     frame_node = len(nodes)
@@ -410,17 +473,32 @@ def validate_glb(data, model):
     blob = data[bin_head+8:]
     if gltf["buffers"][0]["byteLength"] > len(blob):
         raise ValueError("buffer length exceeds binary chunk")
-    for accessor in gltf["accessors"]:
-        view = gltf["bufferViews"][accessor["bufferView"]]
-        if view["byteOffset"] + view["byteLength"] > len(blob):
+    for view in gltf["bufferViews"]:
+        if view.get("byteOffset", 0) + view["byteLength"] > len(blob):
             raise ValueError("buffer view outside binary chunk")
-        if accessor["componentType"] == 5123 and accessor["type"] == "SCALAR":
-            offset = view["byteOffset"] + accessor.get("byteOffset", 0)
-            indices = struct.unpack_from("<" + "H"*accessor["count"], blob, offset)
-            max_vertex = max(p["attributes"]["POSITION"] for m in gltf["meshes"] for p in m["primitives"])
-            vertex_count = gltf["accessors"][max_vertex]["count"]
-            if not indices or max(indices) >= vertex_count:
-                raise ValueError("index accessor outside position array")
+
+    def primitive_positions(mesh_index):
+        primitive = gltf["meshes"][mesh_index]["primitives"][0]
+        accessor_index = primitive["attributes"]["POSITION"]
+        accessor = gltf["accessors"][accessor_index]
+        view = gltf["bufferViews"][accessor["bufferView"]]
+        offset = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+        positions = [struct.unpack_from("<3f", blob, offset + index * 12)
+                     for index in range(accessor["count"])]
+        return primitive, accessor, positions
+
+    for mesh in gltf["meshes"]:
+        for primitive in mesh["primitives"]:
+            position_accessor = gltf["accessors"][primitive["attributes"]["POSITION"]]
+            index_accessor = gltf["accessors"][primitive["indices"]]
+            if index_accessor["componentType"] != 5123 or index_accessor["type"] != "SCALAR":
+                raise ValueError("unsupported index accessor")
+            index_view = gltf["bufferViews"][index_accessor["bufferView"]]
+            index_offset = index_view.get("byteOffset", 0) + index_accessor.get("byteOffset", 0)
+            indices = struct.unpack_from("<" + "H" * index_accessor["count"], blob, index_offset)
+            if not indices or max(indices) >= position_accessor["count"]:
+                raise ValueError("index accessor outside its primitive position array")
+
     root_nodes = gltf["scenes"][gltf["scene"]]["nodes"]
     if len(root_nodes) != 1:
         raise ValueError("GLB must have one coordinate-frame root")
@@ -433,7 +511,109 @@ def validate_glb(data, model):
     ids = [node.get("extras", {}).get("object_id") for node in gltf["nodes"][:root_nodes[0]]]
     if any(not x for x in ids) or len(ids) != len(set(ids)):
         raise ValueError("node object IDs missing or duplicated")
-    instance_nodes = {node["extras"]["object_id"]: node for node in gltf["nodes"] if node.get("extras", {}).get("kind") == "asset_instance"}
+
+    room_nodes = [node for node in gltf["nodes"] if node.get("extras", {}).get("kind") == "room_floor"]
+    room_node_by_id = {node["extras"].get("room_id"): node for node in room_nodes}
+    expected_rooms = {room["id"]: room for room in model["rooms"]}
+    if len(room_node_by_id) != len(room_nodes) or set(room_node_by_id) != set(expected_rooms):
+        raise ValueError("GLB room-floor nodes differ from the semantic room topology")
+    floors = {floor["id"]: floor for floor in model["floors"]}
+    room_floor_thickness = 0.12
+    for room_id, room in expected_rooms.items():
+        node = room_node_by_id[room_id]
+        floor = floors.get(room["floor_id"])
+        if (floor is None or node["extras"].get("object_id") != room_id
+                or node["extras"].get("floor_id") != room["floor_id"]):
+            raise ValueError("GLB room-floor identity or floor reference is invalid")
+        expected_translation = [0.0, 0.0, floor["elevation_m"] - room_floor_thickness]
+        if max(abs(node["translation"][axis] - expected_translation[axis]) for axis in range(3)) > 1e-6:
+            raise ValueError("GLB room-floor elevation differs from the semantic floor")
+        _, position_accessor, positions = primitive_positions(node["mesh"])
+        polygon = room["polygon_m"]
+        expected_xy = sorted((round(point[0], 6), round(point[1], 6)) for point in polygon for _ in range(2))
+        actual_xy = sorted((round(point[0], 6), round(point[1], 6)) for point in positions)
+        expected_z = sorted([0.0] * len(polygon) + [room_floor_thickness] * len(polygon))
+        actual_z = sorted(round(point[2], 6) for point in positions)
+        if (len(positions) != 2 * len(polygon) or actual_xy != expected_xy
+                or actual_z != [round(value, 6) for value in expected_z]
+                or position_accessor["count"] != 2 * len(polygon)):
+            raise ValueError("GLB room-floor mesh does not preserve the calibrated room polygon")
+        index_accessor = gltf["accessors"][gltf["meshes"][node["mesh"]]["primitives"][0]["indices"]]
+        if index_accessor["count"] != 12 * (len(polygon) - 1):
+            raise ValueError("GLB room-floor mesh is not a closed polygon prism")
+        top = rotate_quaternion((0.0, 0.0, node["translation"][2] + room_floor_thickness), frame["rotation"])
+        if abs(top[1] - floor["elevation_m"]) > 1e-6:
+            raise ValueError("room-floor top is not on its declared glTF Y elevation")
+
+    expected_openings = {}
+    expected_wall_segments = {}
+    for wall in model["walls"]:
+        floor_z = floors[wall["floor_id"]]["elevation_m"]
+        sx, sy = wall["start_m"]
+        for opening in wall["openings"]:
+            if opening["id"] in expected_openings:
+                raise ValueError("duplicate semantic opening ID")
+            position = ((sx + opening["offset_m"], sy, floor_z + opening["sill_m"])
+                        if wall["axis"] == "x"
+                        else (sx, sy + opening["offset_m"], floor_z + opening["sill_m"]))
+            expected_openings[opening["id"]] = (wall, opening, position)
+        for index, (start, end, lower, upper, tag, opening_id) in enumerate(wall_segment_specs(wall)):
+            length = end - start
+            if wall["axis"] == "x":
+                dimensions, position = (length, wall["thickness_m"], upper - lower), (sx + start, sy, floor_z + lower)
+            else:
+                dimensions, position = (wall["thickness_m"], length, upper - lower), (sx, sy + start, floor_z + lower)
+            object_id = f"{wall['id']}:{tag}:{index}"
+            expected_wall_segments[object_id] = (wall, opening_id, position, dimensions)
+
+    opening_nodes = [node for node in gltf["nodes"] if node.get("extras", {}).get("kind") == "wall_opening"]
+    opening_node_by_id = {node["extras"].get("object_id"): node for node in opening_nodes}
+    if len(opening_node_by_id) != len(opening_nodes) or set(opening_node_by_id) != set(expected_openings):
+        raise ValueError("GLB opening nodes differ from semantic opening IDs")
+    for opening_id, (wall, opening, position) in expected_openings.items():
+        node = opening_node_by_id[opening_id]
+        extras = node["extras"]
+        expected_metadata = {
+            "wall_id": wall["id"], "floor_id": wall["floor_id"], "opening_kind": opening["kind"],
+            "offset_m": opening["offset_m"], "width_m": opening["width_m"],
+            "sill_m": opening["sill_m"], "head_m": opening["head_m"],
+        }
+        if node.get("mesh") is not None or any(extras.get(key) != value for key, value in expected_metadata.items()):
+            raise ValueError("GLB opening node metadata differs from semantic opening")
+        if max(abs(node["translation"][axis] - position[axis]) for axis in range(3)) > 1e-6:
+            raise ValueError("GLB opening node position differs from semantic opening")
+
+    wall_nodes = [node for node in gltf["nodes"] if node.get("extras", {}).get("kind") == "wall_segment"]
+    wall_node_by_id = {node["extras"].get("object_id"): node for node in wall_nodes}
+    if len(wall_node_by_id) != len(wall_nodes) or set(wall_node_by_id) != set(expected_wall_segments):
+        raise ValueError("GLB wall segments do not preserve all solid spans around openings")
+    for object_id, (wall, opening_id, position, dimensions) in expected_wall_segments.items():
+        node = wall_node_by_id[object_id]
+        extras = node["extras"]
+        if (extras.get("wall_id") != wall["id"] or extras.get("floor_id") != wall["floor_id"]
+                or extras.get("opening_id") != opening_id):
+            raise ValueError("GLB wall-segment identity or opening association is invalid")
+        if max(abs(node["translation"][axis] - position[axis]) for axis in range(3)) > 1e-6:
+            raise ValueError("GLB wall segment position differs from the semantic model")
+        _, accessor, _ = primitive_positions(node["mesh"])
+        actual_dimensions = [accessor["max"][axis] - accessor["min"][axis] for axis in range(3)]
+        if max(abs(actual_dimensions[axis] - dimensions[axis]) for axis in range(3)) > 1e-6:
+            raise ValueError("GLB wall segment dimensions differ from the semantic model")
+
+    stair_nodes = [node for node in gltf["nodes"] if node.get("extras", {}).get("kind") == "stair_step"]
+    stair_node_by_id = {node["extras"].get("object_id"): node for node in stair_nodes}
+    expected_stairs = {f"{stair['id']}:step:{step+1:02d}": stair
+                       for stair in model["stairs"] for step in range(stair["steps"])}
+    if len(stair_node_by_id) != len(stair_nodes) or set(stair_node_by_id) != set(expected_stairs):
+        raise ValueError("GLB stair-step nodes differ from semantic stair topology")
+    for object_id, stair in expected_stairs.items():
+        extras = stair_node_by_id[object_id]["extras"]
+        if (extras.get("stair_id") != stair["id"] or extras.get("from_floor") != stair["from_floor"]
+                or extras.get("to_floor") != stair["to_floor"]):
+            raise ValueError("GLB stair-step floor references are invalid")
+
+    instance_nodes = {node["extras"]["object_id"]: node for node in gltf["nodes"]
+                      if node.get("extras", {}).get("kind") == "asset_instance"}
     expected = {i["id"] for i in model["instances"]}
     if set(instance_nodes) != expected or len({n["mesh"] for n in instance_nodes.values()}) != 1:
         raise ValueError("reused asset does not have two independent nodes sharing one mesh")
@@ -448,8 +628,16 @@ def validate_glb(data, model):
     if max(errors) > 1e-6:
         raise ValueError("transformed asset mesh metric dimensions differ from semantic model")
     instance_floors = {item["id"]: item["pose_m"][2] for item in model["instances"]}
+    instance_by_id = {item["id"]: item for item in model["instances"]}
     for object_id, floor_z in instance_floors.items():
         node = instance_nodes[object_id]
+        semantic_instance = instance_by_id[object_id]
+        if (node["extras"].get("floor_id") != semantic_instance["floor_id"]
+                or node["extras"].get("room_id") != semantic_instance["room_id"]
+                or node["extras"].get("asset_id") != semantic_instance["asset_id"]):
+            raise ValueError("GLB asset-instance identity or topology is invalid")
+        if max(abs(node["translation"][axis] - semantic_instance["pose_m"][axis]) for axis in range(3)) > 1e-6:
+            raise ValueError("GLB asset-instance pose differs from the semantic model")
         transformed = rotate_quaternion(node["translation"], frame["rotation"])
         if abs(transformed[1] - floor_z) > 1e-6:
             raise ValueError("floor vertical separation is not represented on glTF Y")
@@ -458,6 +646,9 @@ def validate_glb(data, model):
             raise ValueError("inverse picking transform does not recover the semantic pose")
     return {"glb_version": version, "node_count": len(gltf["nodes"]), "mesh_count": len(gltf["meshes"]),
             "asset_instance_count": len(instance_nodes), "asset_mesh_shared": True,
+            "room_floor_node_count": len(room_nodes), "room_topology_preserved": True,
+            "opening_node_count": len(opening_nodes), "opening_ids_preserved": sorted(expected_openings),
+            "wall_opening_gaps_preserved": True, "stair_step_count": len(stair_nodes),
             "asset_dimension_error_m": max(errors), "coordinate_transform": "(x,y,z)->(x,z,-y)",
             "inverse_picking_round_trip": True, "floor_vertical_axis": "glTF Y"}
 
@@ -554,6 +745,7 @@ def run(output_dir=ARTIFACTS):
                                 "internal_glb_validation_ms": round(validation_seconds * 1000, 3),
                                 "total_run_ms": round((time.perf_counter() - run_started) * 1000, 3)},
                 "limitations": ["PDF extraction is a tokenizer for this uncompressed synthetic vector fixture only.",
+                                "The bounded F0 room-floor compiler supports convex polygons and rejects concave polygons; it is not a general triangulation implementation.",
                                 "Raster extraction uses macOS sips; no scanned plan, OCR, symbol recognition, or general PDF support was evaluated.",
                                 "The internal validator is separate from browser-local Khronos validation; correlate external validation to the emitted GLB SHA-256."]}
     (output_dir / "geometry-results.json").write_text(json.dumps(geometry, indent=2, sort_keys=True) + "\n")
