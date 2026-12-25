@@ -192,8 +192,9 @@ remain follow-up decisions.
    No Habitat deployment package is present there yet; the ordinary local
    `homeassistant.local` name did not resolve from the shell. A read-only view
    of the already-open HA UI showed the synthetic harness at 0.1.2 as stopped
-   while the page was reconnecting; no settings changed and no current HAOS or
-   Supervisor version was read in that view.
+   while its page was reconnecting. The logs page reported no errors but showed
+   repeated listening lines; that may be stale and is not a health check. No
+   settings changed, and no current HAOS or Supervisor version was read.
 4. Measure startup, turn latency, memory, CPU, recovery, extraction, and
    compilation on actual target hardware. The runtime pin under test remains
    `0.180.0-alpha.5.1`; an official registry review found stable `0.180.0`,
