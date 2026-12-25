@@ -1,0 +1,192 @@
+{
+  "checks": {
+    "all_tests_passed": true,
+    "authenticated": false,
+    "container_cleanup_verified": true,
+    "home_assistant_access": false,
+    "household_data_used": false,
+    "inference": false,
+    "model_turn_started": false,
+    "temporary_networks_removed": true,
+    "test_count": 36
+  },
+  "cleanup": {
+    "leftover_containers": 0,
+    "leftover_networks": 0
+  },
+  "container_controls": {
+    "capabilities": "dropped-all",
+    "cpus": 2.0,
+    "docker_socket_mounted": false,
+    "memory_limit_mib": 768,
+    "network": "none",
+    "no_new_privileges": true,
+    "pids_limit": 32,
+    "root_filesystem_read_only": true,
+    "user": "1000:1000",
+    "workspace_mount_read_only": true
+  },
+  "image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+  "limitations": [
+    "The SQLite-backed broker is an F0 synthetic spike, not the production broker or App Server composition root.",
+    "The test exercises HTTP grant creation, restart persistence, and durable revocation without a model turn.",
+    "This does not qualify App Server child isolation or a Habitat deployment."
+  ],
+  "metrics": {
+    "test_duration_seconds": 0.303
+  },
+  "observed_at": "2026-12-25T20:00:53.577812+00:00",
+  "probe": "synthetic F0 durable broker, HTTP transport, and job recovery suite",
+  "result": "pass",
+  "target": {
+    "container_platform": "linux/arm64",
+    "daemon_platform": "linux/aarch64",
+    "docker_context": "orbstack"
+  },
+  "tests": [
+    {
+      "name": "test_clarification_is_typed_and_pauses",
+      "result": "ok"
+    },
+    {
+      "name": "test_concurrent_compare_and_swap_allows_only_one_base_version_writer",
+      "result": "ok"
+    },
+    {
+      "name": "test_concurrent_identical_operation_is_idempotent",
+      "result": "ok"
+    },
+    {
+      "name": "test_consent_scope_expiry_and_revocation",
+      "result": "ok"
+    },
+    {
+      "name": "test_expiry_and_revocation_deny_calls",
+      "result": "ok"
+    },
+    {
+      "name": "test_explicit_dto_projection_omits_unknown_top_level_ha_data",
+      "result": "ok"
+    },
+    {
+      "name": "test_idempotency_key_with_changed_intent_conflicts",
+      "result": "ok"
+    },
+    {
+      "name": "test_idempotent_repeat_returns_same_proposal",
+      "result": "ok"
+    },
+    {
+      "name": "test_malicious_evidence_cannot_expand_typed_broker_surface",
+      "result": "ok"
+    },
+    {
+      "name": "test_nested_unknown_credentials_fail_closed_before_model_output",
+      "result": "ok"
+    },
+    {
+      "name": "test_opening_semantics_and_validation",
+      "result": "ok"
+    },
+    {
+      "name": "test_publication_is_not_a_tool",
+      "result": "ok"
+    },
+    {
+      "name": "test_schema_rejects_extra_and_bad_types",
+      "result": "ok"
+    },
+    {
+      "name": "test_scoped_sources_and_ha_free_dto",
+      "result": "ok"
+    },
+    {
+      "name": "test_source_dto_rejects_nested_ha_and_credential_fields",
+      "result": "ok"
+    },
+    {
+      "name": "test_source_scope_is_enforced",
+      "result": "ok"
+    },
+    {
+      "name": "test_sqlite_cas_serializes_independent_broker_instances",
+      "result": "ok"
+    },
+    {
+      "name": "test_sqlite_draft_cas_and_idempotency_survive_broker_restart",
+      "result": "ok"
+    },
+    {
+      "name": "test_sqlite_grant_and_consent_expiry_survive_restart",
+      "result": "ok"
+    },
+    {
+      "name": "test_sqlite_grants_and_consents_survive_restart_and_revoke",
+      "result": "ok"
+    },
+    {
+      "name": "test_sqlite_missing_store_fails_closed_without_recreating_database",
+      "result": "ok"
+    },
+    {
+      "name": "test_sqlite_state_is_private_and_omits_unknown_home_data",
+      "result": "ok"
+    },
+    {
+      "name": "test_stale_draft_version_is_rejected",
+      "result": "ok"
+    },
+    {
+      "name": "test_typed_proposal_is_draft_only",
+      "result": "ok"
+    },
+    {
+      "name": "test_wrong_turn_and_home_grants_fail",
+      "result": "ok"
+    },
+    {
+      "name": "test_bearer_auth_initialize_and_exact_tool_catalog",
+      "result": "ok"
+    },
+    {
+      "name": "test_listener_defaults_to_loopback_and_requires_explicit_internal_mode",
+      "result": "ok"
+    },
+    {
+      "name": "test_cancellation_revokes_broker_grant_before_retry",
+      "result": "ok"
+    },
+    {
+      "name": "test_ledger_contains_no_payload_or_secret_fields",
+      "result": "ok"
+    },
+    {
+      "name": "test_parallel_start_attempts_create_only_one_active_turn",
+      "result": "ok"
+    },
+    {
+      "name": "test_restart_recovers_orphaned_attempt_and_revokes_its_grant",
+      "result": "ok"
+    },
+    {
+      "name": "test_restart_recovery_revokes_persisted_broker_grant",
+      "result": "ok"
+    },
+    {
+      "name": "test_restart_with_uncertain_effect_blocks_until_reconciled",
+      "result": "ok"
+    },
+    {
+      "name": "test_revocation_failure_leaves_durable_cancel_barrier",
+      "result": "ok"
+    },
+    {
+      "name": "test_three_total_attempts_allow_only_two_retries",
+      "result": "ok"
+    },
+    {
+      "name": "test_uncertain_cancel_requires_reconciliation_before_retry",
+      "result": "ok"
+    }
+  ]
+}

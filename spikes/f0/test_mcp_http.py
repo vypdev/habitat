@@ -3,6 +3,7 @@ import pathlib
 import secrets
 import subprocess
 import sys
+import stat
 import tempfile
 import time
 import unittest
@@ -35,6 +36,7 @@ class McpHttpTests(unittest.TestCase):
                 "HABITAT_F0_MCP_HTTP_BEARER": token,
                 "HABITAT_F0_MCP_HOST_BEARER": host_token,
                 "HABITAT_F0_MCP_SOURCE_IDS": "source-ground-plan",
+                "HABITAT_F0_MCP_STATE_PATH": str(temp / "synthetic-broker-state.sqlite"),
             }
             process = subprocess.Popen(
                 [sys.executable, str(ROOT / "mcp_http_server.py"), "--port-file", str(port_file)],
@@ -162,8 +164,26 @@ class McpHttpTests(unittest.TestCase):
                         "io.modelcontextprotocol/clientCapabilities": {},
                     }}},
                     endpoint=restarted_url, headers=restart_context)
-                self.assertTrue(after_restart["result"]["isError"])
-                self.assertEqual(after_restart["result"]["structuredContent"]["error"], "grant_denied")
+                self.assertFalse(after_restart["result"]["isError"])
+                self.assertEqual(after_restart["result"]["structuredContent"]["sources"][0]["id"],
+                                 "source-ground-plan")
+                restarted_revoke_url = restarted_url.rsplit("/mcp", 1)[0] + "/host/revoke"
+                revoke_status, _ = post({"grant_id": restart_grant["grant_id"]}, endpoint=restarted_revoke_url,
+                    headers={"Authorization": f"Bearer {host_token}"})
+                self.assertEqual(revoke_status, 204)
+                status, after_restart_revoke = post({"jsonrpc": "2.0", "id": 9, "method": "tools/call",
+                    "params": {"name": "list_sources", "arguments": {}, "_meta": {
+                        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                        "io.modelcontextprotocol/clientInfo": {"name": "f0-revoke-test", "version": "0.1"},
+                        "io.modelcontextprotocol/clientCapabilities": {},
+                    }}}, endpoint=restarted_url, headers=restart_context)
+                self.assertTrue(after_restart_revoke["result"]["isError"])
+                self.assertEqual(after_restart_revoke["result"]["structuredContent"]["error"], "grant_denied")
+                state_path = temp / "synthetic-broker-state.sqlite"
+                self.assertEqual(stat.S_IMODE(state_path.stat().st_mode), 0o600)
+                persisted = state_path.read_bytes()
+                self.assertNotIn(token.encode(), persisted)
+                self.assertNotIn(host_token.encode(), persisted)
             finally:
                 if process.poll() is None:
                     process.terminate()

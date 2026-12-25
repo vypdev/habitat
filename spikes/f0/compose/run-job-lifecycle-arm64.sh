@@ -46,12 +46,12 @@ summary = re.search(r"^Ran (\d+) tests? in ([0-9.]+)s$", raw, re.M)
 run_status = int(status_text)
 leftover_containers = int(containers_text)
 leftover_networks = int(networks_text)
-tests_passed = (run_status == 0 and summary is not None and int(summary.group(1)) == 8
-                and len(tests) == 8 and all(item["result"] == "ok" for item in tests))
+tests_passed = (run_status == 0 and summary is not None and int(summary.group(1)) == 9
+                and len(tests) == 9 and all(item["result"] == "ok" for item in tests))
 cleanup_passed = leftover_containers == 0 and leftover_networks == 0
 passed = tests_passed and cleanup_passed
 result = {
-    "probe": "synthetic F0 job lifecycle tests on standalone Compose target",
+    "probe": "synthetic F0 job lifecycle tests with durable broker recovery on standalone Compose target",
     "result": "pass" if passed else "fail",
     "target": {
         "docker_context": docker_context,
@@ -89,7 +89,7 @@ result = {
     "metrics": {"test_duration_seconds": float(summary.group(2)) if summary else None},
     "tests": tests,
     "limitations": [
-        "Synthetic job ledger only; not integrated with App Server, broker grant storage, or product jobs.",
+        "Synthetic lifecycle and broker-state spikes only; not integrated with the App Server or product jobs.",
         "This does not qualify App Server child isolation or a Habitat deployment.",
     ],
     "observed_at": datetime.now(timezone.utc).isoformat(),

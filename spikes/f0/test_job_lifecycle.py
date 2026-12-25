@@ -10,6 +10,7 @@ import threading
 import unittest
 
 from broker import BrokerError, ScopedBroker
+from durable_broker import DurableScopedBroker
 from job_lifecycle import F0JobLedger, LifecycleError
 
 
@@ -45,6 +46,30 @@ os._exit(0)
 """
         result = subprocess.run(
             [sys.executable, "-c", code, str(self.path)],
+            cwd=pathlib.Path(__file__).parent,
+            env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "PYTHONDONTWRITEBYTECODE": "1"},
+            capture_output=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr.decode(errors="replace"))
+
+    def launch_orphaned_attempt_with_durable_broker_grant(self, state_path):
+        fixture_path = pathlib.Path(__file__).with_name("fixture.json")
+        code = """import json
+import os
+import pathlib
+import sys
+from durable_broker import DurableScopedBroker
+from job_lifecycle import F0JobLedger
+fixture = json.loads(pathlib.Path(sys.argv[3]).read_text())
+broker = DurableScopedBroker(fixture, state_path=sys.argv[2])
+grant = broker.issue_grant(home_id=fixture['home_id'], thread_id='thread-1', turn_id='turn-1',
+    source_ids=['source-ground-plan'], operations=['list_sources'], ttl_seconds=60)
+ledger = F0JobLedger(sys.argv[1])
+ledger.start_attempt(job_id='job-synth', thread_id='thread-1', turn_id='turn-1', grant_id=grant.grant_id)
+os._exit(0)
+"""
+        result = subprocess.run(
+            [sys.executable, "-c", code, str(self.path), str(state_path), str(fixture_path)],
             cwd=pathlib.Path(__file__).parent,
             env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "PYTHONDONTWRITEBYTECODE": "1"},
             capture_output=True, check=False,
@@ -97,6 +122,31 @@ os._exit(0)
         self.assertEqual(after_restart.status("job-synth")["state"], "interrupted")
         self.assertEqual(after_restart.start_attempt(job_id="job-synth", thread_id="thread-2",
                                                      turn_id="turn-2", grant_id="grant-2").attempt_no, 2)
+
+    def test_restart_recovery_revokes_persisted_broker_grant(self):
+        state_path = pathlib.Path(self.temp.name) / "synthetic-broker-state.sqlite"
+        self.launch_orphaned_attempt_with_durable_broker_grant(state_path)
+        db = sqlite3.connect(self.path)
+        try:
+            grant_id = db.execute(
+                "SELECT grant_id FROM attempts WHERE job_id='job-synth' AND attempt_no=1"
+            ).fetchone()[0]
+        finally:
+            db.close()
+
+        after_restart = F0JobLedger(self.path)
+        broker_after_restart = DurableScopedBroker(json.loads(FIXTURE), state_path=state_path)
+        before_recovery = broker_after_restart.call("list_sources", {}, grant_id=grant_id,
+            thread_id="thread-1", turn_id="turn-1")
+        self.assertEqual([source["id"] for source in before_recovery["sources"]], ["source-ground-plan"])
+        result = after_restart.recover_after_restart(
+            revoke_grant=broker_after_restart.revoke_grant, retry_safe_attempts={("job-synth", 1)},
+        )
+        self.assertEqual(result, ["job-synth:1:interrupted"])
+        with self.assertRaisesRegex(BrokerError, "grant_denied"):
+            broker_after_restart.call("list_sources", {}, grant_id=grant_id,
+                thread_id="thread-1", turn_id="turn-1")
+        self.assertEqual(after_restart.status("job-synth")["state"], "interrupted")
 
     def test_restart_with_uncertain_effect_blocks_until_reconciled(self):
         self.launch_orphaned_attempt_in_child()

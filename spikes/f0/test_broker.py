@@ -1,11 +1,15 @@
 import json
 import pathlib
 import copy
+import sqlite3
+import stat
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 import unittest
 
 from broker import BrokerError, ScopedBroker, tool_schemas
+from durable_broker import DurableScopedBroker
 
 
 FIXTURE = json.loads((pathlib.Path(__file__).with_name("fixture.json")).read_text())
@@ -208,6 +212,150 @@ class BrokerTests(unittest.TestCase):
         self.now += 5
         with self.assertRaisesRegex(BrokerError, "consent_denied"):
             self.b.authorize_egress(consent_id=c2.consent_id, home_id=FIXTURE["home_id"], turn_id="turn-synth", source_ids=["source-ground-plan"])
+
+    def test_sqlite_grants_and_consents_survive_restart_and_revoke(self):
+        with tempfile.TemporaryDirectory(prefix="habitat-f0-durable-broker-") as temporary:
+            path = pathlib.Path(temporary) / "broker-state.sqlite"
+            first = DurableScopedBroker(FIXTURE, state_path=path, clock=lambda: self.now)
+            grant = first.issue_grant(home_id=FIXTURE["home_id"], thread_id="thread-synth",
+                turn_id="turn-synth", source_ids=["source-ground-plan"],
+                operations=TOOLS, ttl_seconds=60)
+            consent = first.issue_consent(home_id=FIXTURE["home_id"], turn_id="turn-synth",
+                source_ids=["source-ground-plan"], ttl_seconds=60)
+
+            after_restart = DurableScopedBroker(FIXTURE, state_path=path, clock=lambda: self.now)
+            result = after_restart.call("list_sources", {}, grant_id=grant.grant_id,
+                thread_id="thread-synth", turn_id="turn-synth")
+            self.assertEqual([source["id"] for source in result["sources"]], ["source-ground-plan"])
+            with self.assertRaisesRegex(BrokerError, "thread_scope_denied"):
+                after_restart.call("list_sources", {}, grant_id=grant.grant_id,
+                    thread_id="other-thread", turn_id="turn-synth")
+            with self.assertRaisesRegex(BrokerError, "source_scope_denied"):
+                after_restart.call("propose_patch", {"expected_version": 1, "operation_key": "outside-source",
+                    "operations": [{"type": "set_wall_length", "wall_id": "wall-ground-01", "length_m": 6.8}],
+                    "evidence_ids": ["source-upper-plan"]}, grant_id=grant.grant_id,
+                    thread_id="thread-synth", turn_id="turn-synth")
+            self.assertTrue(after_restart.authorize_egress(consent_id=consent.consent_id,
+                home_id=FIXTURE["home_id"], turn_id="turn-synth", source_ids=["source-ground-plan"]))
+            with self.assertRaisesRegex(BrokerError, "consent_denied"):
+                after_restart.authorize_egress(consent_id=consent.consent_id,
+                    home_id=FIXTURE["home_id"], turn_id="turn-synth", source_ids=["source-upper-plan"])
+
+            after_restart.revoke_grant(grant.grant_id)
+            after_restart.revoke_consent(consent.consent_id)
+            after_revoke = DurableScopedBroker(FIXTURE, state_path=path, clock=lambda: self.now)
+            with self.assertRaisesRegex(BrokerError, "grant_denied"):
+                after_revoke.call("list_sources", {}, grant_id=grant.grant_id,
+                    thread_id="thread-synth", turn_id="turn-synth")
+            with self.assertRaisesRegex(BrokerError, "consent_denied"):
+                after_revoke.authorize_egress(consent_id=consent.consent_id,
+                    home_id=FIXTURE["home_id"], turn_id="turn-synth", source_ids=["source-ground-plan"])
+
+    def test_sqlite_grant_and_consent_expiry_survive_restart(self):
+        with tempfile.TemporaryDirectory(prefix="habitat-f0-durable-expiry-") as temporary:
+            path = pathlib.Path(temporary) / "broker-state.sqlite"
+            first = DurableScopedBroker(FIXTURE, state_path=path, clock=lambda: self.now)
+            grant = first.issue_grant(home_id=FIXTURE["home_id"], thread_id="thread-synth",
+                turn_id="turn-synth", source_ids=["source-ground-plan"],
+                operations=["list_sources"], ttl_seconds=5)
+            consent = first.issue_consent(home_id=FIXTURE["home_id"], turn_id="turn-synth",
+                source_ids=["source-ground-plan"], ttl_seconds=5)
+            after_expiry = DurableScopedBroker(FIXTURE, state_path=path, clock=lambda: self.now + 5)
+            with self.assertRaisesRegex(BrokerError, "grant_expired"):
+                after_expiry.call("list_sources", {}, grant_id=grant.grant_id,
+                    thread_id="thread-synth", turn_id="turn-synth")
+            with self.assertRaisesRegex(BrokerError, "consent_denied"):
+                after_expiry.authorize_egress(consent_id=consent.consent_id,
+                    home_id=FIXTURE["home_id"], turn_id="turn-synth", source_ids=["source-ground-plan"])
+
+    def test_sqlite_draft_cas_and_idempotency_survive_broker_restart(self):
+        with tempfile.TemporaryDirectory(prefix="habitat-f0-durable-cas-") as temporary:
+            path = pathlib.Path(temporary) / "broker-state.sqlite"
+            first = DurableScopedBroker(FIXTURE, state_path=path, clock=lambda: self.now)
+            grant = first.issue_grant(home_id=FIXTURE["home_id"], thread_id="thread-synth",
+                turn_id="turn-synth", source_ids=["source-ground-plan"], operations=TOOLS, ttl_seconds=60)
+            args = {"expected_version": 1, "operation_key": "durable-edit-1",
+                    "operations": [{"type": "set_wall_length", "wall_id": "wall-ground-01", "length_m": 6.8}],
+                    "evidence_ids": ["source-ground-plan"]}
+            result = first.call("propose_patch", args, grant_id=grant.grant_id,
+                thread_id="thread-synth", turn_id="turn-synth")
+
+            after_restart = DurableScopedBroker(FIXTURE, state_path=path, clock=lambda: self.now)
+            self.assertEqual(after_restart.call("propose_patch", args, grant_id=grant.grant_id,
+                thread_id="thread-synth", turn_id="turn-synth"), result)
+            changed_intent = {**args, "operations": [{"type": "set_wall_length",
+                "wall_id": "wall-ground-01", "length_m": 6.9}]}
+            with self.assertRaisesRegex(BrokerError, "idempotency_conflict"):
+                after_restart.call("propose_patch", changed_intent, grant_id=grant.grant_id,
+                    thread_id="thread-synth", turn_id="turn-synth")
+            stale = {**args, "operation_key": "durable-edit-2"}
+            with self.assertRaisesRegex(BrokerError, "stale_draft"):
+                after_restart.call("propose_patch", stale, grant_id=grant.grant_id,
+                    thread_id="thread-synth", turn_id="turn-synth")
+            model = DurableScopedBroker(FIXTURE, state_path=path, clock=lambda: self.now).call(
+                "get_home_model", {}, grant_id=grant.grant_id,
+                thread_id="thread-synth", turn_id="turn-synth")
+            self.assertEqual(model["version"], 2)
+
+    def test_sqlite_cas_serializes_independent_broker_instances(self):
+        with tempfile.TemporaryDirectory(prefix="habitat-f0-durable-concurrent-") as temporary:
+            path = pathlib.Path(temporary) / "broker-state.sqlite"
+            first = DurableScopedBroker(FIXTURE, state_path=path, clock=lambda: self.now)
+            grant = first.issue_grant(home_id=FIXTURE["home_id"], thread_id="thread-synth",
+                turn_id="turn-synth", source_ids=["source-ground-plan"], operations=TOOLS, ttl_seconds=60)
+            second = DurableScopedBroker(FIXTURE, state_path=path, clock=lambda: self.now)
+            barrier = Barrier(2)
+
+            def propose(broker, length, key):
+                barrier.wait(timeout=3)
+                try:
+                    result = broker.call("propose_patch", {"expected_version": 1, "operation_key": key,
+                        "operations": [{"type": "set_wall_length", "wall_id": "wall-ground-01", "length_m": length}],
+                        "evidence_ids": ["source-ground-plan"]}, grant_id=grant.grant_id,
+                        thread_id="thread-synth", turn_id="turn-synth")
+                    return "ok", result["draft_version"]
+                except BrokerError as error:
+                    return error.code, None
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                results = list(pool.map(lambda item: propose(*item),
+                    [(first, 6.8, "durable-cas-a"), (second, 6.9, "durable-cas-b")]))
+            self.assertEqual(sorted(result[0] for result in results), ["ok", "stale_draft"])
+            self.assertEqual(DurableScopedBroker(FIXTURE, state_path=path, clock=lambda: self.now).draft["version"], 2)
+
+    def test_sqlite_state_is_private_and_omits_unknown_home_data(self):
+        with tempfile.TemporaryDirectory(prefix="habitat-f0-durable-private-") as temporary:
+            path = pathlib.Path(temporary) / "broker-state.sqlite"
+            fixture = copy.deepcopy(FIXTURE)
+            fixture["homeassistant"] = {"token": "SYNTHETIC_DURABLE_SECRET_MARKER"}
+            fixture["entities"] = [{"state": "SYNTHETIC_PRIVATE_STATE"}]
+            DurableScopedBroker(fixture, state_path=path, clock=lambda: self.now)
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+            raw = path.read_bytes()
+            self.assertNotIn(b"SYNTHETIC_DURABLE_SECRET_MARKER", raw)
+            self.assertNotIn(b"SYNTHETIC_PRIVATE_STATE", raw)
+            db = sqlite3.connect(path)
+            try:
+                tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                self.assertEqual(tables, {"broker_state", "grants", "consents", "idempotency"})
+                grant_fields = {row[1] for row in db.execute("PRAGMA table_info(grants)")}
+                self.assertEqual(grant_fields, {"grant_id", "home_id", "thread_id", "turn_id",
+                    "source_ids_json", "operations_json", "expires_at", "revoked"})
+            finally:
+                db.close()
+
+    def test_sqlite_missing_store_fails_closed_without_recreating_database(self):
+        with tempfile.TemporaryDirectory(prefix="habitat-f0-durable-missing-") as temporary:
+            path = pathlib.Path(temporary) / "broker-state.sqlite"
+            broker = DurableScopedBroker(FIXTURE, state_path=path, clock=lambda: self.now)
+            grant = broker.issue_grant(home_id=FIXTURE["home_id"], thread_id="thread-synth",
+                turn_id="turn-synth", source_ids=["source-ground-plan"],
+                operations=["list_sources"], ttl_seconds=60)
+            path.unlink()
+            with self.assertRaisesRegex(BrokerError, "state_store_unavailable"):
+                broker.call("list_sources", {}, grant_id=grant.grant_id,
+                    thread_id="thread-synth", turn_id="turn-synth")
+            self.assertFalse(path.exists())
 
 
 if __name__ == "__main__":

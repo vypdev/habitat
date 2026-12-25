@@ -18,6 +18,8 @@ from typing import Any
 from urllib.parse import urlsplit
 
 import mcp_stdio
+from broker import ScopedBroker
+from durable_broker import DurableScopedBroker
 
 
 MAX_BODY_BYTES = 1_048_576
@@ -25,6 +27,18 @@ SUPPORTED_PROTOCOLS = {"2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"}
 BEARER_TOKEN = os.environ.get("HABITAT_F0_MCP_HTTP_BEARER", "")
 HOST_BEARER_TOKEN = os.environ.get("HABITAT_F0_MCP_HOST_BEARER", "")
 REQUIRE_GRANT_CONTEXT = os.environ.get("HABITAT_F0_MCP_REQUIRE_GRANT_CONTEXT", "1") == "1"
+STATE_PATH = os.environ.get("HABITAT_F0_MCP_STATE_PATH", "")
+BROKER: ScopedBroker = DurableScopedBroker(mcp_stdio.FIXTURE, state_path=STATE_PATH) if STATE_PATH else mcp_stdio.BROKER
+DEFAULT_GRANT = mcp_stdio.GRANT
+if STATE_PATH and not REQUIRE_GRANT_CONTEXT:
+    configured_sources = os.environ.get("HABITAT_F0_MCP_SOURCE_IDS", "").split(",")
+    grant_sources = [source for source in configured_sources if source] or [
+        source["id"] for source in mcp_stdio.FIXTURE["sources"]
+    ]
+    DEFAULT_GRANT = BROKER.issue_grant(
+        home_id=mcp_stdio.FIXTURE["home_id"], thread_id="thread-mcp-synthetic", turn_id="turn-mcp-synthetic",
+        source_ids=grant_sources, operations=list(ScopedBroker.TOOL_NAMES), ttl_seconds=300,
+    )
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -100,7 +114,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(400)
             return
         try:
-            grant = mcp_stdio.BROKER.issue_grant(
+            grant = BROKER.issue_grant(
                 home_id=mcp_stdio.FIXTURE["home_id"],
                 thread_id=message["thread_id"],
                 turn_id=message["turn_id"],
@@ -125,7 +139,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(400)
             return
         try:
-            mcp_stdio.BROKER.revoke_grant(message["grant_id"])
+            BROKER.revoke_grant(message["grant_id"])
         except mcp_stdio.BrokerError:
             self._send(404)
             return
@@ -178,6 +192,8 @@ class Handler(BaseHTTPRequestHandler):
                 message,
                 grant_headers if has_grant_context else None,
                 require_authorization=REQUIRE_GRANT_CONTEXT,
+                broker=BROKER,
+                default_grant=DEFAULT_GRANT,
             )
         except Exception:
             request_id = message.get("id")

@@ -129,12 +129,15 @@ remain follow-up decisions.
    Khronos validation. This evidence does not satisfy F3's broader contract;
    see [F0 validation](f0-validation.md#geometry-extraction-and-compilation).
 2. Resolve the App Server child boundary. The synthetic broker now has nested
-   DTO allowlists and local grant/consent/CAS/idempotency tests; a local
-   experimental dynamic-only model turn also exercised an actual thread/turn
-   grant through MCP. A separate SQLite lifecycle spike exercises the approved
-   three-attempt and cancellation/recovery contract across process exit and
-   passes 8/8 in OrbStack ARM64, but it is not integrated with broker grants or
-   App Server. The stdio child can still read a synthetic auth file,
+   DTO allowlists and local grant/consent/CAS/idempotency tests; an opt-in
+   SQLite adapter also persists grants, consent, draft CAS, and idempotency
+   across broker restart. Its 36-test broker/HTTP/lifecycle suite passed on
+   OrbStack ARM64 without network; the HTTP test proves grant persistence and
+   revocation after server restart. The authenticated App Server model turn
+   still used the in-memory composition, and the synthetic adapter is not
+   production. The SQLite job ledger has nine regressions, including a real
+   persisted broker-grant revocation after child-process restart. Neither
+   spike is connected to App Server jobs. The stdio child can still read a synthetic auth file,
    and the HTTP host bridge and broker share the host identity. Evaluate
    separate broker and worker identities, private storage, and narrow IPC,
    then prove effective denials for process, filesystem, network, IPC,

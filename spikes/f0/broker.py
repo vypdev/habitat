@@ -320,12 +320,18 @@ class ScopedBroker:
                 raise BrokerError("unknown_consent", "consent not found")
             consent.revoked = True
 
+    def _lookup_grant(self, grant_id: str) -> Grant | None:
+        return self.grants.get(grant_id)
+
+    def _lookup_consent(self, consent_id: str) -> Consent | None:
+        return self.consents.get(consent_id)
+
     def authorize_egress(self, *, consent_id: str, home_id: str, turn_id: str,
                          source_ids: list[str]) -> bool:
         with self._state_lock:
-            consent = self.consents.get(consent_id)
+            consent = self._lookup_consent(consent_id)
             if (consent is None or consent.revoked or self.clock() >= consent.expires_at
-                    or consent.home_id != home_id or consent.turn_id != turn_id
+                    or home_id != self.home["home_id"] or consent.home_id != home_id or consent.turn_id != turn_id
                     or not source_ids or not set(source_ids) <= consent.source_ids):
                 raise BrokerError("consent_denied", "external evidence transfer is not authorized")
             return True
@@ -333,9 +339,11 @@ class ScopedBroker:
     def _authorize(self, tool: str, grant_id: str, thread_id: str, turn_id: str) -> Grant:
         if tool not in self.TOOL_NAMES:
             raise BrokerError("tool_denied", "tool is not in the architectural allowlist")
-        grant = self.grants.get(grant_id)
+        grant = self._lookup_grant(grant_id)
         if grant is None or grant.revoked:
             raise BrokerError("grant_denied", "grant is missing or revoked")
+        if grant.home_id != self.home["home_id"]:
+            raise BrokerError("wrong_home", "grant does not match the installation")
         if self.clock() >= grant.expires_at:
             raise BrokerError("grant_expired", "grant has expired")
         if thread_id != grant.thread_id:

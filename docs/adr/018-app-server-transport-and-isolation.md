@@ -101,18 +101,25 @@ The synthetic broker DTO projection now uses explicit nested allowlists for
 architectural sources, floors, rooms, openings, walls, stairs, assets, and
 instances. Unknown top-level data is omitted; unknown nested fields fail
 closed. Local tests also exercise concurrent compare-and-swap, idempotency,
-consent expiry, and revocation. These checks do not change the App Server
-boundary result: the stdio MCP child still opened a synthetic auth file, and
-grants/idempotency are in-memory spike behavior. A later host bridge connects
+consent expiry, and revocation. An opt-in SQLite-backed F0 broker now persists
+synthetic grants, consent, draft CAS, idempotency results, and clarifications;
+its HTTP regression survives broker process restart and then denies calls
+after host revocation. A 36-test broker/HTTP/lifecycle suite passed on OrbStack
+ARM64 with no network. This state adapter is not used by the authenticated App
+Server integration or a Habitat runtime. The durability probe does not change
+the App Server boundary result: the stdio MCP child still opened a synthetic
+auth file. A later host bridge connects
 experimental dynamic functions to the HTTP broker for one live synthetic
 turn, as described below.
 
 A separate synthetic SQLite job/attempt ledger now exercises the approved
 three-attempt and cancellation/recovery contract across a child-process exit.
-Its eight tests pass on the developer host and in the pinned OrbStack ARM64
-image. It stores only lifecycle identifiers and state. It is not integrated
-with the App Server, broker grants, or product jobs, so it does not change the
-runtime qualification or durable F1 job-store decision.
+Its nine tests pass on the developer host and in the pinned OrbStack ARM64
+image. It stores only lifecycle identifiers and state. One regression composes
+it with the durable synthetic broker to revoke an actual persisted grant after
+restart. Neither component is integrated with App Server jobs or product jobs,
+so this does not change target qualification or the durable F1 job-store
+decision.
 
 The pinned CLI's remote Streamable HTTP MCP client connected to a separate
 synthetic broker process on loopback. The no-model-turn probe passed the exact

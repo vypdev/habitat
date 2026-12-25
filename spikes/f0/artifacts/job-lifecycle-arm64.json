@@ -8,7 +8,7 @@
     "inference": false,
     "model_turn_started": false,
     "temporary_networks_removed": true,
-    "test_count": 8
+    "test_count": 9
   },
   "cleanup": {
     "leftover_containers": 0,
@@ -28,14 +28,14 @@
   },
   "image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
   "limitations": [
-    "Synthetic job ledger only; not integrated with App Server, broker grant storage, or product jobs.",
+    "Synthetic lifecycle and broker-state spikes only; not integrated with the App Server or product jobs.",
     "This does not qualify App Server child isolation or a Habitat deployment."
   ],
   "metrics": {
-    "test_duration_seconds": 0.06
+    "test_duration_seconds": 0.124
   },
-  "observed_at": "2026-12-25T19:27:20.132532+00:00",
-  "probe": "synthetic F0 job lifecycle tests on standalone Compose target",
+  "observed_at": "2026-12-25T20:05:18.599911+00:00",
+  "probe": "synthetic F0 job lifecycle tests with durable broker recovery on standalone Compose target",
   "result": "pass",
   "target": {
     "container_platform": "linux/arm64",
@@ -57,6 +57,10 @@
     },
     {
       "name": "test_restart_recovers_orphaned_attempt_and_revokes_its_grant",
+      "result": "ok"
+    },
+    {
+      "name": "test_restart_recovery_revokes_persisted_broker_grant",
       "result": "ok"
     },
     {

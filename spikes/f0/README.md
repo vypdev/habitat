@@ -30,6 +30,7 @@ python3 app_server_remote_mcp_probe.py
 python3 runtime_license_probe.py artifacts/runtime-license-inventory-arm64.json
 sh compose/run-app-server-ws-isolated-worker.sh
 sh compose/run-job-lifecycle-arm64.sh
+sh compose/run-durable-broker-arm64.sh
 sh compose/run-codex-stable-runtime.sh
 ```
 
@@ -94,11 +95,40 @@ fixture.
 `job_lifecycle.py` is a synthetic SQLite spike for the approved limit of three
 attempts total and cancellation contract. Tests leave an active attempt behind
 in a child process and reopen the same ledger, then verify grant revocation and
-fail-closed recovery. The ledger stores lifecycle IDs and state only. It is
-not connected to App Server, broker grant storage, or product jobs.
-Run the same eight tests in the pinned ARM64 Compose image with
-`compose/run-job-lifecycle-arm64.sh`; this has no network and records a
-sanitized result artifact.
+fail-closed recovery. The ledger stores lifecycle IDs and state only. One
+regression composes it with the durable synthetic broker: a child issues and
+uses a per-turn grant, then the restarted ledger calls the restarted broker's
+real revoke method and the old grant is denied. Neither spike is connected to
+App Server jobs or production jobs. Run the nine lifecycle tests in the pinned
+ARM64 Compose image with `compose/run-job-lifecycle-arm64.sh`; it has no
+network and records a sanitized result artifact.
+
+## SQLite-backed synthetic broker state
+
+`durable_broker.py` is an opt-in F0 adapter for `ScopedBroker`. It persists
+only an allowlisted architectural draft, typed idempotency results, per-turn
+grant metadata, source-scoped consent, and pending clarification state. The
+database is created under a private directory with mode `0600`; bearer values,
+Home Assistant state, and unknown top-level evidence fields are not stored.
+SQLite write transactions serialize draft CAS across independent broker
+instances. Missing or invalid state fails closed. This is a local synthetic
+spike, not the default broker or a production storage decision.
+
+The HTTP integration test enables it with `HABITAT_F0_MCP_STATE_PATH`. It
+issues a grant through the host-only endpoint, proves the grant survives a
+server restart, then revokes the grant and verifies subsequent tool calls are
+denied. Run the full broker, HTTP, and lifecycle subset on the maintainer-
+confirmed ARM64 target with:
+
+```sh
+./compose/run-durable-broker-arm64.sh
+```
+
+The recorded no-network OrbStack ARM64 run passed 36/36 tests and removed its
+temporary container and networks. It started no model, used no authentication,
+and did not contact Home Assistant. The durable adapter was not used by an
+authenticated App Server turn and this test does not qualify Habitat or agent
+isolation. See `artifacts/durable-broker-arm64.json`.
 
 ## Experimental named permission profile
 
@@ -177,7 +207,9 @@ measurements are in `artifacts/app-server-mcp-probe-results.json`.
 `mcp_http_server.py` exposes the same synthetic five-tool adapter over a
 bearer-authenticated Streamable HTTP endpoint. `test_mcp_http.py` checks a
 missing bearer is rejected and verifies initialization plus the exact tool
-catalog. `app_server_remote_mcp_probe.py` uses the pinned official CLI to
+catalog. In its opt-in durable mode, it also verifies host-only per-turn grant
+issuance, grant survival through server restart, and revocation after restart.
+`app_server_remote_mcp_probe.py` uses the pinned official CLI to
 connect App Server to a loopback broker process, makes no model turn, and
 records only synthetic tool results. Reproduce with:
 
