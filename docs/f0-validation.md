@@ -169,7 +169,7 @@ Executed on 2026-12-24 and 2026-12-25:
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v \
   test_broker.py test_mcp_stdio.py test_mcp_http.py test_geometry.py \
-  test_restricted_connect_proxy.py
+  test_restricted_connect_proxy.py test_registry_connect_proxy.py
 sh compose/run-app-server-broker-internal.sh
 sh compose/run-identity-isolation.sh
 # Executed under one-call approval on 2026-12-25; do not rerun without renewed approval.
@@ -189,11 +189,11 @@ python3 supervisor-harness/run.py --target-arch amd64
 python3 runtime_license_probe.py artifacts/runtime-license-inventory-arm64.json
 ```
 
-On 2026-12-25, the broker/MCP/geometry unit suite passed 38/38 tests, including
-the synthetic loopback HTTP MCP server and concave-polygon rejection tests.
-The first sandboxed run denied the test server's loopback bind; a rerun with
-local test networking enabled passed. `geometry.py` reproduced the
-vector-reconstructed baseline
+On 2026-12-25, the complete broker/MCP/geometry/proxy unit suite passed 40/40
+tests, including the synthetic loopback HTTP MCP server and concave-polygon
+rejection tests. A sandboxed run denied two test-only loopback binds; rerunning
+the complete suite with local test networking enabled passed. `geometry.py`
+reproduced the vector-reconstructed baseline
 and modified-plan models, deterministic GLB, and recorded metric results.
 After adding the strict two-host proxy regression, the full macOS suite passed
 39/39 tests with local test networking enabled.
