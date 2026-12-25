@@ -207,7 +207,9 @@ remain follow-up decisions.
    exited 1; the captured stderr category is unclassified, so no failure cause
    is inferred. The later check used no auth, model list, turn, inference, or
    HA access. Do not change the project pin. Finish dependency, licensing,
-   redistribution, and open-contract review with maintainers.
+   redistribution, and open-contract review with maintainers. The current F0
+   image has no npm lockfile; its 147-manifest inventory is one resolution
+   snapshot, not reproducible transitive-dependency evidence.
 5. Keep F1 blocked until the evidence and required maintainer approvals are
    complete. The [F0 validation record](f0-validation.md) lists the observed
    results and exact remaining qualification gaps.
