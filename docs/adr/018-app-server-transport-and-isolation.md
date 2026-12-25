@@ -235,14 +235,21 @@ The runtime did not expose the configured server when
 does not establish built-in capability isolation. It used no model turn,
 official auth, real auth file, or HA data. This supports remote transport and
 grant feasibility only; it does not change the proposed ADR or enable the
-agent. See the [worker result](../f0-validation.md#remote-mcp-with-separate-websocket-worker).
+agent. The latest one-run sample measured 5,057.996 ms to thread creation,
+11.443 ms across five synthetic broker calls, and 120 ms App Server CPU for
+those calls. RSS was sampled at 93,164 KiB before and 142,388 KiB after. These
+no-model values are not workload budgets. See the
+[worker result](../f0-validation.md#remote-mcp-with-separate-websocket-worker).
 
 A disposable stable `0.180.0` package check used a proxy restricted to
 `registry.npmjs.org:443` and did not use auth, model selection, inference, or
-HA. On the fourth approved attempt and two later authorized repeats, the
-package installed, but `codex --version` exited 1 without stdout. The latest
-check used no auth, model list, turn, or inference. The stderr classification is
-unclassified, so no failure cause is inferred and the App Server protocol
+HA. On the fourth approved attempt, two later authorized repeats, and a
+further explicitly approved repeat, the package installed, but
+`codex --version` exited 1 without stdout. The latest install took
+3,998.112 ms and used two allowed registry CONNECTs with no denied
+destinations. That check used no auth, model list, turn, or inference. The
+stderr classification
+is unclassified, so no failure cause is inferred and the App Server protocol
 check did not run. The project pin remains `0.180.0-alpha.5.1`; see the
 [candidate result](../f0-validation.md#stable-codex-01800-candidate-check).
 

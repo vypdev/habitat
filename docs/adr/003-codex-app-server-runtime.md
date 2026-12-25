@@ -26,10 +26,14 @@ terminal cancellation status `interrupted`. No delta arrived before the
 interrupt in that cancellation run. The official npm version history lists Linux
 ARM64 and x64 variants for the pinned CLI release, and the upstream package
 build script declares musl targets for both. A registry review on 2026-12-25
-also found stable `0.180.0`; it remains an untested candidate and the project
-pin has not changed. No such Linux package was run; target isolation,
-license-notice review, and deployment qualification remain open. See [F0 validation](../f0-validation.md). This evidence does not change
-the proposed status of this ADR.
+also found stable `0.180.0`. A disposable Linux ARM64 container installed the
+exact npm package through a registry-only proxy, but `codex --version` exited 1
+without stdout before App Server startup or protocol initialization. A further
+approved repeat produced the same result; the failure classification remains
+unresolved and the project pin has not changed. Target isolation,
+license-notice review, and deployment qualification remain open. See [F0
+validation](../f0-validation.md). This evidence does not change the proposed
+status of this ADR.
 
 The exact pinned binary generated a focused experimental schema overlay with
 `app-server generate-json-schema --experimental`. It defines a named

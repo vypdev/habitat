@@ -168,7 +168,11 @@ remain follow-up decisions.
    synthetic grant, called all five tools, verified revocation, saw no App
    Server child, and shut down cleanly. The runtime exposed no configured MCP
    server with `isolatedDynamicTools=true`, so that run used `false` and does
-   not establish built-in capability isolation. The one explicitly approved
+   not establish built-in capability isolation. The latest one-run sample
+   measured 5,057.996 ms to thread creation, 11.443 ms across the five broker
+   calls, and 120 ms App Server CPU for those calls; RSS was sampled at 93,164
+   KiB before and 142,388 KiB after. These no-model observations are not
+   workload budgets. The one explicitly approved
    authenticated synthetic turn completed with a delta and zero tool calls,
    but the exact three-host proxy denied 16 attempts to nine other hosts. A
    later one-call `model/list` approval used only the strict two-host proxy;
@@ -203,10 +207,12 @@ remain follow-up decisions.
    and a disposable ARM64 check installed it through a proxy limited to
    `registry.npmjs.org:443`. The CLI version check produced no stdout, so no
    App Server protocol check ran and the candidate remains unqualified. On the
-   fourth approved attempt and two later authorized repeats, `codex --version`
-   exited 1; the captured stderr category is unclassified, so no failure cause
-   is inferred. The later check used no auth, model list, turn, inference, or
-   HA access. Do not change the project pin. Finish dependency, licensing,
+   fourth approved attempt, two later authorized repeats, and a further
+   explicitly approved repeat, `codex --version` exited 1; the captured stderr
+   category is unclassified, so no failure cause is inferred. The latest
+   package install took 3,998.112 ms and used two allowed registry CONNECTs
+   with no denials. That check used no auth, model list, turn, inference, or HA
+   access. Do not change the project pin. Finish dependency, licensing,
    redistribution, and open-contract review with maintainers. The current F0
    image has no npm lockfile; its 147-manifest inventory is one resolution
    snapshot, not reproducible transitive-dependency evidence.
