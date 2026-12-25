@@ -19,11 +19,12 @@ Use synthetic golden fixtures and a proof of concept before approving libraries 
 A standard-library fixture spike extracted the known vector/raster wall scale
 and compiled a deterministic two-floor GLB from the reconstructed semantic
 model. Its current synthetic output preserves four room polygon floor meshes,
-five opening identities and empty wall spans at those openings, and sixteen
-stair steps. Baseline and modified synthetic plans match independent truth
-across 121 numeric values. The latest OrbStack Linux ARM64 single-fixture
-benchmark completed in 8.740 ms with 15,352 KiB peak RSS and 6.808 ms user
-CPU; baseline and modified GLBs remained deterministic. One current-revision
+five opening identities and empty wall spans at those openings, sixteen stair
+steps, and 3.0 m of glTF Y floor separation. Baseline and modified synthetic
+plans match independent truth across 121 numeric values. The 2026-12-26
+OrbStack Linux ARM64 single-fixture benchmark completed in 8.808 ms with
+18,164 KiB peak RSS, 4.441 ms user CPU, and 2.238 ms system CPU; baseline and
+modified GLBs remained deterministic. One current-revision
 run also completed on macOS ARM64. Neither run is workload or HAOS
 qualification. The bounded spike rejects concave room polygons; it did
 not evaluate general PDF extraction, robust triangulation, roof topology,

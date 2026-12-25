@@ -126,9 +126,9 @@ remain follow-up decisions.
    metric models, preserve room polygons, openings, floors, stairs, and
    independent instances, and match separate truth fixtures across 121 numeric
    values each. Deterministic GLBs pass internal checks and browser-local
-   Khronos validation. The latest no-network OrbStack ARM64 run measured 8.740
-   ms total and 15,352 KiB peak RSS for the tiny fixture; this is not HAOS or
-   general workload evidence. This evidence does not satisfy F3's broader
+   Khronos validation. The 2026-12-26 no-network OrbStack ARM64 run measured
+   8.808 ms total and 18,164 KiB peak RSS for the tiny fixture; this is not
+   HAOS or general workload evidence. This evidence does not satisfy F3's broader
    contract; see [F0 validation](f0-validation.md#geometry-extraction-and-compilation).
 2. Resolve the App Server child boundary. The synthetic broker now has nested
    DTO allowlists and local grant/consent/CAS/idempotency tests; an opt-in
