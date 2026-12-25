@@ -5,6 +5,7 @@
 .envrc
 .codex-home/
 CODEX_HOME/
+**/.codex/
 **/.codex-home/
 **/codex-home/
 **/CODEX_HOME/
