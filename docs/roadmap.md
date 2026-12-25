@@ -131,7 +131,7 @@ remain follow-up decisions.
 2. Resolve the App Server child boundary. The synthetic broker now has nested
    DTO allowlists and local grant/consent/CAS/idempotency tests; an opt-in
    SQLite adapter also persists grants, consent, draft CAS, and idempotency
-   across broker restart. Its 36-test broker/HTTP/lifecycle suite passed on
+   across broker restart. Its 37-test broker/HTTP/lifecycle suite passed on
    OrbStack ARM64 without network; the HTTP test proves grant persistence and
    revocation after server restart. The authenticated App Server model turn
    still used the in-memory composition, and the synthetic adapter is not
@@ -156,12 +156,19 @@ remain follow-up decisions.
    scoped grants and passed on OrbStack. A corrected no-model remote-MCP
    probe also connected to the separate broker over `/mcp`, listed and called
    all five tools across UIDs 1000/1001, and passed DTO, proposal, validation,
-   clarification, and scope checks. It used a fixed fixture grant. App Server
-   required SIGKILL after stdin EOF and SIGTERM (exit `-9`); this does not
-   qualify per-turn grants, a live model turn, or effective isolation. An
+   clarification, and scope checks. The first run used a fixed fixture grant;
+   a durable follow-up bound a hashed session token to a thread-scoped
+   synthetic grant and verified revocation after all five calls. App Server
+   still required SIGKILL after stdin EOF and SIGTERM (exit `-9`); this does
+   not qualify model-originated calls or effective isolation. An
    integrated worker probe started
    App Server under a separate UID and passed 30 of 31 checks; graceful
-   shutdown failed and no MCP child was launched. The one explicitly approved
+   shutdown failed and no MCP child was launched. A later no-model remote-MCP
+   worker run bound a SHA-256-persisted session token to a thread-scoped
+   synthetic grant, called all five tools, verified revocation, saw no App
+   Server child, and shut down cleanly. The runtime exposed no configured MCP
+   server with `isolatedDynamicTools=true`, so that run used `false` and does
+   not establish built-in capability isolation. The one explicitly approved
    authenticated synthetic turn completed with a delta and zero tool calls,
    but the exact three-host proxy denied 16 attempts to nine other hosts. A
    later one-call `model/list` approval used only the strict two-host proxy;
@@ -183,14 +190,17 @@ remain follow-up decisions.
    [F0 isolation gate](../specs/security-and-privacy.md#f0-isolation-gate).
    The maintainer identified OrbStack ARM64 as the standalone Compose target.
    No Habitat deployment package is present there yet; the ordinary local
-   `homeassistant.local` name did not resolve from the shell.
+   `homeassistant.local` name did not resolve from the shell. A read-only view
+   of the already-open HA UI showed the synthetic harness at 0.1.2 as stopped
+   while the page was reconnecting; no settings changed and no current HAOS or
+   Supervisor version was read in that view.
 4. Measure startup, turn latency, memory, CPU, recovery, extraction, and
    compilation on actual target hardware. The runtime pin under test remains
    `0.180.0-alpha.5.1`; an official registry review found stable `0.180.0`,
    and a disposable ARM64 check installed it through a proxy limited to
    `registry.npmjs.org:443`. The CLI version check produced no stdout, so no
    App Server protocol check ran and the candidate remains unqualified. On the
-   fourth approved attempt and a later authorized repeat, `codex --version`
+   fourth approved attempt and two later authorized repeats, `codex --version`
    exited 1; the captured stderr category is unclassified, so no failure cause
    is inferred. The later check used no auth, model list, turn, inference, or
    HA access. Do not change the project pin. Finish dependency, licensing,

@@ -6,11 +6,13 @@ import json
 import os
 import pathlib
 import platform
+import secrets
 import subprocess
 import sys
 import tempfile
 import time
 from datetime import datetime, timezone
+from urllib.request import Request, urlopen
 
 from app_server_mcp_probe import AppServer
 from app_server_remote_mcp_probe import (
@@ -55,20 +57,34 @@ def stop_app_server(process: subprocess.Popen[bytes] | None) -> list[str]:
     return attempts
 
 
+def host_post(url: str, payload: dict, host_bearer: str) -> tuple[int, dict | None]:
+    request = Request(
+        url,
+        data=json.dumps(payload, separators=(",", ":")).encode(),
+        headers={"Authorization": f"Bearer {host_bearer}", "Content-Type": "application/json"},
+    )
+    with urlopen(request, timeout=3) as response:
+        raw = response.read()
+        return response.status, json.loads(raw) if raw else None
+
+
 def main() -> int:
     if not CODEX.is_file():
         raise SystemExit("official Codex CLI is unavailable in the container")
     mcp_url = os.environ.get("HABITAT_F0_MCP_URL", "")
     token = os.environ.get("HABITAT_F0_MCP_HTTP_BEARER", "")
-    if mcp_url != "http://broker:8787" or not token:
-        raise SystemExit("synthetic broker URL and bearer are required")
+    host_bearer = os.environ.get("HABITAT_F0_MCP_HOST_BEARER", "")
+    if mcp_url != "http://broker:8787" or not token or not host_bearer:
+        raise SystemExit("synthetic broker URL and host credentials are required")
     mcp_endpoint = mcp_url.rstrip("/")
     if not mcp_endpoint.endswith("/mcp"):
         mcp_endpoint += "/mcp"
+    host_endpoint = mcp_url.rstrip("/")
+    session_token = secrets.token_urlsafe(32)
 
     report: dict = {
         "observed_at": datetime.now(timezone.utc).isoformat(),
-        "probe": "App Server to separate internal HTTP MCP broker",
+        "probe": "App Server remote MCP with durable per-session turn grant",
         "target": {"os": platform.system(), "architecture": platform.machine()},
         "model_turn_started": False,
         "authenticated": False,
@@ -78,10 +94,15 @@ def main() -> int:
         "metrics": {},
         "limitations": [
             "No model inference, OpenAI authentication, HA endpoint, household data, or device operation was used.",
-            "This proves direct App Server MCP transport and broker separation, not OS isolation of built-in tools or model-originated calls.",
+            "The grant is bound to the App Server thread and a synthetic host turn ID; this is no-model transport evidence, not a model-originated turn.",
+            "Remote MCP avoids an App Server-launched MCP child, but this run does not qualify every built-in capability or the separate worker identity boundary.",
         ],
     }
     report["checks"]["mcp_endpoint_path_is_explicit"] = mcp_endpoint.endswith("/mcp")
+    register_status, _ = host_post(
+        f"{host_endpoint}/host/sessions/register", {"session_token": session_token}, host_bearer
+    )
+    report["checks"]["host_registered_hashed_mcp_session"] = register_status == 204
     app_env = {
         "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
         "HOME": "/tmp/f0-bridge-home",
@@ -128,10 +149,10 @@ def main() -> int:
             print(json.dumps(report, indent=2, sort_keys=True))
             return 1
         report["checks"]["synthetic_header_written_to_private_config"] = add_private_authorization_header(
-            codex_home / "config.toml", token
+            codex_home / "config.toml", session_token
         )
-        report["checks"]["synthetic_http_bearer_absent_from_app_server_environment"] = (
-            "HABITAT_F0_MCP_HTTP_BEARER" not in app_env
+        report["checks"]["session_and_host_tokens_absent_from_app_server_environment"] = not (
+            {"HABITAT_F0_MCP_HTTP_BEARER", "HABITAT_F0_MCP_HOST_BEARER"} & set(app_env)
         )
 
         process: subprocess.Popen[bytes] | None = None
@@ -171,6 +192,25 @@ def main() -> int:
                 raise RuntimeError("App Server omitted ephemeral thread id")
             report["checks"]["ephemeral_thread_created"] = (thread.get("thread") or {}).get("ephemeral") is True
             report["metrics"]["app_server_start_to_thread_ms"] = round((time.perf_counter() - started) * 1000, 3)
+
+            turn_id = "turn-f0-compose-remote-mcp"
+            grant_status, grant_response = host_post(f"{host_endpoint}/host/grants", {
+                "thread_id": thread_id,
+                "turn_id": turn_id,
+                "source_ids": ["source-ground-plan"],
+                "operations": EXPECTED_TOOLS,
+                "ttl_seconds": 180,
+            }, host_bearer)
+            if grant_status != 200 or not isinstance(grant_response, dict):
+                raise RuntimeError("host could not issue the synthetic turn-scoped broker grant")
+            grant_id = grant_response.get("grant_id")
+            if not isinstance(grant_id, str) or not grant_id:
+                raise RuntimeError("host grant response did not contain a grant id")
+            bind_status, _ = host_post(f"{host_endpoint}/host/sessions/bind", {
+                "session_token": session_token,
+                "grant_id": grant_id,
+            }, host_bearer)
+            report["checks"]["grant_bound_to_actual_thread_and_synthetic_turn"] = bind_status == 204
 
             status_started = time.perf_counter()
             status = client.request("mcpServerStatus/list", {
@@ -244,6 +284,18 @@ def main() -> int:
                 out_of_scope.get("isError") is True
                 and out_of_scope.get("structuredContent", {}).get("error") == "source_scope_denied"
             )
+            revoke_status, _ = host_post(f"{host_endpoint}/host/revoke", {"grant_id": grant_id}, host_bearer)
+            report["checks"]["per_turn_grant_revoked_by_host"] = revoke_status == 204
+            after_revoke = client.request("mcpServer/tool/call", {
+                "server": SERVER_NAME,
+                "threadId": thread_id,
+                "tool": "list_sources",
+                "arguments": {},
+            })
+            report["checks"]["revoked_session_cannot_read_sources"] = (
+                after_revoke.get("isError") is True
+                and after_revoke.get("structuredContent", {}).get("error") == "grant_denied"
+            )
             report["checks"]["publish_tool_absent"] = "publish" not in tool_names
             report["metrics"]["app_server_rss_kb_after_calls"] = None
             try:
@@ -263,9 +315,10 @@ def main() -> int:
 
     required = [
         "mcp_endpoint_path_is_explicit",
+        "host_registered_hashed_mcp_session",
         "official_remote_mcp_registration",
         "synthetic_header_written_to_private_config",
-        "synthetic_http_bearer_absent_from_app_server_environment",
+        "session_and_host_tokens_absent_from_app_server_environment",
         "private_stdio_initialized",
         "broker_health_reachable_over_internal_network",
         "ephemeral_thread_created",
@@ -277,6 +330,9 @@ def main() -> int:
         "validation",
         "typed_clarification",
         "out_of_scope_evidence_denied",
+        "grant_bound_to_actual_thread_and_synthetic_turn",
+        "per_turn_grant_revoked_by_host",
+        "revoked_session_cannot_read_sources",
         "publish_tool_absent",
     ]
     report["checks"]["bridge_uid_is_1000"] = report["bridge_uid"] == 1000

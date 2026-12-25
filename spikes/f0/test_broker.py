@@ -1,4 +1,5 @@
 import json
+import hashlib
 import pathlib
 import copy
 import sqlite3
@@ -337,10 +338,12 @@ class BrokerTests(unittest.TestCase):
             db = sqlite3.connect(path)
             try:
                 tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-                self.assertEqual(tables, {"broker_state", "grants", "consents", "idempotency"})
+                self.assertEqual(tables, {"broker_state", "grants", "consents", "idempotency", "mcp_sessions"})
                 grant_fields = {row[1] for row in db.execute("PRAGMA table_info(grants)")}
                 self.assertEqual(grant_fields, {"grant_id", "home_id", "thread_id", "turn_id",
                     "source_ids_json", "operations_json", "expires_at", "revoked"})
+                session_fields = {row[1] for row in db.execute("PRAGMA table_info(mcp_sessions)")}
+                self.assertEqual(session_fields, {"session_token_sha256", "grant_id"})
             finally:
                 db.close()
 
@@ -356,6 +359,48 @@ class BrokerTests(unittest.TestCase):
                 broker.call("list_sources", {}, grant_id=grant.grant_id,
                     thread_id="thread-synth", turn_id="turn-synth")
             self.assertFalse(path.exists())
+
+    def test_sqlite_mcp_session_token_binds_once_to_a_scoped_turn_grant(self):
+        with tempfile.TemporaryDirectory(prefix="habitat-f0-durable-session-") as temporary:
+            path = pathlib.Path(temporary) / "broker-state.sqlite"
+            token = "F0_SYNTHETIC_SESSION_" + "x" * 32
+            broker = DurableScopedBroker(FIXTURE, state_path=path, clock=lambda: self.now)
+            broker.register_mcp_session(token)
+            self.assertEqual(broker.mcp_session_authorization(token), (True, None))
+            self.assertEqual(broker.mcp_session_authorization("F0_UNKNOWN_SESSION_" + "y" * 32), (False, None))
+
+            grant = broker.issue_grant(home_id=FIXTURE["home_id"], thread_id="thread-session",
+                turn_id="turn-session", source_ids=["source-ground-plan"],
+                operations=["list_sources"], ttl_seconds=60)
+            broker.bind_mcp_session(token, grant.grant_id)
+            context = {"grant_id": grant.grant_id, "thread_id": "thread-session", "turn_id": "turn-session"}
+            self.assertEqual(broker.mcp_session_authorization(token), (True, context))
+            broker.bind_mcp_session(token, grant.grant_id)
+            other_grant = broker.issue_grant(home_id=FIXTURE["home_id"], thread_id="thread-session-other",
+                turn_id="turn-session-other", source_ids=["source-ground-plan"],
+                operations=["list_sources"], ttl_seconds=60)
+            with self.assertRaisesRegex(BrokerError, "mcp_session_already_bound"):
+                broker.bind_mcp_session(token, other_grant.grant_id)
+
+            another_session = "F0_SYNTHETIC_SESSION_" + "z" * 32
+            broker.register_mcp_session(another_session)
+            with self.assertRaisesRegex(BrokerError, "grant_already_bound"):
+                broker.bind_mcp_session(another_session, grant.grant_id)
+
+            restarted = DurableScopedBroker(FIXTURE, state_path=path, clock=lambda: self.now)
+            self.assertEqual(restarted.mcp_session_authorization(token), (True, context))
+            result = restarted.call("list_sources", {}, **context)
+            self.assertEqual([source["id"] for source in result["sources"]], ["source-ground-plan"])
+            with self.assertRaisesRegex(BrokerError, "operation_denied"):
+                restarted.call("get_home_model", {}, **context)
+
+            raw = path.read_bytes()
+            self.assertNotIn(token.encode(), raw)
+            self.assertNotIn(another_session.encode(), raw)
+            self.assertIn(hashlib.sha256(token.encode("ascii")).hexdigest().encode(), raw)
+            restarted.revoke_grant(grant.grant_id)
+            with self.assertRaisesRegex(BrokerError, "grant_denied"):
+                restarted.call("list_sources", {}, **context)
 
 
 if __name__ == "__main__":

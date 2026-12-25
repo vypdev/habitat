@@ -29,6 +29,7 @@ services:
       HABITAT_F0_MCP_HOST_BEARER: synthetic-f0-ws-host-bearer
       HABITAT_F0_MCP_REQUIRE_GRANT_CONTEXT: "1"
       HABITAT_F0_MCP_SOURCE_IDS: source-ground-plan
+      HABITAT_F0_MCP_STATE_PATH: /broker-data/broker-state.sqlite
     networks: [broker_net]
     entrypoint: ["/usr/bin/python3"]
     command:
@@ -67,12 +68,14 @@ services:
     environment:
       CODEX_HOME: /run/f0-worker/codex-home
       HOME: /run/f0-worker/home
+      HABITAT_F0_MCP_URL: http://broker:8787
+      HABITAT_F0_MCP_SESSION_TOKEN: ${HABITAT_F0_MCP_SESSION_TOKEN:-}
       LANG: C.UTF-8
       PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
       TMPDIR: /run/f0-worker/tmp
       HABITAT_F0_CODEX: /usr/local/bin/codex
       HABITAT_F0_WS_TOKEN_SHA256: ${HABITAT_F0_WS_TOKEN_SHA256:?set an ephemeral synthetic WebSocket-token digest}
-    networks: [worker_net]
+    networks: [worker_net, broker_net]
     entrypoint: ["/usr/bin/python3"]
     command: ["/workspace/app_server_ws_isolated_worker_probe.py", "--role", "worker"]
     healthcheck:
@@ -108,6 +111,7 @@ services:
       TMPDIR: /tmp
       PYTHONDONTWRITEBYTECODE: "1"
       HABITAT_F0_WS_TOKEN: ${HABITAT_F0_WS_TOKEN:?set an ephemeral synthetic WebSocket token}
+      HABITAT_F0_MCP_SESSION_TOKEN: ${HABITAT_F0_MCP_SESSION_TOKEN:-}
       HABITAT_F0_MCP_URL: http://broker:8787
       HABITAT_F0_MCP_HTTP_BEARER: synthetic-f0-ws-mcp-bearer
       HABITAT_F0_MCP_HOST_BEARER: synthetic-f0-ws-host-bearer

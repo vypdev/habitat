@@ -248,6 +248,18 @@ process, network, or IPC isolation and do not qualify the deployment. Keep the
 agent disabled; any further authenticated RPC or broader destination list
 requires renewed explicit approval.
 
+A later no-model ARM64 worker probe connected a private remote-MCP session to
+the SQLite-backed synthetic broker, bound it once to a thread-scoped grant,
+and verified all five typed tools, source scope, and revocation. The App
+Server process environment contained no session token or tested HA-token
+names, and no App Server child process appeared. The passing run used
+`isolatedDynamicTools=false` because the pinned runtime returned no configured
+MCP server when that flag was true. It therefore does not demonstrate
+built-in capability isolation, model-originated calls, or the effective
+child-to-auth-storage boundary. It remains F0 spike evidence only; keep the
+agent disabled until the full gate passes on each target. See the
+[remote-MCP worker record](../docs/f0-validation.md#remote-mcp-with-separate-websocket-worker).
+
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |

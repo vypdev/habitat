@@ -1,0 +1,24 @@
+{
+  "application": {
+    "description": "Synthetic Ingress, environment, storage, and lifecycle probe. Not the Habitat runtime.",
+    "ingress_entry_visible": true,
+    "name": "Habitat F0 Supervisor harness",
+    "state": "stopped",
+    "version": "0.1.2"
+  },
+  "checks": {
+    "configuration_changed": false,
+    "device_or_entity_state_read": false,
+    "credentials_retained": false,
+    "harness_identifies_itself_as_not_habitat_runtime": true
+  },
+  "limitations": [
+    "The existing signed-in UI tab displayed a reconnecting connection state; the stopped status is a UI observation, not a current health check.",
+    "This page did not show current Home Assistant Core, Supervisor, or OS versions.",
+    "This observation does not qualify Habitat or its agent on HAOS."
+  ],
+  "observed_at": "2026-12-25T20:48:24Z",
+  "probe": "Read-only existing Home Assistant UI app-page observation",
+  "result": "partial_observation",
+  "synthetic_data_only": true
+}

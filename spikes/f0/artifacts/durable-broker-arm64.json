@@ -8,7 +8,7 @@
     "inference": false,
     "model_turn_started": false,
     "temporary_networks_removed": true,
-    "test_count": 36
+    "test_count": 37
   },
   "cleanup": {
     "leftover_containers": 0,
@@ -33,9 +33,9 @@
     "This does not qualify App Server child isolation or a Habitat deployment."
   ],
   "metrics": {
-    "test_duration_seconds": 0.303
+    "test_duration_seconds": 0.27
   },
-  "observed_at": "2026-12-25T20:00:53.577812+00:00",
+  "observed_at": "2026-12-25T21:00:57.767754+00:00",
   "probe": "synthetic F0 durable broker, HTTP transport, and job recovery suite",
   "result": "pass",
   "target": {
@@ -122,6 +122,10 @@
     },
     {
       "name": "test_sqlite_grants_and_consents_survive_restart_and_revoke",
+      "result": "ok"
+    },
+    {
+      "name": "test_sqlite_mcp_session_token_binds_once_to_a_scoped_turn_grant",
       "result": "ok"
     },
     {

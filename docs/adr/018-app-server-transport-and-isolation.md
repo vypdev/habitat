@@ -104,7 +104,7 @@ closed. Local tests also exercise concurrent compare-and-swap, idempotency,
 consent expiry, and revocation. An opt-in SQLite-backed F0 broker now persists
 synthetic grants, consent, draft CAS, idempotency results, and clarifications;
 its HTTP regression survives broker process restart and then denies calls
-after host revocation. A 36-test broker/HTTP/lifecycle suite passed on OrbStack
+after host revocation. A 37-test broker/HTTP/lifecycle suite passed on OrbStack
 ARM64 with no network. This state adapter is not used by the authenticated App
 Server integration or a Habitat runtime. The durability probe does not change
 the App Server boundary result: the stdio MCP child still opened a synthetic
@@ -189,11 +189,13 @@ endpoint `/mcp` without `isolatedDynamicTools`. App Server reported the
 separate UID-1001 broker as connected, listed all five tools, and passed direct
 synthetic broker calls for each. The run had no OpenAI auth, inference, or
 egress; the bridge/App Server container ran as UID 1000 on internal networks.
-The probe used a fixed fixture grant rather than per-turn grants. App Server
-required SIGKILL after stdin EOF and SIGTERM (exit `-9`). This resolves the
-prior no-catalog result only for the corrected no-model remote-MCP transport
-path; it does not qualify the live model tool inventory, graceful lifecycle,
-or agent isolation. See the [remote-MCP Compose
+The first probe used a fixed fixture grant. A durable follow-up registered a
+random MCP session token by SHA-256, bound it to a thread-scoped synthetic
+turn grant, and observed source-scope and post-revocation denials after the
+five calls. App Server required SIGKILL after stdin EOF and SIGTERM (exit
+`-9`). This is no-model remote-MCP transport and grant-binding evidence; it
+does not qualify live model calls or graceful lifecycle. See the
+[remote-MCP Compose
 result](../spikes/f0/artifacts/app-server-remote-mcp-compose-arm64.json).
 
 The earlier authenticated catalog diagnostic issued one `model/list` RPC and
@@ -223,11 +225,23 @@ Server-launched child, or real auth file was used; the child-to-auth-storage
 failure is therefore unresolved. This supports sidecar feasibility only and
 does not change the proposed ADR or enable the agent. See the [worker result](../f0-validation.md#websocket-worker-and-separate-broker-feasibility-probe).
 
+A remote-MCP WebSocket follow-up then used the same worker/broker identities
+with an ephemeral private session token and the durable grant store. App
+Server exposed the exact five remote tools; the bridge bound the session to a
+thread-scoped synthetic grant, called all five methods, checked scope and
+revocation, and observed zero App Server child processes and clean shutdown.
+The runtime did not expose the configured server when
+`isolatedDynamicTools=true`, so the passing remote-MCP run used `false` and
+does not establish built-in capability isolation. It used no model turn,
+official auth, real auth file, or HA data. This supports remote transport and
+grant feasibility only; it does not change the proposed ADR or enable the
+agent. See the [worker result](../f0-validation.md#remote-mcp-with-separate-websocket-worker).
+
 A disposable stable `0.180.0` package check used a proxy restricted to
 `registry.npmjs.org:443` and did not use auth, model selection, inference, or
-HA. On the fourth approved attempt and a later authorized repeat, the package
-installed, but `codex --version` exited 1 without stdout. The later check used
-no auth, model list, turn, or inference. The stderr classification is
+HA. On the fourth approved attempt and two later authorized repeats, the
+package installed, but `codex --version` exited 1 without stdout. The latest
+check used no auth, model list, turn, or inference. The stderr classification is
 unclassified, so no failure cause is inferred and the App Server protocol
 check did not run. The project pin remains `0.180.0-alpha.5.1`; see the
 [candidate result](../f0-validation.md#stable-codex-01800-candidate-check).

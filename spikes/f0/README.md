@@ -124,7 +124,7 @@ confirmed ARM64 target with:
 ./compose/run-durable-broker-arm64.sh
 ```
 
-The recorded no-network OrbStack ARM64 run passed 36/36 tests and removed its
+The recorded no-network OrbStack ARM64 run passed 37/37 tests and removed its
 temporary container and networks. It started no model, used no authentication,
 and did not contact Home Assistant. The durable adapter was not used by an
 authenticated App Server turn and this test does not qualify Habitat or agent
@@ -620,6 +620,38 @@ that an App Server child cannot read coordinator auth storage or qualify a
 deployment. The result is
 `artifacts/app-server-ws-isolated-worker-arm64.json`.
 
+## Remote MCP with separate WebSocket worker
+
+The follow-up mode uses the same worker, bridge, broker, and positive-control
+services but configures App Server with a remote HTTP MCP endpoint. An
+ephemeral random session token is registered with the SQLite F0 broker before
+the worker starts. The trusted bridge creates a short-lived grant for the
+actual App Server thread and a synthetic turn ID, binds that grant to the
+session, and invokes all five tools through App Server's MCP route. The
+broker persists only the token's SHA-256 digest and allows each grant and
+session to bind once.
+
+Run the probe with:
+
+```sh
+./compose/run-app-server-ws-isolated-worker.sh --remote-mcp
+```
+
+The 2026-12-25 OrbStack ARM64 run listed the exact five tools, passed typed
+proposal, validation, clarification, source-scope and post-revocation checks,
+observed zero App Server child processes, exited cleanly on SIGTERM, and
+removed all temporary containers and networks. The latest run measured
+5,034.575 ms to thread creation, 93,376 KiB App Server RSS, and 10.964 ms for
+five broker calls. It used no model turn, official auth, real
+auth file, Home Assistant endpoint, household data, or devices.
+
+The pinned runtime did not show the configured server when
+`isolatedDynamicTools=true`; the passing remote-MCP probe used `false`. It
+therefore demonstrates transport and broker-grant feasibility only, not a
+model tool inventory, built-in capability isolation, child auth-file denial,
+or a Habitat deployment. See
+`artifacts/app-server-ws-remote-mcp-worker-arm64.json`.
+
 ## Stable Codex 0.180.0 candidate check
 
 `compose/run-codex-stable-runtime.sh` uses the existing pinned ARM64 security
@@ -632,11 +664,11 @@ starts App Server and sends `initialize` without selecting a model or starting
 a turn. It does not use authentication, inference, HA, or household data. It
 does not update the project's runtime pin.
 
-The fourth approved package install and a later authorized repeat succeeded
-with two allowed registry CONNECTs and no denied destinations. The installed
-CLI entrypoint was present and executable, but `codex --version` exited 1
-without stdout on both checks. The captured stderr classification is
-unclassified; no cause is inferred. App Server did not start, and the later
-check used no auth, model list, turn, or inference. See
+The fourth approved package install and two later authorized repeats succeeded
+with two allowed registry CONNECTs and no denied destinations each. The
+installed CLI entrypoint was present and executable, but `codex --version`
+exited 1 without stdout on all three checks. The captured stderr
+classification is unclassified; no cause is inferred. App Server did not
+start, and the latest check used no auth, model list, turn, or inference. See
 `artifacts/codex-stable-0.180.0-arm64.json`. This runtime candidate remains
 unqualified.

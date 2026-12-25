@@ -8,6 +8,7 @@ or Home Assistant state.
 from __future__ import annotations
 
 import json
+import hashlib
 import math
 import os
 import sqlite3
@@ -115,6 +116,10 @@ class SqliteBrokerState:
                     fingerprint TEXT NOT NULL,
                     result_json TEXT NOT NULL,
                     PRIMARY KEY (grant_id, operation_key)
+                );
+                CREATE TABLE IF NOT EXISTS mcp_sessions (
+                    session_token_sha256 TEXT PRIMARY KEY,
+                    grant_id TEXT UNIQUE
                 );
             """)
             db.execute("BEGIN IMMEDIATE")
@@ -270,6 +275,58 @@ class SqliteBrokerState:
             if cursor.rowcount != 1:
                 raise BrokerError("unknown_consent", "consent not found")
 
+    @staticmethod
+    def session_token_digest(session_token: str) -> str:
+        if (not isinstance(session_token, str) or not 32 <= len(session_token) <= 256
+                or any(ord(char) < 33 or ord(char) > 126 for char in session_token)):
+            raise BrokerError("session_token_invalid", "MCP session token is invalid")
+        return hashlib.sha256(session_token.encode("ascii")).hexdigest()
+
+    def register_mcp_session(self, session_token: str) -> None:
+        digest = self.session_token_digest(session_token)
+        with self.transaction() as db:
+            db.execute(
+                "INSERT OR IGNORE INTO mcp_sessions(session_token_sha256, grant_id) VALUES (?, NULL)",
+                (digest,),
+            )
+
+    def bind_mcp_session(self, session_token: str, grant_id: str, *, now: float) -> None:
+        digest = self.session_token_digest(session_token)
+        with self.transaction() as db:
+            grant = db.execute(
+                "SELECT expires_at, revoked FROM grants WHERE grant_id=?", (grant_id,)
+            ).fetchone()
+            if grant is None or bool(grant["revoked"]):
+                raise BrokerError("grant_denied", "grant cannot be bound to an MCP session")
+            if now >= float(grant["expires_at"]):
+                raise BrokerError("grant_expired", "grant cannot be bound to an MCP session")
+            session = db.execute(
+                "SELECT grant_id FROM mcp_sessions WHERE session_token_sha256=?", (digest,)
+            ).fetchone()
+            if session is None:
+                raise BrokerError("mcp_session_unknown", "MCP session is not registered")
+            current_grant_id = session["grant_id"]
+            if current_grant_id is not None and current_grant_id != grant_id:
+                raise BrokerError("mcp_session_already_bound", "MCP session is already bound")
+            try:
+                db.execute(
+                    "UPDATE mcp_sessions SET grant_id=? WHERE session_token_sha256=?",
+                    (grant_id, digest),
+                )
+            except sqlite3.IntegrityError:
+                raise BrokerError("grant_already_bound", "grant is already bound to an MCP session") from None
+
+    def mcp_session_grant_id(self, session_token: str) -> tuple[bool, str | None]:
+        digest = self.session_token_digest(session_token)
+        db = self._connect()
+        try:
+            row = db.execute(
+                "SELECT grant_id FROM mcp_sessions WHERE session_token_sha256=?", (digest,)
+            ).fetchone()
+        finally:
+            db.close()
+        return (False, None) if row is None else (True, row["grant_id"])
+
 
 class DurableScopedBroker(ScopedBroker):
     """Synthetic SQLite-backed broker used only for F0 restart/CAS tests."""
@@ -345,6 +402,34 @@ class DurableScopedBroker(ScopedBroker):
             return self.state.get_consent(consent_id)
         except (OSError, sqlite3.Error):
             raise BrokerError("consent_state_unavailable", "consent authorization is unavailable") from None
+
+    def register_mcp_session(self, session_token: str) -> None:
+        try:
+            self.state.register_mcp_session(session_token)
+        except (OSError, sqlite3.Error):
+            raise BrokerError("state_store_unavailable", "durable broker state is unavailable") from None
+
+    def bind_mcp_session(self, session_token: str, grant_id: str) -> None:
+        try:
+            self.state.bind_mcp_session(session_token, grant_id, now=self.clock())
+        except (OSError, sqlite3.Error):
+            raise BrokerError("state_store_unavailable", "durable broker state is unavailable") from None
+
+    def mcp_session_authorization(self, session_token: str) -> tuple[bool, dict[str, str] | None]:
+        try:
+            known, grant_id = self.state.mcp_session_grant_id(session_token)
+            if not known or grant_id is None:
+                return known, None
+            grant = self.state.get_grant(grant_id)
+            if grant is None:
+                raise BrokerError("grant_state_invalid", "MCP session grant is missing")
+            return True, {
+                "grant_id": grant.grant_id,
+                "thread_id": grant.thread_id,
+                "turn_id": grant.turn_id,
+            }
+        except (OSError, sqlite3.Error):
+            raise BrokerError("state_store_unavailable", "durable broker state is unavailable") from None
 
     def call(self, tool: str, arguments: Any, *, grant_id: str,
              thread_id: str, turn_id: str) -> dict[str, Any]:

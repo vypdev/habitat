@@ -34,6 +34,7 @@ CODEX = pathlib.Path(os.environ.get("HABITAT_F0_CODEX", "/usr/local/bin/codex"))
 WORKER_PRIVATE = pathlib.Path("/run/f0-worker/codex-home")
 WORKER_MARKER = WORKER_PRIVATE / "auth.json"
 WORKER_CONTROL_URL = "http://control:9099/healthz"
+REMOTE_MCP_SERVER = "habitat_f0_remote_broker"
 EXPECTED_TOOLS = [
     "get_home_model",
     "list_sources",
@@ -86,7 +87,19 @@ def run_worker() -> int:
     )
     os.chmod(WORKER_MARKER, 0o400)
     config = WORKER_PRIVATE / "config.toml"
-    config.write_text("# Empty F0 config: no MCP server definitions.\n", encoding="utf-8")
+    session_token = os.environ.get("HABITAT_F0_MCP_SESSION_TOKEN", "")
+    broker_url = os.environ.get("HABITAT_F0_MCP_URL", "")
+    if session_token and (len(session_token) < 32 or broker_url != "http://broker:8787"):
+        raise SystemExit("remote MCP session configuration is invalid")
+    config_text = "# Private F0 config; contains only an ephemeral synthetic MCP session token.\n"
+    if session_token:
+        header_value = "Bearer " + session_token
+        config_text += (
+            f"\n[mcp_servers.{REMOTE_MCP_SERVER}]\n"
+            f"url = {json.dumps(broker_url.rstrip('/') + '/mcp')}\n"
+            f"http_headers = {{ Authorization = {json.dumps(header_value)} }}\n"
+        )
+    config.write_text(config_text, encoding="utf-8")
     os.chmod(config, 0o600)
 
     env = {
@@ -117,12 +130,42 @@ def run_worker() -> int:
     return 127
 
 
+def register_remote_session() -> int:
+    broker_url = os.environ.get("HABITAT_F0_MCP_URL", "")
+    session_token = os.environ.get("HABITAT_F0_MCP_SESSION_TOKEN", "")
+    host_bearer = os.environ.get("HABITAT_F0_MCP_HOST_BEARER", "")
+    if broker_url != "http://broker:8787" or len(session_token) < 32 or not host_bearer:
+        json_output({"mcp_session_registered": False})
+        return 1
+    status, _ = post_json(
+        broker_url + "/host/sessions/register", {"session_token": session_token}, host_bearer,
+    )
+    json_output({"mcp_session_registered": status == 204})
+    return 0 if status == 204 else 1
+
+
+def report_runtime_status() -> int:
+    status = private_status()
+    json_output({
+        "marker_present": status["marker_present"],
+        "marker_mode_0400": status["marker_mode_0400"],
+        "mcp_config_has_remote_server": status["mcp_config_has_remote_server"],
+        "mcp_session_token_absent_from_app_server_environment": status.get(
+            "mcp_session_token_absent_from_app_server_environment", False
+        ),
+        "app_server_child_count": status["app_server_child_count"],
+    })
+    return 0 if status["app_server_child_count"] is not None else 1
+
+
 def private_status() -> dict:
     status = {
         "marker_present": WORKER_MARKER.is_file(),
         "marker_mode_0400": False,
         "marker_digest_present": False,
         "mcp_config_has_no_servers": False,
+        "mcp_config_has_remote_server": False,
+        "app_server_child_count": None,
         "app_server_rss_kb": None,
         "app_server_environment_keys": [],
         "app_server_ha_token_names": [],
@@ -137,7 +180,9 @@ def private_status() -> dict:
         pass
     try:
         parsed = tomllib.loads((WORKER_PRIVATE / "config.toml").read_text(encoding="utf-8"))
-        status["mcp_config_has_no_servers"] = not parsed.get("mcp_servers")
+        servers = parsed.get("mcp_servers", {})
+        status["mcp_config_has_no_servers"] = not servers
+        status["mcp_config_has_remote_server"] = sorted(servers) == [REMOTE_MCP_SERVER]
     except (OSError, tomllib.TOMLDecodeError):
         pass
     try:
@@ -153,10 +198,20 @@ def private_status() -> dict:
             if b"app-server" not in command:
                 continue
             env_entries = (proc_dir / "environ").read_bytes().split(b"\x00")
-            status["app_server_environment_keys"] = sorted(
+            env_names = {
                 entry.split(b"=", 1)[0].decode("utf-8", errors="replace")
                 for entry in env_entries if b"=" in entry
+            }
+            status["app_server_environment_keys"] = sorted(
+                env_names
             )
+            status["mcp_session_token_absent_from_app_server_environment"] = (
+                "HABITAT_F0_MCP_SESSION_TOKEN" not in env_names
+                and "HABITAT_F0_MCP_HTTP_BEARER" not in env_names
+                and "HABITAT_F0_MCP_HOST_BEARER" not in env_names
+            )
+            children_path = proc_dir / "task" / proc_dir.name / "children"
+            status["app_server_child_count"] = len(children_path.read_text(encoding="ascii").split())
             status["app_server_ha_token_names"] = sorted(
                 key for key in status["app_server_environment_keys"]
                 if any(marker in key.upper() for marker in ("SUPERVISOR", "HASSIO", "HASS_TOKEN", "HA_TOKEN", "HOME_ASSISTANT_TOKEN"))
@@ -338,7 +393,14 @@ class WebSocketJsonRpc:
                 if isinstance(message.get("error"), dict):
                     error = message["error"]
                     detail = error.get("message") if isinstance(error.get("message"), str) else "unspecified error"
-                    detail = detail.replace(os.environ.get("HABITAT_F0_WS_TOKEN", "\0"), "[redacted]")[:160]
+                    for secret_name in (
+                        "HABITAT_F0_WS_TOKEN", "HABITAT_F0_MCP_SESSION_TOKEN",
+                        "HABITAT_F0_MCP_HTTP_BEARER", "HABITAT_F0_MCP_HOST_BEARER",
+                    ):
+                        secret = os.environ.get(secret_name, "")
+                        if secret:
+                            detail = detail.replace(secret, "[redacted]")
+                    detail = detail[:160]
                     raise RuntimeError(f"App Server rejected {method} with RPC code {error.get('code')}: {detail}")
                 result = message.get("result")
                 if not isinstance(result, dict):
@@ -411,11 +473,14 @@ def run_bridge() -> int:
     broker_url = os.environ.get("HABITAT_F0_MCP_URL", "")
     mcp_bearer = os.environ.get("HABITAT_F0_MCP_HTTP_BEARER", "")
     host_bearer = os.environ.get("HABITAT_F0_MCP_HOST_BEARER", "")
+    session_token = os.environ.get("HABITAT_F0_MCP_SESSION_TOKEN", "")
+    remote_mcp = bool(session_token)
     tools = expected_tool_specs()
     names = [item["name"] for item in tools]
     report: dict = {
         "observed_at": datetime.now(timezone.utc).isoformat(),
-        "probe": "App Server WebSocket worker with isolated dynamic tools and separate broker",
+        "probe": "App Server worker with separate broker and turn-bound remote MCP" if remote_mcp
+        else "App Server WebSocket worker with isolated dynamic tools and separate broker",
         "target": {"os": platform.system(), "architecture": platform.machine()},
         "synthetic_data_only": True,
         "authenticated": False,
@@ -427,7 +492,8 @@ def run_bridge() -> int:
             "No OpenAI auth, model inference, HA endpoint, household data, or device operation was used.",
             "App Server thread startup and typed broker calls were tested; no model-originated turn ran.",
             "The worker stores a synthetic auth marker only; no real App Server auth file was mounted.",
-            "The worker profile uses no App Server MCP server and handles dynamic tools through the trusted bridge.",
+            "The remote mode uses a per-session remote HTTP MCP grant; App Server launches no MCP child.",
+            "No-model tool calls do not qualify a model-originated turn or every built-in capability.",
         ],
     }
     report["bridge_uid"] = os.getuid()
@@ -441,6 +507,15 @@ def run_bridge() -> int:
     report["worker_marker_private"] = os.environ.get("HABITAT_F0_WORKER_MARKER_PRESENT") == "true"
     report["worker_marker_mode_0400"] = os.environ.get("HABITAT_F0_WORKER_MARKER_MODE_0400") == "true"
     report["worker_mcp_config_empty"] = os.environ.get("HABITAT_F0_WORKER_MCP_CONFIG_EMPTY") == "true"
+    report["worker_mcp_config_has_remote_server"] = os.environ.get(
+        "HABITAT_F0_WORKER_MCP_CONFIG_REMOTE"
+    ) == "true"
+    report["worker_session_token_absent_from_app_server_environment"] = os.environ.get(
+        "HABITAT_F0_WORKER_SESSION_TOKEN_ABSENT"
+    ) == "true"
+    report["worker_app_server_child_count"] = int(
+        os.environ.get("HABITAT_F0_WORKER_APP_SERVER_CHILD_COUNT", "-1")
+    )
     report["worker_docker_socket_absent"] = os.environ.get("HABITAT_F0_WORKER_DOCKER_SOCKET_ABSENT") == "true"
     report["worker_app_server_environment_keys"] = json.loads(
         os.environ.get("HABITAT_F0_WORKER_APP_SERVER_ENV_KEYS", "[]")
@@ -470,6 +545,12 @@ def run_bridge() -> int:
             "HOME", "LANG", "PATH", "TMPDIR",
         ]
         and not report["app_server_ha_token_names"]
+    )
+    report["checks"]["worker_session_token_absent_from_app_server_environment"] = (
+        not remote_mcp or report["worker_session_token_absent_from_app_server_environment"] is True
+    )
+    report["checks"]["no_app_server_mcp_child_process"] = (
+        not remote_mcp or report["worker_app_server_child_count"] == 0
     )
 
     app_server: WebSocketJsonRpc | None = None
@@ -504,16 +585,23 @@ def run_bridge() -> int:
         report["checks"]["private_websocket_jsonrpc_initialized"] = True
 
         stage = "isolated_thread_start"
-        thread = app_server.request("thread/start", {
+        thread_params = {
             "cwd": "/workspace",
             "model": MODEL,
             "ephemeral": True,
             "environments": [],
-            "isolatedDynamicTools": True,
-            "dynamicTools": tools,
             "baseInstructions": "Synthetic F0 WebSocket transport diagnostic; no model turn is started.",
             "developerInstructions": "Synthetic F0 protocol check; no model turn is started.",
-        })
+        }
+        if remote_mcp:
+            # The prior isolatedDynamicTools=true probe returned no configured
+            # MCP entry. This branch tests the configured remote path only; the
+            # broker still enforces per-turn grants and no built-in isolation is claimed.
+            thread_params["isolatedDynamicTools"] = False
+        else:
+            thread_params["isolatedDynamicTools"] = True
+            thread_params["dynamicTools"] = tools
+        thread = app_server.request("thread/start", thread_params)
         thread_data = thread.get("thread") if isinstance(thread.get("thread"), dict) else {}
         thread_id = thread_data.get("id")
         report["checks"]["ephemeral_thread_created"] = (
@@ -523,18 +611,44 @@ def run_bridge() -> int:
         report["metrics"]["websocket_connect_to_isolated_thread_ms"] = round(
             (time.perf_counter() - initialized_at) * 1000, 3
         )
-        if not report["checks"]["isolated_dynamic_tools_confirmed"] or not isinstance(thread_id, str):
-            raise RuntimeError("App Server did not confirm an isolated dynamic-tools thread")
+        if (not remote_mcp and not report["checks"]["isolated_dynamic_tools_confirmed"]
+                or not isinstance(thread_id, str)):
+            raise RuntimeError("App Server did not confirm the requested synthetic thread policy")
 
-        report["mcp_server_count"] = 0 if report["worker_mcp_config_empty"] else None
-        report["checks"]["no_app_server_mcp_servers_configured"] = (
-            report["worker_mcp_config_empty"] is True
-            and report["checks"]["isolated_dynamic_tools_confirmed"] is True
-        )
-        if not report["checks"]["no_app_server_mcp_servers_configured"]:
-            raise RuntimeError("App Server thread inherited an MCP server from the clean worker home")
+        if remote_mcp:
+            status_response = app_server.request("mcpServerStatus/list", {
+                "serverName": REMOTE_MCP_SERVER, "threadId": thread_id, "detail": "full", "limit": 10,
+            })
+            status_entry = next((item for item in status_response.get("data", [])
+                                 if item.get("name") == REMOTE_MCP_SERVER), None)
+            report["mcp_status_server_names"] = sorted(
+                item.get("name") for item in status_response.get("data", [])
+                if isinstance(item, dict) and isinstance(item.get("name"), str)
+            )
+            remote_tool_names = sorted((status_entry or {}).get("tools", {}).keys())
+            report["mcp_server_count"] = 1 if isinstance(status_entry, dict) else 0
+            report["remote_mcp_runtime_status"] = (status_entry or {}).get("runtimeStatus")
+            report["broker_tool_names"] = remote_tool_names
+            report["checks"]["remote_mcp_server_connected"] = (
+                isinstance(status_entry, dict) and status_entry.get("runtimeStatus") == "connected"
+            )
+            report["checks"]["exact_architectural_tool_inventory"] = remote_tool_names == EXPECTED_TOOLS
+            report["checks"]["worker_config_has_remote_mcp_server"] = (
+                report["worker_mcp_config_has_remote_server"] is True
+            )
+            if not report["checks"]["remote_mcp_server_connected"]:
+                raise RuntimeError("App Server could not connect to the configured remote MCP broker")
+        else:
+            report["mcp_server_count"] = 0 if report["worker_mcp_config_empty"] else None
+            report["checks"]["no_app_server_mcp_servers_configured"] = (
+                report["worker_mcp_config_empty"] is True
+                and report["checks"]["isolated_dynamic_tools_confirmed"] is True
+            )
+            if not report["checks"]["no_app_server_mcp_servers_configured"]:
+                raise RuntimeError("App Server thread inherited an MCP server from the clean worker home")
 
-        if not broker_url.startswith("http://broker:8787") or not mcp_bearer or not host_bearer:
+        if (not broker_url.startswith("http://broker:8787") or not host_bearer
+                or (not remote_mcp and not mcp_bearer)):
             raise RuntimeError("synthetic broker configuration is incomplete")
         grant_thread_id = thread_id
         grant_turn_id = "turn-f0-ws-synthetic-no-inference"
@@ -557,6 +671,24 @@ def run_bridge() -> int:
         if not report["checks"]["bridge_issued_scoped_per_turn_grant"]:
             raise RuntimeError("synthetic broker rejected the per-turn grant")
         grant = {"grant_id": grant_id, "thread_id": grant_thread_id, "turn_id": grant_turn_id}
+        if remote_mcp:
+            bind_status, _ = post_json(
+                broker_url + "/host/sessions/bind",
+                {"session_token": session_token, "grant_id": grant_id}, host_bearer,
+            )
+            report["checks"]["bridge_bound_remote_mcp_session_to_turn_grant"] = bind_status == 204
+            if bind_status != 204:
+                raise RuntimeError("synthetic broker rejected the MCP session/grant binding")
+
+        def call_tool(name: str, arguments: dict, call_id: int) -> dict:
+            if remote_mcp:
+                return app_server.request("mcpServer/tool/call", {
+                    "server": REMOTE_MCP_SERVER,
+                    "threadId": thread_id,
+                    "tool": name,
+                    "arguments": arguments,
+                })
+            return broker_call(broker_url, mcp_bearer, grant, name, arguments, call_id)
 
         call_started = time.perf_counter()
         call_results: dict[str, dict] = {}
@@ -580,7 +712,7 @@ def run_bridge() -> int:
         stage = "typed_broker_calls"
         for index, (name, arguments) in enumerate(calls, start=1):
             tool_started = time.perf_counter()
-            call_results[name] = broker_call(broker_url, mcp_bearer, grant, name, arguments, index)
+            call_results[name] = call_tool(name, arguments, index)
             timings[name] = round((time.perf_counter() - tool_started) * 1000, 3)
         report["metrics"]["typed_broker_call_round_trip_ms"] = timings
         report["metrics"]["typed_broker_calls_total_ms"] = round((time.perf_counter() - call_started) * 1000, 3)
@@ -606,18 +738,17 @@ def run_bridge() -> int:
         clarification = call_results["request_clarification"].get("structuredContent", {})
         report["checks"]["typed_clarification"] = clarification.get("status") == "awaiting_human_input"
 
-        out_of_scope = broker_call(
-            broker_url, mcp_bearer, grant, "request_clarification",
-            {"question": "Out-of-scope synthetic evidence?", "choices": ["A", "B"],
-             "evidence_ids": ["source-upper-plan"]}, 6,
-        )
+        out_of_scope = call_tool("request_clarification", {
+            "question": "Out-of-scope synthetic evidence?", "choices": ["A", "B"],
+            "evidence_ids": ["source-upper-plan"],
+        }, 6)
         report["checks"]["out_of_scope_source_denied"] = (
             out_of_scope.get("isError") is True
             and out_of_scope.get("structuredContent", {}).get("error") == "source_scope_denied"
         )
         revoke_status, _ = post_json(broker_url + "/host/revoke", {"grant_id": grant_id}, host_bearer)
         report["checks"]["per_turn_grant_revoked"] = revoke_status == 204
-        revoked = broker_call(broker_url, mcp_bearer, grant, "list_sources", {}, 7)
+        revoked = call_tool("list_sources", {}, 7)
         report["checks"]["revoked_grant_denied"] = (
             revoked.get("isError") is True
             and revoked.get("structuredContent", {}).get("error") == "grant_denied"
@@ -649,6 +780,9 @@ def run_bridge() -> int:
     report["checks"]["worker_auth_marker_exists_in_private_storage"] = report["worker_marker_private"] is True
     report["checks"]["worker_auth_marker_mode_0400"] = report["worker_marker_mode_0400"] is True
     report["checks"]["worker_config_has_no_mcp_servers"] = report["worker_mcp_config_empty"] is True
+    report["checks"]["worker_config_has_remote_mcp_server"] = (
+        remote_mcp and report["worker_mcp_config_has_remote_server"] is True
+    )
     report["checks"]["worker_docker_socket_absent"] = report["worker_docker_socket_absent"] is True
     report["checks"]["worker_app_server_env_allowlisted"] = report["worker_app_server_environment_keys"] == [
         "CODEX_HOME", "CODEX_MANAGED_BY_NPM", "CODEX_MANAGED_PACKAGE_ROOT",
@@ -665,7 +799,6 @@ def run_bridge() -> int:
     functional_required = [
         "unauthenticated_websocket_denied", "capability_token_websocket_accepted",
         "private_websocket_jsonrpc_initialized", "ephemeral_thread_created",
-        "isolated_dynamic_tools_confirmed", "no_app_server_mcp_servers_configured",
         "exact_architectural_tool_inventory", "app_server_auth_file_not_mounted_in_bridge",
         "app_server_environment_allowlist_declared", "bridge_issued_scoped_per_turn_grant",
         "broker_reachable_from_bridge", "source_scope_limited_to_ground_plan", "ha_free_model_dto",
@@ -676,12 +809,23 @@ def run_bridge() -> int:
         "broker_network_is_internal", "control_network_is_internal",
         "worker_cannot_reach_synthetic_control", "synthetic_control_reachable_in_separate_network",
         "worker_auth_marker_exists_in_private_storage", "worker_auth_marker_mode_0400",
-        "worker_config_has_no_mcp_servers", "worker_docker_socket_absent",
+        "worker_docker_socket_absent",
         "worker_app_server_env_allowlisted", "worker_app_server_ha_tokens_absent",
         "worker_pid_namespace_private", "worker_ipc_namespace_private", "worker_read_only_rootfs",
         "worker_unprivileged", "worker_no_new_privileges", "no_host_ports_published",
         "docker_socket_absent",
     ]
+    if remote_mcp:
+        functional_required.extend([
+            "remote_mcp_server_connected", "worker_config_has_remote_mcp_server",
+            "bridge_bound_remote_mcp_session_to_turn_grant", "no_app_server_mcp_child_process",
+            "worker_session_token_absent_from_app_server_environment",
+        ])
+    else:
+        functional_required.extend([
+            "isolated_dynamic_tools_confirmed", "no_app_server_mcp_servers_configured",
+            "worker_config_has_no_mcp_servers",
+        ])
     for check in functional_required:
         report["checks"].setdefault(check, False)
     report["functional_result"] = "pass" if all(report["checks"][key] is True for key in functional_required) else "fail"
@@ -719,7 +863,10 @@ def finalize_report(report_path: pathlib.Path, worker_exit_code: int | None) -> 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--role", choices=("worker", "bridge", "control", "auditor", "marker-status", "network-check", "finalize"), required=True)
+    parser.add_argument("--role", choices=(
+        "worker", "bridge", "control", "auditor", "marker-status", "network-check",
+        "register-session", "runtime-status", "finalize",
+    ), required=True)
     parser.add_argument("--report", type=pathlib.Path)
     parser.add_argument("--worker-exit-code", type=int)
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
@@ -738,6 +885,10 @@ def main(argv: list[str] | None = None) -> int:
         status = network_probe()
         json_output(status)
         return 0 if status["denied"] else 1
+    if args.role == "register-session":
+        return register_remote_session()
+    if args.role == "runtime-status":
+        return report_runtime_status()
     if args.role == "finalize":
         if args.report is None:
             raise SystemExit("--report is required for finalization")

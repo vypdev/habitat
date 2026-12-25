@@ -7,7 +7,7 @@ import stat
 import tempfile
 import time
 import unittest
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from mcp_http_server import bind_address
@@ -44,10 +44,23 @@ class McpHttpTests(unittest.TestCase):
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             )
             try:
-                deadline = time.monotonic() + 5
-                while not port_file.exists() and process.poll() is None and time.monotonic() < deadline:
-                    time.sleep(0.01)
-                self.assertTrue(port_file.exists(), "synthetic HTTP server did not start")
+                def wait_until_ready(server_process):
+                    deadline = time.monotonic() + 5
+                    while time.monotonic() < deadline:
+                        if server_process.poll() is not None:
+                            self.fail("synthetic HTTP server exited before becoming ready")
+                        if port_file.exists():
+                            candidate = f"http://127.0.0.1:{port_file.read_text(encoding='ascii')}/healthz"
+                            try:
+                                with urlopen(candidate, timeout=0.25) as response:
+                                    if response.status == 200 and response.read() == b"ready":
+                                        return
+                            except (OSError, URLError):
+                                pass
+                        time.sleep(0.01)
+                    self.fail("synthetic HTTP server did not become ready")
+
+                wait_until_ready(process)
                 url = f"http://127.0.0.1:{port_file.read_text(encoding='ascii')}/mcp"
                 with self.assertRaises(HTTPError) as denied:
                     urlopen(Request(url, data=b"{}", headers={"Content-Type": "application/json"}), timeout=2)
@@ -88,6 +101,67 @@ class McpHttpTests(unittest.TestCase):
                 self.assertEqual(unscoped["result"]["structuredContent"]["error"], "grant_context_required")
 
                 host_url = url.rsplit("/mcp", 1)[0] + "/host/grants"
+                session_token = secrets.token_urlsafe(32)
+                session_register_url = url.rsplit("/mcp", 1)[0] + "/host/sessions/register"
+                session_bind_url = url.rsplit("/mcp", 1)[0] + "/host/sessions/bind"
+                session_headers = {"Authorization": f"Bearer {session_token}"}
+                session_meta = {"_meta": {
+                    "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                    "io.modelcontextprotocol/clientInfo": {"name": "f0-session-test", "version": "0.1"},
+                    "io.modelcontextprotocol/clientCapabilities": {},
+                }}
+                with self.assertRaises(HTTPError) as invalid_session:
+                    post({"jsonrpc": "2.0", "id": 29, "method": "tools/list", "params": {}},
+                        endpoint=url, headers={"Authorization": "Bearer short"})
+                self.assertEqual(invalid_session.exception.code, 401)
+                invalid_session.exception.close()
+                with self.assertRaises(HTTPError) as unauthorized_session_register:
+                    post({"session_token": session_token}, endpoint=session_register_url)
+                self.assertEqual(unauthorized_session_register.exception.code, 401)
+                unauthorized_session_register.exception.close()
+                register_status, _ = post({"session_token": session_token}, endpoint=session_register_url,
+                    headers={"Authorization": f"Bearer {host_token}"})
+                self.assertEqual(register_status, 204)
+                session_list_status, session_tools = post({"jsonrpc": "2.0", "id": 30,
+                    "method": "tools/list", "params": {}}, endpoint=url, headers=session_headers)
+                self.assertEqual(session_list_status, 200)
+                self.assertEqual(len(session_tools["result"]["tools"]), 5)
+                injected_context_headers = dict(session_headers, **{"X-Habitat-Grant-Id": "caller-injected"})
+                with self.assertRaises(HTTPError) as injected_session_context:
+                    post({"jsonrpc": "2.0", "id": 36, "method": "tools/call",
+                          "params": {"name": "list_sources", "arguments": {}}},
+                        endpoint=url, headers=injected_context_headers)
+                self.assertEqual(injected_session_context.exception.code, 400)
+                injected_session_context.exception.close()
+                unbound_status, unbound_session = post({"jsonrpc": "2.0", "id": 31,
+                    "method": "tools/call", "params": {"name": "list_sources", "arguments": {},
+                    **session_meta}}, endpoint=url, headers=session_headers)
+                self.assertEqual(unbound_status, 200)
+                self.assertTrue(unbound_session["result"]["isError"])
+                self.assertEqual(unbound_session["result"]["structuredContent"]["error"], "grant_context_required")
+                session_grant_status, session_grant = post(
+                    {"thread_id": "thread-http-session", "turn_id": "turn-http-session",
+                     "source_ids": ["source-ground-plan"], "operations": ["list_sources"],
+                     "ttl_seconds": 60}, endpoint=host_url,
+                    headers={"Authorization": f"Bearer {host_token}"})
+                self.assertEqual(session_grant_status, 200)
+                session_grant_id = session_grant["grant_id"]
+                bind_status, _ = post({"session_token": session_token, "grant_id": session_grant_id},
+                    endpoint=session_bind_url, headers={"Authorization": f"Bearer {host_token}"})
+                self.assertEqual(bind_status, 204)
+                scoped_status, session_sources = post({"jsonrpc": "2.0", "id": 32,
+                    "method": "tools/call", "params": {"name": "list_sources", "arguments": {},
+                    **session_meta}}, endpoint=url, headers=session_headers)
+                self.assertEqual(scoped_status, 200)
+                self.assertEqual(session_sources["result"]["structuredContent"]["sources"][0]["id"],
+                                 "source-ground-plan")
+                out_of_grant_status, out_of_grant = post({"jsonrpc": "2.0", "id": 33,
+                    "method": "tools/call", "params": {"name": "get_home_model", "arguments": {},
+                    **session_meta}}, endpoint=url, headers=session_headers)
+                self.assertEqual(out_of_grant_status, 200)
+                self.assertTrue(out_of_grant["result"]["isError"])
+                self.assertEqual(out_of_grant["result"]["structuredContent"]["error"], "operation_denied")
+
                 with self.assertRaises(HTTPError) as host_denied:
                     post({"thread_id": "thread-http", "turn_id": "turn-http",
                           "source_ids": ["source-ground-plan"], "operations": ["list_sources"],
@@ -152,10 +226,7 @@ class McpHttpTests(unittest.TestCase):
                     cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 )
-                deadline = time.monotonic() + 5
-                while not port_file.exists() and process.poll() is None and time.monotonic() < deadline:
-                    time.sleep(0.01)
-                self.assertTrue(port_file.exists(), "synthetic HTTP server did not restart")
+                wait_until_ready(process)
                 restarted_url = f"http://127.0.0.1:{port_file.read_text(encoding='ascii')}/mcp"
                 status, after_restart = post({"jsonrpc": "2.0", "id": 8, "method": "tools/call",
                     "params": {"name": "list_sources", "arguments": {}, "_meta": {
@@ -168,6 +239,12 @@ class McpHttpTests(unittest.TestCase):
                 self.assertEqual(after_restart["result"]["structuredContent"]["sources"][0]["id"],
                                  "source-ground-plan")
                 restarted_revoke_url = restarted_url.rsplit("/mcp", 1)[0] + "/host/revoke"
+                self.assertTrue((temp / "synthetic-broker-state.sqlite").exists())
+                session_status, after_session_restart = post({"jsonrpc": "2.0", "id": 34,
+                    "method": "tools/call", "params": {"name": "list_sources", "arguments": {},
+                    **session_meta}}, endpoint=restarted_url, headers=session_headers)
+                self.assertEqual(session_status, 200)
+                self.assertFalse(after_session_restart["result"]["isError"])
                 revoke_status, _ = post({"grant_id": restart_grant["grant_id"]}, endpoint=restarted_revoke_url,
                     headers={"Authorization": f"Bearer {host_token}"})
                 self.assertEqual(revoke_status, 204)
@@ -179,11 +256,20 @@ class McpHttpTests(unittest.TestCase):
                     }}}, endpoint=restarted_url, headers=restart_context)
                 self.assertTrue(after_restart_revoke["result"]["isError"])
                 self.assertEqual(after_restart_revoke["result"]["structuredContent"]["error"], "grant_denied")
+                session_revoke_status, _ = post({"grant_id": session_grant_id}, endpoint=restarted_revoke_url,
+                    headers={"Authorization": f"Bearer {host_token}"})
+                self.assertEqual(session_revoke_status, 204)
+                _, after_session_revoke = post({"jsonrpc": "2.0", "id": 35,
+                    "method": "tools/call", "params": {"name": "list_sources", "arguments": {},
+                    **session_meta}}, endpoint=restarted_url, headers=session_headers)
+                self.assertTrue(after_session_revoke["result"]["isError"])
+                self.assertEqual(after_session_revoke["result"]["structuredContent"]["error"], "grant_denied")
                 state_path = temp / "synthetic-broker-state.sqlite"
                 self.assertEqual(stat.S_IMODE(state_path.stat().st_mode), 0o600)
                 persisted = state_path.read_bytes()
                 self.assertNotIn(token.encode(), persisted)
                 self.assertNotIn(host_token.encode(), persisted)
+                self.assertNotIn(session_token.encode(), persisted)
             finally:
                 if process.poll() is None:
                     process.terminate()

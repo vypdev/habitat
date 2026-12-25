@@ -101,6 +101,17 @@ remains required. A separate cancellation turn ended with terminal
 `interrupted` status and grant revocation; no streamed delta arrived before
 the interrupt. See the [F0 result](../docs/f0-validation.md#isolated-dynamic-tools-broker-turn).
 
+A later no-model ARM64 worker probe connected App Server to the remote HTTP
+broker using a private synthetic session token. The SQLite F0 adapter stored
+only the token's SHA-256 digest and bound the session once to a thread-scoped
+grant; the bridge exercised all five tools and verified source scope and
+revocation. App Server had no child process and shut down cleanly. The runtime
+did not expose the configured MCP server with `isolatedDynamicTools=true`, so
+the remote-MCP probe used `false`; it did not test model-originated calls or
+built-in capability isolation. This is spike evidence only and does not alter
+the proposed contract or qualify either deployment target. See the
+[remote-MCP worker result](../docs/f0-validation.md#remote-mcp-with-separate-websocket-worker).
+
 For each authorized modeling turn, Habitat creates a grant bound to its job with source scope, `home_id`, draft or `base_revision`, allowed operations, expiry, quotas, and a fencing token. The broker validates strict schemas, actor and scope, authorization and idempotency, draft version, evidence, and sizes. It denies identity changes, publication, and HA control. Each response records a result code and durable references. `request_clarification` pauses the job. A human response starts or resumes an authorized turn after reconciliation. Agent prose never executes as a command.
 
 | Proposed internal tool | Essential input | Effect or output |

@@ -121,6 +121,8 @@
         "spikes/f0/artifacts/app-server-broker-compose-arm64.json",
         "spikes/f0/artifacts/app-server-broker-host-bridge-compose-arm64.json",
         "spikes/f0/artifacts/app-server-remote-mcp-compose-arm64.json",
+        "spikes/f0/artifacts/app-server-ws-remote-mcp-worker-arm64.json",
+        "spikes/f0/artifacts/ha-ui-harness-status.json",
         "spikes/f0/artifacts/app-server-catalog-proxy-diagnostic-arm64.json",
         "spikes/f0/artifacts/app-server-catalog-proxy-diagnostic-two-host-arm64.json",
         "spikes/f0/artifacts/app-server-one-inference-compose-arm64.json",

@@ -145,6 +145,31 @@ class Handler(BaseHTTPRequestHandler):
             return
         self._send(204)
 
+    def _host_session(self, *, bind: bool) -> None:
+        if not self._authorized_host():
+            self._send(401)
+            return
+        if not isinstance(BROKER, DurableScopedBroker):
+            self._send(404)
+            return
+        message = self._read_json()
+        if message is None:
+            return
+        expected = {"session_token", "grant_id"} if bind else {"session_token"}
+        if (set(message) != expected or not isinstance(message.get("session_token"), str)
+                or (bind and (not isinstance(message.get("grant_id"), str) or not message["grant_id"]))):
+            self._send(400)
+            return
+        try:
+            if bind:
+                BROKER.bind_mcp_session(message["session_token"], message["grant_id"])
+            else:
+                BROKER.register_mcp_session(message["session_token"])
+        except mcp_stdio.BrokerError:
+            self._send(403)
+            return
+        self._send(204)
+
     def do_GET(self) -> None:
         if urlsplit(self.path).path == "/healthz":
             self._send(200, b"ready", content_type="text/plain; charset=utf-8")
@@ -159,12 +184,32 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/host/revoke":
             self._host_revoke()
             return
+        if path == "/host/sessions/register":
+            self._host_session(bind=False)
+            return
+        if path == "/host/sessions/bind":
+            self._host_session(bind=True)
+            return
         if path != "/mcp":
             self._send(404)
             return
+        session_mode = False
+        session_authorization = None
         if not self._authorized():
-            self._send(401)
-            return
+            authorization = self.headers.get("Authorization", "")
+            if not STATE_PATH or not authorization.startswith("Bearer "):
+                self._send(401)
+                return
+            session_token = authorization.removeprefix("Bearer ")
+            try:
+                known_session, session_authorization = BROKER.mcp_session_authorization(session_token)
+            except mcp_stdio.BrokerError as error:
+                self._send(401 if error.code == "session_token_invalid" else 503)
+                return
+            if not known_session:
+                self._send(401)
+                return
+            session_mode = True
         message = self._read_json()
         if message is None:
             return
@@ -178,6 +223,9 @@ class Handler(BaseHTTPRequestHandler):
             "turn_id": self.headers.get("X-Habitat-Turn-Id"),
         }
         present_headers = [value is not None for value in grant_headers.values()]
+        if session_mode and any(present_headers):
+            self._send(400)
+            return
         if any(present_headers) and not all(
             isinstance(value, str) and bool(value) for value in grant_headers.values()
         ):
@@ -190,8 +238,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             result = mcp_stdio.handle(
                 message,
-                grant_headers if has_grant_context else None,
-                require_authorization=REQUIRE_GRANT_CONTEXT,
+                session_authorization if session_mode else (grant_headers if has_grant_context else None),
+                require_authorization=REQUIRE_GRANT_CONTEXT or session_mode,
                 broker=BROKER,
                 default_grant=DEFAULT_GRANT,
             )
