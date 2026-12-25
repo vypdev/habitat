@@ -326,9 +326,10 @@ macOS hosts; see `artifacts/macos-seatbelt-result.json`.
   ground-truth fixtures. The GLB applies Habitat Z-up to glTF Y-up, checks the
   inverse picking transform and vertical separation, and validates chunk
   bounds, indices, stable IDs, shared asset meshes, and metric dimensions.
-  The current transformed GLB passed the browser-local Khronos Validator with
-  zero errors, warnings, infos, or hints. Its exact SHA-256 and validation time
-  are recorded in `artifacts/khronos-glb-validation.json`.
+  The baseline and modified transformed GLBs passed the browser-local Khronos
+  Validator with zero errors, warnings, infos, or hints. Their exact SHA-256
+  values and validation times are recorded in
+  `artifacts/khronos-glb-validation.json`.
 - The App Server test does not qualify network, filesystem, process, IPC,
   environment, Home Assistant, or Docker isolation. It deliberately sends only
   synthetic prompts and runs with a read-only turn sandbox.

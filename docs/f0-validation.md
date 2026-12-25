@@ -561,17 +561,16 @@ The synthetic fixture has two floors at 0 m and 3 m, four rooms, ten walls, five
 | Raster render and measured wall | `sips` produced 900 × 550 PNGs; line-inclusive width measured 7.02 m for each 7.00 m room edge, 0.02 m absolute error |
 | Deterministic GLB | Baseline: same bytes across two compiles; glTF 2.0, 31,368 bytes, SHA-256 `f240de501c4a18913dba36976f64c136c7513b6523d81bb374b38a96b77cb7df`. Modified plan: same bytes across two compiles; glTF 2.0, 31,960 bytes, SHA-256 `814eddaede0dc6ed6fde55023fccbe0d32551db07d24d7a52ef90d68efccdfed`; [artifact](../spikes/f0/artifacts/synthetic-two-floor-home-modified.glb) |
 | Internal checks | Baseline: 43 nodes, 40 meshes; modified: 43 nodes, 41 meshes. Both retain 2 independent instance nodes sharing one asset mesh, 0.0 m asset-dimension error, inverse-picking round-trip, floor Y separation, and valid GLB 2.0 structure. |
-| Khronos glTF Validator | Current transformed artifact SHA-256 `f240de501c4a18913dba36976f64c136c7513b6523d81bb374b38a96b77cb7df` passed browser-local validator 2.0.0-dev.3.10 on 2026-12-25 with 0 errors, warnings, infos, or hints. The UI reported local browser validation and no upload. [Validation summary](../spikes/f0/artifacts/khronos-glb-validation.json) |
+| Khronos glTF Validator | Baseline SHA-256 `f240de501c4a18913dba36976f64c136c7513b6523d81bb374b38a96b77cb7df` passed browser-local validator 2.0.0-dev.3.10 at 12:01 UTC; modified-plan SHA-256 `814eddaede0dc6ed6fde55023fccbe0d32551db07d24d7a52ef90d68efccdfed` passed at 14:13 UTC. Both reported 0 errors, warnings, infos, or hints. The UI states validation is local and assets are not uploaded. [Validation summary](../spikes/f0/artifacts/khronos-glb-validation.json) |
 | Performance on macOS 27.2.1 arm64 | Latest run: vector extraction 0.409 ms; baseline two compiles 1.441 ms; modified two compiles 1.816 ms; baseline GLB validation 0.375 ms; two raster renders plus calibration 558.484 ms; full run 595.585 ms |
 | Performance on OrbStack Linux ARM64 | One offline run in the existing security image (2 CPU, 768 MiB limit): 0.462 ms vector extraction, 0.815 ms reconstruction and independent comparisons, 1.843 ms for two baseline compiles, 1.649 ms for two modified-plan compiles, 0.867 ms to validate both GLBs, 7.244 ms total, 16,700 KiB peak RSS, 5.642 ms user CPU and 0.000 ms system CPU. Raster rendering was not run in this Linux container. [Result](../spikes/f0/artifacts/geometry-linux-arm64.json) |
 
-The vector reconstruction error is zero only for these controlled synthetic vectors and separate ground-truth files; it is not evidence for real plans or general reconstruction accuracy. The raster edge measurement includes the dark stroke width and is bounded here at 2 cm. The PDF parser handles only this spike's tagged uncompressed vector content. There was no scan, OCR, symbol recognition, general PDF, topology ambiguity, or varied-scale evaluation. The current transformed GLB passed browser-local Khronos validation; the validator's native CLI was not built or run on a deployment architecture.
+The vector reconstruction error is zero only for these controlled synthetic vectors and separate ground-truth files; it is not evidence for real plans or general reconstruction accuracy. The raster edge measurement includes the dark stroke width and is bounded here at 2 cm. The PDF parser handles only this spike's tagged uncompressed vector content. There was no scan, OCR, symbol recognition, general PDF, topology ambiguity, or varied-scale evaluation. Both current transformed GLBs passed browser-local Khronos validation; the validator's native CLI was not built or run on a deployment architecture.
 
 The OrbStack measurement is a single warm run of this tiny fixture under the
 Compose security image's limits. It measures no extraction or compiler tail
-latency and does not qualify HAOS hardware or general workloads. The baseline
-GLB passed the browser-local Khronos validator above; the modified GLB has
-internal GLB 2.0 validation only.
+latency and does not qualify HAOS hardware or general workloads. Both emitted
+GLBs passed the browser-local Khronos validator above.
 
 ## Technology, licensing, and open decisions
 

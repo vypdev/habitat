@@ -59,8 +59,9 @@ its own recorded SHA-256. A single offline ARM64 run on OrbStack measured this
 tiny fixture; it does not satisfy this scenario's four-floor scope, establish
 accuracy on real plans, or qualify a production compiler. The baseline
 transformed GLB passed browser-local Khronos validation with zero reported
-issues, tied to its emitted hash in the evidence artifact; the modified GLB
-has internal validation only. See [F0
+issues, tied to its emitted hash in the evidence artifact. The modified GLB
+also passed with zero reported issues, and its own hash is recorded in that
+artifact. See [F0
 validation](../docs/f0-validation.md#geometry-extraction-and-compilation).
 
 ## Related acceptance scenarios

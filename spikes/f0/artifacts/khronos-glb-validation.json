@@ -1,23 +1,44 @@
 {
-  "asset": {
-    "bytes": 31368,
-    "file": "synthetic-two-floor-home.glb",
-    "generator": "Habitat F0 deterministic synthetic compiler",
-    "sha256": "f240de501c4a18913dba36976f64c136c7513b6523d81bb374b38a96b77cb7df"
-  },
+  "assets": [
+    {
+      "bytes": 31368,
+      "file": "synthetic-two-floor-home.glb",
+      "generator": "Habitat F0 deterministic synthetic compiler",
+      "sha256": "f240de501c4a18913dba36976f64c136c7513b6523d81bb374b38a96b77cb7df",
+      "validation": {
+        "issues": {
+          "errors": 0,
+          "hints": 0,
+          "infos": 0,
+          "truncated": false,
+          "warnings": 0
+        },
+        "result": "valid",
+        "validated_at_utc": "2026-12-25T12:01:18.528Z"
+      }
+    },
+    {
+      "bytes": 31960,
+      "file": "synthetic-two-floor-home-modified.glb",
+      "generator": "Habitat F0 deterministic synthetic compiler",
+      "sha256": "814eddaede0dc6ed6fde55023fccbe0d32551db07d24d7a52ef90d68efccdfed",
+      "validation": {
+        "issues": {
+          "errors": 0,
+          "hints": 0,
+          "infos": 0,
+          "truncated": false,
+          "warnings": 0
+        },
+        "result": "valid",
+        "validated_at_utc": "2026-12-25T14:13:03.772Z"
+      }
+    }
+  ],
   "validator": {
     "execution": "browser-local; the interface states submitted assets are not uploaded",
     "interface": "https://github.khronos.org/glTF-Validator/",
-    "issues": {
-      "errors": 0,
-      "hints": 0,
-      "infos": 0,
-      "truncated": false,
-      "warnings": 0
-    },
     "project": "KhronosGroup/glTF-Validator",
-    "result": "valid",
-    "validated_at_utc": "2026-12-25T12:01:18.528Z",
     "version": "2.0.0-dev.3.10"
   }
 }
