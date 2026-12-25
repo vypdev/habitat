@@ -209,6 +209,22 @@ auth-storage denial was tested in that live turn. The experimental API is not
 qualified on HAOS or standalone Compose, and grants are in-memory. Keep the
 agent disabled until full isolation and target qualification pass.
 
+A later developer-host feasibility probe used separate bridge, broker, and
+worker containers on an internal-only ARM64 Compose network layout. The
+bridge's synthetic auth volume and broker's synthetic private storage were
+not mounted in the worker; the worker had a distinct UID, no tested HA-token
+names, no broker bearer, and no Docker socket. Reachable synthetic controls
+verified that only the bridge could reach the broker and control endpoint, and
+the worker could use only the broker's five typed tools through the bridge.
+All 17 local checks passed on the maintainer-confirmed OrbStack standalone
+host. A separate no-auth/no-network smoke on that same ARM64 daemon created an
+ephemeral App Server thread with `isolatedDynamicTools=true`, but did not make
+an inference request or launch a tool or MCP child; its stderr still recorded
+the bubblewrap user-namespace denial. The sidecar probe and thread-start smoke
+do not satisfy this F0 gate or resolve the known child and Linux sandbox
+failures. Neither checks the Habitat deployment lifecycle, and neither
+qualifies HAOS. Keep the agent disabled until real target evidence passes.
+
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |

@@ -1,0 +1,63 @@
+{
+  "architecture": "aarch64",
+  "baseline_ground_truth": {
+    "ground_truth": "independent synthetic semantic fixture",
+    "max_absolute_metric_error_m": 0.0,
+    "numeric_values_compared": 121,
+    "topology_match": true
+  },
+  "compiled_model_source": "reconstructed model from PDF vectors",
+  "cpu_system_ms": 0.0,
+  "cpu_user_ms": 5.642,
+  "deterministic": true,
+  "glb_bytes": 31368,
+  "glb_sha256": "f240de501c4a18913dba36976f64c136c7513b6523d81bb374b38a96b77cb7df",
+  "input": "checked-in synthetic tagged vector PDFs and annotations",
+  "internal_validation_ms": 0.867,
+  "modified_deterministic": true,
+  "modified_glb_bytes": 31960,
+  "modified_glb_sha256": "814eddaede0dc6ed6fde55023fccbe0d32551db07d24d7a52ef90d68efccdfed",
+  "modified_ground_truth": {
+    "ground_truth": "independent synthetic semantic fixture",
+    "max_absolute_metric_error_m": 0.0,
+    "numeric_values_compared": 121,
+    "topology_match": true
+  },
+  "modified_two_compiles_ms": 1.649,
+  "modified_validation": {
+    "asset_dimension_error_m": 0.0,
+    "asset_instance_count": 2,
+    "asset_mesh_shared": true,
+    "coordinate_transform": "(x,y,z)->(x,z,-y)",
+    "floor_vertical_axis": "glTF Y",
+    "glb_version": 2,
+    "inverse_picking_round_trip": true,
+    "mesh_count": 41,
+    "node_count": 43
+  },
+  "network_used": false,
+  "pdf_count": 2,
+  "peak_rss_kb": 16700,
+  "platform": "Linux-7.2.12-orbstack-00394-gbecdd6130068-aarch64-with-musl1",
+  "probe": "synthetic PDF vector reconstruction and GLB compilation on Linux ARM64",
+  "raster_rendered": false,
+  "reconstruction_and_independent_comparison_ms": 0.815,
+  "tagged_segments_by_floor": {
+    "floor-ground": 40,
+    "floor-upper": 20
+  },
+  "total_ms": 7.244,
+  "two_compiles_ms": 1.843,
+  "validation": {
+    "asset_dimension_error_m": 0.0,
+    "asset_instance_count": 2,
+    "asset_mesh_shared": true,
+    "coordinate_transform": "(x,y,z)->(x,z,-y)",
+    "floor_vertical_axis": "glTF Y",
+    "glb_version": 2,
+    "inverse_picking_round_trip": true,
+    "mesh_count": 40,
+    "node_count": 43
+  },
+  "vector_extraction_ms": 0.462
+}

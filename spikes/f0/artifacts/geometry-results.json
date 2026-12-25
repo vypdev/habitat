@@ -25,15 +25,31 @@
     "Raster extraction uses macOS sips; no scanned plan, OCR, symbol recognition, or general PDF support was evaluated.",
     "The internal validator is separate from browser-local Khronos validation; correlate external validation to the emitted GLB SHA-256."
   ],
+  "modified_glb": {
+    "asset_dimension_error_m": 0.0,
+    "asset_instance_count": 2,
+    "asset_mesh_shared": true,
+    "bytes": 31960,
+    "coordinate_transform": "(x,y,z)->(x,z,-y)",
+    "deterministic": true,
+    "floor_vertical_axis": "glTF Y",
+    "glb_version": 2,
+    "internal_validator": "GLB v2 chunks, JSON, buffer bounds, indices, stable IDs, shared asset mesh, metric dimensions",
+    "inverse_picking_round_trip": true,
+    "mesh_count": 41,
+    "node_count": 43,
+    "sha256": "814eddaede0dc6ed6fde55023fccbe0d32551db07d24d7a52ef90d68efccdfed"
+  },
   "opening_count": 5,
   "performance": {
     "host_arch": "arm64",
     "host_platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
-    "internal_glb_validation_ms": 0.448,
-    "raster_render_and_calibration_ms": 589.225,
-    "total_run_ms": 621.964,
-    "two_compiles_ms": 2.213,
-    "vector_extraction_ms": 0.432
+    "internal_glb_validation_ms": 0.375,
+    "modified_two_compiles_ms": 1.816,
+    "raster_render_and_calibration_ms": 558.484,
+    "total_run_ms": 595.585,
+    "two_compiles_ms": 1.441,
+    "vector_extraction_ms": 0.409
   },
   "raster_extraction": {
     "floor-ground": {

@@ -511,6 +511,16 @@ def run(output_dir=ARTIFACTS):
     if not modified_accuracy["topology_match"]:
         raise ValueError("reconstructed modified model differs structurally from independent ground truth")
 
+    modified_compile_started = time.perf_counter()
+    modified_glb = compile_glb(modified_model)
+    modified_second = compile_glb(modified_model)
+    modified_compile_seconds = time.perf_counter() - modified_compile_started
+    if modified_glb != modified_second:
+        raise ValueError("modified-plan compiler output is not deterministic")
+    modified_glb_path = output_dir / "synthetic-two-floor-home-modified.glb"
+    modified_glb_path.write_bytes(modified_glb)
+    modified_validation = validate_glb(modified_glb, modified_model)
+
     compile_started = time.perf_counter()
     glb = compile_glb(model)
     second = compile_glb(model)
@@ -533,10 +543,14 @@ def run(output_dir=ARTIFACTS):
                 "vector_extraction": vector_results, "raster_extraction": raster_results,
                 "glb": {**validation, "bytes": len(glb), "sha256": hashlib.sha256(glb).hexdigest(), "deterministic": True,
                         "internal_validator": "GLB v2 chunks, JSON, buffer bounds, indices, stable IDs, shared asset mesh, metric dimensions"},
+                "modified_glb": {**modified_validation, "bytes": len(modified_glb),
+                                 "sha256": hashlib.sha256(modified_glb).hexdigest(), "deterministic": True,
+                                 "internal_validator": "GLB v2 chunks, JSON, buffer bounds, indices, stable IDs, shared asset mesh, metric dimensions"},
                 "performance": {"host_platform": platform.platform(), "host_arch": platform.machine(),
                                 "vector_extraction_ms": round(vector_seconds * 1000, 3),
                                 "raster_render_and_calibration_ms": round(raster_seconds * 1000, 3),
                                 "two_compiles_ms": round(compile_seconds * 1000, 3),
+                                "modified_two_compiles_ms": round(modified_compile_seconds * 1000, 3),
                                 "internal_glb_validation_ms": round(validation_seconds * 1000, 3),
                                 "total_run_ms": round((time.perf_counter() - run_started) * 1000, 3)},
                 "limitations": ["PDF extraction is a tokenizer for this uncompressed synthetic vector fixture only.",

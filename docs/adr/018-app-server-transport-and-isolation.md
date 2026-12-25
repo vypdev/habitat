@@ -137,3 +137,23 @@ and revoked its grant, although no streamed delta arrived before the wait and
 interrupt. HAOS and standalone Compose are not qualified. Keep the ADR proposed
 and the agent disabled until the effective target boundaries and remaining
 approvals pass. See the [isolated dynamic-turn result](../f0-validation.md#isolated-dynamic-tools-broker-turn).
+
+A later synthetic Compose feasibility probe on the developer's OrbStack ARM64
+daemon placed bridge, broker, and worker in separate containers under UIDs
+1000, 1001, and 1002. Internal-only network segmentation, private synthetic
+auth and broker storage, restricted bridge calls, and denials for worker
+process-environment, network, and socket access passed 17 checks. The worker
+exercised the five typed broker functions, but the probe did not launch Codex
+App Server, a model, or an App Server child. It provides feasibility evidence
+for a sidecar layout, not a resolution of the known MCP child failure or Linux
+sandbox failure and not deployment qualification. The ADR remains proposed;
+see the [recorded result](../f0-validation.md#separate-identity-feasibility-probe).
+
+The maintainer identified that OrbStack ARM64 daemon as the standalone Compose
+target. A separate no-auth/no-network smoke using the pinned App Server image
+created an ephemeral thread with the five dynamic tool declarations and
+reported `isolatedDynamicTools=true`; no model turn or child tool ran. App
+Server stderr still reported that bubblewrap could not create user namespaces,
+and the process required SIGKILL during cleanup. These checks do not qualify
+the Habitat deployment or effective isolation on OrbStack. See the [Linux
+smoke result](../f0-validation.md#linux-app-server-dynamic-only-smoke).

@@ -194,6 +194,69 @@ retry because loopback-only binding and network isolation were not confirmed.
 See `artifacts/app-server-container-mcp-probe-results.json`. This is not
 container isolation evidence or the standalone Habitat target.
 
+## Separate container identity feasibility
+
+The synthetic Compose probe uses an already-built ARM64 F0 image; it does not
+pull or build images. It creates a private synthetic auth volume for the
+bridge, a distinct broker container and private broker storage, and a worker
+container connected only to the bridge network. All networks are internal,
+all service capabilities are dropped, root filesystems are read-only, and no
+Docker socket is mounted. A synthetic control endpoint gives a reachable
+positive control for the network-denial checks. The auth and control values
+are synthetic; this probe does not launch App Server or contact HA.
+
+Run on the local ARM64 Docker daemon after the pinned security image exists:
+
+```sh
+./compose/run-identity-isolation.sh
+```
+
+The runner uses a unique Compose project and removes its containers, networks,
+and auth volume on exit. Its result is
+`artifacts/compose-identity-isolation-arm64.json`. A pass shows feasibility of
+the tested container/bridge layout on the maintainer-confirmed standalone
+daemon. It does not qualify App Server children, a model turn, a Habitat
+deployment, or HAOS, and does not close the Linux sandbox failure recorded
+above.
+
+## Linux App Server dynamic-only smoke
+
+Run the pinned Linux ARM64 App Server in a networkless, read-only container
+with an empty Codex home and the five synthetic architectural function
+declarations:
+
+```sh
+./compose/run-app-server-linux-smoke.sh
+```
+
+This creates an ephemeral thread only. It sends no authentication, starts no
+model turn, and does not launch a tool or MCP child. The recorded OrbStack ARM64
+run confirmed `isolatedDynamicTools=true`, measured 116.089 ms from launch to
+thread creation, 120 ms App Server CPU, and 117,776 KiB RSS after
+`thread/start`, and observed zero OOM kills. App Server stderr still recorded
+the bubblewrap user-namespace denial, and the process required SIGKILL during
+cleanup after not exiting on SIGTERM. See
+`artifacts/app-server-dynamic-only-linux-smoke.json`. These results do not
+qualify inference, Linux sandbox enforcement, child isolation, graceful
+shutdown, HAOS, or a Habitat deployment on the standalone target.
+
+## Linux ARM64 geometry benchmark
+
+The geometry benchmark runs the checked-in synthetic PDFs through vector
+extraction, semantic reconstruction, comparison with independent baseline and
+modified-plan truth, deterministic compilation, and internal GLB validation.
+It uses the same pinned ARM64 image, runs with no network, and writes its JSON
+result from the host runner:
+
+```sh
+./compose/run-geometry-linux-benchmark.sh
+```
+
+The current single OrbStack run is in `artifacts/geometry-linux-arm64.json`.
+Raster rendering is excluded because the spike's raster stage uses macOS
+`sips`. This is a tiny-fixture, single-run measurement, not a workload or HAOS
+performance qualification.
+
 The pinned CLI's shell feature configuration can be checked without signing
 in or starting a model turn. Use a disposable Codex home:
 
@@ -304,8 +367,8 @@ each `command/exec` request failed before executing with `Read-only file system
 has no network. These are failed or inconclusive checks, not isolation passes.
 No additional capabilities, unconfined seccomp/AppArmor, host network, or
 Docker socket were added. The captured output is
-`artifacts/security-compose-arm64.json`. The spike is not a Habitat package,
-does not qualify standalone Compose, and does not qualify Supervisor/HAOS.
+`artifacts/security-compose-arm64.json`. The spike is not a Habitat package
+and does not qualify a Habitat deployment or agent on OrbStack or HAOS.
 
 `compose/run-external-sandbox.sh` repeats the command probes with App Server's
 schema-defined `externalSandbox` policy, relying on the same Docker envelope
@@ -323,10 +386,11 @@ shows that the outer container by itself does not protect coordinator auth
 storage or local IPC from its tool child. See
 `artifacts/security-compose-external-arm64.json`.
 
-Run the security denial probes only on a properly isolated experimental target
-with synthetic markers and a controlled mock endpoint. A local macOS or
-OrbStack result must not be reported as a Supervisor/HAOS or standalone Compose
-pass.
+Run the security denial probes only on an experimental target with synthetic
+markers and a controlled mock endpoint. These host and container probes are
+not a Supervisor/HAOS or Habitat deployment pass. OrbStack is the confirmed
+standalone Compose target, but the contained experiments still leave its
+deployment and agent isolation unqualified.
 
 ## Synthetic Supervisor app contract harness
 

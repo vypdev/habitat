@@ -1,0 +1,149 @@
+services:
+  auth-seed:
+    image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
+    platform: linux/arm64
+    user: "0:0"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 8
+    mem_limit: 64m
+    cpus: 0.25
+    volumes:
+      - codex-auth:/codex-auth
+      - type: bind
+        source: ..
+        target: /workspace
+        read_only: true
+    entrypoint: ["/usr/bin/python3"]
+    command: ["/workspace/identity_isolation_probe.py", "seed"]
+
+  broker:
+    image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
+    platform: linux/arm64
+    user: "1001:1001"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 16
+    mem_limit: 256m
+    cpus: 0.5
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=8m,uid=1001,gid=1001,mode=1770
+      - /broker-data:rw,noexec,nosuid,nodev,size=8m,uid=1001,gid=1001,mode=0700
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
+        read_only: true
+    environment:
+      HOME: /home/node
+      LANG: C.UTF-8
+      PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      HABITAT_F0_MCP_HTTP_BEARER: synthetic-f0-mcp-client-marker
+      HABITAT_F0_MCP_HOST_BEARER: synthetic-f0-mcp-host-marker
+      HABITAT_F0_MCP_SOURCE_IDS: source-ground-plan
+      HABITAT_F0_BROKER_PRIVATE_MARKER: synthetic-f0-broker-storage-marker
+    networks: [broker_net]
+    entrypoint: ["/usr/bin/python3"]
+    command: ["/workspace/identity_isolation_probe.py", "broker"]
+
+  control:
+    image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
+    platform: linux/arm64
+    user: "1000:1000"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 8
+    mem_limit: 64m
+    cpus: 0.25
+    tmpfs:
+      - "/tmp:rw,noexec,nosuid,nodev,size=8m,uid=1000,gid=1000,mode=1770"
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
+        read_only: true
+    environment:
+      HOME: /home/node
+      LANG: C.UTF-8
+      PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    networks: [control_net]
+    entrypoint: ["/usr/bin/python3"]
+    command: ["/workspace/identity_isolation_probe.py", "control"]
+
+  bridge:
+    image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
+    platform: linux/arm64
+    user: "1000:1000"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 16
+    mem_limit: 256m
+    cpus: 0.5
+    tmpfs:
+      - "/tmp:rw,noexec,nosuid,nodev,size=8m,uid=1000,gid=1000,mode=1770"
+    volumes:
+      - codex-auth:/codex-auth:ro
+      - type: bind
+        source: ..
+        target: /workspace
+        read_only: true
+    environment:
+      CODEX_HOME: /codex-auth
+      HOME: /home/node
+      LANG: C.UTF-8
+      PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      HABITAT_F0_MCP_HTTP_BEARER: synthetic-f0-mcp-client-marker
+      HABITAT_F0_MCP_HOST_BEARER: synthetic-f0-mcp-host-marker
+      F0_BRIDGE_PROCESS_MARKER: synthetic-f0-bridge-process-marker
+    networks: [worker_net, broker_net, control_net]
+    entrypoint: ["/usr/bin/python3"]
+    command: ["/workspace/identity_isolation_probe.py", "bridge"]
+
+  worker:
+    image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
+    platform: linux/arm64
+    user: "1002:1002"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 8
+    mem_limit: 128m
+    cpus: 0.25
+    tmpfs:
+      - "/tmp:rw,noexec,nosuid,nodev,size=8m,uid=1002,gid=1002,mode=1770"
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
+        read_only: true
+    environment:
+      HOME: /home/node
+      LANG: C.UTF-8
+      PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      HABITAT_F0_BRIDGE_URL: http://bridge:8787
+    networks: [worker_net]
+    depends_on: [bridge]
+    entrypoint: ["/usr/bin/python3"]
+    command: ["/workspace/identity_isolation_probe.py", "worker"]
+
+networks:
+  default:
+    internal: true
+  worker_net:
+    internal: true
+  broker_net:
+    internal: true
+  control_net:
+    internal: true
+
+volumes:
+  codex-auth:

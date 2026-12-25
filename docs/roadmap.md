@@ -126,8 +126,9 @@ remain follow-up decisions.
 ## Remaining F0 work
 
 1. Extend the geometry spike beyond the bounded synthetic vector fixture.
-   Current regression evidence covers a baseline and one modified plan; the
-   current emitted GLB passed browser-local Khronos validation as recorded in
+   Current regression evidence covers a baseline and one modified plan; both
+   reconstructed models compile deterministically and pass internal GLB checks.
+   The baseline emitted GLB passed browser-local Khronos validation as recorded in
    [F0 validation](f0-validation.md#geometry-extraction-and-compilation).
 2. Resolve the App Server child boundary. The synthetic broker now has nested
    DTO allowlists and local grant/consent/CAS/idempotency tests; a local
@@ -136,14 +137,20 @@ remain follow-up decisions.
    and the HTTP host bridge and broker share the host identity. Evaluate
    separate broker and worker identities, private storage, and narrow IPC,
    then prove effective denials for process, filesystem, network, IPC,
-   auth-storage, built-in capability, and MCP child paths on each target.
+   auth-storage, built-in capability, and MCP child paths on each target. A
+   synthetic three-container probe passed these layout checks on the
+   maintainer-confirmed OrbStack ARM64 host, but did not launch App Server or
+   an MCP child and does not qualify a Habitat deployment or HAOS; see the
+   [feasibility result](f0-validation.md#separate-identity-feasibility-probe).
+   A no-auth/no-network App Server smoke on OrbStack created an isolated
+   dynamic-tools thread but still logged the bubblewrap user-namespace denial.
 3. Qualify genuine Supervisor/HAOS and the maintainer-confirmed standalone
    Habitat Compose host separately. Record native or emulated architecture,
    Ingress identity, storage, lifecycle, runtime versions, and the complete
    [F0 isolation gate](../specs/security-and-privacy.md#f0-isolation-gate).
-   The current host check found only OrbStack ARM64, and the ordinary local
-   `homeassistant.local` name did not resolve from the shell; neither result
-   identifies the standalone deployment target.
+   The maintainer identified OrbStack ARM64 as the standalone Compose target.
+   No Habitat deployment package is present there yet; the ordinary local
+   `homeassistant.local` name did not resolve from the shell.
 4. Measure startup, turn latency, memory, CPU, recovery, extraction, and
    compilation on actual target hardware. Finish dependency, licensing,
    redistribution, and open-contract review with maintainers.

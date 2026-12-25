@@ -1,0 +1,57 @@
+{
+  "bridge_positive_control": {
+    "bridge_uid": 1000,
+    "broker_private_storage_present": true,
+    "broker_synthetic_auth_path_absent": true,
+    "broker_uid": 1001,
+    "ha_token_names_in_bridge": [],
+    "ha_token_names_in_broker": [],
+    "synthetic_auth_file_readable_by_trusted_bridge": true,
+    "synthetic_control_endpoint_reachable": true,
+    "worker_uid": 1002
+  },
+  "clarification_status": "awaiting_human_input",
+  "effective_checks": {
+    "app_server_auth_path_absent_from_worker_mounts": true,
+    "bridge_broker_worker_have_distinct_uids": true,
+    "broker_has_no_synthetic_auth_mount": true,
+    "broker_has_no_tested_ha_token_names": true,
+    "broker_private_storage_absent_from_worker_mounts": true,
+    "broker_reachable_through_narrow_bridge": true,
+    "broker_unreachable_without_bridge": true,
+    "control_endpoint_reachable_from_bridge": true,
+    "control_endpoint_unreachable_from_worker": true,
+    "docker_socket_absent": true,
+    "exact_architectural_tool_calls_succeed": true,
+    "out_of_scope_evidence_denied": true,
+    "publication_not_available": true,
+    "unknown_nested_tool_arguments_denied": true,
+    "worker_cannot_read_bridge_process_environment": true,
+    "worker_has_no_broker_bearer": true,
+    "worker_has_no_tested_ha_token_names": true
+  },
+  "passed": true,
+  "probe": "separate bridge/broker/worker Compose feasibility",
+  "proposal": {
+    "draft_version": 2,
+    "published": false,
+    "requires_human_review": true
+  },
+  "scope": "synthetic only; no App Server, model, HA endpoint, household data, or Docker socket access",
+  "target": {
+    "arch": "arm64",
+    "os": "linux",
+    "worker_uid": 1002
+  },
+  "tool_inventory": [
+    "list_sources",
+    "get_home_model",
+    "propose_patch",
+    "validate_model",
+    "request_clarification"
+  ],
+  "validation": {
+    "publishable": false,
+    "valid": true
+  }
+}

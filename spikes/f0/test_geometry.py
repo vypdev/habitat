@@ -1,4 +1,5 @@
 import json
+import hashlib
 import pathlib
 import tempfile
 import unittest
@@ -31,7 +32,13 @@ class GeometryTests(unittest.TestCase):
         self.assertEqual(report["max_absolute_metric_error_m"], 0.0)
         self.assertAlmostEqual(next(w["length_m"] for w in model["walls"] if w["id"] == "wall-ground-03"), 6.8)
         glb = geometry.compile_glb(model)
-        self.assertTrue(geometry.validate_glb(glb, model)["inverse_picking_round_trip"])
+        repeated = geometry.compile_glb(model)
+        self.assertEqual(glb, repeated)
+        baseline_model = geometry.reconstruct_model(self.vector_pdfs())
+        self.assertNotEqual(glb, geometry.compile_glb(baseline_model))
+        report = geometry.validate_glb(glb, model)
+        self.assertTrue(report["inverse_picking_round_trip"])
+        self.assertEqual(report["glb_version"], 2)
 
     def test_glb_is_deterministic_valid_and_has_y_up_root(self):
         model = geometry.reconstruct_model(self.vector_pdfs())
@@ -51,12 +58,19 @@ class GeometryTests(unittest.TestCase):
             result = geometry.run(temp)
             self.assertEqual(result["floor_count"], 2)
             self.assertTrue(result["glb"]["deterministic"])
+            self.assertTrue(result["modified_glb"]["deterministic"])
+            self.assertEqual(result["modified_glb"]["glb_version"], 2)
             self.assertLessEqual(result["raster_extraction"]["floor-ground"]["absolute_width_error_m"], 0.02)
             self.assertEqual(result["reconstruction"]["baseline_independent_ground_truth"]["max_absolute_metric_error_m"], 0.0)
             self.assertEqual(result["reconstruction"]["modified_plan_independent_ground_truth"]["max_absolute_metric_error_m"], 0.0)
             self.assertTrue((pathlib.Path(temp) / "synthetic-two-floor-home.glb").is_file())
+            self.assertTrue((pathlib.Path(temp) / "synthetic-two-floor-home-modified.glb").is_file())
             loaded = json.loads((pathlib.Path(temp) / "geometry-results.json").read_text())
             self.assertEqual(loaded["glb"]["sha256"], result["glb"]["sha256"])
+            for name, file_name in (("glb", "synthetic-two-floor-home.glb"),
+                                    ("modified_glb", "synthetic-two-floor-home-modified.glb")):
+                blob = (pathlib.Path(temp) / file_name).read_bytes()
+                self.assertEqual(hashlib.sha256(blob).hexdigest(), loaded[name]["sha256"])
 
 
 if __name__ == "__main__":

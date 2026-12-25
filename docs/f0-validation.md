@@ -27,6 +27,12 @@ qualify a deployed HAOS/Compose launcher. Those gates remain open.
 
 The synthetic broker, MCP stdio adapter, and geometry compiler all have executable tests. A bounded experimental host bridge now completed a live App Server turn with per-turn grant handoff through the HTTP MCP broker. This is not a production integration. The broker DTO uses nested typed projections; in-memory grant, consent, CAS, and idempotency regressions pass, but persistence and target isolation remain open. The current transformed GLB passed the official Khronos browser-local validator with zero reported issues, tied to the emitted SHA-256 in the validation artifact. That validates this GLB's syntax and structure, not the general compiler or deployment. A read-only Home Assistant UI inspection confirmed genuine HAOS on Home Assistant Green. A separate sample app harness was installed and exercised on that target: Ingress succeeded, a direct peer received 403, the `/data` marker persisted across process restarts, and an allowlisted server child omitted tested token names observed in its parent. The harness is not Habitat and contains no App Server or agent, so it does not qualify agent isolation or a Habitat deployment. A disposable ARM64 Compose security image built and ran under OrbStack, but App Server's Linux sandbox failed closed before any child probe could execute. These limits prevent F0 completion.
 
+A later three-container feasibility probe passed 17 synthetic identity,
+private-storage, network, process, and broker checks on OrbStack Linux ARM64.
+It exercises a separate worker-to-bridge-to-broker layout, not Codex App Server
+or an App Server-launched child, so it does not close either App Server failure
+or qualify a deployment target.
+
 The geometry spike now reads checked-in tagged synthetic vector PDFs, calibrates
 their points to meters, reconstructs the semantic model from those vectors and
 annotations, and compiles that reconstructed model. Both the baseline and a
@@ -219,8 +225,8 @@ connecting App Server. The probe did not retain which runtime field failed.
 An approval review rejected a retry because the first runtime result did not
 establish that the service was bound only to loopback and an internal network.
 No App Server request was made to that container, and no container isolation
-pass is claimed. The attempt was on the OrbStack Docker context, not the
-maintainer-confirmed standalone target. Its sanitized record is the
+pass is claimed. The attempt ran on the maintainer-confirmed OrbStack target,
+but it did not qualify a Habitat deployment. Its sanitized record is the
 [container probe result](../spikes/f0/artifacts/app-server-container-mcp-probe-results.json).
 HTTP does not isolate App Server built-in tools.
 
@@ -389,10 +395,10 @@ These are developer-side checks and are not capabilities available to
 Habitat's embedded agent. The failed filesystem and auth-file checks are
 sufficient to keep the agent disabled.
 
-The maintainer reported both Supervisor/HAOS and standalone Compose targets
-and authorized examination. The HAOS target was confirmed as Home Assistant
-OS on Home Assistant Green and the sample app harness was installed and
-exercised there. The standalone host remains unconfirmed. Read-only
+The maintainer identified OrbStack and the local Home Assistant instance as
+the standalone Compose and Supervisor/HAOS targets and authorized examination.
+The HAOS target was confirmed as Home Assistant OS on Home Assistant Green and
+the sample app harness was installed and exercised there. Read-only
 server-version queries against both configured Docker contexts (`default` and
 `orbstack`) returned Linux ARM64 and Docker 29.8.2; a daemon-ID comparison
 confirmed that both contexts reach the same server. The local Compose CLI
@@ -401,18 +407,73 @@ package; only isolated security and packaging spikes exist. HAOS packaging
 contract evidence is now available, but neither a Habitat deployment nor the
 agent has been qualified.
 
+## Linux App Server dynamic-only smoke
+
+On 2026-12-25, the pinned Linux ARM64 App Server image ran under the local
+OrbStack Docker daemon (29.8.2, Compose 5.5.0). The no-auth, no-network smoke
+created an ephemeral thread with `isolatedDynamicTools=true` and the exact five
+architectural function declarations. The process remained alive after
+`thread/start`; launch-to-thread time was 116.089 ms, App Server CPU was 120 ms,
+sampled RSS was 117,776 KiB, and the container OOM kill count was zero. The
+temporary Codex home contained no auth file and the process
+environment was restricted to `CODEX_HOME`, `HOME`, `LANG`, `PATH`, and
+`TMPDIR`, with no tested HA-token names.
+
+This did not start a model turn, make an inference request, launch a tool or
+MCP child, or test built-in capability denials. App Server stderr still
+contained the bubblewrap user-namespace denial. The process did not exit after
+SIGTERM during cleanup and was force-killed (exit `-9`). The artifact is
+[`app-server-dynamic-only-linux-smoke.json`](../spikes/f0/artifacts/app-server-dynamic-only-linux-smoke.json);
+repeat it from `spikes/f0/` with
+`./compose/run-app-server-linux-smoke.sh`. This confirms only that a thread
+can start in this constrained container; the Linux sandbox, lifecycle, model,
+child isolation, and standalone deployment gates remain open.
+
+## Separate identity feasibility probe
+
+On 2026-12-25, a synthetic Compose probe ran on the local OrbStack Linux
+ARM64 daemon (Docker Engine 29.8.2, Compose 5.5.0). It used three distinct
+container UIDs: bridge 1000, broker 1001, and worker 1002. All services used a
+read-only root filesystem, dropped all capabilities, had resource limits, and
+had no Docker socket. Worker, broker, and control used separate internal-only
+networks; only the trusted bridge joined all three.
+
+The probe mounted a synthetic auth marker read-only in the bridge container.
+The broker had private synthetic storage and no auth mount. The worker had
+neither mount and no broker bearer. Positive controls confirmed that the
+bridge could read its auth marker and reach the synthetic control endpoint.
+The worker could not read the bridge process environment, connect directly to
+the broker, or reach the control endpoint; it could call the broker only
+through the narrow bridge. The worker environment and the bridge and broker
+environments contained none of the ten tested HA token names.
+
+All 17 recorded checks passed. Through the bridge, the existing scoped broker
+returned its exact five architectural tools, accepted a typed unpublished
+proposal, validated it, and returned a clarification. It denied out-of-scope
+evidence, publication, and unknown fields. The sanitized result is
+[`compose-identity-isolation-arm64.json`](../spikes/f0/artifacts/compose-identity-isolation-arm64.json);
+the repeat command is `./compose/run-identity-isolation.sh` from `spikes/f0/`.
+
+This establishes that this sidecar and network layout can enforce the tested
+boundaries on the local ARM64 daemon. It does not run Codex App Server, an
+authenticated model, or an App Server-launched MCP child. It therefore does
+not resolve the known MCP child auth-file failure or Linux App Server sandbox
+failure, and it does not qualify a Habitat deployment on the maintainer-
+confirmed standalone host or genuine HAOS. The embedded agent remains disabled
+on both deployment targets.
+
 ## Deployment qualification matrix
 
 | Target | Architecture and versions observed | Ingress identity, storage, lifecycle | Isolation qualification | Result |
 |---|---|---|---|---|
 | macOS developer host | Darwin 27.2.1 arm64; Codex CLI 0.180.0-alpha.5.1; Node v26.5.0 for named-profile and authenticated lifecycle probes; Node v24.20.0 for earlier legacy-policy run; Python 3.14.6 for isolated dynamic turn | Not a Habitat deployment | Experimental dynamic-only thread response confirmed the policy and the authenticated synthetic turn called exactly the five architectural functions through a host bridge and HTTP MCP broker. The stdio MCP child still opened a synthetic auth file, and the HTTP bridge, App Server, and broker shared one host identity. No live-turn filesystem/process/network/IPC denial was checked. | **Broker turn passed; isolation gate and target qualification remain open** |
-| OrbStack Linux VM | Linux aarch64; kernel `7.2.12-orbstack-00394-gbecdd6130068`; Docker server 29.8.2; Compose CLI 5.5.0; 12 CPUs; 16,818,667,520 bytes reported memory. A read-only Docker version query confirmed `linux/arm64`. Built and ran the disposable Node 24.20.0 / Codex 0.180.0-alpha.5.1 ARM64 Compose security image. | No Habitat runtime package deployed; not HAOS/Supervisor. Both spikes used no network, read-only root, non-root UID, dropped capabilities, and no socket mount. | Native App Server sandbox failed closed before child checks. The external-sandbox follow-up executed commands under the same container envelope: the synthetic token environment was removed and Docker socket was absent, but the child read the synthetic outside-workspace marker and auth file, saw the App Server PID, and reached same-container loopback and Unix IPC controls. Neither check set proves target agent isolation. | **Isolation fail / unqualified** |
+| OrbStack Linux VM | Linux aarch64; kernel `7.2.12-orbstack-00394-gbecdd6130068`; Docker server 29.8.2; Compose CLI 5.5.0; 12 CPUs; 16,818,667,520 bytes reported memory. A read-only Docker version query confirmed `linux/arm64`. Built and ran the disposable Node 24.20.0 / Codex 0.180.0-alpha.5.1 ARM64 Compose security image. | No Habitat runtime package deployed; not HAOS/Supervisor. The original security probes used no network, read-only root, non-root UID, dropped capabilities, and no socket mount. The later sidecar used internal-only networks; the dynamic-only thread smoke used `network_mode: none`. | Native App Server sandbox failed closed before child checks. The external-sandbox follow-up executed commands under the same container envelope: the synthetic token environment was removed and Docker socket was absent, but the child read the synthetic outside-workspace marker and auth file, saw the App Server PID, and reached same-container loopback and Unix IPC controls. The dynamic-only smoke started a thread but still logged the bubblewrap user-namespace denial and force-killed App Server during cleanup. Neither check set proves target agent isolation. | **Isolation fail / unqualified** |
 | Synthetic app contract harness on OrbStack | Host Darwin arm64; Docker daemon Linux aarch64, Docker 29.8.2; Compose 5.5.0. Native run requested `linux/arm64` and reported Node `arm64`; second run requested `linux/amd64` and reported Node `x64` under emulation. Both used Node v24.20.0. | Fixed synthetic proxy peer, path header, and user ID header; `/data` marker survived container restart and stop/start; process IDs changed. The user ID value is discarded and only presence is reported. The launcher chowns `/data` then starts the server at UID 1000. No actual HA identity or Habitat package. | Twelve of twelve harness assertions passed on each architecture, including removal of all ten synthetic HA-token names from the child and the non-root server UID. No App Server or agent was run. | **Synthetic contract checks passed; no target qualification** |
-| Standalone Compose | User reports a target is available. The configured `default` and `orbstack` contexts resolve to the same Linux ARM64 daemon with Docker 29.8.2; Compose CLI 5.5.0. Whether the reported target is this host is unconfirmed. No Habitat runtime Compose package exists; the only Compose file is the isolated F0 security spike. | Ingress, persistent storage, upgrade/restart lifecycle not qualified | Not run as a Habitat deployment | **Blocked / unqualified** |
+| Standalone Compose (OrbStack) | Maintainer-confirmed local OrbStack target; Linux ARM64, Docker Engine 29.8.2, Compose CLI 5.5.0. The configured `default` and `orbstack` contexts reach the same daemon. | No Habitat runtime Compose package exists; only isolated F0 security spikes ran. Ingress, persistent storage, upgrade/restart lifecycle not qualified. | Sidecar feasibility and no-auth `thread/start` smoke passed, but Linux bubblewrap reports unavailable user namespaces. No model turn or App Server child isolation test. The offline geometry benchmark measured PDF reconstruction and GLB compilation on this daemon. | **Target confirmed; deployment and isolation unqualified** |
 | Supervisor / HAOS | Genuine Home Assistant OS on Green; Core 2026.12.3, Supervisor 2026.12.4, OS 18.4, Frontend 20261125.7. Green board metadata specifies `SUPERVISOR_ARCH=aarch64`; sample Node runtime reported `arm64`. | Synthetic local app harness 0.1.2 installed and updated from 0.1.1. Authenticated UI Ingress returned 200; path and remote-user-ID header presence were true, identity values were not retained. Terminal add-on direct request returned 403. `/data` marker digest stayed constant across three process instances, including restart and stop/start. App is now stopped; uninstall and folder deletion await action-time user confirmation. | Harness parent had `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names. Its explicitly allowlisted UID-1000 server child had no tested HA-token names. No Codex App Server, Habitat runtime, malicious evidence, built-in-tool probe, or agent was present; actual agent filesystem, process, network, IPC, auth-storage, and tool isolation remain untested. | **Partial app contract checks passed; agent and deployment remain unqualified** |
 | AMD64 | No native AMD64 target observed. A synthetic Linux AMD64 container reported Node `x64` under emulation on the ARM64 OrbStack daemon. | Synthetic harness only; no Habitat runtime or HAOS app | Twelve synthetic app-contract assertions passed under emulation. No native AMD64 or agent isolation evidence. | **Synthetic check passed; native target and deployment remain blocked / unqualified** |
 
-The HAOS sample run now provides partial Supervisor app packaging evidence. It does not qualify Habitat or its agent. The OrbStack guest reports aarch64 on the ARM64 host; its disposable security spike is not the maintainer-reported standalone Habitat target. A synthetic AMD64 harness ran under emulation, but no native AMD64 target or Habitat deployment was tested. No deployment passes F0. See the [Compose security reproduction](../spikes/f0/README.md#arm64-compose-isolation-spike), the [synthetic app contract harness](../spikes/f0/README.md#synthetic-supervisor-app-contract-harness), and its [actual HAOS harness run](../spikes/f0/artifacts/haos-harness-result.json).
+The HAOS sample run provides partial Supervisor app packaging evidence. It does not qualify Habitat or its agent. The OrbStack guest reports aarch64 and is the maintainer-confirmed standalone Compose target, but only isolated F0 security probes—not a Habitat deployment—ran there. A synthetic AMD64 harness ran under emulation, but no native AMD64 target or Habitat deployment was tested. No deployment passes F0. See the [Compose security reproduction](../spikes/f0/README.md#arm64-compose-isolation-spike), the [synthetic app contract harness](../spikes/f0/README.md#synthetic-supervisor-app-contract-harness), and its [actual HAOS harness run](../spikes/f0/artifacts/haos-harness-result.json).
 
 The synthetic harness on version 0.1.2 recorded a warm Compose-up-to-first-probe
 time of 1.391 s on native ARM64 and 3.465 s on emulated AMD64. Restart-to-probe
@@ -498,12 +559,19 @@ The synthetic fixture has two floors at 0 m and 3 m, four rooms, ten walls, five
 | Vector extraction | Ground/upper floors yielded 40/20 tagged segments; both 700 pt calibration baselines produced 100 pt/m and 0.0 pt/m scale error |
 | Independent semantic truth | Baseline and modified 6.8 m ground-floor plan both matched separate fixtures; 121 numeric values per model, maximum absolute error 0.0 m, topology matched |
 | Raster render and measured wall | `sips` produced 900 × 550 PNGs; line-inclusive width measured 7.02 m for each 7.00 m room edge, 0.02 m absolute error |
-| Deterministic GLB | Same bytes across two compiles; glTF 2.0, 31,368 bytes, SHA-256 `f240de501c4a18913dba36976f64c136c7513b6523d81bb374b38a96b77cb7df` |
-| Internal checks | 43 nodes, 40 meshes, 2 independent instance nodes sharing one asset mesh; asset dimension error 0.0 m; inverse picking round-trip and floor Y separation passed |
+| Deterministic GLB | Baseline: same bytes across two compiles; glTF 2.0, 31,368 bytes, SHA-256 `f240de501c4a18913dba36976f64c136c7513b6523d81bb374b38a96b77cb7df`. Modified plan: same bytes across two compiles; glTF 2.0, 31,960 bytes, SHA-256 `814eddaede0dc6ed6fde55023fccbe0d32551db07d24d7a52ef90d68efccdfed`; [artifact](../spikes/f0/artifacts/synthetic-two-floor-home-modified.glb) |
+| Internal checks | Baseline: 43 nodes, 40 meshes; modified: 43 nodes, 41 meshes. Both retain 2 independent instance nodes sharing one asset mesh, 0.0 m asset-dimension error, inverse-picking round-trip, floor Y separation, and valid GLB 2.0 structure. |
 | Khronos glTF Validator | Current transformed artifact SHA-256 `f240de501c4a18913dba36976f64c136c7513b6523d81bb374b38a96b77cb7df` passed browser-local validator 2.0.0-dev.3.10 on 2026-12-25 with 0 errors, warnings, infos, or hints. The UI reported local browser validation and no upload. [Validation summary](../spikes/f0/artifacts/khronos-glb-validation.json) |
-| Performance on macOS 27.2.1 arm64 | Latest run: vector extraction 0.432 ms; two compiles 2.213 ms; internal GLB validation 0.448 ms; two raster renders plus calibration 589.225 ms; full run 621.964 ms |
+| Performance on macOS 27.2.1 arm64 | Latest run: vector extraction 0.409 ms; baseline two compiles 1.441 ms; modified two compiles 1.816 ms; baseline GLB validation 0.375 ms; two raster renders plus calibration 558.484 ms; full run 595.585 ms |
+| Performance on OrbStack Linux ARM64 | One offline run in the existing security image (2 CPU, 768 MiB limit): 0.462 ms vector extraction, 0.815 ms reconstruction and independent comparisons, 1.843 ms for two baseline compiles, 1.649 ms for two modified-plan compiles, 0.867 ms to validate both GLBs, 7.244 ms total, 16,700 KiB peak RSS, 5.642 ms user CPU and 0.000 ms system CPU. Raster rendering was not run in this Linux container. [Result](../spikes/f0/artifacts/geometry-linux-arm64.json) |
 
 The vector reconstruction error is zero only for these controlled synthetic vectors and separate ground-truth files; it is not evidence for real plans or general reconstruction accuracy. The raster edge measurement includes the dark stroke width and is bounded here at 2 cm. The PDF parser handles only this spike's tagged uncompressed vector content. There was no scan, OCR, symbol recognition, general PDF, topology ambiguity, or varied-scale evaluation. The current transformed GLB passed browser-local Khronos validation; the validator's native CLI was not built or run on a deployment architecture.
+
+The OrbStack measurement is a single warm run of this tiny fixture under the
+Compose security image's limits. It measures no extraction or compiler tail
+latency and does not qualify HAOS hardware or general workloads. The baseline
+GLB passed the browser-local Khronos validator above; the modified GLB has
+internal GLB 2.0 validation only.
 
 ## Technology, licensing, and open decisions
 
@@ -530,10 +598,11 @@ documents a verified generator.
 - [x] Pass terminal cancellation and per-turn grant revocation. Neither the 45-second lifecycle wait nor the later 15-second broker-thread wait received a delta before interruption, so cancellation during emitted text remains unobserved.
 - [x] Exercise the synthetic scoped broker and MCP stdio adapter with executable tests, including a direct no-model-turn App Server MCP client probe. That probe found the App Server-launched stdio child could open the synthetic auth file; see the failed boundary below.
 - [x] Complete a signed-in synthetic model turn with the experimental dynamic-only policy and the broker host bridge. The runtime confirmed exactly five architectural functions; the turn called all five, returned a typed unpublished proposal, passed validation, returned a typed clarification, and rejected out-of-scope evidence and a revoked grant. This is developer macOS evidence only.
+- [x] On the maintainer-confirmed OrbStack ARM64 daemon, start an unauthenticated App Server thread with `isolatedDynamicTools=true` and run the offline synthetic PDF reconstruction/compiler benchmark. Neither run performs inference or qualifies the App Server sandbox; bubblewrap's user-namespace denial and forced App Server cleanup remain recorded.
 - [ ] Pass effective environment, filesystem, process, network, IPC, auth-storage, and built-in-tool isolation for Codex App Server and all tool children on each actual target. The stdio MCP child opened a synthetic auth file. The HTTP dynamic-only turn ran with App Server, bridge, and broker on one host identity; it does not prove their process or filesystem separation. The remote HTTP probe with an env bearer showed its synthetic bearer name in a direct `command/exec` child's environment. A static header in temporary private `CODEX_HOME/config.toml` was denied to that child, but App Server and broker still shared one host account. The experimental dynamic-only policy response says the model thread had no inherited built-in capabilities, but no synthetic marker, process, network, IPC, or App Server auth-storage denial was tested in that same live turn. The older `workspaceWrite` and `readOnly` policies failed filesystem isolation. The native ARM64 Compose sandbox failed before child checks; the `externalSandbox` Compose follow-up removed synthetic token names and had no Docker socket, but its child read the synthetic marker/auth file, saw the App Server PID, and reached same-container loopback and Unix IPC. The later broker-container attempt stopped because the actual runtime loopback/internal network controls were not confirmed. HAOS sample-app evidence shows parent token names and their absence from an allowlisted server child, plus direct-peer denial, but contains no App Server or agent. One local HA root was denied by comparison with a reachable host control under each legacy macOS policy; the named-profile synthetic mock was denied.
-- [ ] Qualify a real Habitat runtime on genuine Supervisor/HAOS and the maintainer-confirmed standalone Compose target, including ARM64 and AMD64 where supported, with packaging, ingress identity, storage, lifecycle, and full agent isolation evidence. The sample app contract harness passed twelve synthetic contract checks on native ARM64 and emulated AMD64 and passed selected package-contract checks on actual HAOS; those results do not qualify Habitat or the agent.
-- [x] Create and execute the synthetic two-floor PDF-to-semantic-model-to-GLB spike; baseline and modified plans match independent synthetic truth, and transform, shared meshes, deterministic compilation, and browser-local Khronos validation of the current emitted GLB pass. This remains bounded synthetic evidence.
-- [ ] Measure and qualify target startup, turn latency, memory, CPU, recovery, extraction, and compilation on recorded deployment hardware. Current host measurements are single-run spike data only.
+- [ ] Qualify a real Habitat runtime on genuine Supervisor/HAOS and the maintainer-confirmed OrbStack standalone Compose target, including native ARM64 and native AMD64 where supported, with packaging, ingress identity, storage, lifecycle, and full agent isolation evidence. The sample app contract harness passed twelve synthetic contract checks on native ARM64 and emulated AMD64 and passed selected package-contract checks on actual HAOS; those results do not qualify Habitat or the agent.
+- [x] Create and execute the synthetic two-floor PDF-to-semantic-model-to-GLB spike; baseline and modified plans match independent synthetic truth, both reconstructed models compile deterministically and pass internal GLB validation with checksums, and the baseline GLB passed browser-local Khronos validation. This remains bounded synthetic evidence.
+- [ ] Measure and qualify deployment startup, authenticated turn latency, memory, CPU, recovery, cancellation, and lifecycle on both actual deployment targets. A single offline geometry run was measured on OrbStack ARM64; App Server thread-start was measured without auth or inference. These are spike measurements, not workload qualification.
 - [ ] Resolve maintainer decisions for license, dependencies, redistribution, target support, and open F0 contracts.
 
-**F1 recommendation: no-go.** The experimental dynamic-only model turn now passed on developer macOS with the exact five broker functions, typed proposal, validation, clarification, hostile synthetic evidence, source-scope denial, and grant revocation. Full effective isolation remains open: the earlier stdio child opened a synthetic auth file, the HTTP bridge shares the host identity with App Server, and no live-turn filesystem/process/network/IPC denial was proven. No Habitat runtime is qualified on genuine HAOS or the maintainer-confirmed standalone target; ARM64 and native AMD64 target qualification and required maintainer decisions remain incomplete. Keep the agent disabled. Do not start F1 until the blocking evidence passes and maintainers explicitly approve the phase transition.
+**F1 recommendation: no-go.** The experimental dynamic-only model turn passed on developer macOS with the exact five broker functions, typed proposal, validation, clarification, hostile synthetic evidence, source-scope denial, and grant revocation. Full effective isolation remains open: the earlier stdio child opened a synthetic auth file, the HTTP bridge shares the host identity with App Server, and no live-turn filesystem/process/network/IPC denial was proven. OrbStack is now confirmed as the standalone target, but no Habitat runtime is deployed there; its Linux smoke was unauthenticated and reports the bubblewrap user-namespace denial. No Habitat agent is qualified on genuine HAOS, native AMD64 is unavailable, and required maintainer decisions remain incomplete. Keep the agent disabled. Do not start F1 until the blocking evidence passes and maintainers explicitly approve the phase transition.

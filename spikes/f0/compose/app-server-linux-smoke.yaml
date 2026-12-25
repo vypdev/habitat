@@ -1,0 +1,27 @@
+services:
+  appserver-smoke:
+    image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
+    platform: linux/arm64
+    user: "1000:1000"
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 32
+    mem_limit: 768m
+    cpus: 2.0
+    network_mode: none
+    tmpfs:
+      - "/tmp:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=1770"
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
+        read_only: true
+    environment:
+      HOME: /home/node
+      LANG: C.UTF-8
+      PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      TMPDIR: /tmp
+    entrypoint: ["/usr/bin/python3"]
+    command: ["/workspace/app_server_dynamic_only_linux_smoke.py"]

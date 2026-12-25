@@ -76,7 +76,9 @@
       "documentation": [
         "specs/README.md",
         "docs/verification.md",
-        "docs/f0-validation.md"
+        "docs/f0-validation.md",
+        "spikes/f0/artifacts/geometry-linux-arm64.json",
+        "spikes/f0/artifacts/synthetic-two-floor-home-modified.glb"
       ]
     },
     {
@@ -97,7 +99,9 @@
         "specs/README.md",
         "docs/adr/018-app-server-transport-and-isolation.md",
         "docs/f0-validation.md",
-        "spikes/f0/artifacts/app-server-isolated-dynamic-turn-results.json"
+        "spikes/f0/artifacts/app-server-isolated-dynamic-turn-results.json",
+        "spikes/f0/artifacts/compose-identity-isolation-arm64.json",
+        "spikes/f0/artifacts/app-server-dynamic-only-linux-smoke.json"
       ]
     },
     {
