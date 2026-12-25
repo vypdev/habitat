@@ -178,6 +178,11 @@ allowed destinations `auth.openai.com:443`, `api.openai.com:443`, and
 calls, but the proxy denied 16 attempts to nine other hosts. A separate
 one-call approval authorized a strict two-host `model/list` diagnostic; it
 completed without creating a thread or starting inference and denied
-`chatgpt.com:443`. No broader destination or further inference is approved.
-This does not qualify the child boundary or deployment. Keep the ADR proposed
-and the agent disabled. See the [OrbStack evidence](../f0-validation.md#deployment-qualification-matrix).
+`chatgpt.com:443`. Under a later single-turn approval, a Compose probe offered
+the exact broker tool inventory and synthetic hostile evidence. The proxy
+denied nine unique `*.oaiusercontent.com:443` destinations; an egress monitor
+interrupted the turn before any tool call or response delta. The artifact
+retains only denied host:port labels. No further inference or destination
+expansion is approved. This does not qualify the child boundary or deployment.
+Keep the ADR proposed and the agent disabled. See the [OrbStack
+evidence](../f0-validation.md#deployment-qualification-matrix).

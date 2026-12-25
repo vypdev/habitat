@@ -257,28 +257,32 @@ probe uses the explicit host bridge described below.
 
 The separate authenticated runner mounts the existing auth file read-only,
 copies it into container tmpfs with owner-only permissions, and starts an
-ephemeral dynamic-only thread with the exact five synthetic tools. The first
-run, under a two-host proxy, failed its turn after 45 denied CONNECT attempts;
-the subsequent single `model/list` diagnostic identified 26 denied
-`chatgpt.com:443` attempts and made no inference. After explicit approval, one
-synthetic turn ran with CONNECT allowed only to
-`auth.openai.com:443`, `api.openai.com:443`, and `chatgpt.com:443`. It completed
-and returned a delta with zero tool calls. The proxy allowed eight connections
-to `chatgpt.com:443` and denied 16 attempts to nine other hosts, logging only
-host:port labels. The auth copy was removed at exit, and no Home Assistant
-endpoint or household data was configured. This is a restricted-egress
-failure, not a pass. Do not rerun the turn command or expand its allowlist
-without renewed explicit approval:
+ephemeral dynamic-only thread with the exact five synthetic tools. An earlier
+run, under a two-host proxy, failed after 45 denied CONNECT attempts; a
+subsequent single `model/list` diagnostic identified 26 denied
+`chatgpt.com:443` attempts and made no inference. A later one-turn approval
+used CONNECT destinations `auth.openai.com:443`, `api.openai.com:443`, and
+`chatgpt.com:443`. That turn completed with a delta and zero tool calls; the
+proxy denied 16 attempts to nine other hosts. Under a still later one-turn
+approval, the runner offered the five-tool catalog and hostile synthetic
+evidence. The proxy denied nine unique `*.oaiusercontent.com:443` destinations,
+and the egress monitor interrupted App Server before any broker call or model
+delta. The auth copy was removed at exit. Only denied host:port labels were
+retained; no Home Assistant endpoint or household data was configured. Both
+restricted-egress turns are failure evidence, not a pass. Do not rerun the
+turn command or expand its allowlist without renewed explicit approval:
 
 ```sh
 ./compose/run-app-server-one-inference.sh
 ```
 
-The sanitized result is
-`artifacts/app-server-one-inference-compose-arm64.json`. It records the
-completed one-turn output and the denied destinations. It is failure evidence,
-not a deployment or isolation pass. The App Server agent remains disabled on
-OrbStack and HAOS.
+The latest sanitized result is
+`artifacts/app-server-one-broker-turn-compose-arm64.json`. It records only the
+unique denied host:port labels and safe check outcomes; model response text,
+auth contents, and allowed connection counters are absent. It is failure
+evidence, not a deployment or isolation pass. The earlier completed no-tool
+turn remains in `artifacts/app-server-one-inference-compose-arm64.json`. The
+App Server agent remains disabled on OrbStack and HAOS.
 
 `./compose/run-app-server-catalog-diagnostic.sh` issued one separately
 authorized `model/list` RPC on 2026-12-25. This latest run used an explicit

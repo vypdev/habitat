@@ -6,7 +6,7 @@ script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 base_file="$script_dir/app-server-broker-internal.yaml"
 overlay_file="$script_dir/app-server-one-inference.overlay.yaml"
 project_name="habitat-f0-one-inference-$$"
-artifact="$script_dir/../artifacts/app-server-one-inference-compose-arm64.json"
+artifact="$script_dir/../artifacts/app-server-one-broker-turn-compose-arm64.json"
 broker_network="${project_name}_broker_net"
 client_network="${project_name}_client_net"
 egress_network="${project_name}_egress_net"
@@ -53,13 +53,16 @@ egress_internal=$(docker network inspect --format '{{.Internal}}' "$egress_netwo
 host_ports=$(docker compose --project-name "$project_name" --file "$base_file" --file "$overlay_file" \
   config --format json 2>"$compose_error" | python3 -c \
   'import json,sys; print("true" if any(s.get("ports") for s in json.load(sys.stdin)["services"].values()) else "false")')
+one_inference_nets=$(docker compose --project-name "$project_name" --file "$base_file" --file "$overlay_file" \
+  config --format json 2>"$compose_error" | python3 -c \
+  'import json,sys; service=json.load(sys.stdin)["services"]["one_inference"]; nets=service.get("networks",{}); names=set(nets if isinstance(nets,list) else nets); print("true" if names == {"client_net","broker_net"} else "false")')
 proxy_net_ok=$(docker network inspect --format '{{range $id, $c := .Containers}}{{println $c.Name}}{{end}}' \
   "$egress_network" 2>"$compose_error" | python3 -c \
   'import sys; names=sys.stdin.read().split(); print("true" if len(names)==1 and "proxy" in names[0] else "false")')
 
 if [ "$broker_internal" != "true" ] || [ "$client_internal" != "true" ] \
   || [ "$egress_internal" != "false" ] || [ "$host_ports" != "false" ] \
-  || [ "$proxy_net_ok" != "true" ]; then
+  || [ "$one_inference_nets" != "true" ] || [ "$proxy_net_ok" != "true" ]; then
   printf '{"probe":"OrbStack ARM64 single synthetic authenticated App Server turn","result":"fail","reason":"Compose egress or host-port boundary check failed"}\n' > "$artifact"
   cat "$artifact"
   exit 2

@@ -158,8 +158,12 @@ remain follow-up decisions.
    authenticated synthetic turn completed with a delta and zero tool calls,
    but the exact three-host proxy denied 16 attempts to nine other hosts. A
    later one-call `model/list` approval used only the strict two-host proxy;
-   it was metadata evidence and authorized no inference. No further inference
-   or destination expansion is approved. Keep agent isolation and F0
+   it was metadata evidence and authorized no inference. A subsequent one-turn
+   approval offered the exact broker catalog and hostile synthetic evidence;
+   the proxy denied nine unique `*.oaiusercontent.com:443` destinations and
+   interrupted App Server before any broker call or response delta. Only denied
+   host:port labels were retained. No further inference or destination
+   expansion is approved. Keep agent isolation and F0
    deployment qualification open.
 3. Qualify genuine Supervisor/HAOS and the maintainer-confirmed standalone
    Habitat Compose host separately. Record native or emulated architecture,

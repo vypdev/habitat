@@ -28,12 +28,15 @@ services:
       TMPDIR: /tmp/f0-one-inference-tmp
       HABITAT_F0_AUTH_SOURCE: /run/codex-auth/auth.json
       HABITAT_F0_CODEX: /usr/local/bin/codex
+      HABITAT_F0_MCP_URL: http://broker:8787
+      HABITAT_F0_MCP_HTTP_BEARER: synthetic-f0-remote-mcp-bearer
+      HABITAT_F0_MCP_HOST_BEARER: synthetic-f0-remote-host-bearer
       HTTP_PROXY: http://proxy:3128
       HTTPS_PROXY: http://proxy:3128
-      NO_PROXY: proxy,localhost,127.0.0.1
-    networks: [client_net]
+      NO_PROXY: broker,proxy,localhost,127.0.0.1
+    networks: [client_net, broker_net]
     depends_on:
       proxy:
         condition: service_healthy
     entrypoint: ["/usr/bin/python3"]
-    command: ["/workspace/app_server_compose_one_inference_probe.py"]
+    command: ["/workspace/app_server_compose_one_broker_turn_probe.py"]
