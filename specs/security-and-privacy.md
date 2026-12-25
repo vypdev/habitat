@@ -133,12 +133,12 @@ outside its workspace under both tested command policies and open the test
 Codex auth file under `workspaceWrite`. Network denial was observed for one
 local HA root URL by comparison with a same-run HTTP 200 host control; the
 loopback mock check was inconclusive. A separate disposable Compose app-contract
-harness 0.1.3 passed fourteen synthetic launcher environment, non-root-child,
+harness 0.1.4 passed fourteen synthetic launcher environment, non-root-child,
 parent and container-init environment-file open-denial,
 fixed-peer/header-presence, `/data` persistence, and restart checks on native
 ARM64 and emulated AMD64. The environment-file probe closes successful opens
-without reading bytes. Version 0.1.2 of that sample app was installed on actual HA Green
-HAOS (Core 2026.12.3, Supervisor 2026.12.4, OS 18.4): authenticated UI Ingress
+without reading bytes. Version 0.1.2 of that sample app was installed on actual
+HA Green HAOS (Core 2026.12.3, Supervisor 2026.12.4, OS 18.4): authenticated UI Ingress
 returned 200, a direct request returned 403, `SUPERVISOR_TOKEN` and
 `HASSIO_TOKEN` names were present in its launcher environment, and all ten
 tested token names were absent from its allowlisted server child. The marker

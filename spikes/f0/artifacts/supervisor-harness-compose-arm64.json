@@ -15,18 +15,19 @@
     "synthetic_hassio_token_name_seen_by_launcher": true,
     "synthetic_supervisor_token_name_seen_by_launcher": true
   },
+  "harness_version": "0.1.4",
   "limitations": [
     "This is a synthetic app contract harness, not the Habitat runtime or agent.",
     "The ingress client is a fixed-IP synthetic proxy, not Home Assistant authentication.",
     "It does not qualify HAOS Supervisor, actual Ingress identity, or agent isolation."
   ],
   "measurements": {
-    "app_restart_marker_sha256": "8d325aed1b7937f4aeb8db87581e890e3a932519be89a0234756dd0be82614ca",
-    "app_stop_start_marker_sha256": "8d325aed1b7937f4aeb8db87581e890e3a932519be89a0234756dd0be82614ca",
-    "compose_up_to_first_probe_seconds": 1.414,
-    "docker_stats_after_first_probe": "0.04%|26.54MiB / 128MiB",
-    "restart_to_probe_seconds": 0.748,
-    "stop_start_to_probe_seconds": 0.772
+    "app_restart_marker_sha256": "a2615af2d5aca6678540ed1406c146209e8615ba443814f74d16cb10da5919d3",
+    "app_stop_start_marker_sha256": "a2615af2d5aca6678540ed1406c146209e8615ba443814f74d16cb10da5919d3",
+    "compose_up_to_first_probe_seconds": 1.497,
+    "docker_stats_after_first_probe": "0.05%|26.55MiB / 128MiB",
+    "restart_to_probe_seconds": 0.638,
+    "stop_start_to_probe_seconds": 0.757
   },
   "synthetic_data_only": true,
   "target": {

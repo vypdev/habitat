@@ -67,8 +67,9 @@ never retain `X-Remote-User-Id`. Verify a direct request from another app gets
 instance IDs. Keep the agent disabled: this fixture cannot pass agent
 isolation.
 
-Version 0.1.3 adds a process-environment access check to the synthetic
-launcher test. The server child attempts read-only opens of
+Version 0.1.3 added a process-environment access check; version 0.1.4 keeps
+it and treats errors from `open()` separately from `close()` so only open
+denials count. The server child attempts read-only opens of
 `/proc/<parent-pid>/environ` and `/proc/1/environ`, immediately closing any
 successful descriptor without reading bytes. Both opens were denied with
 EACCES or EPERM in native ARM64 and emulated AMD64 Compose runs. This measures
@@ -77,7 +78,7 @@ remains 0.1.2 and has not run this check.
 
 The runner builds and starts the app, probes the synthetic Ingress peer and
 direct peer, restarts the container, then stops and starts it. Each successful
-0.1.3 run checks fourteen conditions, including synthetic path and user-header
+0.1.4 run checks fourteen conditions, including synthetic path and user-header
 presence, ten synthetic HA-token names removed from the child, a UID-1000
 server child, and the two process-environment open denials. The root launcher chowns only `/data`,
 then starts the server with an explicit environment allowlist. The Compose

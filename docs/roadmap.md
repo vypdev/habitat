@@ -203,6 +203,11 @@ remain follow-up decisions.
    start/Ingress/stop recheck confirmed only the harness response and left it
    stopped. The About page reported Core 2026.12.3, Supervisor 2026.12.4,
    OS 18.4, and Frontend 20261125.7; no settings changed.
+   Synthetic harness 0.1.4 separately passed fourteen Compose assertions on
+   native ARM64 and emulated AMD64, including denial of read-only opens of the
+   parent and container-init environment files without reading their bytes.
+   This is not a HAOS 0.1.4 run and does not qualify App Server or agent
+   isolation; the installed HAOS harness remains 0.1.2.
 4. Measure startup, turn latency, memory, CPU, recovery, extraction, and
    compilation on actual target hardware. The runtime pin under test remains
    `0.180.0-alpha.5.1`; an official registry review found stable `0.180.0`,

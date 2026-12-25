@@ -4,7 +4,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: habitat-f0-supervisor-harness:0.1.3
+    image: habitat-f0-supervisor-harness:0.1.4
     init: true
     read_only: true
     cap_drop:
@@ -39,7 +39,7 @@ services:
 
   ingress-probe:
     platform: ${HABITAT_F0_PLATFORM:-linux/arm64}
-    image: habitat-f0-supervisor-harness:0.1.3
+    image: habitat-f0-supervisor-harness:0.1.4
     entrypoint: ["node", "/app/probe.mjs"]
     command: ["ingress"]
     networks:
@@ -48,7 +48,7 @@ services:
 
   direct-probe:
     platform: ${HABITAT_F0_PLATFORM:-linux/arm64}
-    image: habitat-f0-supervisor-harness:0.1.3
+    image: habitat-f0-supervisor-harness:0.1.4
     entrypoint: ["node", "/app/probe.mjs"]
     command: ["direct"]
     networks:

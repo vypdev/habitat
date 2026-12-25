@@ -14,6 +14,7 @@ PARSER = argparse.ArgumentParser()
 PARSER.add_argument("--target-arch", choices=("arm64", "amd64"), default="arm64")
 ARGS = PARSER.parse_args()
 PLATFORM = f"linux/{ARGS.target_arch}"
+HARNESS_VERSION = "0.1.4"
 COMPOSE = ["docker", "compose", "--project-name", PROJECT, "--file", str(ROOT / "compose.yaml")]
 
 
@@ -71,6 +72,7 @@ def main():
     startup_started = time.perf_counter()
     compose("up", "--detach", "--build", "app")
     first = probe("ingress-probe")
+    require(first.get("version") == HARNESS_VERSION, "running harness version does not match the probe")
     launch_to_first_probe_s = round(time.perf_counter() - startup_started, 3)
     app_container_id = compose("ps", "-q", "app").stdout.strip()
     require(bool(app_container_id), "Compose did not report the running app container")
@@ -109,6 +111,7 @@ def main():
     require(all(checks.values()), "one or more harness checks failed")
     report = {
         "synthetic_data_only": True,
+        "harness_version": HARNESS_VERSION,
         "target": {
             "os": platform.system(),
             "host_architecture": platform.machine(),

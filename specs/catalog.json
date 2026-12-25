@@ -105,14 +105,19 @@
         "spikes/f0/test_mcp_stdio.py",
         "spikes/f0/test_mcp_http.py",
         "spikes/f0/test_registry_connect_proxy.py",
-        "spikes/f0/test_restricted_connect_proxy.py"
+        "spikes/f0/test_restricted_connect_proxy.py",
+        "spikes/f0/supervisor-harness/run.py"
       ],
       "documentation": [
         "specs/README.md",
         "docs/adr/018-app-server-transport-and-isolation.md",
+        "docs/adr/026-supervisor-admin-token-isolation.md",
         "docs/roadmap.md",
         "docs/verification.md",
         "docs/f0-validation.md",
+        "spikes/f0/supervisor-harness/README.md",
+        "spikes/f0/artifacts/supervisor-harness-compose-arm64.json",
+        "spikes/f0/artifacts/supervisor-harness-compose-amd64.json",
         "spikes/f0/artifacts/app-server-isolated-dynamic-turn-results.json",
         "spikes/f0/artifacts/compose-identity-isolation-arm64.json",
         "spikes/f0/artifacts/app-server-dynamic-only-linux-smoke.json",

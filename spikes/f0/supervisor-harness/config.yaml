@@ -1,5 +1,5 @@
 name: Habitat F0 Supervisor harness
-version: "0.1.3"
+version: "0.1.4"
 slug: habitat_f0_supervisor_harness
 description: Synthetic Ingress, environment, storage, and lifecycle probe. Not the Habitat runtime.
 homeassistant: "2026.12.0"

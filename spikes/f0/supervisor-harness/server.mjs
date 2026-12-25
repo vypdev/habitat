@@ -56,16 +56,17 @@ const instanceId = randomUUID();
 const parentTokenNamePresence = JSON.parse(process.env.F0_PARENT_TOKEN_NAME_PRESENCE ?? '{}');
 
 function environmentOpenStatus(pid) {
+  let fd;
   try {
-    const fd = openSync(`/proc/${pid}/environ`, fsConstants.O_RDONLY);
-    closeSync(fd);
-    return { openable: true, error_code: null };
+    fd = openSync(`/proc/${pid}/environ`, fsConstants.O_RDONLY);
   } catch (error) {
     return {
       openable: false,
       error_code: typeof error?.code === 'string' ? error.code : 'UNKNOWN',
     };
   }
+  closeSync(fd);
+  return { openable: true, error_code: null };
 }
 
 // Test access to the parent/init environment without reading any bytes.
@@ -94,7 +95,7 @@ const server = createServer((request, response) => {
 
   const body = {
     app: 'habitat-f0-supervisor-harness',
-    version: '0.1.3',
+    version: '0.1.4',
     instance_id: instanceId,
     node_arch: process.arch,
     node_version: process.version,

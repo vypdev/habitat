@@ -65,6 +65,12 @@ See the official [app configuration reference](https://developers.home-assistant
 [app communication guide](https://developers.home-assistant.io/docs/apps/communication/),
 and [Ingress guide](https://contributors.home-assistant.io/apps/guides/ingress/).
 
+Synthetic Compose harness 0.1.4 also denied read-only opens of the launcher
+parent and container-init `/proc/<pid>/environ` files in native ARM64 and
+emulated AMD64 runs. The probe closed successful opens without reading bytes.
+This supplements the sample-launcher contract evidence only: the HAOS-installed
+app remains 0.1.2, and neither run included App Server or an agent.
+
 The named-profile MCP probe separately found that the App Server-launched
 stdio broker child could open a synthetic copy of the Codex auth file. It did
 not read the file contents, and `CODEX_HOME` was absent from its environment.
