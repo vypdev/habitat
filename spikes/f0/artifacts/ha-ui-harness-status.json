@@ -22,7 +22,7 @@
   "limitations": [
     "Before the recheck, the app info page displayed stopped while its logs page showed repeated listening lines and no reported errors; the UI was reconnecting, so the log view may be stale and is not a current health check. A temporary start/Ingress/stop recheck later confirmed the harness response only.",
     "The 12.3 percent CPU and 34.25 MB memory values are a single UI snapshot of the tiny harness during recheck, not App Server or agent performance evidence.",
-    "This page did not show current Home Assistant Core, Supervisor, or OS versions.",
+    "Current versions were read from the Home Assistant About page during this recheck; hardware model is recorded by the earlier HAOS harness artifact.",
     "This observation does not qualify Habitat or its agent on HAOS."
   ],
   "latest_recheck": {
@@ -48,8 +48,17 @@
     "configuration_changed": false,
     "device_or_entity_state_read": false
   },
-  "observed_at": "2026-12-25T21:17:27Z",
-  "probe": "Home Assistant UI synthetic harness start, Ingress, and stop recheck",
+  "target": {
+    "installation_method": "Home Assistant OS",
+    "versions_observed_on_about_page": {
+      "core": "2026.12.3",
+      "supervisor": "2026.12.4",
+      "operating_system": "18.4",
+      "frontend": "20261125.7"
+    }
+  },
+  "observed_at": "2026-12-25T21:21:06Z",
+  "probe": "Home Assistant UI harness recheck and version observation",
   "result": "partial_observation",
   "synthetic_data_only": true
 }

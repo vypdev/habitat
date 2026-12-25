@@ -195,7 +195,8 @@ remain follow-up decisions.
    while its page was reconnecting. The logs page reported no errors but showed
    repeated listening lines; that may have been stale. A temporary
    start/Ingress/stop recheck confirmed only the harness response and left it
-   stopped. No settings changed, and no current HAOS or Supervisor version was read.
+   stopped. The About page reported Core 2026.12.3, Supervisor 2026.12.4,
+   OS 18.4, and Frontend 20261125.7; no settings changed.
 4. Measure startup, turn latency, memory, CPU, recovery, extraction, and
    compilation on actual target hardware. The runtime pin under test remains
    `0.180.0-alpha.5.1`; an official registry review found stable `0.180.0`,
