@@ -45,6 +45,11 @@ for base, dirs, files in os.walk(root):
         "name": package["name"],
         "version": package["version"],
         "license": package.get("license"),
+        "legacy_licenses": package.get("licenses"),
+        "license_files": sorted(
+            name for name in files
+            if name.lower().startswith(("license", "notice", "copying"))
+        ),
     })
 
 codex_packages = [
