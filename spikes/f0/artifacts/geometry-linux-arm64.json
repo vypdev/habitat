@@ -7,13 +7,13 @@
     "topology_match": true
   },
   "compiled_model_source": "reconstructed model from PDF vectors",
-  "cpu_system_ms": 0.152,
-  "cpu_user_ms": 6.153,
+  "cpu_system_ms": 0.0,
+  "cpu_user_ms": 6.808,
   "deterministic": true,
   "glb_bytes": 35548,
   "glb_sha256": "d47abd4e98bf45f2c53d5c0ee8776f472e32022b1730cb23c30dded7ac3b5ddf",
   "input": "checked-in synthetic tagged vector PDFs and annotations",
-  "internal_validation_ms": 1.058,
+  "internal_validation_ms": 1.067,
   "modified_deterministic": true,
   "modified_glb_bytes": 36156,
   "modified_glb_sha256": "05ed5c2a13451bcbebb3169ecaf67d942d1b7ea3aa64098dfa63e9f7b601c554",
@@ -23,7 +23,7 @@
     "numeric_values_compared": 121,
     "topology_match": true
   },
-  "modified_two_compiles_ms": 1.762,
+  "modified_two_compiles_ms": 1.811,
   "modified_validation": {
     "asset_dimension_error_m": 0.0,
     "asset_instance_count": 2,
@@ -49,17 +49,17 @@
   },
   "network_used": false,
   "pdf_count": 2,
-  "peak_rss_kb": 15284,
+  "peak_rss_kb": 15352,
   "platform": "Linux-7.2.12-orbstack-00394-gbecdd6130068-aarch64-with-musl1",
   "probe": "synthetic PDF vector reconstruction and GLB compilation on Linux ARM64",
   "raster_rendered": false,
-  "reconstruction_and_independent_comparison_ms": 0.952,
+  "reconstruction_and_independent_comparison_ms": 1.008,
   "tagged_segments_by_floor": {
     "floor-ground": 40,
     "floor-upper": 20
   },
-  "total_ms": 8.338,
-  "two_compiles_ms": 1.897,
+  "total_ms": 8.74,
+  "two_compiles_ms": 1.944,
   "validation": {
     "asset_dimension_error_m": 0.0,
     "asset_instance_count": 2,
@@ -83,5 +83,5 @@
     "stair_step_count": 16,
     "wall_opening_gaps_preserved": true
   },
-  "vector_extraction_ms": 0.63
+  "vector_extraction_ms": 0.969
 }

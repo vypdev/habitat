@@ -21,9 +21,11 @@ and compiled a deterministic two-floor GLB from the reconstructed semantic
 model. Its current synthetic output preserves four room polygon floor meshes,
 five opening identities and empty wall spans at those openings, and sixteen
 stair steps. Baseline and modified synthetic plans match independent truth
-across 121 numeric values. One current-revision run completed on macOS ARM64
-and one in the OrbStack Linux ARM64 security image; neither is workload or
-HAOS qualification. The bounded spike rejects concave room polygons; it did
+across 121 numeric values. The latest OrbStack Linux ARM64 single-fixture
+benchmark completed in 8.740 ms with 15,352 KiB peak RSS and 6.808 ms user
+CPU; baseline and modified GLBs remained deterministic. One current-revision
+run also completed on macOS ARM64. Neither run is workload or HAOS
+qualification. The bounded spike rejects concave room polygons; it did
 not evaluate general PDF extraction, robust triangulation, roof topology,
 native AMD64, or target packaging. These fixture results do not settle the
 geometry stack choice. See [F0 validation](../f0-validation.md).
