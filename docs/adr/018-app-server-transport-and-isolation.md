@@ -211,6 +211,7 @@ does not change the proposed ADR or enable the agent. See the [worker result](..
 
 A disposable stable `0.180.0` package check used a proxy restricted to
 `registry.npmjs.org:443` and did not use auth, model selection, inference, or
-HA. The package installed, but its CLI version check produced no stdout, so
-the App Server protocol check did not run. The project pin remains
+HA. On the fourth approved attempt the package installed, but `codex --version`
+exited 1 without stdout. The stderr classification is unclassified, so no
+failure cause is inferred and the App Server protocol check did not run. The project pin remains
 `0.180.0-alpha.5.1`; see the [candidate result](../f0-validation.md#stable-codex-01800-candidate-check).

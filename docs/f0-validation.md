@@ -33,8 +33,9 @@ private synthetic marker storage, and restricted network/IPC/identity setup in
 43 checks. It did not start a model turn or App Server child; bridge-originated
 synthetic broker calls are feasibility evidence only. A separate disposable
 stable-package check installed `@openai/codex@0.180.0` from
-`registry.npmjs.org:443`, but its CLI version command produced no stdout and
-did not pass the recorded version check.
+`registry.npmjs.org:443`, but `codex --version` exited 1 without stdout on the
+fourth approved attempt. The recorded stderr classification is unclassified;
+no cause is inferred.
 The App Server startup check therefore did not pass, and the project pin did
 not change.
 
@@ -632,11 +633,11 @@ The maintainer-approved disposable ARM64 Compose check installed the exact
 allowed external CONNECT destination was `registry.npmjs.org:443`; the proxy
 recorded two allowed CONNECTs and no denied destinations. The installed CLI
 entrypoint was present and executable, but `codex --version` produced no
-stdout and failed the recorded version check, so App Server was not started
-and no protocol initialization ran. The
-artifact records no auth, model selection, model listing, inference, HA access,
-or project-pin change. No further attempt ran after the automated approval
-review rejected another invocation. This candidate remains unqualified; the
+stdout and exited 1 on the fourth approved attempt, so App Server was not
+started and no protocol initialization ran. The artifact records no auth,
+model selection, model listing, inference, HA access, or project-pin change.
+The stderr classification remains unclassified and no failure cause is
+inferred. This candidate remains unqualified; the
 project stays pinned to `0.180.0-alpha.5.1`. See the
 [`codex-stable-0.180.0-arm64.json`](../spikes/f0/artifacts/codex-stable-0.180.0-arm64.json)
 artifact and the [reproduction](../spikes/f0/README.md#stable-codex-01800-candidate-check).
@@ -755,7 +756,7 @@ image; it is not native AMD64 or HAOS evidence.
 
 | Candidate | Evidence and constraints | Decision |
 |---|---|---|
-| Codex CLI / App Server | The OpenAI repository and both tested npm package records declare Apache-2.0. The local ARM64 `0.180.0-alpha.5.1` source manifest matched all 38 listed package-file hashes and carries a voice notice plus seven license files. The stable `0.180.0` package installed in a disposable ARM64 container through `registry.npmjs.org:443`, but `codex --version` produced no stdout and failed the recorded version check; no App Server protocol check ran. The project remains pinned to `0.180.0-alpha.5.1`. The upstream package build script declares Linux `aarch64-unknown-linux-musl` and `x86_64-unknown-linux-musl` targets. [License](https://github.com/openai/codex/blob/main/LICENSE), [npm versions](https://www.npmjs.com/package/%40openai/codex?activeTab=versions), [upstream package targets](https://github.com/openai/codex/blob/main/codex-cli/scripts/build_npm_package.py) | Keep provisional. Image metadata includes 147 npm package manifests, including one package without a license declaration; the vendored voice notices do not reconcile the full npm, Alpine, or bundled dependency inventory. Target compatibility, cancellation, private auth isolation, and account/organizational eligibility beyond this account remain open. |
+| Codex CLI / App Server | The OpenAI repository and both tested npm package records declare Apache-2.0. The local ARM64 `0.180.0-alpha.5.1` source manifest matched all 38 listed package-file hashes and carries a voice notice plus seven license files. The stable `0.180.0` package installed in a disposable ARM64 container through `registry.npmjs.org:443`, but `codex --version` exited 1 with no stdout on the fourth approved attempt; the stderr classification is unclassified and no App Server protocol check ran. The project remains pinned to `0.180.0-alpha.5.1`. The upstream package build script declares Linux `aarch64-unknown-linux-musl` and `x86_64-unknown-linux-musl` targets. [License](https://github.com/openai/codex/blob/main/LICENSE), [npm versions](https://www.npmjs.com/package/%40openai/codex?activeTab=versions), [upstream package targets](https://github.com/openai/codex/blob/main/codex-cli/scripts/build_npm_package.py) | Keep provisional. Image metadata includes 147 npm package manifests, including one package without a license declaration; the vendored voice notices do not reconcile the full npm, Alpine, or bundled dependency inventory. Target compatibility, cancellation, private auth isolation, and account/organizational eligibility beyond this account remain open. |
 | Node.js Alpine container for the App Server spike | `node:24.20.0-alpine@sha256:e67514e5d0f6c46656005e1b693b2ec9d52e80b641307de684d4a015ba7a4eaf`; the pinned multiarch manifest includes ARM64 and AMD64, and the disposable ARM64 build ran Node v24.20.0. The official Node Docker project is MIT-licensed. The actual image inventory contained 45 Alpine package records, including GPL/LGPL license expressions for base and runtime packages. [Node Docker project](https://github.com/nodejs/docker-node), [MIT license](https://github.com/nodejs/docker-node/blob/main/LICENSE) | Experimental base image only. Package metadata is recorded, but full notice text, transitive licenses, applicable distribution obligations, and redistribution approval remain open. |
 | pypdfium2 / PDFium | PyPI's `pypdfium2` 5.16.0 release (2026-12-21) has provenance-bearing wheels for Linux glibc 2.17+ ARM64 and AMD64 and macOS 13+ ARM64 and x86-64. pypdfium2 is offered under Apache-2.0 or BSD-3-Clause; PDFium uses a BSD-style license and bundled dependency notices must ship with binary distributions. Some build variants may link `libgcc`, whose license needs review. PDFium is inherently not thread-safe. [5.16.0 release files](https://pypi.org/project/pypdfium2/5.16.0/), [upstream licensing and limitations](https://github.com/pypdfium2-team/pypdfium2/blob/main/README.md#licensing) | Candidate only; no dependency installed, wheel pinned, exact binary license bundle reviewed, or ARM64/AMD64 run performed. Any future adapter would need serialized PDFium access unless separately proven safe. |
 | Khronos glTF Validator | The upstream validator checks glTF 2.0 and GLBv2 and emits JSON reports. The project is Apache-2.0 and documents source builds for native Linux/macOS and Windows executables. Browser-local validator 2.0.0-dev.3.10 accepted both current transformed artifact hashes with no reported issues. [Upstream repository and build instructions](https://github.com/KhronosGroup/glTF-Validator) | Candidate only; no package installed or architecture-specific executable built. |
@@ -780,7 +781,7 @@ documents a verified generator.
 - [x] Run a no-model OrbStack Compose host bridge to the separate synthetic broker. The exact five calls, typed proposal, validation, clarification, source scope, and grant revocation passed; no inference or auth file was used. This does not qualify App Server child isolation.
 - [x] Correct and rerun the no-model remote-MCP Compose probe. The explicit `/mcp` endpoint connected to the broker on an internal network; App Server listed and called all five synthetic tools and passed DTO, proposal, validation, clarification, and source-scope checks. The broker used a fixed fixture grant, no model/auth/HA was used, and App Server required SIGTERM then SIGKILL after stdin EOF (exit `-9`). This is transport evidence, not live-turn or isolation qualification.
 - [x] Run the integrated WebSocket App Server worker and separate broker feasibility probe on OrbStack ARM64. All 43 checks passed, including separate UIDs, private synthetic marker storage, exact isolated dynamic-tool declarations, broker DTO/grant checks, and clean App Server shutdown. Calls were made by the trusted bridge; no model turn or App Server child ran.
-- [x] Attempt the disposable stable `0.180.0` package check through a registry-only proxy. The package installed, but `codex --version` returned no stdout. App Server startup and protocol initialization did not run, and the project pin was unchanged.
+- [x] Attempt the disposable stable `0.180.0` package check through a registry-only proxy. On the fourth approved attempt, the package installed but `codex --version` exited 1 without stdout; stderr classification was unclassified. App Server startup and protocol initialization did not run, and the project pin was unchanged.
 - [x] Run the integrated App Server worker identity feasibility probe. Thirty of 31 checks passed; the shutdown check failed with exit `-9`. No model turn or MCP child ran, so descendant auth-storage isolation remains open.
 - [x] Run the earlier authenticated `model/list` diagnostic without inference; it identified 26 denied `chatgpt.com:443` connections under the previous two-host proxy.
 - [x] Under separate one-call approval, run exactly one authenticated `model/list` RPC through the strict two-host proxy. No thread or inference was started and no tool ran; `chatgpt.com:443` was denied. The sanitized artifact stores only denied CONNECT host:port labels. Do not rerun without renewed approval.

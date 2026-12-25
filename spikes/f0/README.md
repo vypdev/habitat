@@ -569,10 +569,9 @@ starts App Server and sends `initialize` without selecting a model or starting
 a turn. It does not use authentication, inference, HA, or household data. It
 does not update the project's runtime pin.
 
-The recorded package install succeeded with two allowed registry CONNECTs and
-no denied destinations. The installed CLI entrypoint was present and
-executable, but the version command produced no stdout and failed the recorded
-version check; App Server did not start. No additional attempt ran after the
-automated approval review rejected another invocation after three attempts.
-See `artifacts/codex-stable-0.180.0-arm64.json`. This runtime candidate remains
-unqualified.
+The fourth approved package install succeeded with two allowed registry
+CONNECTs and no denied destinations. The installed CLI entrypoint was present
+and executable, but `codex --version` exited 1 without stdout. The captured
+stderr classification is unclassified; no cause is inferred. App Server did
+not start. See `artifacts/codex-stable-0.180.0-arm64.json`. This runtime
+candidate remains unqualified.

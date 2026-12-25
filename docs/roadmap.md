@@ -178,10 +178,11 @@ remain follow-up decisions.
    `0.180.0-alpha.5.1`; an official registry review found stable `0.180.0`,
    and a disposable ARM64 check installed it through a proxy limited to
    `registry.npmjs.org:443`. The CLI version check produced no stdout, so no
-   App Server protocol check ran and the candidate remains unqualified. The
-   automated approval review rejected another invocation after three total
-   attempts. Do not change the project pin. Finish dependency, licensing,
-   redistribution, and open-contract review with maintainers.
+   App Server protocol check ran and the candidate remains unqualified. On the
+   fourth approved attempt `codex --version` exited 1; the captured stderr
+   category is unclassified, so no failure cause is inferred. Do not change
+   the project pin. Finish dependency, licensing, redistribution, and
+   open-contract review with maintainers.
 5. Keep F1 blocked until the evidence and required maintainer approvals are
    complete. The [F0 validation record](f0-validation.md) lists the observed
    results and exact remaining qualification gaps.

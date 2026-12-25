@@ -9,18 +9,21 @@
   "cli_entrypoint_executable": true,
   "cli_entrypoint_mode_octal": "0o755",
   "cli_version": "",
+  "cli_version_exit_code": 1,
+  "cli_version_failure_kind": "unclassified_nonzero_exit",
   "denied_connect_destinations": [],
   "error_stage": "version_check",
   "home_assistant_access": false,
   "household_data_used": false,
   "inference": false,
   "metrics": {
-    "package_install_ms": 3892.898
+    "package_install_ms": 3933.123
   },
   "model_list_called": false,
   "model_selected": false,
   "model_turn_started": false,
-  "observed_at": "2026-12-25T18:26:47.220049+00:00",
+  "node_version": "v24.20.0",
+  "observed_at": "2026-12-25T18:41:20.079294+00:00",
   "probe": "disposable Codex stable 0.180.0 startup and initialize protocol check",
   "project_pin_changed": false,
   "proxy_connect_counts": {
