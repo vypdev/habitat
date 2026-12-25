@@ -17,13 +17,13 @@
   "household_data_used": false,
   "inference": false,
   "metrics": {
-    "package_install_ms": 3933.123
+    "package_install_ms": 4006.365
   },
   "model_list_called": false,
   "model_selected": false,
   "model_turn_started": false,
   "node_version": "v24.20.0",
-  "observed_at": "2026-12-25T18:41:20.079294+00:00",
+  "observed_at": "2026-12-25T19:41:04.952802+00:00",
   "probe": "disposable Codex stable 0.180.0 startup and initialize protocol check",
   "project_pin_changed": false,
   "proxy_connect_counts": {

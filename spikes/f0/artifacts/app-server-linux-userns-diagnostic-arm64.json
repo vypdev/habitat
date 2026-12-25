@@ -1,0 +1,40 @@
+{
+  "container_constraints": {
+    "capabilities_dropped": "ALL",
+    "cpus": 1,
+    "memory_mib": 256,
+    "network": "none",
+    "no_new_privileges": true,
+    "pids_limit": 32,
+    "read_only_root": true,
+    "uid": 1000
+  },
+  "date": "2026-12-25",
+  "limits": [
+    "The three user-namespace sysctl paths were unavailable inside the container.",
+    "This observation does not identify whether the kernel or the active seccomp policy caused EPERM.",
+    "No host sysctl or seccomp policy was changed.",
+    "No auth, model, network, Home Assistant endpoint, household data, or devices were used."
+  ],
+  "observed": {
+    "bwrap_returncode": 1,
+    "bwrap_stderr": "bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. On e.g. debian this can be enabled with 'sysctl kernel.unprivileged_userns_clone=1'.",
+    "kernel.apparmor_restrict_unprivileged_userns": "unavailable",
+    "kernel.unprivileged_userns_clone": "unavailable",
+    "no_new_privs": "1",
+    "seccomp": "2",
+    "user.max_user_namespaces": "unavailable"
+  },
+  "probe": "OrbStack Linux ARM64 bubblewrap user-namespace diagnostic",
+  "result": "bubblewrap denied user-namespace creation; App Server sandbox remains unavailable",
+  "target": {
+    "compose_version": "5.5.0",
+    "docker_security_options": [
+      "name=seccomp,profile=builtin",
+      "name=cgroupns"
+    ],
+    "docker_version": "29.8.2",
+    "kernel_version": "7.2.12-orbstack-00394-gbecdd6130068",
+    "server_platform": "linux/arm64"
+  }
+}

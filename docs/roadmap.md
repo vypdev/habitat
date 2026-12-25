@@ -169,6 +169,11 @@ remain follow-up decisions.
    host:port labels were retained. No further inference or destination
    expansion is approved. Keep agent isolation and F0
    deployment qualification open.
+   A no-network ARM64 follow-up confirmed `Seccomp: 2`, `NoNewPrivs: 1`, and
+   bubblewrap's `--unshare-user` permission denial under the daemon's built-in
+   seccomp profile. User-namespace sysctl paths were unavailable inside the
+   container, so the exact cause remains undetermined; no policy was relaxed.
+   See the [diagnostic artifact](../spikes/f0/artifacts/app-server-linux-userns-diagnostic-arm64.json).
 3. Qualify genuine Supervisor/HAOS and the maintainer-confirmed standalone
    Habitat Compose host separately. Record native or emulated architecture,
    Ingress identity, storage, lifecycle, runtime versions, and the complete
@@ -182,10 +187,11 @@ remain follow-up decisions.
    and a disposable ARM64 check installed it through a proxy limited to
    `registry.npmjs.org:443`. The CLI version check produced no stdout, so no
    App Server protocol check ran and the candidate remains unqualified. On the
-   fourth approved attempt `codex --version` exited 1; the captured stderr
-   category is unclassified, so no failure cause is inferred. Do not change
-   the project pin. Finish dependency, licensing, redistribution, and
-   open-contract review with maintainers.
+   fourth approved attempt and a later authorized repeat, `codex --version`
+   exited 1; the captured stderr category is unclassified, so no failure cause
+   is inferred. The later check used no auth, model list, turn, inference, or
+   HA access. Do not change the project pin. Finish dependency, licensing,
+   redistribution, and open-contract review with maintainers.
 5. Keep F1 blocked until the evidence and required maintainer approvals are
    complete. The [F0 validation record](f0-validation.md) lists the observed
    results and exact remaining qualification gaps.

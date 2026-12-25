@@ -218,7 +218,18 @@ does not change the proposed ADR or enable the agent. See the [worker result](..
 
 A disposable stable `0.180.0` package check used a proxy restricted to
 `registry.npmjs.org:443` and did not use auth, model selection, inference, or
-HA. On the fourth approved attempt the package installed, but `codex --version`
-exited 1 without stdout. The stderr classification is unclassified, so no
-failure cause is inferred and the App Server protocol check did not run. The project pin remains
-`0.180.0-alpha.5.1`; see the [candidate result](../f0-validation.md#stable-codex-01800-candidate-check).
+HA. On the fourth approved attempt and a later authorized repeat, the package
+installed, but `codex --version` exited 1 without stdout. The later check used
+no auth, model list, turn, or inference. The stderr classification is
+unclassified, so no failure cause is inferred and the App Server protocol
+check did not run. The project pin remains `0.180.0-alpha.5.1`; see the
+[candidate result](../f0-validation.md#stable-codex-01800-candidate-check).
+
+A bounded OrbStack ARM64 diagnostic confirmed the runtime's built-in seccomp
+profile is active (`Seccomp: 2`) and `no-new-privileges` is set. Bubblewrap's
+user-namespace request returned a permission error, while the corresponding
+user-namespace sysctl paths were unavailable inside the container. The cause
+cannot be attributed to a kernel setting or seccomp from this observation.
+No policy or privilege was relaxed, and Linux sandbox qualification remains
+blocked. See the [diagnostic record](../f0-validation.md#linux-app-server-dynamic-only-smoke)
+and [sanitized artifact](../../spikes/f0/artifacts/app-server-linux-userns-diagnostic-arm64.json).

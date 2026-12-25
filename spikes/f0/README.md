@@ -363,6 +363,22 @@ nonzero. See
 qualify inference, Linux sandbox enforcement, child isolation, graceful
 shutdown, HAOS, or a Habitat deployment on the standalone target.
 
+Reproduce the bubblewrap user-namespace check without authentication, network,
+HA, or a model turn:
+
+```sh
+./compose/run-userns-diagnostic-arm64.sh
+```
+
+The recorded run used Docker 29.8.2 and Compose 5.5.0 on OrbStack Linux ARM64.
+The daemon reported built-in seccomp; the process reported `Seccomp: 2` and
+`NoNewPrivs: 1`. Bubblewrap exited 1 on `--unshare-user`. The three relevant
+user-namespace sysctl paths were unavailable inside the container, so the
+probe does not identify whether the kernel or seccomp caused the denial. It
+does not change host configuration and does not resolve the Linux sandbox
+failure. See
+`artifacts/app-server-linux-userns-diagnostic-arm64.json`.
+
 ## Linux ARM64 geometry benchmark
 
 The geometry benchmark runs the checked-in synthetic PDFs through vector
@@ -584,9 +600,11 @@ starts App Server and sends `initialize` without selecting a model or starting
 a turn. It does not use authentication, inference, HA, or household data. It
 does not update the project's runtime pin.
 
-The fourth approved package install succeeded with two allowed registry
-CONNECTs and no denied destinations. The installed CLI entrypoint was present
-and executable, but `codex --version` exited 1 without stdout. The captured
-stderr classification is unclassified; no cause is inferred. App Server did
-not start. See `artifacts/codex-stable-0.180.0-arm64.json`. This runtime
-candidate remains unqualified.
+The fourth approved package install and a later authorized repeat succeeded
+with two allowed registry CONNECTs and no denied destinations. The installed
+CLI entrypoint was present and executable, but `codex --version` exited 1
+without stdout on both checks. The captured stderr classification is
+unclassified; no cause is inferred. App Server did not start, and the later
+check used no auth, model list, turn, or inference. See
+`artifacts/codex-stable-0.180.0-arm64.json`. This runtime candidate remains
+unqualified.
