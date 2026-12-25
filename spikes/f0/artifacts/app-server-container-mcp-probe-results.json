@@ -1,0 +1,21 @@
+{
+  "app_server_connected": false,
+  "container_started_for_metadata_check": true,
+  "model_turn_started": false,
+  "observed_at": "2026-12-25",
+  "result": "blocked_before_app_server_connection",
+  "runtime_inspection": {
+    "combined_loopback_and_internal_network_guard": "failed",
+    "failed_component": "not retained by the probe output",
+    "rendered_compose_host_ip": "127.0.0.1",
+    "rendered_compose_internal_network": true
+  },
+  "synthetic_data_only": true,
+  "target": {
+    "host_architecture": "arm64",
+    "host_os": "Darwin",
+    "runtime": "OrbStack Docker context"
+  },
+  "tool_calls": false,
+  "retry": "approval review rejected another container launch because the first runtime result did not establish loopback-only binding and an internal network"
+}

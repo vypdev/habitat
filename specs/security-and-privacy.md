@@ -185,10 +185,15 @@ explicit allowlists and has local regression coverage for unknown nested
 fields, synthetic credential/HA data, source scope, concurrent compare-and-
 swap, idempotency, and consent expiry/revocation. These tests are in-memory
 spike evidence and do not establish a live-turn grant handoff or persistence.
-The pinned CLI help advertises remote Streamable HTTP MCP, which may permit a
-broker service with a separate identity and private storage; no such channel
-has been built or qualified. The existing App Server-launched stdio child
-failure remains blocking.
+The pinned CLI's remote Streamable HTTP MCP client passed a no-model-turn
+synthetic transport and DTO probe on the developer macOS host. The broker ran
+as a separate process but shared the App Server host account, and the
+synthetic bearer was supplied to App Server in its environment. A separate
+container spike rendered an internal-network/loopback configuration, but
+runtime inspection did not confirm both restrictions and stopped before the
+App Server connection. Neither experiment proves private auth-storage
+isolation, built-in-tool restriction, per-turn grants, or target qualification.
+The stdio child auth-file failure remains blocking; keep the agent disabled.
 
 ## Requirements
 

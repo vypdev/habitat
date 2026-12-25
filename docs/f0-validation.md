@@ -176,15 +176,30 @@ The in-memory broker exposes `list_sources`, `get_home_model`, `propose_patch`, 
 
 The six MCP tests passed for private stdio round-trip, modern 2026-07-28 discovery, tool listing/calls, structured proposal/clarification results, legacy 2025-11-25 handshake, and fail-closed version/metadata checks. A separate direct App Server MCP client probe, using the official `codex mcp add` registration in a temporary `CODEX_HOME`, connected the pinned App Server to that stdio adapter with `shell_tool` disabled. It confirmed the exact five-tool catalog, called all five tools, verified a typed draft proposal and clarification, validated the updated model, denied an out-of-grant source, and confirmed the returned model DTO had no HA fields and no publish tool. However, the App Server-launched MCP stdio child could open a synthetic copy of the temporary Codex auth file even though `CODEX_HOME` was absent from its environment. The probe closed the file without reading its contents; the host control confirmed the file was present and openable. This is a **failed auth-storage isolation check** for MCP children under the experimental `f0-isolation` profile. The profile did deny the same file to the built-in `command/exec` child, which demonstrates that the two child paths do not share an effective boundary. No model turn was started with this broker. Do not use this stdio transport for an embedded agent until the MCP child boundary is independently enforced and re-probed. The probe still does **not** prove a production per-turn grant handoff, durable idempotency, concurrent CAS behavior, a broker-only model turn, or target process isolation. No malicious document-content turn was run through the live model or its built-in tools.
 
-The exact pinned CLI's `codex mcp add --help` also advertises a remote
-Streamable HTTP MCP URL. That gives the broker a candidate separate-process
-IPC path: App Server can connect to a broker service that has a different
-identity and does not mount App Server auth storage, avoiding an App Server
-launched stdio child. This turn only verified the CLI help text. No remote
-server, separate UID/container, credentialed channel, per-turn handoff, or
-broker-only model turn was run, and the HTTP option does not isolate built-in
-tools. Treat it as an experiment to evaluate on an authorized target, not as a
-security fix or qualification result.
+The exact pinned CLI's `codex mcp add --help` advertises remote Streamable HTTP
+MCP. On 2026-12-25, a no-model-turn Darwin arm64 probe registered a synthetic
+HTTP broker with the official CLI, selected `f0-isolation`, discovered the
+exact five architectural tools, and exercised source listing, the HA-free
+model DTO, a typed draft proposal, validation, clarification, and denial of an
+out-of-scope source. The broker was a separate process with an allowlisted
+environment and was not an App Server child. All calls passed; one-run startup
+and round-trip values are in the [sanitized result](../spikes/f0/artifacts/app-server-remote-mcp-probe-results.json).
+The process still shared the host account with App Server, and its synthetic
+bearer was also present in App Server's environment. This proves remote
+transport wiring only, not auth-storage isolation, per-turn grants, built-in
+tool restriction, a model turn, or deployment qualification.
+
+A follow-up ARM64 broker-container attempt rendered a Compose configuration
+with `host_ip=127.0.0.1` and `internal=true`. Runtime inspection failed the
+combined loopback/internal-network guard, so the attempt stopped before
+connecting App Server. The probe did not retain which runtime field failed.
+An approval review rejected a retry because the first runtime result did not
+establish that the service was bound only to loopback and an internal network.
+No App Server request was made to that container, and no container isolation
+pass is claimed. The attempt was on the OrbStack Docker context, not the
+maintainer-confirmed standalone target. Its sanitized record is the
+[container probe result](../spikes/f0/artifacts/app-server-container-mcp-probe-results.json).
+HTTP does not isolate App Server built-in tools.
 
 On Darwin arm64 with Python 3.14.6 and Codex CLI 0.180.0-alpha.5.1, the latest one-run probe measured 64.246 ms from App Server process launch through initialization, 444.476 ms from launch through MCP-ready status, and 0.215–0.647 ms for the five direct MCP calls while `f0-isolation` was active. These single-run values are not performance budgets and exclude model inference. That run failed the MCP-child auth-storage check below.
 

@@ -18,12 +18,13 @@ From `spikes/f0/`:
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v \
-  test_broker.py test_mcp_stdio.py test_geometry.py
+  test_broker.py test_mcp_stdio.py test_mcp_http.py test_geometry.py
 python3 geometry.py
 node app_server_probe.mjs
 node security_denial_probe.mjs
 node ha_unauthenticated_probe.mjs artifacts/ha-unauthenticated-greeting.json
 PYTHONDONTWRITEBYTECODE=1 python3 app_server_mcp_probe.py
+python3 app_server_remote_mcp_probe.py
 ```
 
 `app_server_probe.mjs` defaults to the bundled macOS CLI and model
@@ -146,6 +147,38 @@ per-turn grant handoff, broker-only tool inventory, malicious-evidence
 containment, or target qualification. The result and one-run latency
 measurements are in `artifacts/app-server-mcp-probe-results.json`.
 
+## Remote Streamable HTTP MCP spike
+
+`mcp_http_server.py` exposes the same synthetic five-tool adapter over a
+bearer-authenticated Streamable HTTP endpoint. `test_mcp_http.py` checks a
+missing bearer is rejected and verifies initialization plus the exact tool
+catalog. `app_server_remote_mcp_probe.py` uses the pinned official CLI to
+connect App Server to a loopback broker process, makes no model turn, and
+records only synthetic tool results. Reproduce with:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v test_mcp_http.py
+python3 app_server_remote_mcp_probe.py
+```
+
+The recorded Darwin arm64 probe passed all five tool calls, typed draft and
+clarification output, validation, exact inventory, HA-free model DTO, and
+out-of-scope source denial. The broker had an explicit environment allowlist
+and was not an App Server child, but both processes shared the same host
+account. The synthetic bearer was supplied to App Server through its
+environment. This path does not prove that the broker cannot open App Server
+auth storage, that a live turn has only broker tools, or that grants are
+handed off per turn. See
+`artifacts/app-server-remote-mcp-probe-results.json`.
+
+A separate ARM64 broker-container attempt rendered a Compose configuration
+with loopback host binding and an internal network. Runtime inspection failed
+the combined guard; the attempt stopped before App Server MCP registration or
+tool calls. The failed field was not retained. The approval review rejected a
+retry because loopback-only binding and network isolation were not confirmed.
+See `artifacts/app-server-container-mcp-probe-results.json`. This is not
+container isolation evidence or the standalone Habitat target.
+
 The pinned CLI's shell feature configuration can be checked without signing
 in or starting a model turn. Use a disposable Codex home:
 
@@ -203,6 +236,11 @@ macOS hosts; see `artifacts/macos-seatbelt-result.json`.
   pinned App Server's MCP client without making a model turn. It verifies
   transport integration and typed results, not the live model's built-in tool
   inventory or the F0 isolation gate.
+- `app_server_remote_mcp_probe.py` tests the pinned App Server's remote HTTP
+  MCP client against a separate synthetic broker process. The direct host run
+  passed transport and DTO checks but both processes shared one host identity.
+  A separate container attempt stopped before App Server when Docker's actual
+  loopback/internal network controls could not be confirmed.
 - `geometry.py` parses only the checked-in tagged uncompressed vector PDFs,
   calibrates their 7 m baseline, reconstructs the metric semantic model from
   vectors plus non-geometric annotations, and compiles that model to a

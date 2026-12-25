@@ -1,0 +1,58 @@
+{
+  "checks": {
+    "app_server_connected_to_remote_http_mcp": true,
+    "broker_environment_allowlisted": true,
+    "broker_not_app_server_child": true,
+    "exact_synthetic_tool_catalog": true,
+    "ha_free_model_dto": true,
+    "list_sources": true,
+    "named_permission_profile_selected": true,
+    "official_remote_http_mcp_registration": true,
+    "private_stdio_initialize": true,
+    "publish_tool_absent": true,
+    "registered_transport_is_http": true,
+    "source_scope_denied": true,
+    "synthetic_auth_marker_created": true,
+    "typed_clarification": true,
+    "typed_draft_proposal": true,
+    "validation": true
+  },
+  "codex_runtime": "codex-cli 0.180.0-alpha.5.1",
+  "grant_model": "fixed short-lived synthetic grant; per-turn handoff not tested",
+  "limitations": [
+    "The synthetic bearer token is supplied to App Server through its process environment.",
+    "No model turn, built-in-tool inventory, adversarial model prompt, or real deployment was tested.",
+    "The adapter uses the existing fixed synthetic grant, not a per-turn grant handoff.",
+    "App Server and broker share the host account; the broker could access same-account files if compromised."
+  ],
+  "mcp_runtime_status": "connected",
+  "metrics": {
+    "app_server_start_to_mcp_ready_ms": 324.956,
+    "broker_start_to_ready_ms": 120.026,
+    "mcp_status_request_ms": 1.591,
+    "tool_call_round_trip_ms": {
+      "get_home_model": 1.223,
+      "list_sources": 0.895,
+      "propose_patch": 0.903,
+      "request_clarification": 0.619,
+      "validate_model": 0.611
+    }
+  },
+  "model_turn_started": false,
+  "observed_at": "2026-12-25T11:40:10.424486+00:00",
+  "qualification": "transport only; no separate identity or filesystem boundary",
+  "result": "pass",
+  "synthetic_data_only": true,
+  "target": {
+    "architecture": "arm64",
+    "os": "Darwin"
+  },
+  "tool_names": [
+    "get_home_model",
+    "list_sources",
+    "propose_patch",
+    "request_clarification",
+    "validate_model"
+  ],
+  "transport": "Streamable HTTP on loopback with synthetic bearer token"
+}
