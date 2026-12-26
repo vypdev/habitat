@@ -88,11 +88,12 @@ the worker's network egress independently restricted. OpenSSH documents the
 relevant forced-command and forwarding controls in its
 [server configuration reference](https://man.openbsd.org/sshd_config).
 
-For the existing Alpine 3.24.1 F0 image, use the fixed Alpine 3.24 package
-revision `10.3_p1-r2` if the prototype is approved; the previous revisions are
-not acceptable. Alpine's advisory and security tracker identify that revision
-as fixed for the 2026 password-authentication bypass
-([advisory](https://www.alpinelinux.org/posts/2026-11-05-openssh-password-authentication-bypass/),
+Alpine's fixed OpenSSH server package revision for the 3.24 branch is
+`10.3_p1-r2`; the previous revisions are not acceptable. The prototype uses
+that already-installed package from the cached BuildKit image. It does not
+install it into the existing F0 image. Alpine's advisory and security
+tracker identify that revision as fixed for the 2026 password-authentication
+bypass ([advisory](https://www.alpinelinux.org/posts/2026-11-05-openssh-password-authentication-bypass/),
 [package status](https://security.alpinelinux.org/srcpkg/openssh)). Explicitly
 disabling password authentication remains required for this prototype.
 
@@ -105,8 +106,16 @@ It also does not replace filesystem, process, network, IPC, auth-storage, or
 tool-child isolation. The existing synthetic WebSocket bridge remains useful
 for protocol evidence but is not the transport proposal.
 
-No transport is selected by this proposal. Start a no-model synthetic
-transport spike only after maintainer approval. If SSH packaging or host-key
+The maintainer approved a synthetic no-model OpenSSH prototype on OrbStack
+ARM64 on 2026-12-26. It sends only App Server `initialize`/`initialized` over
+a host-key-pinned public-key SSH stdio session and checks the forced command
+and disabled forwarding controls. It uses cached package `10.3_p1-r2`; it
+does not add a product dependency, select SSH for production, or qualify a
+deployment. Core and Worker shared an internal Docker bridge, so the prototype
+did not enforce Core-only network initiation. See the [F0 validation
+record](../f0-validation.md#deployment-qualification-matrix).
+
+No transport is selected by this proposal. If SSH packaging or host-key
 management cannot pass the two deployment topologies, compare a
 Core-initiated mutually authenticated TLS WebSocket endpoint next; the current
 App Server listener and spike do not establish native TLS support, so that

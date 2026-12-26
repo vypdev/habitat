@@ -938,27 +938,64 @@ artifact and the [reproduction](../spikes/f0/README.md#stable-codex-01800-candid
 
 ## Deployment qualification matrix
 
-The current target topology is governed by [ADR-027](adr/027-independent-agent-worker.md): HAOS Core plus an external Linux Agent Worker, and separate Core/Worker services in standalone Compose. Existing sample-harness and OrbStack sidecar rows are not integrated Habitat deployments. The transport protocol and key-management implementation are open; no authenticated worker channel is qualified.
+The current target topology is governed by [ADR-027](adr/027-independent-agent-worker.md): HAOS Core plus an external Linux Agent Worker, and separate Core/Worker services in standalone Compose. Existing sample-harness and OrbStack sidecar rows are not integrated Habitat deployments. The transport protocol and key-management implementation are open; no production worker channel is qualified.
 
 The OpenSSH stdio candidate was approved for a synthetic OrbStack ARM64
-prototype, but the existing pinned F0 image is Alpine Linux 3.24.1 and has no
-`ssh`, `sshd`, or `ssh-keygen` binaries and no cached APK archives. Its
-configured repositories use `dl-cdn.alpinelinux.org` for the v3.24 `main` and
-`community` branches. No package download or installation was attempted; a
-future fetch requires separate approval for that exact host and must stop on
-any additional destination. The read-only, no-network inventory is recorded
-in the [sanitized availability result](../spikes/f0/artifacts/openssh-package-availability-arm64.json).
-An additional offline presence check found none of `ssh`, `sshd`, or
-`ssh-keygen` in the cached F0 Codex image, the cached broker image, or the
-cached `node:24.21.0-bookworm-slim` image. The Node image is AMD64 and ran
-under emulation on the ARM64 Docker daemon; it is not native x64 evidence. No
-images were pulled or modified. See the
+prototype. The pinned F0 image is Alpine Linux 3.24.1 and has no `ssh`,
+`sshd`, or `ssh-keygen` binaries; no APK package was downloaded or installed.
+The earlier read-only, no-network inventory is recorded in the
+[sanitized availability result](../spikes/f0/artifacts/openssh-package-availability-arm64.json).
+An additional offline presence check found none of those binaries in the
+cached F0 Codex image, broker image, or `node:24.21.0-bookworm-slim` image.
+The Node image is AMD64 and ran under emulation on the ARM64 Docker daemon;
+it is not native x64 evidence. See the
 [sanitized cached-image result](../spikes/f0/artifacts/openssh-cached-image-probe-arm64.json).
+
+A later local inventory found OpenSSH already installed in the cached ARM64
+`moby/buildkit` image. Its installed Alpine database reports server package
+`10.3_p1-r2`, architecture `aarch64`, and license tag `SSH-OpenSSH`; `sshd`
+reports `OpenSSH_10.3p1`. The package metadata was read directly from the
+image's local database. An earlier `apk info` metadata query attempted to
+refresh package indexes, but it ran in `network=none`, received a DNS failure,
+and downloaded nothing. The cached image was not modified or pulled. This is
+not a production dependency or a completed license review.
+
+The reproducible no-model prototype built a disposable image from that cached
+OpenSSH base and the pinned Codex ARM64 image, then launched Core (UID 1000)
+and the App Server (UID 1001) on an internal-only Docker network. A synthetic
+public-key session pinned the worker host key and sent only
+`initialize`/`initialized` to the real App Server `--stdio` entrypoint. The
+forced command overrode a requested `id` command; wrong host and client keys,
+PTY allocation, and direct TCP forwarding were rejected. Effective `sshd -T`
+settings required public-key authentication and disabled password, keyboard
+interactive, root, PTY, and forwarding paths. The two containers had
+read-only roots, no-new-privileges, no published ports, no Docker socket, and
+no external network route. Both peers shared one internal Docker bridge, so
+the prototype does not enforce Core-only network initiation; worker-to-Core
+connection attempts on that bridge remain possible. The `sshd` parent had
+only `SETUID`, `SETGID`, and `SYS_CHROOT` added after dropping all
+capabilities; the App Server ran as UID 1001. Its process environment
+contained only the allowlisted runtime names, no HA token names, and no
+`auth.json`; EOF exited cleanly. The sanitized artifact records one
+initialize latency sample; it is not a budget.
+
+Reproduce the exact spike from the repository root with:
+
+```sh
+sh spikes/f0/run_openssh_app_server_protocol_arm64.sh
+```
+
+The [sanitized result](../spikes/f0/artifacts/openssh-app-server-transport-arm64.json)
+records package, runtime, network, identity, configuration, and cleanup
+checks. This proves selected local SSH transport mechanics only. It does not
+qualify pairing/recovery, production key storage, any built-in tool, a model
+turn, full process/filesystem/network/IPC isolation, HAOS, native AMD64, or an
+integrated Habitat deployment.
 The Alpine package index labels `openssh-client-default` as `SSH-OpenSSH`; this
 is package metadata, not a Habitat dependency or license approval
 ([official package record](https://pkgs.alpinelinux.org/package/v3.24/main/aarch64/openssh-client-default)).
 Alpine's official advisory marks OpenSSH `10.3_p1-r2` as the fixed package for
-branch 3.24. Any approved SSH prototype must pin that revision and explicitly
+branch 3.24. Any SSH implementation must pin that revision and explicitly
 disable password and keyboard-interactive authentication, even though its
 transport identity uses public keys
 ([Alpine advisory](https://www.alpinelinux.org/posts/2026-11-05-openssh-password-authentication-bypass/),
@@ -1021,6 +1058,7 @@ exercised, so this remains an execution opportunity rather than F0 evidence.
 
 | Target | Architecture and versions observed | Ingress identity, storage, lifecycle | Isolation qualification | Result |
 |---|---|---|---|---|
+| OpenSSH stdio prototype (OrbStack) | Native Linux ARM64; Docker 29.8.2; OpenSSH 10.3p1 / package 10.3_p1-r2; Codex CLI 0.180.0-alpha.5.1. | Core client UID 1000 keeps its synthetic key in tmpfs; Worker `sshd` runs as root with three required capabilities and App Server as UID 1001. Ephemeral host key, internal bridge, no host ports. Both peers share the bridge, so Worker-to-Core initiation is not blocked by this prototype. | Host-key pinning and public-key authentication passed; wrong host/client keys, remote command, PTY, and direct TCP forwarding were denied. Only initialize/initialized ran; App Server exited cleanly. | **Selected SSH mechanics passed; not production channel or target qualification** |
 | macOS developer host | Darwin 27.2.1 arm64; Codex CLI 0.180.0-alpha.5.1; Node v26.5.0 for named-profile and authenticated lifecycle probes; Node v24.20.0 for earlier legacy-policy run; Python 3.14.6 for isolated dynamic turn | Not a Habitat deployment | Experimental dynamic-only thread response confirmed the policy and the authenticated synthetic turn called exactly the five architectural functions through a host bridge and HTTP MCP broker. The stdio MCP child still opened a synthetic auth file, and the HTTP bridge, App Server, and broker shared one host identity. No live-turn filesystem/process/network/IPC denial was checked. | **Broker turn passed; isolation gate and target qualification remain open** |
 | OrbStack Linux VM | Linux aarch64; kernel `7.2.12-orbstack-00394-gbecdd6130068`; Docker server 29.8.2; Compose CLI 5.5.0; 12 CPUs; 16,818,667,520 bytes reported memory. App Server probes use CLI 0.180.0-alpha.5.1. | No Habitat runtime package deployed; not HAOS/Supervisor. The no-model WebSocket worker probes used internal networks, no host ports, and UIDs 1000/1001/1002 for bridge/broker/worker. | Both dynamic-only and remote-MCP variants passed their required no-model checks. In both, the worker confirmed a mode-0400 synthetic auth marker existed in private tmpfs while broker UID 1001 received `ENOENT` opening that worker path; App Server had zero children and cleanup removed every temporary container/network. The remote variant used `isolatedDynamicTools=false` and does not establish a built-in allowlist. The separate external-sandbox probe demonstrated child access to its marker/auth file, process, loopback and Unix IPC; native App Server sandbox still fails on bubblewrap user namespaces. A live synthetic turn was stopped when the proxy denied nine unapproved `*.oaiusercontent.com:443` hosts before any tool call or response delta. | **Sidecar storage and no-model feasibility passed; sandbox, live model, full built-in isolation, and Habitat deployment remain unqualified** |
 | Synthetic app contract harness 0.1.4 on OrbStack | Host Darwin arm64; Docker daemon Linux aarch64, Docker 29.8.2; Compose 5.5.0. Native run requested `linux/arm64` and reported Node `arm64`; second run requested `linux/amd64` and reported Node `x64` under emulation. Both used Node v24.20.0. | Fixed synthetic proxy peer, path header, and user ID header; `/data` marker survived container restart and stop/start; process IDs changed. The user ID value is discarded and only presence is reported. The launcher chowns `/data` then starts the server at UID 1000. No actual HA identity or Habitat package. | Fourteen of fourteen harness assertions passed on each architecture, including removal of all ten synthetic HA-token names, non-root server UID, and EACCES/EPERM on read-only opens of the parent and container-init `/proc/<pid>/environ` files. The check never reads environment bytes. No App Server or agent was run. | **Synthetic contract checks passed; no target qualification** |
@@ -1243,6 +1281,7 @@ remains untouched pending restoration or documentation of that tooling.
 - [x] Exercise the opt-in SQLite-backed synthetic broker over MCP HTTP on OrbStack ARM64 with no network. The 41/41 broker, HTTP, and lifecycle tests prove per-turn grant/source/expiry scope, consent expiry/revocation, durable draft CAS/idempotency, actual grant persistence and revocation after server restart, mode-0600 state with no bearer values, and fail-closed missing-state handling. No model or HA access occurred; this F0 adapter is not used by the authenticated App Server composition or a Habitat deployment. See the [sanitized target artifact](../spikes/f0/artifacts/durable-broker-arm64.json).
 - [x] On OrbStack ARM64, wrap the App Server-launched MCP stdio child in the test-only Landlock/seccomp probe. Positive-control synthetic auth, parent `/proc`, process signal, loopback HTTP, and pathname Unix-socket accesses were denied after setup; `fork` and `exec` were denied too. The exact five synthetic tools and typed draft, validation, clarification, and source-scope checks passed. No model, auth, or HA was used. This closes only the selected wrapped-child subpath; it does not qualify every built-in, the general App Server boundary, or a Habitat deployment. See the [artifact](../spikes/f0/artifacts/app-server-mcp-landlock-child-arm64.json).
 - [x] Start pinned App Server `0.180.0-alpha.5.1` in a Linux ARM64 no-network container and complete only stdio `initialize`/`initialized`. The response matched the checked-in initialize schema, no auth file existed before or after, stdin EOF produced exit 0, and the container was removed. No model, account, thread, turn, tool, or HA RPC was sent. See the [sanitized result](../spikes/f0/artifacts/app-server-protocol-startup-arm64.json); this is protocol-startup evidence only.
+- [x] On OrbStack ARM64, use cached OpenSSH `10.3_p1-r2` to establish a synthetic host-key-pinned public-key session from Core UID 1000 to the Worker. A forced command launched the pinned App Server as UID 1001; only `initialize`/`initialized` ran. Wrong host/client keys, a requested remote command, PTY allocation, and direct TCP forwarding were denied, and EOF exited cleanly. The ephemeral build, network, containers, and synthetic keys were removed. This is no-model channel-mechanics evidence, not production pairing, a selected transport, or target qualification. See the [sanitized result](../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
 - [ ] Pass effective environment, filesystem, process, network, IPC, auth-storage, and built-in-tool isolation for Codex App Server and all tool children on each actual target. The unwrapped stdio MCP child opened a synthetic auth file; the test-only wrapper denied selected child paths but is not the standard App Server policy and does not cover every built-in. The HTTP dynamic-only turn ran with App Server, bridge, and broker on one host identity; it does not prove their process or filesystem separation. The remote HTTP probe with an env bearer showed its synthetic bearer name in a direct `command/exec` child's environment. A static header in temporary private `CODEX_HOME/config.toml` was denied to that child, but App Server and broker still shared one host account. The experimental dynamic-only policy response says the model thread had no inherited built-in capabilities, but no synthetic marker, process, network, IPC, or App Server auth-storage denial was tested in that same live turn. The older `workspaceWrite` and `readOnly` policies failed filesystem isolation. The native ARM64 Compose sandbox failed before child checks; the `externalSandbox` Compose follow-up removed synthetic token names and had no Docker socket, but its child read the synthetic marker/auth file, saw the App Server PID, and reached same-container loopback and Unix IPC. The later broker-container attempt stopped because the actual runtime loopback/internal network controls were not confirmed. HAOS sample-app evidence shows parent token names and their absence from an allowlisted server child, plus direct-peer denial, but contains no App Server or agent. One local HA root was denied by comparison with a reachable host control under each legacy macOS policy; the named-profile synthetic mock was denied.
 - [ ] Select and approve the concrete worker transport, pairing wire format, crypto/key-management dependency, worker OS/runtime, exact inference/auth egress, and resource budget; then implement typed channel, revocation/reconnect, offline UX, and backup/recovery. ADR-027 selects the trust topology but does not approve these technologies or prove isolation.
 - [ ] Qualify a real integrated Habitat runtime on genuine HAOS Core plus an external Linux Agent Worker and on the maintainer-confirmed standalone Compose host, including native ARM64 and native AMD64 where support is claimed, with packaging, identity, persistence, lifecycle, channel, and full agent isolation evidence. Sample harness 0.1.4 passed fourteen synthetic contract checks on native ARM64 and emulated AMD64 and passed selected package-contract checks with lifecycle persistence on actual HAOS. Those results do not qualify Habitat or the Agent Worker.

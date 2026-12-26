@@ -164,6 +164,17 @@ built-in capability isolation. This is spike evidence only and does not alter
 the proposed contract or qualify either deployment target. See the
 [remote-MCP worker result](../docs/f0-validation.md#remote-mcp-with-separate-websocket-worker).
 
+A later no-auth OpenSSH prototype on OrbStack ARM64 pinned the synthetic
+worker host key, authenticated a synthetic Core client key, enforced a forced
+App Server stdio command, and sent only `initialize`/`initialized` to the
+pinned App Server runtime. It denied mismatched host and client keys, PTY,
+direct TCP forwarding, and a requested remote command. This does not select
+SSH for production or establish the one-time pairing, key rotation, backup,
+recovery, model turn, or full isolation contract. Core and Worker shared an
+internal Docker bridge, so worker-to-Core initiation was not blocked or
+tested. See the
+[OpenSSH result](../docs/f0-validation.md#deployment-qualification-matrix).
+
 For each authorized modeling turn, Habitat creates a grant bound to its job with source scope, `home_id`, draft or `base_revision`, allowed operations, expiry, quotas, and a fencing token. The broker validates strict schemas, actor and scope, authorization and idempotency, draft version, evidence, and sizes. It denies identity changes, publication, and HA control. Each response records a result code and durable references. `request_clarification` pauses the job. A human response starts or resumes an authorized turn after reconciliation. Agent prose never executes as a command.
 
 | Proposed internal tool | Essential input | Effect or output |

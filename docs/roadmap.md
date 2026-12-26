@@ -109,8 +109,12 @@ remain follow-up decisions.
   the transport protocol, cryptographic dependency, pairing wire format,
   key rotation/recovery, egress destinations, resource budgets, and exact
   worker host/runtime remain open. Justify and obtain maintainer approval for
-  any technology/dependency before implementation. Qualify integrated Linux
-  standalone first, then HAOS Core with external Worker.
+  any technology/dependency before implementation. A no-auth OpenSSH stdio
+  prototype on OrbStack ARM64 passed selected host-key, public-key, forced
+  command, and forwarding-denial checks against the pinned App Server; it is
+  evidence for feasibility only and does not select SSH or qualify a target.
+  Qualify integrated Linux standalone first, then HAOS Core with external
+  Worker.
 - **Model structure and deterministic artifacts (F3).** Decide how the
   schema identifies multiple buildings and outdoor spaces within one
   home. Define the reproducibility comparison for GLB and manifests

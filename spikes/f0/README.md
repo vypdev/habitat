@@ -57,6 +57,41 @@ records only protocol, lifecycle, version, and container-control metadata.
 This verifies local protocol startup, not the worker channel, model-originated
 calls, child isolation, or a Habitat deployment.
 
+## OpenSSH App Server protocol prototype on OrbStack ARM64
+
+The OpenSSH transport prototype uses only locally cached images. It builds a
+temporary ARM64 worker image from the cached BuildKit image pinned by digest
+and the existing pinned Codex image. No package is downloaded or installed.
+The Alpine package database in the cached BuildKit image reports
+`openssh-server=10.3_p1-r2` with license tag `SSH-OpenSSH`.
+
+From the repository root, run:
+
+```sh
+sh spikes/f0/run_openssh_app_server_protocol_arm64.sh
+```
+
+The runner creates Core and Worker containers on a private internal-only
+Docker network with no host ports or Docker socket. Core keeps its synthetic
+client key in tmpfs and connects with strict host-key checking. The Worker
+uses the forced `habitat-f0-sshd-launcher` command to start the actual pinned
+App Server `--stdio` entrypoint. The test sends only `initialize` and
+`initialized`; it also rejects an unpaired client key, a mismatched host key,
+a requested remote `id` command, PTY allocation, and direct TCP forwarding.
+The App Server runs as UID 1001. The `sshd` parent runs as root with only
+`SETUID`, `SETGID`, and `SYS_CHROOT`, so it can drop to that account. Both
+container roots are read-only, capabilities are dropped before the small
+server capability set is added, no-new-privileges is enabled, and all
+temporary keys, containers, network, and image are removed after the run.
+Core and Worker share the internal bridge for this test, so it does not
+prevent Worker-initiated connections to Core on that bridge.
+
+The result is a no-auth, no-model, no-tool, no-HA transport feasibility check.
+It does not select SSH for production or qualify pairing, recovery, built-in
+tool isolation, any complete deployment, native AMD64, or HAOS. See the
+[sanitized result](artifacts/openssh-app-server-transport-arm64.json) and
+[F0 validation](../../docs/f0-validation.md#deployment-qualification-matrix).
+
 From `spikes/f0/`:
 
 ```sh

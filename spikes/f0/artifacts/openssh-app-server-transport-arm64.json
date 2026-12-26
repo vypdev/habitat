@@ -1,0 +1,134 @@
+{
+  "app_server_environment_names": [
+    "CODEX_HOME",
+    "CODEX_MANAGED_BY_NPM",
+    "CODEX_MANAGED_PACKAGE_ROOT",
+    "HOME",
+    "LANG",
+    "PATH",
+    "TMPDIR"
+  ],
+  "app_server_exit_code": 0,
+  "app_server_uid": 1001,
+  "bubblewrap_warning_observed": true,
+  "checks": {
+    "app_server_clean_exit_after_stdin_eof": true,
+    "app_server_environment_allowlisted": true,
+    "app_server_runs_as_worker_uid": true,
+    "auth_file_absent_after_worker_session": true,
+    "auth_file_absent_during_worker_session": true,
+    "cleanup_complete": true,
+    "containers_non_privileged_read_only_cap_dropped": true,
+    "direct_tcp_forwarding_rejected": true,
+    "docker_socket_not_mounted": true,
+    "effective_sshd_settings_restricted": true,
+    "ha_token_names_absent_from_app_server_environment": true,
+    "initialize_contract_matches_v1_schema": true,
+    "initialize_result_typed": true,
+    "mismatched_host_key_rejected": true,
+    "network_is_internal": true,
+    "no_account_model_thread_turn_or_tool_rpc_sent": true,
+    "no_ha_or_household_data_used": true,
+    "pty_request_denied": true,
+    "remote_command_overridden_by_forced_command": true,
+    "separate_core_and_worker_uids": true,
+    "sshd_config_syntax_valid": true,
+    "sshd_listener_ready": true,
+    "unpaired_client_key_rejected": true,
+    "worker_has_no_host_ports": true,
+    "worker_has_only_required_sshd_capabilities": true,
+    "worker_public_key_authenticated": true
+  },
+  "cleanup": {
+    "core_container_removed": true,
+    "internal_network_removed": true,
+    "synthetic_key_directory_removed": true,
+    "temporary_image_removed": true,
+    "worker_container_removed": true
+  },
+  "container_controls": {
+    "core": {
+      "cap_add": [],
+      "cap_drop_all": true,
+      "docker_socket_mounted": false,
+      "host_ports_published": false,
+      "network_mode": "habitat-f0-ssh-62070-1798294583",
+      "privileged": false,
+      "read_only_rootfs": true,
+      "uid": 1000
+    },
+    "worker": {
+      "cap_add": [
+        "CAP_SETGID",
+        "CAP_SETUID",
+        "CAP_SYS_CHROOT"
+      ],
+      "cap_drop_all": true,
+      "docker_socket_mounted": false,
+      "host_ports_published": false,
+      "network_mode": "habitat-f0-ssh-62070-1798294583",
+      "privileged": false,
+      "read_only_rootfs": true,
+      "uid": 0
+    }
+  },
+  "core_uid": 1000,
+  "effective_sshd_settings": {
+    "allowagentforwarding": "no",
+    "allowtcpforwarding": "no",
+    "authenticationmethods": "publickey",
+    "disableforwarding": "yes",
+    "forcecommand": "/usr/local/bin/habitat-f0-sshd-launcher",
+    "kbdinteractiveauthentication": "no",
+    "passwordauthentication": "no",
+    "permitemptypasswords": "no",
+    "permitrootlogin": "no",
+    "permittty": "no",
+    "permittunnel": "no",
+    "permituserenvironment": "no",
+    "x11forwarding": "no"
+  },
+  "ha_access": false,
+  "initialize_result_keys": [
+    "codexHome",
+    "platformFamily",
+    "platformOs",
+    "userAgent"
+  ],
+  "initialize_round_trip_ms": 254.354,
+  "model_catalog_requested": false,
+  "model_selected": false,
+  "network": {
+    "container_count": 2,
+    "internal": true
+  },
+  "observed_at": "2026-12-26T14:16:23.097950+00:00",
+  "probe": "OpenSSH host-pinned stdio App Server protocol prototype",
+  "protocol_methods_sent": [
+    "initialize",
+    "initialized"
+  ],
+  "provider_authenticated": false,
+  "result": "pass",
+  "runtime_version": "codex-cli 0.180.0-alpha.5.1",
+  "scope": "Linux ARM64 synthetic SSH transport prototype using cached images only. One host-key-pinned public-key session launched the pinned App Server over stdio and sent only initialize/initialized. No provider auth, model, tools, HA, household data, package download, or external network access. This does not qualify a production deployment or all App Server tools.",
+  "source_images": {
+    "codex_image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+    "codex_image_id": "sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d",
+    "openssh_base_digest": "sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c",
+    "openssh_base_image_id": "sha256:ea1c2deedc50fc02f3bc4331f9bab8ed80219c32e0bb1dc62df25f1471c656ee",
+    "openssh_license_tag": "SSH-OpenSSH",
+    "openssh_server_package": "10.3_p1-r2",
+    "openssh_version": "OpenSSH_10.3p1, OpenSSL 3.5.10 1 Dec 2026",
+    "prototype_image_id": "sha256:43a94965be1e8605b6092ff39841144a3a03d6416887601fc0dd77d8b03c439f"
+  },
+  "ssh_client_stderr_class": "bubblewrap_not_on_path",
+  "target": {
+    "docker_server": "linux/arm64",
+    "docker_version": "29.8.2",
+    "requested_platform": "linux/arm64"
+  },
+  "thread_started": false,
+  "tool_calls": 0,
+  "turn_started": false
+}
