@@ -751,14 +751,15 @@ auth-marker path and received `ENOENT`, while the worker confirmed the marker
 existed with mode 0400. No bytes were read. A post-scope-fix rerun also verified
 that the model projection and validation output contained only `floor-ground`,
 and the dynamic-tool callback denied an attempted edit to `wall-upper-01`.
-Out-of-scope source evidence remained denied. The 2026-12-26 rerun measured
-5,063.804 ms to thread creation, 9.838 ms across five synthetic broker calls,
-and 100 ms App Server CPU; RSS was sampled at 93,292 KiB before and 122,084 KiB
-after. Runner cleanup verified zero remaining containers and networks. These
-are single-run feasibility measurements, not budgets or model-originated
-calls. No real auth file, OpenAI auth, inference, HA endpoint, household data,
-or devices were used. This does not test an App Server-launched child against
-the auth marker and does not resolve the Linux bubblewrap failure. See the
+Out-of-scope source evidence remained denied. The latest 2026-12-26 rerun
+measured 5,021.819 ms to thread creation, 8.534 ms across five synthetic
+broker calls, and 70 ms App Server CPU; RSS was sampled at 92,808 KiB before
+and 121,584 KiB after. Runner cleanup verified zero remaining containers and
+networks. These are single-run feasibility measurements, not budgets or
+model-originated calls. No real auth file, OpenAI auth, inference, HA endpoint,
+household data, or devices were used. This does not test an App Server-launched
+child against the auth marker and does not resolve the Linux bubblewrap
+failure. See the
 [`app-server-ws-isolated-worker-arm64.json`](../spikes/f0/artifacts/app-server-ws-isolated-worker-arm64.json)
 artifact and the [reproduction](../spikes/f0/README.md#websocket-worker-and-separate-broker-feasibility-probe).
 
@@ -793,10 +794,10 @@ that `get_home_model` exposed only `floor-ground`, `validate_model` reported
 only that floor, and an attempted edit to `wall-upper-01` returned
 `object_scope_denied`; out-of-scope source evidence was also denied. All five
 architectural tools passed through App Server's remote MCP route under the
-synthetic thread grant. The 2026-12-26 rerun measured 5,035.706 ms from
-WebSocket connection to thread creation and 9.535 ms total across five broker
-calls. App Server used 160 ms CPU during the probe; sampled RSS was 93,388 KiB
-before the calls and 142,540 KiB after. These are one-run no-model
+synthetic thread grant. The latest 2026-12-26 rerun measured 5,021.144 ms from
+WebSocket connection to thread creation and 10.542 ms total across five broker
+calls. App Server used 120 ms CPU during the probe; sampled RSS was 93,536 KiB
+before the calls and 143,052 KiB after. These are one-run no-model
 observations, not workload budgets. The runner records whether post-call
 runtime status was available and fails closed if it was not; the rerun
 captured it and exited cleanly.
