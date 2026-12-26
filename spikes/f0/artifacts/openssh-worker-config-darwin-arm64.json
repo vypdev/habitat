@@ -1,0 +1,32 @@
+{
+  "probe": "OpenSSH restricted worker configuration preflight",
+  "observed_on": "2026-12-26",
+  "target": {
+    "os": "Darwin",
+    "architecture": "arm64",
+    "sshd_version": "OpenSSH_10.5p1, LibreSSL 3.3.6"
+  },
+  "command": "python3 spikes/f0/openssh_worker_config_probe.py",
+  "passed": true,
+  "checks": {
+    "config_syntax_valid": true,
+    "effective_settings_match": true,
+    "listener_not_started": true,
+    "client_authentication_not_attempted": true
+  },
+  "effective_settings": {
+    "authenticationmethods": "publickey",
+    "passwordauthentication": "no",
+    "kbdinteractiveauthentication": "no",
+    "permitrootlogin": "no",
+    "permittty": "no",
+    "allowtcpforwarding": "no",
+    "allowagentforwarding": "no",
+    "x11forwarding": "no",
+    "permittunnel": "no",
+    "disableforwarding": "yes",
+    "permituserenvironment": "no",
+    "forcecommand": "/bin/false"
+  },
+  "scope": "macOS config syntax and effective-value preflight only. No package download, network request, listener, client session, Codex App Server, model, or Home Assistant access. Temporary host key and config are removed when the probe exits; this is not Linux, OrbStack, transport, or deployment qualification."
+}

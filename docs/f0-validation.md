@@ -922,6 +922,19 @@ disable password and keyboard-interactive authentication, even though its
 transport identity uses public keys
 ([Alpine advisory](https://www.alpinelinux.org/posts/2026-11-05-openssh-password-authentication-bypass/),
 [Alpine package security status](https://security.alpinelinux.org/srcpkg/openssh)).
+The system OpenSSH `10.5p1` on Darwin arm64 accepted the proposed restricted
+`sshd` configuration with `sshd -t`; `sshd -T` confirmed the effective values
+for public-key-only auth, disabled password/keyboard-interactive auth, no
+root/TTY/forwarding, and a forced command. The probe did not start a listener
+or authenticate a client, and does not qualify the Linux worker or channel.
+Its sanitized result is
+[`openssh-worker-config-darwin-arm64.json`](../spikes/f0/artifacts/openssh-worker-config-darwin-arm64.json).
+Reproduce the preflight from the repository root with:
+
+```sh
+python3 spikes/f0/openssh_worker_config_probe.py
+```
+
 Repeat the local availability check without network access from the repository
 root:
 
@@ -948,15 +961,19 @@ docker run --rm --network none --read-only --cap-drop=ALL \
 
 A read-only review of the existing
 [`homeassistant-gateway` CI workflow](https://github.com/vypdev/homeassistant-gateway/blob/master/.github/workflows/ci.yml)
-shows backend tests assigned to self-hosted Linux runners. The inspected
-successful test job reports Linux but not CPU architecture
-([run](https://github.com/vypdev/homeassistant-gateway/actions/runs/40144678096)).
-Its separate
+shows backend tests assigned to the self-hosted `vypdev` group with Linux
+labels. Its successful 2026-10-25 test job ran on `ubuntu-runner-3`; the
+Python 3.11 tool path is marked `x64`, though the log does not include a host
+architecture command ([run](https://github.com/vypdev/homeassistant-gateway/actions/runs/40166589906)).
+The separate
 [Docker runner workflow](https://github.com/vypdev/homeassistant-gateway/blob/master/.github/workflows/docker-runner.yml)
-uses a self-hosted macOS ARM64 runner and QEMU for AMD64 builds. The user
-reports x64 Ubuntu/Linux runners are available, but no Habitat F0 command was
-run on them and the reviewed logs do not independently confirm x64. No CI
-workflow was added or triggered for Habitat.
+ran on `apple-silicon-runner-1`: its Docker server reports `linux/arm64`, and
+the successful AMD64 build runs `uname -m` as `x86_64` after QEMU setup
+([run](https://github.com/vypdev/homeassistant-gateway/actions/runs/40161726853)).
+This verifies the ARM64-hosted cross-build path and supports the user's report
+that the `vypdev` pool also has Ubuntu x64 capacity; it is not native x64
+Agent Worker evidence. No Habitat F0 command was run on the Ubuntu runner and
+no CI workflow was added or triggered for Habitat.
 
 | Target | Architecture and versions observed | Ingress identity, storage, lifecycle | Isolation qualification | Result |
 |---|---|---|---|---|
@@ -967,7 +984,7 @@ workflow was added or triggered for Habitat.
 | Supervisor / HAOS | Genuine Home Assistant OS on Green; Core 2026.12.3, Supervisor 2026.12.4, OS 18.4, Frontend 20261125.7. Green board metadata specifies `SUPERVISOR_ARCH=aarch64`; sample Node runtime reported `arm64`. An authenticated read-only system page recheck on 2026-12-26 confirmed the Green model and these version values. | Sample app harness 0.1.4 was installed from the local package directory. Authenticated Ingress returned 200; direct Terminal peer probe returned 403. Forwarding-prefix and remote-user-ID header presence were true; values were not retained. The synthetic marker digest remained stable across initial start, Supervisor restart, and stop/start; instance IDs changed. The harness was left stopped. No app was removed and no boot/watchdog/autoupdate/sidebar settings changed. See the [sanitized harness result](../spikes/f0/artifacts/haos-harness-result.json). | Harness parent had `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names. Its allowlisted UID-1000 server child had no tested HA-token names. Read-only opens of the parent and container-init environment files returned `EACCES`; no bytes were read. No Codex App Server, Habitat runtime, malicious evidence, built-in-tool probe, or agent was present; actual agent filesystem, process, network, IPC, auth-storage, and tool isolation remain untested. | **Partial sample app contract checks passed; agent and deployment remain unqualified** |
 | Standalone Compose Core + Agent Worker | Maintainer-confirmed OrbStack Linux ARM64 target; no Habitat runtime package deployed. | No integrated Core/HA Adapter/Agent Worker services, pairing, channel, or persistence lifecycle. | No channel, worker, built-in-tool, MCP-child, or end-to-end isolation checks. Existing OrbStack rows are synthetic sidecar probes only. | **Selected topology; not deployed or qualified** |
 | HAOS Core + external Agent Worker | HAOS Green/Core 2026.12.3/Supervisor 2026.12.4/OS 18.4 evidence exists for the separate sample harness only; no external worker host/runtime version was available or deployed. | No Habitat Core, HA Adapter, paired Agent Worker, or channel deployment. | No channel, worker, built-in-tool, MCP-child, or end-to-end isolation checks. | **Selected topology; not deployed or qualified** |
-| AMD64 | User reports native Ubuntu/Linux x64 runners are available. The reviewed Gateway CI job reports Linux but not CPU architecture; no Habitat F0 run used those runners. A synthetic Linux AMD64 container reported Node `x64` under emulation on the ARM64 OrbStack daemon. | Synthetic harness only; no Habitat runtime, native x64 deployment, or HAOS app | Fourteen synthetic app-contract assertions passed under emulation. No native AMD64 agent isolation evidence. | **Runner availability reported; native runtime and deployment remain unqualified** |
+| AMD64 | The user reports native Ubuntu/Linux x64 runners. A Gateway test job ran on `ubuntu-runner-3` in group `vypdev` and used the `x64` Python toolchain path, but its log omitted `uname -m`. A separate Gateway Docker job explicitly reports a macOS ARM64 host / Linux ARM64 daemon and built an AMD64 target with QEMU. No Habitat F0 run used either job. | Synthetic harness only; no Habitat runtime, native x64 deployment, or HAOS app | Fourteen synthetic app-contract assertions passed under emulation. No native AMD64 agent isolation evidence. | **Runner availability corroborated by Gateway CI; native runtime and deployment remain unqualified** |
 
 The synthetic job lifecycle suite also passed 9/9 on OrbStack ARM64 in the
 pinned image with no network, read-only root and workspace, all capabilities
@@ -989,7 +1006,7 @@ authentication, Home Assistant endpoint, or household data. Its result is
 The adapter remains an F0 synthetic composition and does not qualify the
 authenticated App Server path, agent isolation, or a Habitat deployment.
 
-The HAOS sample run provides partial Supervisor app packaging evidence. It does not qualify Habitat or its agent. The OrbStack guest reports aarch64 and is the maintainer-confirmed standalone Compose target, but only isolated F0 security probes—not a Habitat deployment—ran there. A synthetic AMD64 harness ran under emulation. The user reports native x64 Linux runners, but no Habitat F0 command or deployment was tested on them. No deployment passes F0. See the [Compose security reproduction](../spikes/f0/README.md#arm64-compose-isolation-spike), the [synthetic app contract harness](../spikes/f0/README.md#synthetic-supervisor-app-contract-harness), and its [actual HAOS harness run](../spikes/f0/artifacts/haos-harness-result.json).
+The HAOS sample run provides partial Supervisor app packaging evidence. It does not qualify Habitat or its agent. The OrbStack guest reports aarch64 and is the maintainer-confirmed standalone Compose target, but only isolated F0 security probes—not a Habitat deployment—ran there. A synthetic AMD64 harness ran under emulation. Gateway CI corroborates that the `vypdev` runner group has an Ubuntu Linux test runner with an `x64` Python toolchain; it does not provide Habitat F0 evidence or independently log the runner's machine architecture. No Habitat F0 command or deployment was tested on that runner. No deployment passes F0. See the [Compose security reproduction](../spikes/f0/README.md#arm64-compose-isolation-spike), the [synthetic app contract harness](../spikes/f0/README.md#synthetic-supervisor-app-contract-harness), and its [actual HAOS harness run](../spikes/f0/artifacts/haos-harness-result.json).
 
 An earlier synthetic harness version 0.1.2 run recorded a warm Compose-up-to-first-probe
 time of 1.391 s on native ARM64 and 3.465 s on emulated AMD64. Restart-to-probe
@@ -1188,4 +1205,4 @@ remains untouched pending restoration or documentation of that tooling.
 - [ ] Measure and qualify deployment startup, authenticated turn latency, memory, CPU, recovery, cancellation, and lifecycle on both actual deployment targets. A single offline geometry run was measured on OrbStack ARM64; App Server thread-start was measured without auth or inference. These are spike measurements, not workload qualification.
 - [ ] Resolve maintainer decisions for license, dependencies, redistribution, target support, App Server shutdown semantics, and open F0 contracts.
 
-**F1 recommendation: no-go.** Developer-macOS broker-turn evidence and OrbStack scoped broker/worker feasibility evidence pass selected checks. The durable remote-MCP worker passed all five no-model calls with a session-bound grant and clean shutdown, but used `isolatedDynamicTools=false`; it did not test model-originated calls or built-in capability isolation. One earlier OrbStack inference completed with a delta and no tool calls, but its exact three-host proxy denied 16 attempts to nine additional hosts. A later one-turn probe was interrupted by that same restricted egress boundary before a tool call or delta, with nine unique denied host:port labels. The strict two-host `model/list` call did not establish inference egress. Full effective isolation remains open: the unwrapped stdio child opened a synthetic auth file, while the test-only wrapper denied selected synthetic child paths. Neither result proves live-turn filesystem/process/network/IPC denial for all built-ins on supported deployments. OrbStack is confirmed as the standalone target, but no Habitat runtime is deployed there and Linux bubblewrap reports unavailable user namespaces. The HAOS harness is not Habitat and does not qualify its agent. The user reports native x64 Linux runners, but Habitat has not run there and the existing Gateway CI logs do not independently confirm their CPU architecture. Required maintainer decisions and actual target qualification remain incomplete. Keep the Agent Worker disabled. Do not start F1 until the blocking evidence passes and maintainers explicitly approve the phase transition.
+**F1 recommendation: no-go.** Developer-macOS broker-turn evidence and OrbStack scoped broker/worker feasibility evidence pass selected checks. The durable remote-MCP worker passed all five no-model calls with a session-bound grant and clean shutdown, but used `isolatedDynamicTools=false`; it did not test model-originated calls or built-in capability isolation. One earlier OrbStack inference completed with a delta and no tool calls, but its exact three-host proxy denied 16 attempts to nine additional hosts. A later one-turn probe was interrupted by that same restricted egress boundary before a tool call or delta, with nine unique denied host:port labels. The strict two-host `model/list` call did not establish inference egress. Full effective isolation remains open: the unwrapped stdio child opened a synthetic auth file, while the test-only wrapper denied selected synthetic child paths. Neither result proves live-turn filesystem/process/network/IPC denial for all built-ins on supported deployments. OrbStack is confirmed as the standalone target, but no Habitat runtime is deployed there and Linux bubblewrap reports unavailable user namespaces. The HAOS harness is not Habitat and does not qualify its agent. The Gateway CI review confirms an Ubuntu test runner in `vypdev` using an x64 Python toolchain, but did not run Habitat and omitted the host's `uname -m`; its ARM64 Docker runner builds AMD64 with QEMU. Required maintainer decisions and actual target qualification remain incomplete. Keep the Agent Worker disabled. Do not start F1 until the blocking evidence passes and maintainers explicitly approve the phase transition.
