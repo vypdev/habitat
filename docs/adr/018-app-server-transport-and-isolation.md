@@ -226,7 +226,7 @@ five calls. App Server required SIGKILL after stdin EOF and SIGTERM (exit
 `-9`). This is no-model remote-MCP transport and grant-binding evidence; it
 does not qualify live model calls or graceful lifecycle. See the
 [remote-MCP Compose
-result](../spikes/f0/artifacts/app-server-remote-mcp-compose-arm64.json).
+result](../../spikes/f0/artifacts/app-server-remote-mcp-compose-arm64.json).
 
 The earlier authenticated catalog diagnostic issued one `model/list` RPC and
 no inference; with the two-host proxy it recorded 26 denied `chatgpt.com:443`
