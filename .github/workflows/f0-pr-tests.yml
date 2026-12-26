@@ -63,11 +63,19 @@ jobs:
           cd spikes/f0
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v
 
+      - uses: actions/setup-node@v7.1.0
+        if: github.event_name == 'workflow_dispatch' && inputs.run_codex_native_x64_startup
+        with:
+          node-version: 24.20.0
+          check-latest: false
+          package-manager-cache: false
+
       - name: Verify native target tools for App Server startup
         if: github.event_name == 'workflow_dispatch' && inputs.run_codex_native_x64_startup
         shell: bash
         run: |
           set -eu
+          test "$(node --version)" = v24.20.0
           node --version
           npm --version
           python3 --version
