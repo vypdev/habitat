@@ -142,6 +142,8 @@
         "spikes/f0/artifacts/runtime-license-inventory-arm64.json",
         "spikes/f0/artifacts/app-server-mcp-landlock-child-arm64.json",
         "spikes/f0/artifacts/f0-unit-suite-arm64.json",
+        "spikes/f0/run_app_server_protocol_startup_arm64.sh",
+        "spikes/f0/artifacts/app-server-protocol-startup-arm64.json",
         "docs/adr/027-independent-agent-worker.md",
         "specs/agent-contract.md"
       ]
