@@ -50,6 +50,10 @@ recheck, not a new lifecycle run. A separate Home Assistant Hardware overview
 sample showed 18% CPU and 2.6 GB of 4 GB memory while the harness was stopped.
 These are instantaneous host values, not app/process usage or a Habitat
 workload measurement; no entity state or service was accessed.
+The subsequent authenticated native Chrome read-only view on 2026-12-26 showed
+the same Home Assistant Green with 39% CPU and 2.6 GB of 4 GB memory in use.
+These instantaneous readings vary and do not measure Habitat or harness
+resources.
 
 On 2026-12-26, two no-model OrbStack ARM64 WebSocket worker variants used
 worker UID 1002, broker UID 1001, and bridge UID 1000 with internal networks
@@ -224,6 +228,11 @@ The repository ignore rules exclude local auth/config files, secret manifests,
 Codex state directories, SQLite databases and WAL/SHM companions, caches, and
 temporary build output. Sanitized F0 result artifacts under `spikes/f0/artifacts`
 remain intentionally tracked.
+The 2026-12-26 tracked-file privacy audit found no supplied Nabu Casa hostname,
+user email, personal `/Users/...` path, or tracked auth/credential fixture;
+`git check-ignore` confirmed synthetic auth, secret, env, cache, and temporary
+test files are ignored. This is a repository hygiene check, not an isolation
+qualification.
 
 The geometry and Codex capability entries remain `proposed`. The catalog JSON
 links their synthetic test runners and current result artifacts without
