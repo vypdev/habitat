@@ -2,14 +2,12 @@
 """Disposable, unauthenticated Codex 0.180.0 App Server startup check."""
 from __future__ import annotations
 
-import base64
-import hashlib
 import json
 import os
 import platform
+import re
 import secrets
-import socket
-import struct
+import shutil
 import subprocess
 import time
 import urllib.request
@@ -17,6 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 EXPECTED_VERSION = "0.180.0"
+NATIVE_PACKAGE_NAME = "@openai/codex-linux-arm64"
 PREFIX = Path("/tmp/codex-stable")
 HOME = Path("/tmp/f0-home")
 CODEX_HOME = Path("/tmp/f0-codex-home")
@@ -25,124 +24,182 @@ LOGS = Path("/tmp/f0-logs")
 PROXY = "http://proxy:3128"
 
 
-def read_exact(sock: socket.socket, length: int) -> bytes:
-    chunks = bytearray()
-    while len(chunks) < length:
-        part = sock.recv(length - len(chunks))
-        if not part:
-            raise ConnectionError("App Server closed the WebSocket")
-        chunks.extend(part)
-    return bytes(chunks)
+def classify_cli_version_failure(stderr: str) -> dict[str, object]:
+    """Return a fixed, path-free failure category; never retain stderr text."""
+    diagnostic = stderr.casefold()
+    if not diagnostic.strip():
+        return {"kind": "empty_stderr"}
+    if "error loading shared library" in diagnostic or "cannot open shared object file" in diagnostic:
+        return {"kind": "missing_native_runtime_library"}
+    if "permission denied" in diagnostic:
+        return {"kind": "native_execution_denied"}
+    if "unsupported platform" in diagnostic:
+        return {"kind": "platform_not_supported"}
+    if "exec format error" in diagnostic:
+        return {"kind": "exec_format_error"}
+    if "illegal instruction" in diagnostic:
+        return {"kind": "illegal_instruction"}
+    if "cannot find module" in diagnostic or "module_not_found" in diagnostic:
+        return {"kind": "missing_node_module"}
+    if "no such file or directory" in diagnostic:
+        return {"kind": "missing_file_or_directory"}
+    code = re.search(r"\bERR_[A-Z0-9_]{1,60}\b", stderr, re.IGNORECASE)
+    if code:
+        return {"kind": "node_error_code", "code": code.group(0).upper()}
+    code = re.search(
+        r"\b(?:EACCES|EPERM|ENOENT|ENOTDIR|ENOEXEC|ELIBBAD|ELIBACC|ENOSYS|EINVAL|EIO|ETXTBSY|SIGILL|SIGABRT)\b",
+        stderr,
+        re.IGNORECASE,
+    )
+    if code:
+        return {"kind": "system_error_code", "code": code.group(0).upper()}
+    error_type = re.search(
+        r"\b(?:TypeError|RangeError|SyntaxError|ReferenceError|URIError|EvalError)\b",
+        stderr,
+    )
+    if error_type:
+        return {"kind": "javascript_exception", "type": error_type.group(0)}
+    return {"kind": "unclassified_nonempty_stderr"}
 
 
-def send_frame(sock: socket.socket, opcode: int, payload: bytes) -> None:
-    mask = secrets.token_bytes(4)
-    size = len(payload)
-    header = bytearray([0x80 | opcode])
-    if size < 126:
-        header.append(0x80 | size)
-    elif size <= 0xFFFF:
-        header.append(0x80 | 126)
-        header.extend(struct.pack("!H", size))
-    else:
-        header.append(0x80 | 127)
-        header.extend(struct.pack("!Q", size))
-    masked = bytes(value ^ mask[index % 4] for index, value in enumerate(payload))
-    sock.sendall(bytes(header) + mask + masked)
+def sanitize_diagnostic_line(stderr: str) -> str:
+    """Keep one short error line after removing paths, URLs, emails, and secrets."""
+    value = re.sub(r"\x1b\[[0-9;]*m", "", stderr)
+    value = re.sub(r"https?://[^\s)]+", "<url>", value, flags=re.IGNORECASE)
+    value = re.sub(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b", "<email>", value)
+    value = re.sub(r"(?<![\w:])/(?:[^/\s:()]+/)*[^/\s:()]+", "<path>", value)
+    value = re.sub(
+        r"\b(?:bearer|token|password|secret|authorization)\b(?:\s*[:=]\s*|\s+)[^\s,;]+",
+        "<redacted>",
+        value,
+        flags=re.IGNORECASE,
+    )
+    for line in value.splitlines():
+        candidate = line.strip()
+        if candidate and not candidate.startswith("at "):
+            return candidate[:180]
+    return ""
 
 
-def websocket_connect(host: str, port: int) -> socket.socket:
-    sock = socket.create_connection((host, port), timeout=3)
-    key = base64.b64encode(secrets.token_bytes(16)).decode("ascii")
-    request = "\r\n".join([
-        "GET / HTTP/1.1", f"Host: {host}:{port}", "Upgrade: websocket",
-        "Connection: Upgrade", f"Sec-WebSocket-Key: {key}",
-        "Sec-WebSocket-Version: 13", "", "",
-    ])
-    sock.sendall(request.encode("ascii"))
-    response = bytearray()
-    while b"\r\n\r\n" not in response and len(response) <= 16_384:
-        block = sock.recv(1)
-        if not block:
-            break
-        response.extend(block)
-    lines = bytes(response).decode("latin-1", errors="replace").split("\r\n")
-    if not lines or not lines[0].startswith("HTTP/1.1 101"):
-        sock.close()
-        raise ConnectionError("App Server WebSocket handshake failed")
-    headers = {}
-    for line in lines[1:]:
-        if ":" in line:
-            name, value = line.split(":", 1)
-            headers[name.lower().strip()] = value.strip()
-    expected = base64.b64encode(
-        hashlib.sha1((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode("ascii")).digest()
-    ).decode("ascii")
-    if headers.get("sec-websocket-accept") != expected:
-        sock.close()
-        raise ConnectionError("App Server WebSocket accept header failed validation")
-    return sock
+def summarize_initialize_result(value: object) -> dict[str, object]:
+    """Record response shape only; discard all server-provided values."""
+    if not isinstance(value, dict):
+        return {"result_type": type(value).__name__}
+    summary: dict[str, object] = {
+        "result_type": "object",
+        "result_keys": sorted(str(key)[:80] for key in value)[:40],
+    }
+    summary["contract_fields_present"] = {
+        key: isinstance(value.get(key), str) and bool(value.get(key))
+        for key in ("userAgent", "platformFamily", "platformOs")
+    }
+    return summary
 
 
-class WebSocketJsonRpc:
-    def __init__(self, sock: socket.socket):
-        self.sock = sock
-        self.pending: list[dict] = []
-        self.next_id = 1
-
-    def send(self, value: dict) -> None:
-        send_frame(self.sock, 1, json.dumps(value, separators=(",", ":")).encode("utf-8"))
-
-    def receive(self) -> dict:
-        while True:
-            first, second = read_exact(self.sock, 2)
-            opcode, size = first & 0x0F, second & 0x7F
-            if size == 126:
-                size = struct.unpack("!H", read_exact(self.sock, 2))[0]
-            elif size == 127:
-                size = struct.unpack("!Q", read_exact(self.sock, 8))[0]
-            mask = read_exact(self.sock, 4) if second & 0x80 else None
-            payload = read_exact(self.sock, size)
-            if mask is not None:
-                payload = bytes(value ^ mask[index % 4] for index, value in enumerate(payload))
-            if opcode == 8:
-                raise ConnectionError("App Server closed the WebSocket")
-            if opcode == 9:
-                send_frame(self.sock, 10, payload)
-                continue
-            if opcode != 1:
-                continue
-            value = json.loads(payload.decode("utf-8"))
-            if isinstance(value, dict):
-                return value
-
-    def request(self, method: str, params: dict) -> dict:
-        request_id = self.next_id
-        self.next_id += 1
-        self.send({"jsonrpc": "2.0", "id": request_id, "method": method, "params": params})
-        deadline = time.monotonic() + 15
-        while time.monotonic() < deadline:
-            message = self.receive()
-            if message.get("id") == request_id:
-                if isinstance(message.get("error"), dict):
-                    raise RuntimeError(f"App Server rejected {method}")
-                result = message.get("result")
-                if not isinstance(result, dict):
-                    raise RuntimeError("App Server returned no JSON-RPC result")
-                return result
-            if isinstance(message.get("method"), str) and "id" in message:
-                self.send({"jsonrpc": "2.0", "id": message["id"], "error": {"code": -32601, "message": "no-model startup probe"}})
-        raise TimeoutError("App Server initialize timed out")
-
-    def notify(self, method: str, params: dict) -> None:
-        self.send({"jsonrpc": "2.0", "method": method, "params": params})
-
-    def close(self) -> None:
+def native_package_diagnostics(npm_env: dict[str, str]) -> dict[str, object]:
+    """Inspect only the expected Linux ARM64 package and executable metadata."""
+    wrapper_manifest = PREFIX / "node_modules/@openai/codex/package.json"
+    native_name = NATIVE_PACKAGE_NAME
+    native_dir = PREFIX / "node_modules" / "@openai" / "codex-linux-arm64"
+    result: dict[str, object] = {
+        "platform_package_name": native_name,
+        "platform_package_declared": False,
+        "platform_package_present": native_dir.is_dir(),
+    }
+    try:
+        wrapper = json.loads(wrapper_manifest.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        result["wrapper_manifest_present"] = False
+        return result
+    result["wrapper_manifest_present"] = True
+    result["wrapper_version"] = str(wrapper.get("version", ""))[:40]
+    optional = wrapper.get("optionalDependencies")
+    result["platform_package_declared"] = (
+        isinstance(optional, dict) and native_name in optional
+    )
+    requested_version = optional.get(native_name) if isinstance(optional, dict) else None
+    if isinstance(requested_version, str):
+        result["platform_package_requested_version"] = requested_version[:60]
+        metadata_name = native_name
+        metadata_version = requested_version
+        alias = re.fullmatch(r"npm:(@[^/]+/[^@]+)@([0-9A-Za-z.+_-]{1,60})", requested_version)
+        if alias:
+            metadata_name, metadata_version = alias.groups()
+        elif not re.fullmatch(r"[0-9A-Za-z.+_-]{1,60}", metadata_version):
+            metadata_version = ""
         try:
-            send_frame(self.sock, 8, struct.pack("!H", 1000))
+            if not metadata_version:
+                raise ValueError("unsupported npm alias form")
+            metadata = subprocess.run(
+                [
+                    "npm", "view", f"{metadata_name}@{metadata_version}",
+                    "os", "cpu", "libc", "--json",
+                    "--registry=https://registry.npmjs.org",
+                    "--fetch-retries=0", "--fetch-timeout=20000",
+                ],
+                cwd="/tmp", env=npm_env, stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                text=True, timeout=30, check=False,
+            )
+            result["registry_metadata_exit_code"] = metadata.returncode
+            manifest = json.loads(metadata.stdout) if metadata.returncode == 0 else {}
+            if isinstance(manifest, dict):
+                def values(name: str) -> set[str]:
+                    value = manifest.get(name)
+                    if isinstance(value, str):
+                        return {value.casefold()}
+                    if isinstance(value, list):
+                        return {item.casefold() for item in value if isinstance(item, str)}
+                    return set()
+
+                os_values = values("os")
+                cpu_values = values("cpu")
+                libc_values = values("libc")
+                result["platform_os_constraint"] = (
+                    "linux" if "linux" in os_values else "unspecified_or_other"
+                )
+                result["platform_cpu_constraint"] = (
+                    "arm64" if "arm64" in cpu_values else "unspecified_or_other"
+                )
+                result["platform_libc_constraint"] = (
+                    "musl_allowed" if "musl" in libc_values else
+                    "glibc_only" if libc_values == {"glibc"} else
+                    "unspecified_or_other"
+                )
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            result["registry_metadata_exit_code"] = "unavailable"
+    try:
+        native = json.loads((native_dir / "package.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        result["platform_package_manifest_present"] = False
+        return result
+    result["platform_package_manifest_present"] = True
+    result["platform_package_version"] = str(native.get("version", ""))[:60]
+    binary = native.get("bin")
+    relative_binary = binary if isinstance(binary, str) else (
+        binary.get("codex") if isinstance(binary, dict) else None
+    )
+    if not isinstance(relative_binary, str):
+        result["platform_binary_declared"] = False
+        return result
+    result["platform_binary_declared"] = True
+    relative_path = Path(relative_binary)
+    if relative_path.is_absolute() or ".." in relative_path.parts:
+        result["platform_binary_path_safe"] = False
+        return result
+    result["platform_binary_path_safe"] = True
+    executable = native_dir / relative_path
+    result["platform_binary_present"] = executable.is_file()
+    if executable.is_file():
+        try:
+            with executable.open("rb") as handle:
+                header = handle.read(20)
         except OSError:
-            pass
-        self.sock.close()
+            header = b""
+        machine = int.from_bytes(header[18:20], "little") if header[:4] == b"\x7fELF" and len(header) >= 20 else None
+        result["platform_binary_elf_machine"] = machine
+        result["platform_binary_is_aarch64"] = machine == 183
+    return result
 
 
 def proxy_metrics() -> dict:
@@ -194,6 +251,7 @@ def main() -> int:
     }
     for path in (PREFIX, HOME, CODEX_HOME, TMP, LOGS):
         path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    report["temporary_storage_capacity_bytes"] = shutil.disk_usage(PREFIX).total
     npm_env = {
         "HOME": str(HOME),
         "LANG": "C.UTF-8",
@@ -210,17 +268,37 @@ def main() -> int:
         "NO_PROXY": "localhost,127.0.0.1,proxy",
         "no_proxy": "localhost,127.0.0.1,proxy",
     }
+    npm_version = subprocess.run(
+        ["npm", "--version"], cwd="/tmp", env=npm_env,
+        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL, text=True, timeout=10, check=False,
+    )
+    report["npm_version"] = npm_version.stdout.strip()[:40]
     npm_started = time.perf_counter()
     stage = "package_install"
     try:
         install = subprocess.run(
             ["npm", "install", "--prefix", str(PREFIX), "--no-audit", "--no-fund", "--fetch-retries=0", "--fetch-timeout=20000", "--registry=https://registry.npmjs.org", "@openai/codex@0.180.0"],
             cwd="/tmp", env=npm_env, stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
             timeout=240, check=False,
         )
         report["checks"]["exact_stable_package_install"] = install.returncode == 0
         report["metrics"]["package_install_ms"] = round((time.perf_counter() - npm_started) * 1000, 3)
+        report["temporary_storage_free_bytes_after_install"] = shutil.disk_usage(PREFIX).free
+        install_text = f"{install.stdout}\n{install.stderr}".casefold()
+        report["npm_optional_dependency_warning"] = (
+            "optional" in install_text and any(
+                marker in install_text for marker in ("skip", "fail", "omit", "not install")
+            )
+        )
+        install_error = re.search(
+            r"\b(?:EBADPLATFORM|E404|ECONNRESET|ENOENT|ETARGET|EAI_AGAIN|ERR_[A-Z0-9_]{1,60})\b",
+            install.stdout + "\n" + install.stderr,
+            re.IGNORECASE,
+        )
+        if install_error:
+            report["npm_install_error_code"] = install_error.group(0).upper()
         if install.returncode != 0:
             report["package_install_exit_code"] = install.returncode
             report["result"] = "blocked" if any(key.startswith("denied:") for key in proxy_metrics()) else "fail"
@@ -231,6 +309,7 @@ def main() -> int:
         if not codex.is_file():
             report["error_stage"] = "binary_check"
             return safe_emit(report, 2)
+        report["native_package"] = native_package_diagnostics(npm_env)
         entry_mode = codex.stat().st_mode
         report["cli_entrypoint_mode_octal"] = oct(entry_mode & 0o777)
         report["cli_entrypoint_executable"] = os.access(codex, os.X_OK)
@@ -259,71 +338,160 @@ def main() -> int:
         report["cli_version"] = version_text
         report["cli_version_exit_code"] = version.returncode
         if version.returncode != 0:
-            diagnostic = version.stderr.lower()
-            if "error loading shared library" in diagnostic or "cannot open shared object file" in diagnostic:
-                report["cli_version_failure_kind"] = "missing_native_runtime_library"
-            elif "permission denied" in diagnostic:
-                report["cli_version_failure_kind"] = "native_execution_denied"
-            elif "unsupported platform" in diagnostic:
-                report["cli_version_failure_kind"] = "platform_not_supported"
-            else:
-                report["cli_version_failure_kind"] = "unclassified_nonzero_exit"
+            diagnostic = classify_cli_version_failure(version.stderr)
+            report["cli_version_failure_kind"] = diagnostic["kind"]
+            report["cli_version_stderr_present"] = bool(version.stderr.strip())
+            report["cli_version_stderr_bytes"] = len(version.stderr.encode("utf-8", errors="replace"))
+            report["cli_version_stderr_summary"] = sanitize_diagnostic_line(version.stderr)
+            if isinstance(diagnostic.get("code"), str):
+                report["cli_version_error_code"] = diagnostic["code"]
         report["checks"]["stable_cli_version_matches"] = version.returncode == 0 and version_text.endswith(EXPECTED_VERSION)
         if not report["checks"]["stable_cli_version_matches"]:
             report["error_stage"] = "version_check"
+            native_package = report.get("native_package")
+            requested_alias = (
+                native_package.get("platform_package_requested_version")
+                if isinstance(native_package, dict) else None
+            )
+            package_present = (
+                native_package.get("platform_package_present")
+                if isinstance(native_package, dict) else None
+            )
+            if isinstance(requested_alias, str) and requested_alias.startswith("npm:") and not package_present:
+                native_dir = PREFIX / "node_modules" / "@openai" / "codex-linux-arm64"
+                report["manual_optional_package_free_bytes_before"] = shutil.disk_usage(PREFIX).free
+                cache_clean = subprocess.run(
+                    ["npm", "cache", "clean", "--force"],
+                    cwd="/tmp", env=npm_env, stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    timeout=30, check=False,
+                )
+                report["manual_optional_package_cache_clean_exit_code"] = cache_clean.returncode
+                report["manual_optional_package_free_bytes_after_cache_clean"] = shutil.disk_usage(PREFIX).free
+                manual = subprocess.run(
+                    [
+                        "npm", "install", "--prefix", str(PREFIX), "--no-save",
+                        "--ignore-scripts", "--no-audit", "--no-fund", "--json",
+                        "--fetch-retries=0", "--fetch-timeout=20000",
+                        "--registry=https://registry.npmjs.org",
+                        f"{NATIVE_PACKAGE_NAME}@{requested_alias}",
+                    ],
+                    cwd="/tmp", env=npm_env, stdin=subprocess.DEVNULL,
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                    timeout=120, check=False,
+                )
+                report["manual_optional_package_install_exit_code"] = manual.returncode
+                report["manual_optional_package_install_stderr_present"] = bool(manual.stderr.strip())
+                report["manual_optional_package_install_stderr_bytes"] = len(
+                    manual.stderr.encode("utf-8", errors="replace")
+                )
+                manual_code = re.search(
+                    r"\b(?:EBADPLATFORM|E404|ECONNRESET|ENOENT|ETARGET|EAI_AGAIN|ERESOLVE|EUNSUPPORTEDPROTOCOL|ENOTEMPTY|EEXIST|EINVALIDPACKAGENAME|ERR_[A-Z0-9_]{1,60})\b",
+                    manual.stdout + "\n" + manual.stderr,
+                    re.IGNORECASE,
+                )
+                if manual_code:
+                    report["manual_optional_package_install_error_code"] = manual_code.group(0).upper()
+                report["manual_optional_package_install_stderr_summary"] = sanitize_diagnostic_line(
+                    manual.stderr
+                )
+                report["manual_optional_package_present_after_install"] = native_dir.is_dir()
+                retry = subprocess.run(
+                    [str(codex), "--version"], cwd="/tmp", env=runtime_env,
+                    stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE, text=True, timeout=15, check=False,
+                )
+                retry_text = retry.stdout.strip()[:100]
+                retry_diagnostic = classify_cli_version_failure(retry.stderr)
+                report["manual_optional_package_version_exit_code"] = retry.returncode
+                report["manual_optional_package_cli_version_matches"] = (
+                    retry.returncode == 0 and retry_text.endswith(EXPECTED_VERSION)
+                )
+                report["manual_optional_package_stderr_kind"] = retry_diagnostic["kind"]
+                report["manual_optional_package_stderr_bytes"] = len(
+                    retry.stderr.encode("utf-8", errors="replace")
+                )
             return safe_emit(report, 2)
 
-        stage = "app_server_start"
+        stage = "app_server_stdio_initialize"
         started = time.perf_counter()
         app_server = subprocess.Popen(
-            [str(codex), "app-server", "--listen", "ws://127.0.0.1:8765", "--disable", "shell_tool", "--strict-config", "--log-dir", str(LOGS)],
-            cwd="/tmp", env=runtime_env, stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            [str(codex), "app-server", "--listen", "stdio://", "--disable", "shell_tool", "--strict-config", "--log-dir", str(LOGS)],
+            cwd="/tmp", env=runtime_env, stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
         )
-        rpc = None
         try:
-            deadline = time.monotonic() + 20
-            while time.monotonic() < deadline:
-                if app_server.poll() is not None:
-                    report["error_stage"] = "app_server_start"
-                    report["app_server_exit_code"] = app_server.returncode
-                    return safe_emit(report, 2)
-                try:
-                    sock = websocket_connect("127.0.0.1", 8765)
-                    rpc = WebSocketJsonRpc(sock)
-                    report["checks"]["websocket_protocol_connected"] = True
-                    break
-                except (OSError, TimeoutError, ConnectionError):
-                    time.sleep(0.1)
-            if rpc is None:
-                report["error_stage"] = "websocket_startup_timeout"
-                return safe_emit(report, 2)
+            request_id = 1
+            initialize_request = {
+                "jsonrpc": "2.0",
+                "id": request_id,
+                "method": "initialize",
+                "params": {
+                    "clientInfo": {
+                        "name": "habitat-f0-stable-runtime-probe",
+                        "version": "0.1.0",
+                    },
+                    "capabilities": {"experimentalApi": True},
+                },
+            }
+            initialized_notification = {
+                "jsonrpc": "2.0", "method": "initialized", "params": {},
+            }
+            protocol_input = "\n".join(
+                json.dumps(message, separators=(",", ":"))
+                for message in (initialize_request, initialized_notification)
+            ) + "\n"
             report["metrics"]["app_server_startup_ms"] = round((time.perf_counter() - started) * 1000, 3)
             initialized_at = time.perf_counter()
-            stage = "initialize_rpc"
-            initialize = rpc.request("initialize", {
-                "clientInfo": {"name": "habitat-f0-stable-runtime-probe", "version": "0.1.0"},
-                "capabilities": {"experimentalApi": True},
-            })
-            rpc.notify("initialized", {})
+            stdout, _ = app_server.communicate(input=protocol_input, timeout=15)
             report["metrics"]["initialize_rpc_ms"] = round((time.perf_counter() - initialized_at) * 1000, 3)
-            server_info = initialize.get("serverInfo") if isinstance(initialize.get("serverInfo"), dict) else {}
-            report["app_server_server_info_version"] = server_info.get("version")
-            report["checks"]["jsonrpc_initialize_succeeded"] = bool(server_info)
-            report["checks"]["server_version_matches_stable"] = str(server_info.get("version", "")).endswith(EXPECTED_VERSION)
+            messages = []
+            for line in stdout.splitlines():
+                try:
+                    value = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(value, dict):
+                    messages.append(value)
+            report["stdio_json_message_count"] = len(messages)
+            initialize_response = next(
+                (message for message in messages if message.get("id") == request_id),
+                None,
+            )
+            initialize = (
+                initialize_response.get("result")
+                if isinstance(initialize_response, dict)
+                else None
+            )
+            report["initialize_response_present"] = isinstance(initialize_response, dict)
+            report["initialize_response_error"] = bool(
+                isinstance(initialize_response, dict)
+                and isinstance(initialize_response.get("error"), dict)
+            )
+            if isinstance(initialize_response, dict) and isinstance(initialize_response.get("error"), dict):
+                code = initialize_response["error"].get("code")
+                if isinstance(code, int):
+                    report["initialize_response_error_code"] = code
+            if isinstance(initialize, dict):
+                shape = summarize_initialize_result(initialize)
+                report["initialize_response_shape"] = shape
+                fields = shape.get("contract_fields_present", {})
+                report["checks"]["initialize_response_contract_matches"] = (
+                    isinstance(fields, dict) and all(fields.values())
+                )
+            else:
+                report["initialize_response_shape"] = {"result_type": type(initialize).__name__}
+                report["checks"]["initialize_response_contract_matches"] = False
+            report["checks"]["jsonrpc_initialize_succeeded"] = isinstance(initialize, dict)
+            report["checks"]["stdio_protocol_connected"] = app_server.stdin is not None
+            report["app_server_exit_code"] = app_server.returncode
+            report["checks"]["app_server_clean_shutdown"] = app_server.returncode == 0
             report["result"] = "pass" if all(report["checks"].values()) else "fail"
         except Exception as error:
-            report["error_stage"] = "initialize_rpc"
+            report["error_stage"] = "app_server_stdio_initialize"
             report["error_kind"] = type(error).__name__
         finally:
-            if rpc is not None:
-                rpc.close()
-            try:
-                app_server.terminate()
-                app_server.wait(timeout=5)
-                report["app_server_exit_code"] = app_server.returncode
-                report["checks"]["app_server_clean_shutdown"] = app_server.returncode == 0
-            except subprocess.TimeoutExpired:
+            if app_server.poll() is None:
                 app_server.kill()
                 app_server.wait(timeout=5)
                 report["app_server_exit_code"] = app_server.returncode

@@ -936,19 +936,27 @@ image as a disposable base and installs exact package `@openai/codex@0.180.0`
 in tmpfs. The runtime container can reach only an internal proxy; that proxy
 allows CONNECT only to `registry.npmjs.org:443`. Its root filesystem is
 read-only, it has no host ports or Docker socket, and it runs without extra
-capabilities. The script runs `codex --version` and, only if that succeeds,
-starts App Server and sends `initialize` without selecting a model or starting
-a turn. It does not use authentication, inference, HA, or household data. It
-does not update the project's runtime pin.
+capabilities. The check runs `codex --version`, then starts App Server over
+stdio and sends only `initialize`/`initialized`; it does not authenticate, list
+models, infer, access HA, or use household data. It does not update the
+project's runtime pin.
 
-The fourth approved package install, two later authorized repeats, and a
-further explicitly approved repeat succeeded
-with two allowed registry CONNECTs and no denied destinations each. The
-installed CLI entrypoint was present and executable, but `codex --version`
-exited 1 without stdout on the recorded checks. The latest package install
-took 3,998.112 ms and used two allowed registry CONNECTs, with no denied
-destinations. The captured stderr
-classification is unclassified; no cause is inferred. App Server did not
-start, and the latest check used no auth, model list, turn, or inference. See
-`artifacts/codex-stable-0.180.0-arm64.json`. This runtime candidate remains
-unqualified.
+The original 384 MiB `/tmp` limit caused npm to report parent install success
+while omitting the declared ARM64 optional package. `codex --version` failed,
+and a bounded retry for that exact package reported `ENOSPC`. The sanitized
+result is `artifacts/codex-stable-0.180.0-arm64-384m.json`.
+
+A temporary 1 GiB `/tmp` overlay installed the exact native package and passed
+the CLI version check, stdio protocol initialization, documented response
+shape (`userAgent`, `platformFamily`, `platformOs`), and clean shutdown. Package
+installation took 5,097.798 ms; the process creation call measured 0.285 ms,
+and the initialize/EOF exchange took 69.620 ms. These are single diagnostic
+samples, not startup budgets. The proxy logged three allowed registry CONNECTs and no
+denials. See `artifacts/codex-stable-0.180.0-arm64.json`. The earlier failed
+protocol assertion expected `serverInfo`; stable 0.180.0 returns the fields
+documented in the [Codex App Server initialization contract](https://developers.openai.com/codex/app-server#initialization).
+
+This resolves the storage/protocol-probe failure and confirms no-auth ARM64
+stdio startup. The candidate remains unqualified for provider authentication,
+inference, cancellation, full child isolation, production packaging, and either
+Habitat deployment. The project stays pinned to `0.180.0-alpha.5.1`.

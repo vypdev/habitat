@@ -392,7 +392,7 @@ Artifacts and code:
 - [ARM64 Compose isolation spike](../spikes/f0/compose/) and [failed-closed result](../spikes/f0/artifacts/security-compose-arm64.json)
 - [ARM64 external-sandbox follow-up](../spikes/f0/compose/run-external-sandbox.sh) and [actual result](../spikes/f0/artifacts/security-compose-external-arm64.json)
 - [WebSocket worker feasibility probe](../spikes/f0/compose/run-app-server-ws-isolated-worker.sh) and [actual result](../spikes/f0/artifacts/app-server-ws-isolated-worker-arm64.json)
-- [Stable Codex 0.180.0 candidate probe](../spikes/f0/compose/run-codex-stable-runtime.sh) and [actual result](../spikes/f0/artifacts/codex-stable-0.180.0-arm64.json)
+- [Stable Codex 0.180.0 candidate probe](../spikes/f0/compose/run-codex-stable-runtime.sh), [1 GiB stdio result](../spikes/f0/artifacts/codex-stable-0.180.0-arm64.json), and [384 MiB failure comparison](../spikes/f0/artifacts/codex-stable-0.180.0-arm64-384m.json)
 - [macOS outer Seatbelt probe](../spikes/f0/macos_seatbelt_probe.py) and [actual result](../spikes/f0/artifacts/macos-seatbelt-result.json)
 - [Synthetic Supervisor app contract harness](../spikes/f0/supervisor-harness/README.md), with [native ARM64 result](../spikes/f0/artifacts/supervisor-harness-compose-arm64.json) and [emulated AMD64 result](../spikes/f0/artifacts/supervisor-harness-compose-amd64.json)
 - [Khronos GLB validation summary](../spikes/f0/artifacts/khronos-glb-validation.json)
@@ -918,27 +918,51 @@ artifact and the [reproduction](../spikes/f0/README.md#remote-mcp-with-separate-
 
 ## Stable Codex 0.180.0 candidate check
 
-The maintainer-approved disposable ARM64 Compose check installed the exact
-`@openai/codex@0.180.0` package in temporary container storage. Its only
-allowed external CONNECT destination was `registry.npmjs.org:443`; the proxy
-recorded two allowed CONNECTs and no denied destinations. The installed CLI
-entrypoint was present and executable, but `codex --version` produced no
-stdout and exited 1 on the fourth approved attempt. Two later authorized
-repeats and a further explicitly approved repeat reinstalled it through the
-same registry-only proxy and failed at the same step; App Server was not
-started and no protocol initialization ran. The latest run recorded a
-3,998.112 ms package install, two allowed registry CONNECTs, and no denied
-destinations. Across these checks the artifact records
-no auth, model selection, model listing,
-inference, HA access, or project-pin change. The stderr classification remains
-unclassified and no failure cause is inferred. This candidate remains unqualified; the
-project stays pinned to `0.180.0-alpha.5.1`. See the
+Two disposable ARM64 Compose checks used exact package
+`@openai/codex@0.180.0`, no authentication, model selection, inference, HA, or
+household data, and an egress proxy limited to
+`registry.npmjs.org:443`. With the original 384 MiB `/tmp`, npm reported parent
+package installation success but omitted the declared ARM64 optional package;
+`codex --version` failed. A bounded diagnostic install of that exact optional
+package failed with `ENOSPC`. The sanitized result is
+[`codex-stable-0.180.0-arm64-384m.json`](../spikes/f0/artifacts/codex-stable-0.180.0-arm64-384m.json).
+
+With a temporary 1 GiB `/tmp` overlay, npm installed both wrapper and ARM64
+package, `codex --version` matched `0.180.0`, and App Server completed the
+private stdio `initialize`/`initialized` handshake, matched the documented
+`userAgent`, `platformFamily`, and `platformOs` response fields, and exited 0
+on stdin EOF. Package install took 5,097.798 ms; App Server startup measured
+0.285 ms and initialization 69.620 ms. The proxy logged three allowed registry
+CONNECTs and no denials. The probe measured 0.285 ms to return from process
+creation and 69.620 ms across the stdio initialize/EOF exchange; these are
+single diagnostic samples, not startup budgets. See the
 [`codex-stable-0.180.0-arm64.json`](../spikes/f0/artifacts/codex-stable-0.180.0-arm64.json)
-artifact and the [reproduction](../spikes/f0/README.md#stable-codex-01800-candidate-check).
+result. The earlier initialization check incorrectly required `serverInfo`;
+the current documented contract returns the fields checked here. See the
+[Codex App Server initialization contract](https://developers.openai.com/codex/app-server#initialization).
+
+This resolves the prior observed failure as temporary-storage exhaustion for
+the optional native package and confirms a no-auth stdio startup on ARM64. It
+does not qualify provider authentication, inference, cancellation, full child
+isolation, production packaging, or either Habitat deployment. The project
+remains pinned to `0.180.0-alpha.5.1` pending those gates.
 
 ## Deployment qualification matrix
 
 The current target topology is governed by [ADR-027](adr/027-independent-agent-worker.md): HAOS Core plus an external Linux Agent Worker, and separate Core/Worker services in standalone Compose. Existing sample-harness and OrbStack sidecar rows are not integrated Habitat deployments. The transport protocol and key-management implementation are open; no production worker channel is qualified.
+
+Status below is specific to the named evidence. A narrow `PASS` does not
+qualify a deployment; `FAIL` records a contrary observation; `BLOCKED` means
+required evidence or a target is missing.
+
+| F0 gate | OrbStack ARM64 | Native Linux x64 | HAOS Green + external Worker |
+|---|---|---|---|
+| OpenSSH transport and pairing | **BLOCKED** — selected SSH mechanics and guard probe passed, but pairing revocation leaves an active SSH session open and product Core/Worker wiring is absent. | **BLOCKED** — unit suite only; no transport/runtime probe. | **BLOCKED** — no Habitat Worker is paired or deployed; the sample app harness contains no agent. |
+| Fail-closed network guard | **PASS, synthetic scope** — 92/92 checks cover positive controls, denial, restart, and guard failure in the prototype. Integrated deployment remains blocked. | **BLOCKED** — no x64 guard/container run; runner has no Docker. | **BLOCKED** — no Habitat Worker to guard. |
+| App Server and all child isolation | **FAIL** — an unwrapped stdio MCP child opened a synthetic auth file. A separate Landlock/seccomp wrapper passed selected checks for one child only; it does not cover every built-in or child. | **BLOCKED** — the kernel-enforcement test skipped at Landlock ABI 8; ABI 9 is required. | **BLOCKED** — the HAOS sample harness had no App Server or agent. |
+| Authenticated model turn through all five broker tools | **BLOCKED** — the last attempt stopped before any tool call when nine exact provider destinations were denied. Automatic review rejected the proposed widened egress because explicit approval for those nine destinations was missing; one grouped approval is pending. | **BLOCKED** — no authenticated runtime or model turn. | **BLOCKED** — no agent deployed. |
+| Integrated deployment, lifecycle, budgets, recovery | **BLOCKED** — no Habitat runtime deployed; existing single-run samples do not establish workload budgets or integrated recovery. | **BLOCKED** — no Docker or runtime deployment on this runner. | **BLOCKED** — sample app checks do not qualify Habitat Core plus an external Worker. |
+| Native x64 standard-library suite | n/a | **PASS, unit tests only** — 93/95 passed; macOS raster and ABI-8 child-enforcement checks skipped. | n/a |
 
 The OpenSSH stdio candidate was approved for a synthetic OrbStack ARM64
 prototype. The pinned F0 image is Alpine Linux 3.24.1 and has no `ssh`,
@@ -1299,7 +1323,7 @@ image; it is not native AMD64 or HAOS evidence.
 
 | Candidate | Evidence and constraints | Decision |
 |---|---|---|
-| Codex CLI / App Server | The OpenAI repository and both tested npm package records declare Apache-2.0. The local ARM64 `0.180.0-alpha.5.1` source manifest matched all 38 listed package-file hashes and carries a voice notice plus seven license files. A 2026-12-26 offline refresh found the same 45 Alpine and 147 npm package records, one npm manifest without a modern `license` field, 19 GPL/LGPL Alpine records, and 38/38 matching Codex bundle hashes. The fourth approved attempt, two later repeats, and a further authorized disposable ARM64 repeat installed stable `0.180.0` through `registry.npmjs.org:443`; the recorded stable CLI checks exited 1 with no stdout. App Server startup and protocol initialization did not run, and the stderr classification is unclassified. No auth, model selection/list, turn, inference, or HA access was used; the project remains pinned to `0.180.0-alpha.5.1`. The upstream package build script declares Linux `aarch64-unknown-linux-musl` and `x86_64-unknown-linux-musl` targets. [License](https://github.com/openai/codex/blob/main/LICENSE), [npm versions](https://www.npmjs.com/package/%40openai/codex?activeTab=versions), [upstream package targets](https://github.com/openai/codex/blob/main/codex-cli/scripts/build_npm_package.py) | Keep provisional. `qrcode-terminal` 0.12.0 lacks a modern `license` field but its local manifest contains a legacy Apache 2.0 declaration and its package has a `LICENSE` file. The vendored voice notices do not reconcile the full npm, Alpine, or bundled dependency inventory. Target compatibility, cancellation, private auth isolation, and account/organizational eligibility beyond this account remain open. |
+| Codex CLI / App Server | The OpenAI repository and both tested npm package records declare Apache-2.0. The local ARM64 `0.180.0-alpha.5.1` source manifest matched all 38 listed package-file hashes and carries a voice notice plus seven license files. A 2026-12-26 offline refresh found the same 45 Alpine and 147 npm package records, one npm manifest without a modern `license` field, 19 GPL/LGPL Alpine records, and 38/38 matching Codex bundle hashes. Stable `0.180.0` failed with the original 384 MiB temporary storage because npm omitted its ARM64 optional package and the exact-package retry hit `ENOSPC`. With 1 GiB storage, exact package install, CLI version, private stdio initialization, documented response shape, and clean shutdown passed; the proxy allowed only three `registry.npmjs.org:443` CONNECTs. No auth, model selection/list, turn, inference, or HA access was used; the project remains pinned to `0.180.0-alpha.5.1`. The upstream package build script declares Linux `aarch64-unknown-linux-musl` and `x86_64-unknown-linux-musl` targets. [License](https://github.com/openai/codex/blob/main/LICENSE), [npm versions](https://www.npmjs.com/package/%40openai/codex?activeTab=versions), [upstream package targets](https://github.com/openai/codex/blob/main/codex-cli/scripts/build_npm_package.py) | Keep provisional. `qrcode-terminal` 0.12.0 lacks a modern `license` field but its local manifest contains a legacy Apache 2.0 declaration and its package has a `LICENSE` file. The vendored voice notices do not reconcile the full npm, Alpine, or bundled dependency inventory. Target compatibility, cancellation, private auth isolation, and account/organizational eligibility beyond this account remain open. |
 | Node.js Alpine container for the App Server spike | `node:24.20.0-alpine@sha256:e67514e5d0f6c46656005e1b693b2ec9d52e80b641307de684d4a015ba7a4eaf`; the pinned multiarch manifest includes ARM64 and AMD64, and the disposable ARM64 build ran Node v24.20.0. The official Node Docker project is MIT-licensed. The actual image inventory contained 45 Alpine package records, including GPL/LGPL license expressions for base and runtime packages. [Node Docker project](https://github.com/nodejs/docker-node), [MIT license](https://github.com/nodejs/docker-node/blob/main/LICENSE) | Experimental base image only. Package metadata is recorded, but full notice text, transitive licenses, applicable distribution obligations, and redistribution approval remain open. |
 | pypdfium2 / PDFium | PyPI's `pypdfium2` 5.16.0 release (2026-12-21) has provenance-bearing wheels for Linux glibc 2.17+ ARM64 and AMD64 and macOS 13+ ARM64 and x86-64. pypdfium2 is offered under Apache-2.0 or BSD-3-Clause; PDFium uses a BSD-style license and bundled dependency notices must ship with binary distributions. Some build variants may link `libgcc`, whose license needs review. PDFium is inherently not thread-safe. [5.16.0 release files](https://pypi.org/project/pypdfium2/5.16.0/), [upstream licensing and limitations](https://github.com/pypdfium2-team/pypdfium2/blob/main/README.md#licensing) | Candidate only; no dependency installed, wheel pinned, exact binary license bundle reviewed, or ARM64/AMD64 run performed. Any future adapter would need serialized PDFium access unless separately proven safe. |
 | Khronos glTF Validator | The upstream validator checks glTF 2.0 and GLBv2 and emits JSON reports. The project is Apache-2.0 and documents source builds for native Linux/macOS and Windows executables. Browser-local validator 2.0.0-dev.3.10 accepted both current transformed artifact hashes with no reported issues. [Upstream repository and build instructions](https://github.com/KhronosGroup/glTF-Validator) | Candidate only; no package installed or architecture-specific executable built. |
@@ -1356,7 +1380,7 @@ tooling.
 - [x] Rerun both integrated WebSocket App Server worker and separate-broker feasibility variants on OrbStack ARM64. With `isolatedDynamicTools=true`, the dynamic-only variant passed its required checks; the remote-MCP variant used `false` and passed its required transport and grant checks. Both confirmed the worker's mode-0400 synthetic auth marker existed while the UID-1001 broker got `ENOENT` opening that exact path. Both collected post-tool worker status, observed zero App Server child processes, exited cleanly, and removed temporary containers and networks. Regression tests now fail closed when post-tool status is unavailable or shutdown is unclean. No model turn ran; this does not prove child-to-auth-file denial or full built-in isolation.
 - [x] After the floor-level scope fix, rerun the remote-MCP worker probe with explicit model projection, validation-scope, and upper-wall denial checks. All three passed over App Server's actual MCP route, alongside all five typed tools and grant revocation. No model turn or Home Assistant access ran. This confirms scoped DTO behavior on the synthetic remote path; it does not qualify model-originated calls or full App Server isolation.
 - [x] Rerun the `isolatedDynamicTools=true` worker variant after the floor-level scope fix. The App Server confirmed the isolated thread; five synthetic dynamic-tool request envelopes passed through the trusted callback adapter, the worker could not reach the broker, the model and validation were floor-scoped, and an upper-wall edit was denied. No model turn ran; this tests the target's no-inherited-tools thread mode and synthetic callback path, not model-originated calls.
-- [x] Attempt the disposable stable `0.180.0` package check through a registry-only proxy. The fourth approved attempt, two later authorized repeats, and a further explicitly approved repeat installed the package but `codex --version` exited 1 without stdout; stderr classification was unclassified. App Server startup and protocol initialization did not run. The latest run used no auth, model list, turn, inference, or HA access, and the project pin was unchanged.
+- [x] Investigate the stable `0.180.0` startup failure on OrbStack ARM64. A 384 MiB comparison recorded the missing declared ARM64 optional package and `ENOSPC` on an exact-package retry. With 1 GiB temporary storage, the exact stable CLI ran; App Server completed stdio `initialize`/`initialized` and exited 0. The no-auth probe used only registry egress and did not list models, start a turn, infer, or access HA. The project pin remains unchanged.
 - [x] Run the integrated App Server worker identity feasibility probe. Thirty of 31 checks passed; the shutdown check failed with exit `-9`. No model turn or MCP child ran, so descendant auth-storage isolation remains open.
 - [x] Run the earlier authenticated `model/list` diagnostic without inference; it identified 26 denied `chatgpt.com:443` connections under the previous two-host proxy.
 - [x] Under separate one-call approval, run exactly one authenticated `model/list` RPC through the strict two-host proxy. No thread or inference was started and no tool ran; `chatgpt.com:443` was denied. The sanitized artifact stores only denied CONNECT host:port labels. Do not rerun without renewed approval.
