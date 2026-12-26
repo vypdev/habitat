@@ -36,11 +36,14 @@ grant-scoped broker fix passed all four in the complete run.
 
 The synthetic broker, MCP stdio adapter, and geometry compiler all have executable tests. The latest complete local F0 standard-library suite passed 77/77 tests on Darwin arm64, including nested DTO projection, private-marker open regressions, `/proc` CPU parsing, fail-closed worker finalization, worker-mode limitation reporting, live-turn scope-check helpers, and WebSocket `item/tool/call` dispatch and terminal-event handling. These WebSocket callback tests use synthetic socket pairs; no model turn ran on OrbStack. A bounded experimental host bridge completed a live App Server turn with per-turn grant handoff through the HTTP MCP broker; that path remains an in-memory F0 integration. A separate opt-in SQLite broker spike now persists synthetic turn grants, consent, revocation, draft CAS, idempotency results, clarifications, and hashed MCP session tokens. Its HTTP test survives broker restart, then denies calls after host revocation; the 41/41 broker/HTTP/lifecycle tests passed on OrbStack ARM64 with no network. This adapter is not used by the authenticated App Server composition root or a Habitat deployment. Both current transformed GLBs passed the official Khronos browser-local validator with zero reported issues, tied to their emitted SHA-256 values in the validation artifact. That validates these GLBs' syntax and structure, not the general compiler or deployment. Genuine HAOS on Home Assistant Green was revalidated with the local sample app harness at 0.1.4 on 2026-12-26. Ingress returned 200, a direct peer received 403, the result reported both identity-header presences, the allowlisted server child omitted tested token names observed in its parent, and attempted opens of the parent and container-init environment files returned `EACCES` without reading bytes. The parent had `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names; no values were read. The synthetic marker digest remained stable across initial start, Supervisor restart, and stop/start; instance IDs changed and the harness was left stopped. The supplied authenticated Nabu Casa ingress was also opened on 2026-12-26: the stopped 0.1.4 harness was started temporarily, returned its synthetic result with `arm64`, `server_uid=1000`, both Ingress identity headers present, and an empty forbidden-token-name list for the child, then was stopped again. This is not Habitat and contains no App Server or agent, so it does not qualify agent isolation or a Habitat deployment. No Home Assistant API, entity, registry, device, state, or service request was made. A disposable ARM64 Compose security image built and ran under OrbStack, but App Server's Linux sandbox failed closed before any child probe could execute. These limits prevent F0 completion.
 
-On a later read-only recheck of the supplied Nabu Casa tab on 2026-12-26, the
-page showed the Home Assistant login form. No credentials were entered and no
-new harness state was read. The earlier 0.1.4 run remains historical evidence
-that the harness was stopped at the end of that run; current HA status needs
-the user to complete sign-in in the handed-off browser tab.
+On a later read-only recheck of the supplied Nabu Casa URL from the ChatGPT
+in-app browser on 2026-12-26, the page showed the Home Assistant login form;
+no credentials were entered and that tab yielded no fresh HA state. The
+already-authenticated native Chrome session showed the Habitat F0 Supervisor
+harness information page at version 0.1.4 with status `Detenido`. No harness
+controls were changed. This confirms the sample harness is currently stopped,
+but it remains a synthetic app contract harness rather than the Habitat
+runtime.
 
 On 2026-12-26, two no-model OrbStack ARM64 WebSocket worker variants used
 worker UID 1002, broker UID 1001, and bridge UID 1000 with internal networks
