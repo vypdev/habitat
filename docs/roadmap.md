@@ -118,11 +118,12 @@ remain follow-up decisions.
   key rotation/recovery, egress destinations, resource budgets, and exact
   worker host/runtime remain open. Justify and obtain maintainer approval for
   any technology/dependency before implementation. A no-auth OpenSSH stdio
-  prototype on OrbStack ARM64 passed selected host-key, public-key, forced
-  command, and forwarding-denial checks against the pinned App Server; it is
-  evidence for feasibility only and does not select SSH or qualify a target.
-  Qualify integrated Linux standalone first, then HAOS Core with external
-  Worker.
+  prototype on OrbStack ARM64 passed host-key, public-key, forced-command,
+  forwarding-denial, and Core-initiated channel checks. A separate test-only
+  network-guard sidecar blocked new Worker-originated connections to reachable
+  synthetic Core, HA, and LAN controls. This does not select SSH or qualify
+  provider egress or a deployment target. Qualify integrated Linux standalone
+  first, then HAOS Core with external Worker.
 - **Model structure and deterministic artifacts (F3).** Decide how the
   schema identifies multiple buildings and outdoor spaces within one
   home. Define the reproducibility comparison for GLB and manifests

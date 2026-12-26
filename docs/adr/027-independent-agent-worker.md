@@ -121,12 +121,25 @@ SSH, select a topology-specific network policy that blocks new Worker-originated
 connections to Core, HA, and the LAN while preserving the Core-initiated SSH
 session and separately approved auth/inference egress. Verify the denials
 against reachable synthetic controls on each deployment target. The current
-prototype does not provide that policy. Two built-in OrbStack bridge variants
-were also tested: separate internal bridges blocked Core-to-Worker as well,
-and a shared bridge with inter-container communication disabled still allowed
-Worker-to-Core while Core could not reach the Worker port. OrbStack did not
-report the requested ICC setting in `docker network inspect`. See the
+SSH server/client pair does not provide that policy by itself. Two built-in
+OrbStack bridge variants were also tested: separate internal bridges blocked
+Core-to-Worker as well, and a shared bridge with inter-container communication
+disabled still allowed Worker-to-Core while Core could not reach the Worker
+port. OrbStack did not report the requested ICC setting in
+`docker network inspect`. See the
 [directionality artifact](../../spikes/f0/artifacts/openssh-network-directionality-arm64.json).
+
+A later no-model ARM64 prototype added a separate network-guard sidecar with
+only `NET_ADMIN`; the Worker shared its network namespace without that
+capability. Reachable synthetic Core, HA, and LAN controls first confirmed
+Worker connectivity. IPv4 and IPv6 `OUTPUT` default-drop rules then denied
+new Worker-originated connections while allowing loopback and established
+replies. Core's pinned SSH stdio session still initialized the pinned App
+Server and exited cleanly. Neither the Worker UID nor its container root
+context could change the rules.
+This is a test-only policy candidate on OrbStack ARM64. It does not qualify
+provider egress, either integrated deployment, all App Server tools, or SSH
+for production. See the [sanitized F0 result](../../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
 
 No transport is selected by this proposal. If SSH packaging or host-key
 management cannot pass the two deployment topologies, compare a

@@ -94,23 +94,32 @@ From the repository root, run:
 sh spikes/f0/run_openssh_app_server_protocol_arm64.sh
 ```
 
-The runner creates Core and Worker containers on a private internal-only
-Docker network with no host ports or Docker socket. Core keeps its synthetic
-client key in tmpfs and connects with strict host-key checking. The Worker
-uses the forced `habitat-f0-sshd-launcher` command to start the actual pinned
-App Server `--stdio` entrypoint. The test sends only `initialize` and
-`initialized`; it also rejects an unpaired client key, a mismatched host key,
-a requested remote `id` command, PTY allocation, and direct TCP forwarding.
+The runner creates Core, Worker, synthetic HA/LAN controls, and a separate
+egress-guard container on a private internal-only Docker network. It publishes
+no host ports and mounts no Docker socket. Core keeps its synthetic client key
+in tmpfs and connects with strict host-key checking. The Worker uses the
+forced `habitat-f0-sshd-launcher` command to start the actual pinned App Server
+`--stdio` entrypoint. The test sends only `initialize` and `initialized`; it
+also rejects an unpaired client key, a mismatched host key, a requested remote
+`id` command, PTY allocation, and direct TCP forwarding.
+
+Before the network guard installs its rules, positive controls confirm that
+Worker can reach all three synthetic Core, HA, and LAN listeners. The guard
+gets only `NET_ADMIN`; Worker shares its network namespace without that
+capability. IPv4 and IPv6 output default to `DROP`, with loopback and
+established replies allowed. The test confirms that new Worker-originated
+connections to all reachable controls fail, the Worker UID cannot modify the
+firewall, and Core's pinned SSH session still completes App Server
+`initialize`/`initialized`. This is a local policy experiment, not provider
+egress or production deployment qualification.
+
 The App Server runs as UID 1001. The `sshd` parent runs as root with only
-`SETUID`, `SETGID`, and `SYS_CHROOT`, so it can drop to that account. Both
-container roots are read-only, capabilities are dropped before the small
-server capability set is added, no-new-privileges is enabled, and all
-temporary keys, containers, network, and image are removed after the run.
-Core and Worker share the internal bridge for this test. A reachable
-synthetic Core TCP control accepted a Worker-originated marker, confirming
-that this topology fails the one-way network requirement.
-The sanitized result captures one idle CPU, memory, and PID sample after
-App Server initialization; it is not a sustained workload or inference budget.
+`SETUID`, `SETGID`, and `SYS_CHROOT`, so it can drop to that account. Container
+roots are read-only, no-new-privileges is enabled, and all temporary keys,
+containers, network, and image are removed after the run. The sanitized result
+captures one idle CPU, memory, and PID sample after App Server initialization;
+it is not a sustained workload or inference budget. Bubblewrap still reports
+unavailable, and no tool or child isolation is tested.
 
 The result is a no-auth, no-model, no-tool, no-HA transport feasibility check.
 It does not select SSH for production or qualify pairing, recovery, built-in

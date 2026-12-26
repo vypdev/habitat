@@ -168,12 +168,16 @@ A later no-auth OpenSSH prototype on OrbStack ARM64 pinned the synthetic
 worker host key, authenticated a synthetic Core client key, enforced a forced
 App Server stdio command, and sent only `initialize`/`initialized` to the
 pinned App Server runtime. It denied mismatched host and client keys, PTY,
-direct TCP forwarding, and a requested remote command. This does not select
-SSH for production or establish the one-time pairing, key rotation, backup,
-recovery, model turn, or full isolation contract. A reachable synthetic Core
-TCP control accepted a Worker-originated marker on their shared internal
-Docker bridge. The one-way network requirement failed. See the
-[OpenSSH result](../docs/f0-validation.md#deployment-qualification-matrix).
+direct TCP forwarding, and a requested remote command. A plain shared bridge
+allowed a new Worker-to-Core connection. A later test-only egress guard
+container with `NET_ADMIN` shared the Worker network namespace; the Worker UID
+did not receive that capability. The guard denied new connections to
+reachable synthetic Core, HA, and LAN controls while preserving Core's SSH
+stdio startup. Neither the Worker UID nor its container root context could
+change the firewall. This does not select SSH for production or establish
+provider egress, one-time pairing, key rotation, backup, recovery, model turn,
+or full isolation. See the [OpenSSH
+result](../docs/f0-validation.md#deployment-qualification-matrix).
 
 For each authorized modeling turn, Habitat creates a grant bound to its job with source scope, `home_id`, draft or `base_revision`, allowed operations, expiry, quotas, and a fencing token. The broker validates strict schemas, actor and scope, authorization and idempotency, draft version, evidence, and sizes. It denies identity changes, publication, and HA control. Each response records a result code and durable references. `request_clarification` pauses the job. A human response starts or resumes an authorized turn after reconciliation. Agent prose never executes as a command.
 

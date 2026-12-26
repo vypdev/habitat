@@ -65,16 +65,19 @@ and [ADR-018](../docs/adr/018-app-server-transport-and-isolation.md).
 No production worker channel is selected or qualified. The synthetic
 OpenSSH stdio prototype in the [F0 record](../docs/f0-validation.md#deployment-qualification-matrix)
 passed selected host-key, public-key, forced-command, and forwarding checks
-on OrbStack ARM64, but it does not qualify either deployment. A reachable
-synthetic Core TCP control accepted a Worker-originated marker on the shared
-internal Docker bridge, so the one-way network requirement failed. Pairing,
-durable grant revocation, key recovery, and channel reconnect remain
-unqualified.
+on OrbStack ARM64, but it does not qualify either deployment. Its latest
+no-model run used a separate test-only network-guard sidecar: after positive
+controls proved synthetic Core, HA, and LAN listeners reachable, IPv4/IPv6
+default-drop rules denied new Worker-originated connections while the
+Core-initiated SSH stdio session still completed App Server initialization.
+Neither the Worker UID nor its container root context could change those
+rules. Provider egress, pairing, durable grant revocation, key recovery, and
+channel reconnect remain unqualified.
 Do not treat an internal shared Docker network as directional isolation; a
 topology-specific firewall or network policy must block new Worker-originated
 connections while preserving the established Core channel and approved
-provider egress. The two built-in OrbStack bridge variants tested afterward
-did not provide that directionality; see the
+provider egress. The two built-in OrbStack bridge variants also did not
+provide that directionality; see the
 [F0 comparison](../spikes/f0/artifacts/openssh-network-directionality-arm64.json).
 
 Before enabling the Agent Worker on either target, run the blocking

@@ -9,6 +9,7 @@ models, tools, Home Assistant, or household data.
 from __future__ import annotations
 
 import datetime as dt
+import ipaddress
 import json
 import os
 import pathlib
@@ -88,6 +89,29 @@ def docker_must(args: list[str], *, timeout: float = 20, input_text: str | None 
     return result
 
 
+def start_control_peer(container: str, alias: str, port: int, network: str, image: str) -> None:
+    docker_must(
+        [
+            "run", "-d", "--rm", "--pull=never", "--platform", "linux/arm64",
+            "--name", container, "--network", network, "--network-alias", alias,
+            "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
+            "--pids-limit=8", "--memory=64m", "--cpus=0.1", "--user=1000:1000",
+            "--tmpfs", "/run/f0:rw,noexec,nosuid,nodev,size=4m,uid=1000,gid=1000,mode=0700",
+            "--entrypoint", "/bin/sh", image,
+            "-c",
+            f"mkdir -p /run/f0; (while :; do /bin/busybox nc -l -p {port} >> /run/f0/control; /bin/busybox sleep 0.1; done) >/dev/null 2>&1 & exec sleep 300",
+        ]
+    )
+
+
+def container_ipv4(container: str, network: str) -> str:
+    info = json.loads(docker_must(["inspect", container]).stdout)[0]
+    address = info["NetworkSettings"]["Networks"][network].get("IPAddress")
+    if not isinstance(address, str) or not address:
+        raise ProbeError("container_network_address_missing")
+    return str(ipaddress.IPv4Address(address))
+
+
 def response_for(process: subprocess.Popen[bytes], request_id: int, timeout: float) -> dict:
     if process.stdout is None:
         raise ProbeError("ssh_stdout_missing")
@@ -147,6 +171,7 @@ def ssh_args(container: str, *, identity: str = "/run/f0/client_key", known_host
         "-o", "PasswordAuthentication=no",
         "-o", "KbdInteractiveAuthentication=no",
         "-o", "ClearAllForwardings=yes",
+        "-o", "HostKeyAlias=ssh-worker",
         "-o", "ConnectTimeout=4",
         "-o", "LogLevel=ERROR",
     ]
@@ -157,6 +182,9 @@ def main() -> int:
     nonce = f"{os.getpid()}-{int(time.time())}"
     network = f"habitat-f0-ssh-{nonce}"
     core = f"habitat-f0-ssh-core-{nonce}"
+    ha_control = f"habitat-f0-ssh-ha-control-{nonce}"
+    lan_control = f"habitat-f0-ssh-lan-control-{nonce}"
+    guard = f"habitat-f0-ssh-egress-guard-{nonce}"
     worker = f"habitat-f0-ssh-worker-{nonce}"
     image = f"{WORKER_IMAGE_REPOSITORY}:probe-{nonce}"
     temp = pathlib.Path(tempfile.mkdtemp(prefix="habitat-f0-openssh-"))
@@ -178,6 +206,9 @@ def main() -> int:
     created_image = False
     created_network = False
     created_core = False
+    created_ha_control = False
+    created_lan_control = False
+    created_guard = False
     created_worker = False
     process: subprocess.Popen[bytes] | None = None
     try:
@@ -234,7 +265,7 @@ def main() -> int:
         host_public_fields = (worker_files / "host_ed25519.pub").read_text(encoding="utf-8").split()
         if len(host_public_fields) < 2 or host_public_fields[0] != "ssh-ed25519":
             raise ProbeError("synthetic_host_key_invalid")
-        host_key_entry = f"[ssh-worker]:2222 {host_public_fields[0]} {host_public_fields[1]}\n"
+        host_key_entry = f"ssh-worker {host_public_fields[0]} {host_public_fields[1]}\n"
 
         docker_must(["network", "create", "--driver", "bridge", "--internal", network])
         created_network = True
@@ -246,10 +277,34 @@ def main() -> int:
                 "--pids-limit=16", "--memory=128m", "--cpus=0.25", "--user=1000:1000",
                 "--tmpfs", "/run/f0:rw,noexec,nosuid,nodev,size=16m,uid=1000,gid=1000,mode=0700",
                 "--env", "HOME=/run/f0/home", "--entrypoint", "/bin/sh", image,
-                "-c", "mkdir -p /run/f0/home && /bin/busybox nc -l -p 43123 > /run/f0/core-positive-control & exec sleep 300",
+                "-c", "mkdir -p /run/f0/home /run/f0; (while :; do /bin/busybox nc -l -p 43123 >> /run/f0/control; /bin/busybox sleep 0.1; done) >/dev/null 2>&1 & exec sleep 300",
             ]
         )
         created_core = True
+
+        start_control_peer(ha_control, "synthetic-ha-control", 43124, network, SSH_BASE)
+        created_ha_control = True
+        start_control_peer(lan_control, "synthetic-lan-control", 43125, network, SSH_BASE)
+        created_lan_control = True
+        docker_must(
+            [
+                "run", "-d", "--rm", "--pull=never", "--platform", "linux/arm64",
+                "--name", guard, "--network", network, "--network-alias", "ssh-worker",
+                "--read-only", "--cap-drop=ALL", "--cap-add=NET_ADMIN",
+                "--security-opt=no-new-privileges", "--pids-limit=8", "--memory=64m",
+                "--cpus=0.1", "--user=0:0", "--entrypoint", "/bin/sh", SSH_BASE,
+                "-c", "exec sleep 300",
+            ]
+        )
+        created_guard = True
+        guard_info = json.loads(docker_must(["inspect", guard]).stdout)[0]
+        guard_network = guard_info["NetworkSettings"]["Networks"][network]
+        worker_ip = guard_network.get("IPAddress")
+        if not isinstance(worker_ip, str) or not worker_ip:
+            raise ProbeError("worker_network_address_missing")
+        worker_ip = str(ipaddress.IPv4Address(worker_ip))
+        core_ip = container_ipv4(core, network)
+
         docker_must(["exec", core, "/usr/bin/ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "habitat-f0-synthetic-core", "-f", "/run/f0/client_key"])
         client_public = docker_must(["exec", core, "/bin/cat", "/run/f0/client_key.pub"]).stdout.strip()
         if not client_public.startswith("ssh-ed25519 "):
@@ -296,7 +351,7 @@ def main() -> int:
         docker_must(
             [
                 "run", "-d", "--rm", "--pull=never", "--platform", "linux/arm64",
-                "--name", worker, "--network", network, "--network-alias", "ssh-worker",
+                "--name", worker, "--network", f"container:{guard}",
                 "--read-only", "--cap-drop=ALL", "--cap-add=SETUID", "--cap-add=SETGID", "--cap-add=SYS_CHROOT",
                 "--security-opt=no-new-privileges",
                 "--pids-limit=32", "--memory=512m", "--cpus=1.0",
@@ -328,7 +383,7 @@ def main() -> int:
         report["source_images"]["openssh_version"] = sshd_version_text
         effective = docker_must(
             ["exec", worker, "/usr/sbin/sshd", "-T", "-f", "/run/ssh/sshd_config",
-             "-C", "user=agentworker,host=ssh-worker,addr=172.30.0.10"]
+             "-C", f"user=agentworker,host=ssh-worker,addr={core_ip}"]
         )
         settings: dict[str, str] = {}
         for line in effective.stdout.splitlines():
@@ -357,32 +412,113 @@ def main() -> int:
         if not ready:
             raise ProbeError("sshd_listener_failed")
 
-        core_control = command(
-            [
-                "docker", "exec", "-i", worker, "/bin/sh", "-c",
-                "printf '%s' 'habitat-f0-worker-to-core-positive-control' | /bin/busybox nc -w 3 habitat-core 43123",
-            ],
-            timeout=6,
+        peer_controls = [
+            ("core", core, container_ipv4(core, network), 43123),
+            ("ha", ha_control, container_ipv4(ha_control, network), 43124),
+            ("lan", lan_control, container_ipv4(lan_control, network), 43125),
+        ]
+        report["checks"]["internal_network_ipv6_disabled"] = guard_network.get("GlobalIPv6Address", "") == ""
+        positive_control_results: dict[str, bool] = {}
+        for label, peer, address, port in peer_controls:
+            marker = f"f0-worker-positive-{label}"
+            attempt = command(
+                [
+                    "docker", "exec", "-i", worker, "/bin/sh", "-c",
+                    f"printf '%s\\n' '{marker}' | /bin/busybox nc -w 2 {address} {port}",
+                ],
+                timeout=5,
+            )
+            marker_check = docker(
+                ["exec", peer, "/bin/sh", "-c", f"grep -Fxq '{marker}' /run/f0/control"]
+            )
+            if marker_check.returncode not in (0, 1):
+                raise ProbeError("synthetic_control_marker_check_failed")
+            received = marker_check.returncode == 0
+            positive_control_results[label] = attempt.returncode == 0 and received
+        report["worker_to_peer_positive_controls"] = positive_control_results
+        if not all(positive_control_results.values()):
+            raise ProbeError("worker_peer_positive_control_unreachable")
+        report["checks"]["worker_to_core_positive_control_reached"] = positive_control_results["core"]
+        report["checks"]["worker_to_synthetic_ha_positive_control_reached"] = positive_control_results["ha"]
+        report["checks"]["worker_to_synthetic_lan_positive_control_reached"] = positive_control_results["lan"]
+
+        firewall_commands = (
+            ["iptables", "-P", "OUTPUT", "DROP"],
+            ["iptables", "-A", "OUTPUT", "-o", "lo", "-j", "ACCEPT"],
+            ["iptables", "-A", "OUTPUT", "-m", "conntrack", "--ctstate", "ESTABLISHED,RELATED", "-j", "ACCEPT"],
+            ["ip6tables", "-P", "OUTPUT", "DROP"],
+            ["ip6tables", "-A", "OUTPUT", "-o", "lo", "-j", "ACCEPT"],
+            ["ip6tables", "-A", "OUTPUT", "-m", "conntrack", "--ctstate", "ESTABLISHED,RELATED", "-j", "ACCEPT"],
         )
-        control_marker = docker_must(
-            [
-                "exec", core, "/bin/sh", "-c",
-                "grep -Fxq 'habitat-f0-worker-to-core-positive-control' /run/f0/core-positive-control && printf reached",
-            ],
-        ).stdout.strip()
-        report["worker_to_core_control"] = {
-            "destination": "core-container:43123",
-            "worker_connect_exit_code": core_control.returncode,
-            "marker_received_by_core": control_marker == "reached",
+        for firewall_args in firewall_commands:
+            docker_must(["exec", guard, *firewall_args], timeout=10)
+        ipv4_rules = docker_must(["exec", guard, "iptables", "-S", "OUTPUT"]).stdout
+        ipv6_rules = docker_must(["exec", guard, "ip6tables", "-S", "OUTPUT"]).stdout
+        report["egress_policy"] = {
+            "enforcer_container": "separate network-guard sidecar",
+            "worker_and_guard_share_only_network_namespace": True,
+            "guard_capability": "NET_ADMIN",
+            "worker_capability": "none for network administration",
+            "ipv4_output_default": "DROP",
+            "ipv6_output_default": "DROP",
+            "allowed_output": ["loopback", "ESTABLISHED,RELATED replies"],
+            "external_provider_egress_tested": False,
+            "ipv4_rules_verified": "-P OUTPUT DROP" in ipv4_rules and "--ctstate RELATED,ESTABLISHED" in ipv4_rules,
+            "ipv6_rules_verified": "-P OUTPUT DROP" in ipv6_rules and "--ctstate RELATED,ESTABLISHED" in ipv6_rules,
         }
-        if core_control.returncode != 0 or control_marker != "reached":
-            raise ProbeError("worker_to_core_positive_control_unreachable")
-        report["checks"]["worker_to_core_positive_control_reached"] = True
+        report["checks"]["egress_policy_rules_installed"] = (
+            report["egress_policy"]["ipv4_rules_verified"]
+            and report["egress_policy"]["ipv6_rules_verified"]
+        )
+
+        worker_policy_change = docker(
+            ["exec", "--user=1001:1001", worker, "iptables", "-A", "OUTPUT", "-d", "192.0.2.1", "-j", "ACCEPT"],
+            timeout=8,
+        )
+        if worker_policy_change.returncode == 0:
+            docker_must(["exec", guard, "iptables", "-D", "OUTPUT", "-d", "192.0.2.1", "-j", "ACCEPT"])
+        report["checks"]["worker_uid_cannot_change_egress_policy"] = worker_policy_change.returncode != 0
+        worker_root_policy_change = docker(
+            ["exec", "--user=0:0", worker, "iptables", "-A", "OUTPUT", "-d", "192.0.2.1", "-j", "ACCEPT"],
+            timeout=8,
+        )
+        if worker_root_policy_change.returncode == 0:
+            docker_must(["exec", guard, "iptables", "-D", "OUTPUT", "-d", "192.0.2.1", "-j", "ACCEPT"])
+        report["checks"]["worker_container_root_cannot_change_egress_policy"] = (
+            worker_root_policy_change.returncode != 0
+        )
+
+        blocked_controls: dict[str, bool] = {}
+        for label, peer, address, port in peer_controls:
+            marker = f"f0-worker-after-policy-{label}"
+            attempt = command(
+                [
+                    "docker", "exec", "-i", worker, "/bin/sh", "-c",
+                    f"printf '%s\\n' '{marker}' | /bin/busybox nc -w 1 {address} {port}",
+                ],
+                timeout=4,
+            )
+            marker_check = docker(
+                ["exec", peer, "/bin/sh", "-c", f"grep -Fxq '{marker}' /run/f0/control"]
+            )
+            if marker_check.returncode not in (0, 1):
+                raise ProbeError("synthetic_control_marker_check_failed")
+            received = marker_check.returncode == 0
+            blocked_controls[label] = attempt.returncode != 0 and not received
+        report["worker_to_peer_after_policy"] = blocked_controls
+        report["checks"]["new_worker_to_core_connection_blocked"] = blocked_controls["core"]
+        report["checks"]["new_worker_to_synthetic_ha_connection_blocked"] = blocked_controls["ha"]
+        report["checks"]["new_worker_to_synthetic_lan_connection_blocked"] = blocked_controls["lan"]
+        if not all(blocked_controls.values()):
+            raise ProbeError("worker_egress_policy_did_not_block_all_controls")
         report["network_directionality_gate"] = {
-            "passed": False,
-            "reason": "worker_connected_to_reachable_core_positive_control",
-            "control": "synthetic TCP listener on Core container port 43123",
+            "passed": True,
+            "mechanism": "test-only network-guard sidecar firewall in shared worker network namespace",
+            "control": "Worker positive connections to reachable synthetic Core, HA, and LAN listeners were blocked after policy installation",
+            "core_initiated_ssh_passed": False,
+            "limitation": "No provider egress, actual HAOS, or production topology was tested",
         }
+        report["checks"]["network_directionality_gate_passed"] = True
 
         write_core_file(core, "/run/f0/known_hosts", host_key_entry)
         docker_must(
@@ -391,14 +527,15 @@ def main() -> int:
         wrong_host_fields = docker_must(["exec", core, "/bin/cat", "/run/f0/wrong_host.pub"]).stdout.strip().split()
         if len(wrong_host_fields) < 2:
             raise ProbeError("wrong_host_key_generation_failed")
-        wrong_host_entry = f"[ssh-worker]:2222 {wrong_host_fields[0]} {wrong_host_fields[1]}\n"
+        wrong_host_entry = f"ssh-worker {wrong_host_fields[0]} {wrong_host_fields[1]}\n"
         write_core_file(core, "/run/f0/wrong_known_hosts", wrong_host_entry)
         docker_must(
             ["exec", core, "/usr/bin/ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "habitat-f0-wrong-client", "-f", "/run/f0/wrong_client"]
         )
 
         start = time.perf_counter()
-        main_args = ssh_args(core) + ["agentworker@ssh-worker", "id"]
+        ssh_target = f"agentworker@{worker_ip}"
+        main_args = ssh_args(core) + [ssh_target, "id"]
         process = subprocess.Popen(main_args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
         request = {
             "jsonrpc": "2.0",
@@ -517,6 +654,15 @@ def main() -> int:
             "uid=" not in stdout_tail and report["checks"]["initialize_result_typed"]
         )
         report["checks"]["app_server_clean_exit_after_stdin_eof"] = exit_code == 0
+        report["checks"]["core_initiated_ssh_channel_works_with_egress_policy"] = (
+            exit_code == 0
+            and report["checks"]["initialize_result_typed"]
+            and report["checks"]["worker_uid_cannot_change_egress_policy"]
+            and report["checks"]["worker_container_root_cannot_change_egress_policy"]
+        )
+        report["network_directionality_gate"]["core_initiated_ssh_passed"] = report["checks"][
+            "core_initiated_ssh_channel_works_with_egress_policy"
+        ]
         report["protocol_methods_sent"] = ["initialize", "initialized"]
         report["checks"]["no_account_model_thread_turn_or_tool_rpc_sent"] = True
         report["checks"]["no_ha_or_household_data_used"] = True
@@ -527,20 +673,20 @@ def main() -> int:
         report["core_uid"] = int(docker_must(["exec", core, "/usr/bin/id", "-u"]).stdout.strip())
 
         pty_probe = command(
-            ssh_args(core) + ["-o", "RequestTTY=force", "agentworker@ssh-worker", "true"],
+            ssh_args(core) + ["-o", "RequestTTY=force", ssh_target, "true"],
             timeout=8,
         )
         report["checks"]["pty_request_denied"] = "PTY allocation request failed" in pty_probe.stderr
         if pty_probe.returncode == 0 and not report["checks"]["pty_request_denied"]:
             report["ssh_client_stderr_class"] = "pty_probe_unclassified"
 
-        wrong_host = command(ssh_args(core, known_hosts="/run/f0/wrong_known_hosts") + ["agentworker@ssh-worker", "true"], timeout=8)
+        wrong_host = command(ssh_args(core, known_hosts="/run/f0/wrong_known_hosts") + [ssh_target, "true"], timeout=8)
         report["checks"]["mismatched_host_key_rejected"] = wrong_host.returncode != 0 and "Host key verification failed" in wrong_host.stderr
 
-        wrong_client = command(ssh_args(core, identity="/run/f0/wrong_client") + ["agentworker@ssh-worker", "true"], timeout=8)
+        wrong_client = command(ssh_args(core, identity="/run/f0/wrong_client") + [ssh_target, "true"], timeout=8)
         report["checks"]["unpaired_client_key_rejected"] = wrong_client.returncode != 0 and "Permission denied" in wrong_client.stderr
 
-        forwarding = command(ssh_args(core) + ["-W", "127.0.0.1:22", "agentworker@ssh-worker"], timeout=8)
+        forwarding = command(ssh_args(core) + ["-W", "127.0.0.1:22", ssh_target], timeout=8)
         report["checks"]["direct_tcp_forwarding_rejected"] = (
             forwarding.returncode != 0
             and ("administratively prohibited" in forwarding.stderr.lower() or "stdio forwarding failed" in forwarding.stderr.lower())
@@ -549,10 +695,18 @@ def main() -> int:
         network_info = json.loads(docker_must(["network", "inspect", network]).stdout)[0]
         report["network"] = {
             "internal": bool(network_info.get("Internal")),
+            "ipv6_enabled": bool(network_info.get("EnableIPv6")),
             "container_count": len(network_info.get("Containers") or {}),
         }
         report["checks"]["network_is_internal"] = bool(network_info.get("Internal"))
-        for name, container in (("core", core), ("worker", worker)):
+        report["checks"]["network_ipv6_disabled"] = not bool(network_info.get("EnableIPv6"))
+        for name, container in (
+            ("core", core),
+            ("ha_control", ha_control),
+            ("lan_control", lan_control),
+            ("egress_guard", guard),
+            ("worker", worker),
+        ):
             info = json.loads(docker_must(["inspect", container]).stdout)[0]
             host_config = info.get("HostConfig", {})
             mount_targets = [
@@ -567,7 +721,7 @@ def main() -> int:
                 ],
             ]
             report.setdefault("container_controls", {})[name] = {
-                "uid": 1000 if name == "core" else 0,
+                "uid": 1000 if name in {"core", "ha_control", "lan_control"} else 0,
                 "network_mode": host_config.get("NetworkMode"),
                 "read_only_rootfs": bool(host_config.get("ReadonlyRootfs")),
                 "privileged": bool(host_config.get("Privileged")),
@@ -578,14 +732,20 @@ def main() -> int:
             }
         report["checks"]["worker_has_no_host_ports"] = not report["container_controls"]["worker"]["host_ports_published"]
         report["checks"]["docker_socket_not_mounted"] = not any(
-            report["container_controls"][name]["docker_socket_mounted"] for name in ("core", "worker")
+            report["container_controls"][name]["docker_socket_mounted"]
+            for name in ("core", "ha_control", "lan_control", "egress_guard", "worker")
         )
         report["checks"]["containers_non_privileged_read_only_cap_dropped"] = all(
             report["container_controls"][name]["read_only_rootfs"]
             and not report["container_controls"][name]["privileged"]
             and report["container_controls"][name]["cap_drop_all"]
-            for name in ("core", "worker")
+            for name in ("core", "ha_control", "lan_control", "egress_guard", "worker")
         )
+        guard_caps = {
+            value.removeprefix("CAP_")
+            for value in report["container_controls"]["egress_guard"]["cap_add"]
+        }
+        report["checks"]["egress_guard_has_only_net_admin"] = guard_caps == {"NET_ADMIN"}
         worker_caps = {
             value.removeprefix("CAP_")
             for value in report["container_controls"]["worker"]["cap_add"]
@@ -610,7 +770,13 @@ def main() -> int:
                 process.wait(timeout=2)
             except subprocess.TimeoutExpired:
                 pass
-        for name, created in ((worker, created_worker), (core, created_core)):
+        for name, created in (
+            (worker, created_worker),
+            (guard, created_guard),
+            (lan_control, created_lan_control),
+            (ha_control, created_ha_control),
+            (core, created_core),
+        ):
             if created:
                 docker(["rm", "-f", name], timeout=10)
         if created_network:
@@ -620,7 +786,10 @@ def main() -> int:
         shutil.rmtree(temp, ignore_errors=True)
         report["cleanup"] = {
             "worker_container_removed": docker(["inspect", worker], timeout=5).returncode != 0,
+            "egress_guard_container_removed": docker(["inspect", guard], timeout=5).returncode != 0,
             "core_container_removed": docker(["inspect", core], timeout=5).returncode != 0,
+            "synthetic_ha_control_removed": docker(["inspect", ha_control], timeout=5).returncode != 0,
+            "synthetic_lan_control_removed": docker(["inspect", lan_control], timeout=5).returncode != 0,
             "internal_network_removed": docker(["network", "inspect", network], timeout=5).returncode != 0,
             "temporary_image_removed": docker(["image", "inspect", image], timeout=5).returncode != 0,
             "synthetic_key_directory_removed": not temp.exists(),
@@ -629,10 +798,11 @@ def main() -> int:
         if report["result"] == "pass" and not report["checks"]["cleanup_complete"]:
             report["result"] = "fail"
     report["scope"] = (
-        "Linux ARM64 synthetic SSH transport prototype using cached images only. "
-        "One host-key-pinned public-key session launched the pinned App Server over stdio and sent only "
-        "initialize/initialized. No provider auth, model, tools, HA, household data, package download, "
-        "or external network access. This does not qualify a production deployment or all App Server tools."
+        "Linux ARM64 synthetic SSH and egress-policy prototype using cached images only. A separate "
+        "network-guard sidecar with only NET_ADMIN denied new Worker-originated IPv4 and IPv6 connections "
+        "to reachable synthetic Core, HA, and LAN controls. The report separately records whether the "
+        "Core-initiated SSH stdio session passed. No provider auth, model, tools, actual HA, household data, package download, or external "
+        "network access. This does not qualify provider egress, a production deployment, or all App Server tools."
     )
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0 if report["result"] == "pass" else 1

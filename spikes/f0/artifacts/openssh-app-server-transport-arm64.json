@@ -19,14 +19,23 @@
     "auth_file_absent_during_worker_session": true,
     "cleanup_complete": true,
     "containers_non_privileged_read_only_cap_dropped": true,
+    "core_initiated_ssh_channel_works_with_egress_policy": true,
     "direct_tcp_forwarding_rejected": true,
     "docker_socket_not_mounted": true,
     "effective_sshd_settings_restricted": true,
+    "egress_guard_has_only_net_admin": true,
+    "egress_policy_rules_installed": true,
     "ha_token_names_absent_from_app_server_environment": true,
     "initialize_contract_matches_v1_schema": true,
     "initialize_result_typed": true,
+    "internal_network_ipv6_disabled": true,
     "mismatched_host_key_rejected": true,
+    "network_directionality_gate_passed": true,
+    "network_ipv6_disabled": true,
     "network_is_internal": true,
+    "new_worker_to_core_connection_blocked": true,
+    "new_worker_to_synthetic_ha_connection_blocked": true,
+    "new_worker_to_synthetic_lan_connection_blocked": true,
     "no_account_model_thread_turn_or_tool_rpc_sent": true,
     "no_ha_or_household_data_used": true,
     "pty_request_denied": true,
@@ -36,15 +45,22 @@
     "sshd_config_syntax_valid": true,
     "sshd_listener_ready": true,
     "unpaired_client_key_rejected": true,
+    "worker_container_root_cannot_change_egress_policy": true,
     "worker_has_no_host_ports": true,
     "worker_has_only_required_sshd_capabilities": true,
     "worker_public_key_authenticated": true,
-    "worker_to_core_positive_control_reached": true
+    "worker_to_core_positive_control_reached": true,
+    "worker_to_synthetic_ha_positive_control_reached": true,
+    "worker_to_synthetic_lan_positive_control_reached": true,
+    "worker_uid_cannot_change_egress_policy": true
   },
   "cleanup": {
     "core_container_removed": true,
+    "egress_guard_container_removed": true,
     "internal_network_removed": true,
+    "synthetic_ha_control_removed": true,
     "synthetic_key_directory_removed": true,
+    "synthetic_lan_control_removed": true,
     "temporary_image_removed": true,
     "worker_container_removed": true
   },
@@ -54,7 +70,39 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-66364-1798295808",
+      "network_mode": "habitat-f0-ssh-90368-1798300327",
+      "privileged": false,
+      "read_only_rootfs": true,
+      "uid": 1000
+    },
+    "egress_guard": {
+      "cap_add": [
+        "CAP_NET_ADMIN"
+      ],
+      "cap_drop_all": true,
+      "docker_socket_mounted": false,
+      "host_ports_published": false,
+      "network_mode": "habitat-f0-ssh-90368-1798300327",
+      "privileged": false,
+      "read_only_rootfs": true,
+      "uid": 0
+    },
+    "ha_control": {
+      "cap_add": [],
+      "cap_drop_all": true,
+      "docker_socket_mounted": false,
+      "host_ports_published": false,
+      "network_mode": "habitat-f0-ssh-90368-1798300327",
+      "privileged": false,
+      "read_only_rootfs": true,
+      "uid": 1000
+    },
+    "lan_control": {
+      "cap_add": [],
+      "cap_drop_all": true,
+      "docker_socket_mounted": false,
+      "host_ports_published": false,
+      "network_mode": "habitat-f0-ssh-90368-1798300327",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 1000
@@ -68,7 +116,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-66364-1798295808",
+      "network_mode": "container:851da919c41923523beda061eacc4097adf20b4986f0d7fecddc9d60a353efc3",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 0
@@ -90,6 +138,21 @@
     "permituserenvironment": "no",
     "x11forwarding": "no"
   },
+  "egress_policy": {
+    "allowed_output": [
+      "loopback",
+      "ESTABLISHED,RELATED replies"
+    ],
+    "enforcer_container": "separate network-guard sidecar",
+    "external_provider_egress_tested": false,
+    "guard_capability": "NET_ADMIN",
+    "ipv4_output_default": "DROP",
+    "ipv4_rules_verified": true,
+    "ipv6_output_default": "DROP",
+    "ipv6_rules_verified": true,
+    "worker_and_guard_share_only_network_namespace": true,
+    "worker_capability": "none for network administration"
+  },
   "ha_access": false,
   "initialize_result_keys": [
     "codexHome",
@@ -97,19 +160,22 @@
     "platformOs",
     "userAgent"
   ],
-  "initialize_round_trip_ms": 206.712,
+  "initialize_round_trip_ms": 273.516,
   "model_catalog_requested": false,
   "model_selected": false,
   "network": {
-    "container_count": 2,
-    "internal": true
+    "container_count": 4,
+    "internal": true,
+    "ipv6_enabled": false
   },
   "network_directionality_gate": {
-    "control": "synthetic TCP listener on Core container port 43123",
-    "passed": false,
-    "reason": "worker_connected_to_reachable_core_positive_control"
+    "control": "Worker positive connections to reachable synthetic Core, HA, and LAN listeners were blocked after policy installation",
+    "core_initiated_ssh_passed": true,
+    "limitation": "No provider egress, actual HAOS, or production topology was tested",
+    "mechanism": "test-only network-guard sidecar firewall in shared worker network namespace",
+    "passed": true
   },
-  "observed_at": "2026-12-26T14:36:48.267970+00:00",
+  "observed_at": "2026-12-26T15:52:07.272894+00:00",
   "probe": "OpenSSH host-pinned stdio App Server protocol prototype",
   "protocol_methods_sent": [
     "initialize",
@@ -120,14 +186,14 @@
     "containers": {
       "core": {
         "cpu_percent": "0.00%",
-        "memory_percent": "1.99%",
-        "memory_usage_and_limit": "2.547MiB / 128MiB",
-        "pids": "3"
+        "memory_percent": "2.55%",
+        "memory_usage_and_limit": "3.27MiB / 128MiB",
+        "pids": "4"
       },
       "worker": {
-        "cpu_percent": "0.13%",
-        "memory_percent": "3.10%",
-        "memory_usage_and_limit": "15.85MiB / 512MiB",
+        "cpu_percent": "0.11%",
+        "memory_percent": "3.05%",
+        "memory_usage_and_limit": "15.63MiB / 512MiB",
         "pids": "24"
       }
     },
@@ -135,7 +201,7 @@
   },
   "result": "pass",
   "runtime_version": "codex-cli 0.180.0-alpha.5.1",
-  "scope": "Linux ARM64 synthetic SSH transport prototype using cached images only. One host-key-pinned public-key session launched the pinned App Server over stdio and sent only initialize/initialized. No provider auth, model, tools, HA, household data, package download, or external network access. This does not qualify a production deployment or all App Server tools.",
+  "scope": "Linux ARM64 synthetic SSH and egress-policy prototype using cached images only. A separate network-guard sidecar with only NET_ADMIN denied new Worker-originated IPv4 and IPv6 connections to reachable synthetic Core, HA, and LAN controls. The report separately records whether the Core-initiated SSH stdio session passed. No provider auth, model, tools, actual HA, household data, package download, or external network access. This does not qualify provider egress, a production deployment, or all App Server tools.",
   "source_images": {
     "codex_image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
     "codex_image_id": "sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d",
@@ -155,9 +221,14 @@
   "thread_started": false,
   "tool_calls": 0,
   "turn_started": false,
-  "worker_to_core_control": {
-    "destination": "core-container:43123",
-    "marker_received_by_core": true,
-    "worker_connect_exit_code": 0
+  "worker_to_peer_after_policy": {
+    "core": true,
+    "ha": true,
+    "lan": true
+  },
+  "worker_to_peer_positive_controls": {
+    "core": true,
+    "ha": true,
+    "lan": true
   }
 }
