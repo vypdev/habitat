@@ -170,12 +170,18 @@ remain follow-up decisions.
    synthetic grant, called all five tools, verified revocation, saw no App
    Server child, and shut down cleanly. The runtime exposed no configured MCP
    server with `isolatedDynamicTools=true`, so that run used `false` and does
-   not establish built-in capability isolation. The latest one-run sample
-   measured 5,022.149 ms to thread creation, 11.157 ms across the five broker
-   calls, and 120 ms App Server CPU for those calls; RSS was sampled at 93,268
-   KiB before and 142,188 KiB after. The runner now fails closed when it cannot
-   collect post-tool status; this rerun collected status, exited cleanly, and
-   cleaned up its containers and networks. These no-model observations are not
+   not establish built-in capability isolation. The dynamic-only configuration
+   now places the worker only on its internal worker network. A synthetic
+   health probe that previously reached broker `/healthz` with HTTP 200 now
+   reports denial, while the dual-homed bridge completes grant-bound calls.
+   The remote-MCP variant uses an explicit Compose override to attach the
+   worker to the broker network and reports HTTP 200 by design. Latest one-run
+   samples were 5,035.562 ms to thread creation, 7.882 ms across five dynamic
+   bridge broker calls, 90 ms App Server CPU, and RSS of 92,632 / 121,264 KiB;
+   the remote-MCP run measured 5,053.919 ms, 11.269 ms, 140 ms, and RSS of
+   93,616 / 143,576 KiB. The runner now fails closed when it cannot collect
+   post-tool status; both reruns collected status, exited cleanly, and removed
+   their containers and networks. These no-model observations are not
    workload budgets. The one explicitly approved
    authenticated synthetic turn completed with a delta and zero tool calls,
    but the exact three-host proxy denied 16 attempts to nine other hosts. A

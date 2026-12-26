@@ -75,7 +75,8 @@ services:
       TMPDIR: /run/f0-worker/tmp
       HABITAT_F0_CODEX: /usr/local/bin/codex
       HABITAT_F0_WS_TOKEN_SHA256: ${HABITAT_F0_WS_TOKEN_SHA256:?set an ephemeral synthetic WebSocket-token digest}
-    networks: [worker_net, broker_net]
+    # Dynamic-only worker reaches the bridge, not the broker network.
+    networks: [worker_net]
     entrypoint: ["/usr/bin/python3"]
     command: ["/workspace/app_server_ws_isolated_worker_probe.py", "--role", "worker"]
     healthcheck:

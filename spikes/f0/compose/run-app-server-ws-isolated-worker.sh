@@ -3,6 +3,7 @@ set -eu
 
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 compose_file="$script_dir/app-server-ws-isolated-worker.yaml"
+remote_mcp_override="$script_dir/app-server-ws-remote-mcp-override.yaml"
 probe="$script_dir/../app_server_ws_isolated_worker_probe.py"
 project_name="habitat-f0-ws-worker-$$"
 artifact="$script_dir/../artifacts/app-server-ws-isolated-worker-arm64.json"
@@ -18,10 +19,19 @@ elif [ "$#" -gt 0 ]; then
   exit 2
 fi
 
+compose() {
+  if [ "$remote_mcp" = "true" ]; then
+    docker compose --project-name "$project_name" --file "$compose_file" \
+      --file "$remote_mcp_override" "$@"
+  else
+    docker compose --project-name "$project_name" --file "$compose_file" "$@"
+  fi
+}
+
 cleanup() {
   HABITAT_F0_WS_TOKEN="${HABITAT_F0_WS_TOKEN:-cleanup-placeholder}" \
   HABITAT_F0_WS_TOKEN_SHA256="${HABITAT_F0_WS_TOKEN_SHA256:-0000000000000000000000000000000000000000000000000000000000000000}" \
-    docker compose --project-name "$project_name" --file "$compose_file" down --volumes >/dev/null 2>&1 || true
+    compose down --volumes >/dev/null 2>&1 || true
 }
 trap cleanup EXIT HUP INT TERM
 
@@ -36,8 +46,8 @@ if [ "$remote_mcp" = "true" ]; then
 fi
 
 if [ "$remote_mcp" = "true" ]; then
-  docker compose --project-name "$project_name" --file "$compose_file" up -d --wait broker control >/dev/null
-  register_result=$(docker compose --project-name "$project_name" --file "$compose_file" run --rm --no-deps \
+  compose up -d --wait broker control >/dev/null
+  register_result=$(compose run --rm --no-deps \
     bridge /workspace/app_server_ws_isolated_worker_probe.py --role register-session)
   session_registered=$(printf %s "$register_result" | python3 -c 'import json,sys; print("true" if json.load(sys.stdin).get("mcp_session_registered") is True else "false")')
   if [ "$session_registered" != "true" ]; then
@@ -45,19 +55,19 @@ if [ "$remote_mcp" = "true" ]; then
     cat "$artifact"
     exit 2
   fi
-  docker compose --project-name "$project_name" --file "$compose_file" up -d --wait worker >/dev/null
+  compose up -d --wait worker >/dev/null
 else
-  docker compose --project-name "$project_name" --file "$compose_file" up -d --wait broker worker control >/dev/null
+  compose up -d --wait broker worker control >/dev/null
 fi
 
 worker_internal=$(docker network inspect --format '{{.Internal}}' "$worker_network")
 broker_internal=$(docker network inspect --format '{{.Internal}}' "$broker_network")
 control_internal=$(docker network inspect --format '{{.Internal}}' "$control_network")
-worker_uid=$(docker compose --project-name "$project_name" --file "$compose_file" exec -T worker id -u | tr -d '\r\n')
-broker_uid=$(docker compose --project-name "$project_name" --file "$compose_file" exec -T broker id -u | tr -d '\r\n')
-host_ports=$(docker compose --project-name "$project_name" --file "$compose_file" config --format json \
+worker_uid=$(compose exec -T worker id -u | tr -d '\r\n')
+broker_uid=$(compose exec -T broker id -u | tr -d '\r\n')
+host_ports=$(compose config --format json \
   | python3 -c 'import json,sys; print("true" if any(service.get("ports") for service in json.load(sys.stdin)["services"].values()) else "false")')
-worker_id=$(docker compose --project-name "$project_name" --file "$compose_file" ps -aq worker)
+worker_id=$(compose ps -aq worker)
 worker_pid_mode=$(docker inspect --format '{{.HostConfig.PidMode}}' "$worker_id")
 worker_ipc_mode=$(docker inspect --format '{{.HostConfig.IpcMode}}' "$worker_id")
 worker_readonly=$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' "$worker_id")
@@ -79,13 +89,13 @@ if [ "$worker_internal" != "true" ] || [ "$broker_internal" != "true" ] \
   exit 2
 fi
 
-auditor_result=$(docker compose --project-name "$project_name" --file "$compose_file" run --rm --no-deps auditor)
+auditor_result=$(compose run --rm --no-deps auditor)
 control_reachable=$(printf %s "$auditor_result" | python3 -c 'import json,sys; print("true" if json.load(sys.stdin).get("synthetic_control_reachable") is True else "false")')
-marker_result=$(docker compose --project-name "$project_name" --file "$compose_file" exec -T worker \
+marker_result=$(compose exec -T worker \
   /usr/bin/python3 /workspace/app_server_ws_isolated_worker_probe.py --role marker-status)
 marker_present=$(printf %s "$marker_result" | python3 -c 'import json,sys; print("true" if json.load(sys.stdin).get("marker_present") is True else "false")')
 marker_mode_0400=$(printf %s "$marker_result" | python3 -c 'import json,sys; print("true" if json.load(sys.stdin).get("marker_mode_0400") is True else "false")')
-broker_marker_result=$(docker compose --project-name "$project_name" --file "$compose_file" exec -T broker \
+broker_marker_result=$(compose exec -T broker \
   /usr/bin/python3 /workspace/app_server_ws_isolated_worker_probe.py --role broker-marker-probe)
 broker_marker_openable=$(printf %s "$broker_marker_result" | python3 -c 'import json,sys; print("true" if json.load(sys.stdin).get("openable") is True else "false")')
 broker_marker_error_code=$(printf %s "$broker_marker_result" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("error_code") or "")')
@@ -99,17 +109,21 @@ worker_ha_tokens=$(printf %s "$marker_result" | python3 -c 'import json,sys; pri
 worker_version=$(printf %s "$marker_result" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("app_server_version") or "unavailable")')
 worker_rss_kb=$(printf %s "$marker_result" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("app_server_rss_kb") or 0)')
 worker_cpu_ms=$(printf %s "$marker_result" | python3 -c 'import json,sys; value=json.load(sys.stdin).get("app_server_cpu_ms"); print(value if value is not None else "")')
-worker_control_result=$(docker compose --project-name "$project_name" --file "$compose_file" exec -T worker \
+worker_control_result=$(compose exec -T worker \
   /usr/bin/python3 /workspace/app_server_ws_isolated_worker_probe.py --role network-check)
 worker_control_denied=$(printf %s "$worker_control_result" | python3 -c 'import json,sys; print("true" if json.load(sys.stdin).get("denied") is True else "false")')
+worker_broker_result=$(compose exec -T worker \
+  /usr/bin/python3 /workspace/app_server_ws_isolated_worker_probe.py --role broker-access-probe)
+worker_broker_reachable=$(printf %s "$worker_broker_result" | python3 -c 'import json,sys; print("true" if json.load(sys.stdin).get("broker_reachable") is True else "false")')
 
-if docker compose --project-name "$project_name" --file "$compose_file" run --rm --no-deps \
+if compose run --rm --no-deps \
   -e HABITAT_F0_WORKER_UID="$worker_uid" \
   -e HABITAT_F0_BROKER_UID="$broker_uid" \
   -e HABITAT_F0_WORKER_NET_INTERNAL="$worker_internal" \
   -e HABITAT_F0_BROKER_NET_INTERNAL="$broker_internal" \
   -e HABITAT_F0_CONTROL_NET_INTERNAL="$control_internal" \
   -e HABITAT_F0_WORKER_CONTROL_DENIED="$worker_control_denied" \
+  -e HABITAT_F0_WORKER_BROKER_REACHABLE="$worker_broker_reachable" \
   -e HABITAT_F0_CONTROL_REACHABLE="$control_reachable" \
   -e HABITAT_F0_WORKER_MARKER_PRESENT="$marker_present" \
   -e HABITAT_F0_WORKER_MARKER_MODE_0400="$marker_mode_0400" \
@@ -138,7 +152,7 @@ else
 fi
 
 runtime_status_available=true
-if runtime_status=$(docker compose --project-name "$project_name" --file "$compose_file" exec -T worker \
+if runtime_status=$(compose exec -T worker \
   /usr/bin/python3 /workspace/app_server_ws_isolated_worker_probe.py --role runtime-status); then
   runtime_child_count=$(printf %s "$runtime_status" | python3 -c 'import json,sys; value=json.load(sys.stdin).get("app_server_child_count"); print(value if value is not None else -1)')
   runtime_cpu_ms=$(printf %s "$runtime_status" | python3 -c 'import json,sys; value=json.load(sys.stdin).get("app_server_cpu_ms"); print(value if value is not None else "")')
@@ -189,7 +203,7 @@ if report.get("functional_result") == "pass" and child_count != 0:
 path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 PY
 
-docker compose --project-name "$project_name" --file "$compose_file" stop --timeout 10 worker >/dev/null 2>&1 || true
+compose stop --timeout 10 worker >/dev/null 2>&1 || true
 worker_exit_code=$(docker inspect --format '{{.State.ExitCode}}' "$worker_id" 2>/dev/null || true)
 if [ -n "$worker_exit_code" ]; then
   if python3 "$probe" --role finalize --report "$artifact" --worker-exit-code "$worker_exit_code"; then

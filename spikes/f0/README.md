@@ -619,8 +619,10 @@ it does not pass the F0 isolation gate or qualify either deployment target.
 Server in a worker container under UID 1002, with a bridge under UID 1000 and a
 synthetic broker under UID 1001. Internal networks, private worker tmpfs,
 read-only root filesystems, dropped capabilities, and `no-new-privileges` are
-used. The worker has no broker bearer or Docker socket. The bridge performs
-direct synthetic broker calls after App Server confirms
+used. In dynamic-only mode, the worker joins only `worker_net`; the bridge joins
+both `worker_net` and `broker_net`. The worker has no broker bearer or Docker
+socket and cannot reach the broker health endpoint. The bridge performs
+grant-bound synthetic broker calls after App Server confirms
 `isolatedDynamicTools=true` and the exact five architectural tool declarations.
 
 Both OrbStack ARM64 variants were rerun on 2026-12-26. In each, the worker
@@ -628,24 +630,29 @@ confirmed its mode-0400 synthetic auth marker existed in private tmpfs; the
 separate UID-1001 broker attempted to open that exact path and received
 `ENOENT` without reading bytes. Both runs passed their required tool, grant,
 validation, source-scope, network-denial, and clean-shutdown checks and removed
-all temporary containers and networks. With `isolatedDynamicTools=true`, thread
-startup was 5,038.075 ms, worker RSS was 92,856 KiB before and 121,552 KiB after
-five calls, App Server CPU was 90 ms, and direct bridge-to-broker calls took
-12.740 ms total. The runner records and requires post-tool worker status; a
-missing status now fails closed. These are single-run measurements, not budgets. No model turn,
-App Server-launched tool child, real auth file, OpenAI authentication, HA
-endpoint, household data, or device was used. This is sidecar feasibility
-evidence; it does not prove that an App Server child cannot read coordinator
-auth storage or qualify a deployment. The result is
+all temporary containers and networks. The dynamic-only configuration now
+proves `worker_broker_reachable=false`; the previous shared-network topology
+was observed reaching broker `/healthz` with HTTP 200 and has been removed.
+With `isolatedDynamicTools=true`, thread startup was 5,035.562 ms, worker RSS
+was 92,632 KiB before and 121,264 KiB after five calls, App Server CPU was
+90 ms, and five bridge-to-broker calls took 7.882 ms total. The runner records
+and requires post-tool worker status; missing status fails closed. These are
+single-run measurements, not budgets. No model turn, App Server-launched tool
+child, real auth file, OpenAI authentication, HA endpoint, household data, or
+device was used. This is sidecar feasibility evidence; it does not prove that
+an App Server child cannot read coordinator auth storage or qualify a
+deployment. The result is
 `artifacts/app-server-ws-isolated-worker-arm64.json`.
 
-The WebSocket JSON-RPC client now dispatches App Server `item/tool/call`
-requests through an optional bridge handler. If no handler is configured, it
-rejects the request; handler failures return a generic failed tool response.
-Socket-pair regressions cover callback correlation while a request is pending
-and while waiting for terminal turn state. This callback transport is not yet
-wired to a model-originated turn or the separate broker, so it adds no live
-model or agent-isolation evidence.
+The WebSocket JSON-RPC client dispatches App Server `item/tool/call` requests
+through a fail-closed bridge handler bound to one thread and turn grant. It
+forwards only allowlisted tool names and typed structured results; unknown
+tools, wrong thread/turn IDs, malformed arguments, and handler failures are
+rejected. The no-model runner invokes that handler with synthetic request
+envelopes and exercises the real bridge-to-broker HTTP call path. Socket-pair
+regressions cover callback correlation while an RPC is pending and while
+waiting for terminal turn state. No model-originated App Server callback or
+turn ran, so the handler adds no live-model or child-isolation evidence.
 
 ## Remote MCP with separate WebSocket worker
 
@@ -656,7 +663,10 @@ the worker starts. The trusted bridge creates a short-lived grant for the
 actual App Server thread and a synthetic turn ID, binds that grant to the
 session, and invokes all five tools through App Server's MCP route. The
 broker persists only the token's SHA-256 digest and allows each grant and
-session to bind once.
+session to bind once. A dedicated Compose override attaches the worker to
+`broker_net` for this remote-MCP experiment; the worker can reach the broker
+health endpoint in this mode. This is intentionally distinct from the
+dynamic-only isolated network path.
 
 Run the probe with:
 
@@ -669,12 +679,14 @@ proposal, validation, clarification, source-scope and post-revocation checks,
 observed zero App Server child processes, exited cleanly on SIGTERM, and
 removed all temporary containers and networks. The broker got `ENOENT` when it
 tried opening the worker's private marker path; the worker confirmed the marker
-was present. The run measured 5,022.149 ms to thread creation and 11.157 ms for
-five broker calls. Process CPU was 120 ms during those calls; RSS was sampled
-at 93,268 KiB before and 142,188 KiB after. The runner records and requires
-post-tool worker status; a missing status now fails closed. These are one-run no-model
-observations, not workload budgets. The probe used no model turn, official auth, real
-auth file, Home Assistant endpoint, household data, or devices.
+was present. The worker was attached to `broker_net` by the remote-mode
+override and `worker_broker_reachable=true`. The run measured 5,053.919 ms to
+thread creation and 11.269 ms for five broker calls. Process CPU was 140 ms
+during those calls; RSS was sampled at 93,616 KiB before and 143,576 KiB after.
+The runner records and requires post-tool worker status; missing status fails
+closed. These are one-run no-model observations, not workload budgets. The
+probe used no model turn, official auth, real auth file, Home Assistant
+endpoint, household data, or devices.
 
 The pinned runtime did not show the configured server when
 `isolatedDynamicTools=true`; the passing remote-MCP probe used `false`. The

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""No-model WebSocket worker boundary probe for the pinned App Server.
+"""No-model WebSocket worker/broker boundary probe for pinned App Server.
 
-This diagnostic keeps App Server, a synthetic HTTP MCP broker, and the trusted
-bridge in separate containers. The thread receives only the five typed
-dynamic tools; it does not register MCP servers or start a model turn.
+Dynamic-only mode supplies the five typed function tools without configuring
+an MCP server. The separate remote-MCP mode registers one synthetic HTTP
+broker and is explicitly not the worker-to-broker network-isolated variant.
+Neither mode starts a model turn.
 """
 from __future__ import annotations
 
@@ -36,6 +37,7 @@ CODEX = pathlib.Path(os.environ.get("HABITAT_F0_CODEX", "/usr/local/bin/codex"))
 WORKER_PRIVATE = pathlib.Path("/run/f0-worker/codex-home")
 WORKER_MARKER = WORKER_PRIVATE / "auth.json"
 WORKER_CONTROL_URL = "http://control:9099/healthz"
+BROKER_HEALTH_URL = "http://broker:8787/healthz"
 REMOTE_MCP_SERVER = "habitat_f0_remote_broker"
 EXPECTED_TOOLS = [
     "get_home_model",
@@ -264,6 +266,14 @@ def network_probe() -> dict:
             return {"control_reachable": status == 200, "denied": status != 200, "status": status}
     except (urllib.error.URLError, TimeoutError, OSError):
         return {"control_reachable": False, "denied": True}
+
+
+def broker_network_probe() -> dict:
+    try:
+        with urllib.request.urlopen(BROKER_HEALTH_URL, timeout=1) as response:
+            return {"broker_reachable": response.status == 200, "status": response.status}
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return {"broker_reachable": False, "status": None}
 
 
 def probe_marker_open(path: pathlib.Path) -> dict:
@@ -578,6 +588,42 @@ def broker_call(url: str, bearer: str, grant: dict[str, str], tool: str, argumen
     return payload["result"]
 
 
+def bind_dynamic_tool_handler(
+    broker_tool_call: Callable[[str, dict, int], dict], thread_id: str, turn_id: str,
+) -> Callable[[dict], dict]:
+    """Bind App Server dynamic-tool requests to one scoped broker grant."""
+    next_broker_call_id = 1
+
+    def handle(message: dict) -> dict:
+        nonlocal next_broker_call_id
+        params = message.get("params") if isinstance(message.get("params"), dict) else None
+        if message.get("method") != "item/tool/call" or params is None:
+            raise ValueError("unsupported dynamic tool request")
+        tool = params.get("tool")
+        arguments = params.get("arguments")
+        if isinstance(arguments, str):
+            try:
+                arguments = json.loads(arguments)
+            except json.JSONDecodeError as error:
+                raise ValueError("invalid dynamic tool arguments") from error
+        if (tool not in EXPECTED_TOOLS or not isinstance(arguments, dict)
+                or not isinstance(params.get("callId"), str) or not params["callId"]
+                or params.get("threadId") != thread_id or params.get("turnId") != turn_id):
+            raise ValueError("dynamic tool request is outside the scoped grant")
+
+        broker_call_id = next_broker_call_id
+        next_broker_call_id += 1
+        result = broker_tool_call(tool, arguments, broker_call_id)
+        if not isinstance(result, dict):
+            raise ValueError("broker returned an invalid tool result")
+        structured = result.get("structuredContent")
+        if not isinstance(structured, dict):
+            raise ValueError("broker omitted typed tool content")
+        return {"success": result.get("isError") is not True, "structuredContent": structured}
+
+    return handle
+
+
 def run_bridge() -> int:
     token = os.environ.get("HABITAT_F0_WS_TOKEN", "")
     broker_url = os.environ.get("HABITAT_F0_MCP_URL", "")
@@ -615,6 +661,9 @@ def run_bridge() -> int:
     report["broker_uid"] = os.environ.get("HABITAT_F0_BROKER_UID")
     report["worker_network_internal"] = os.environ.get("HABITAT_F0_WORKER_NET_INTERNAL") == "true"
     report["broker_network_internal"] = os.environ.get("HABITAT_F0_BROKER_NET_INTERNAL") == "true"
+    worker_broker_probe = os.environ.get("HABITAT_F0_WORKER_BROKER_REACHABLE")
+    report["worker_broker_probe_collected"] = worker_broker_probe in {"true", "false"}
+    report["worker_broker_reachable"] = worker_broker_probe == "true"
     report["control_network_internal"] = os.environ.get("HABITAT_F0_CONTROL_NET_INTERNAL") == "true"
     report["worker_control_denied"] = os.environ.get("HABITAT_F0_WORKER_CONTROL_DENIED") == "true"
     report["synthetic_control_reachable_from_auditor"] = os.environ.get("HABITAT_F0_CONTROL_REACHABLE") == "true"
@@ -672,6 +721,10 @@ def run_bridge() -> int:
     )
     report["checks"]["no_app_server_mcp_child_process"] = (
         not remote_mcp or report["worker_app_server_child_count"] == 0
+    )
+    report["checks"]["worker_broker_network_policy"] = (
+        report["worker_broker_probe_collected"] is True
+        and report["worker_broker_reachable"] is remote_mcp
     )
 
     app_server: WebSocketJsonRpc | None = None
@@ -811,6 +864,37 @@ def run_bridge() -> int:
                 })
             return broker_call(broker_url, mcp_bearer, grant, name, arguments, call_id)
 
+        dynamic_tool_handler = None
+        if not remote_mcp:
+            dynamic_tool_handler = bind_dynamic_tool_handler(
+                lambda name, arguments, call_id: broker_call(
+                    broker_url, mcp_bearer, grant, name, arguments, call_id,
+                ),
+                grant_thread_id,
+                grant_turn_id,
+            )
+            app_server.server_request_handler = dynamic_tool_handler
+
+        def call_through_dynamic_bridge(name: str, arguments: dict, call_id: int) -> dict:
+            if dynamic_tool_handler is None:
+                return call_tool(name, arguments, call_id)
+            result = dynamic_tool_handler({
+                "jsonrpc": "2.0",
+                "id": f"synthetic-app-server-call-{call_id}",
+                "method": "item/tool/call",
+                "params": {
+                    "callId": f"synthetic-tool-{call_id}",
+                    "threadId": grant_thread_id,
+                    "turnId": grant_turn_id,
+                    "tool": name,
+                    "arguments": arguments,
+                },
+            })
+            return {
+                "isError": result.get("success") is not True,
+                "structuredContent": result.get("structuredContent", {}),
+            }
+
         call_started = time.perf_counter()
         call_results: dict[str, dict] = {}
         timings: dict[str, float] = {}
@@ -833,11 +917,15 @@ def run_bridge() -> int:
         stage = "typed_broker_calls"
         for index, (name, arguments) in enumerate(calls, start=1):
             tool_started = time.perf_counter()
-            call_results[name] = call_tool(name, arguments, index)
+            call_results[name] = call_through_dynamic_bridge(name, arguments, index)
             timings[name] = round((time.perf_counter() - tool_started) * 1000, 3)
         report["metrics"]["typed_broker_call_round_trip_ms"] = timings
         report["metrics"]["typed_broker_calls_total_ms"] = round((time.perf_counter() - call_started) * 1000, 3)
         report["checks"]["broker_reachable_from_bridge"] = len(call_results) == len(EXPECTED_TOOLS)
+        report["checks"]["synthetic_dynamic_tool_bridge_contract_exercised"] = (
+            not remote_mcp and dynamic_tool_handler is not None
+            and len(call_results) == len(EXPECTED_TOOLS)
+        )
         sources = call_results["list_sources"].get("structuredContent", {}).get("sources", [])
         report["checks"]["source_scope_limited_to_ground_plan"] = [item.get("id") for item in sources] == ["source-ground-plan"]
         model = call_results["get_home_model"].get("structuredContent", {})
@@ -859,7 +947,7 @@ def run_bridge() -> int:
         clarification = call_results["request_clarification"].get("structuredContent", {})
         report["checks"]["typed_clarification"] = clarification.get("status") == "awaiting_human_input"
 
-        out_of_scope = call_tool("request_clarification", {
+        out_of_scope = call_through_dynamic_bridge("request_clarification", {
             "question": "Out-of-scope synthetic evidence?", "choices": ["A", "B"],
             "evidence_ids": ["source-upper-plan"],
         }, 6)
@@ -869,7 +957,7 @@ def run_bridge() -> int:
         )
         revoke_status, _ = post_json(broker_url + "/host/revoke", {"grant_id": grant_id}, host_bearer)
         report["checks"]["per_turn_grant_revoked"] = revoke_status == 204
-        revoked = call_tool("list_sources", {}, 7)
+        revoked = call_through_dynamic_bridge("list_sources", {}, 7)
         report["checks"]["revoked_grant_denied"] = (
             revoked.get("isError") is True
             and revoked.get("structuredContent", {}).get("error") == "grant_denied"
@@ -927,12 +1015,13 @@ def run_bridge() -> int:
         "private_websocket_jsonrpc_initialized", "ephemeral_thread_created",
         "exact_architectural_tool_inventory", "app_server_auth_file_not_mounted_in_bridge",
         "app_server_environment_allowlist_declared", "bridge_issued_scoped_per_turn_grant",
-        "broker_reachable_from_bridge", "source_scope_limited_to_ground_plan", "ha_free_model_dto",
+        "broker_reachable_from_bridge",
+        "source_scope_limited_to_ground_plan", "ha_free_model_dto",
         "typed_unpublished_proposal", "draft_validation", "typed_clarification",
         "out_of_scope_source_denied", "per_turn_grant_revoked", "revoked_grant_denied",
         "publish_tool_absent", "no_ha_data_or_service_tool", "bridge_uid_is_1000",
         "worker_uid_is_1002", "broker_uid_is_1001", "worker_network_is_internal",
-        "broker_network_is_internal", "control_network_is_internal",
+        "broker_network_is_internal", "worker_broker_network_policy", "control_network_is_internal",
         "worker_cannot_reach_synthetic_control", "synthetic_control_reachable_in_separate_network",
         "worker_auth_marker_exists_in_private_storage", "worker_auth_marker_mode_0400",
         "broker_cannot_open_worker_auth_marker",
@@ -951,7 +1040,7 @@ def run_bridge() -> int:
     else:
         functional_required.extend([
             "isolated_dynamic_tools_confirmed", "no_app_server_mcp_servers_configured",
-            "worker_config_has_no_mcp_servers",
+            "worker_config_has_no_mcp_servers", "synthetic_dynamic_tool_bridge_contract_exercised",
         ])
     for check in functional_required:
         report["checks"].setdefault(check, False)
@@ -1001,6 +1090,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--role", choices=(
         "worker", "bridge", "control", "auditor", "marker-status", "network-check",
+        "broker-access-probe",
         "broker-marker-probe", "register-session", "runtime-status", "finalize",
     ), required=True)
     parser.add_argument("--report", type=pathlib.Path)
@@ -1021,6 +1111,10 @@ def main(argv: list[str] | None = None) -> int:
         status = network_probe()
         json_output(status)
         return 0 if status["denied"] else 1
+    if args.role == "broker-access-probe":
+        status = broker_network_probe()
+        json_output(status)
+        return 0
     if args.role == "broker-marker-probe":
         return run_broker_marker_probe()
     if args.role == "register-session":

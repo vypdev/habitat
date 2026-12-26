@@ -9,7 +9,8 @@ import threading
 import unittest
 
 from app_server_ws_isolated_worker_probe import (
-    WebSocketJsonRpc, finalize_report, probe_marker_open, proc_stat_cpu_ms,
+    WebSocketJsonRpc, bind_dynamic_tool_handler, finalize_report, probe_marker_open,
+    proc_stat_cpu_ms,
 )
 
 
@@ -125,12 +126,19 @@ class WebSocketDynamicRequestTests(unittest.TestCase):
     def test_request_dispatches_item_tool_call_and_correlates_response(self):
         client_sock, server_sock = socket.socketpair()
         client_sock.settimeout(2)
-        seen = []
+        broker_calls = []
         errors = []
 
-        def handler(message):
-            seen.append(message)
-            return {"success": True, "structuredContent": {"accepted": True}}
+        def broker_tool_call(tool, arguments, call_id):
+            broker_calls.append((tool, arguments, call_id))
+            return {
+                "isError": False,
+                "structuredContent": {"tool": tool, "accepted": True},
+            }
+
+        handler = bind_dynamic_tool_handler(
+            broker_tool_call, "synthetic-thread", "synthetic-turn",
+        )
 
         client = WebSocketJsonRpc(client_sock, server_request_handler=handler)
 
@@ -141,12 +149,18 @@ class WebSocketDynamicRequestTests(unittest.TestCase):
                 self.assertEqual(thread_start["method"], "thread/start")
                 send_server_text(server_sock, {
                     "jsonrpc": "2.0", "id": 71, "method": "item/tool/call",
-                    "params": {"tool": "list_sources", "arguments": {}, "callId": "call-1"},
+                    "params": {
+                        "tool": "list_sources", "arguments": "{}", "callId": "call-1",
+                        "threadId": "synthetic-thread", "turnId": "synthetic-turn",
+                    },
                 })
                 opcode, callback_response = read_client_text(server_sock)
                 self.assertEqual(opcode, 1)
                 self.assertEqual(callback_response["id"], 71)
                 self.assertTrue(callback_response["result"]["success"])
+                self.assertEqual(callback_response["result"]["structuredContent"], {
+                    "tool": "list_sources", "accepted": True,
+                })
                 send_server_text(server_sock, {
                     "jsonrpc": "2.0", "id": 1,
                     "result": {"thread": {"id": "synthetic-thread"}},
@@ -162,7 +176,7 @@ class WebSocketDynamicRequestTests(unittest.TestCase):
             self.assertFalse(server_thread.is_alive())
             self.assertFalse(errors)
             self.assertEqual(response["thread"]["id"], "synthetic-thread")
-            self.assertEqual(seen[0]["method"], "item/tool/call")
+            self.assertEqual(broker_calls, [("list_sources", {}, 1)])
         finally:
             client.close()
             server_sock.close()
@@ -173,9 +187,13 @@ class WebSocketDynamicRequestTests(unittest.TestCase):
         calls = []
         errors = []
 
-        def handler(message):
-            calls.append(message["params"]["tool"])
-            return {"success": True, "structuredContent": {"accepted": True}}
+        def broker_tool_call(tool, _arguments, _call_id):
+            calls.append(tool)
+            return {"isError": False, "structuredContent": {"accepted": True}}
+
+        handler = bind_dynamic_tool_handler(
+            broker_tool_call, "synthetic-thread", "synthetic-turn",
+        )
 
         client = WebSocketJsonRpc(client_sock, server_request_handler=handler)
 
@@ -190,7 +208,10 @@ class WebSocketDynamicRequestTests(unittest.TestCase):
                 })
                 send_server_text(server_sock, {
                     "jsonrpc": "2.0", "id": 72, "method": "item/tool/call",
-                    "params": {"tool": "validate_model", "arguments": {}, "callId": "call-2"},
+                    "params": {
+                        "tool": "validate_model", "arguments": {}, "callId": "call-2",
+                        "threadId": "synthetic-thread", "turnId": "synthetic-turn",
+                    },
                 })
                 opcode, callback_response = read_client_text(server_sock)
                 self.assertEqual(opcode, 1)
@@ -218,6 +239,51 @@ class WebSocketDynamicRequestTests(unittest.TestCase):
         finally:
             client.close()
             server_sock.close()
+
+    def test_dynamic_handler_rejects_unknown_tool_and_wrong_turn_before_broker(self):
+        broker_calls = []
+
+        def broker_tool_call(*args):
+            broker_calls.append(args)
+            return {"isError": False, "structuredContent": {}}
+
+        handler = bind_dynamic_tool_handler(
+            broker_tool_call, "synthetic-thread", "synthetic-turn",
+        )
+        valid_params = {
+            "tool": "list_sources", "arguments": {}, "callId": "call-1",
+            "threadId": "synthetic-thread", "turnId": "synthetic-turn",
+        }
+        unknown_tool = {
+            "method": "item/tool/call", "params": {**valid_params, "tool": "publish_model"},
+        }
+        wrong_turn = {
+            "method": "item/tool/call", "params": {**valid_params, "turnId": "other-turn"},
+        }
+        for request in (unknown_tool, wrong_turn):
+            with self.assertRaises(ValueError):
+                handler(request)
+        self.assertEqual(broker_calls, [])
+
+    def test_dynamic_handler_returns_only_typed_structured_result(self):
+        def broker_tool_call(_tool, _arguments, _call_id):
+            return {
+                "isError": False,
+                "structuredContent": {"accepted": True},
+                "untyped": {"synthetic_secret": "never forwarded"},
+            }
+
+        handler = bind_dynamic_tool_handler(
+            broker_tool_call, "synthetic-thread", "synthetic-turn",
+        )
+        result = handler({
+            "method": "item/tool/call",
+            "params": {
+                "tool": "list_sources", "arguments": {}, "callId": "call-1",
+                "threadId": "synthetic-thread", "turnId": "synthetic-turn",
+            },
+        })
+        self.assertEqual(result, {"success": True, "structuredContent": {"accepted": True}})
 
     def test_missing_handler_rejects_dynamic_tool_call(self):
         class RecordingClient(WebSocketJsonRpc):

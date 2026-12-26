@@ -221,17 +221,23 @@ evidence](../f0-validation.md#deployment-qualification-matrix).
 A later ARM64 Compose WebSocket worker probe used worker UID 1002, bridge UID
 1000, and broker UID 1001. App Server confirmed an ephemeral
 `isolatedDynamicTools=true` thread and the exact five architectural tool
-declarations. The bridge made direct synthetic calls through thread/turn-bound
-grants, and all required checks passed, including worker network/IPC and
-control-plane denials plus a clean App Server exit. No model turn, App
-Server-launched child, or real auth file was used; the child-to-auth-storage
-failure is therefore unresolved. This supports sidecar feasibility only and
-does not change the proposed ADR or enable the agent. See the [worker result](../f0-validation.md#websocket-worker-and-separate-broker-feasibility-probe).
+declarations. The dynamic-only worker now joins only `worker_net`; a real
+synthetic broker health probe returned unreachable from the worker while the
+dual-homed bridge completed grant-bound calls. The bridge passes synthetic
+`item/tool/call` request envelopes through a handler bound to the thread/turn
+grant and the typed broker client. No model-originated App Server callback,
+turn, App Server-launched child, or real auth file was used; child-to-auth
+storage isolation therefore remains unresolved. This supports sidecar
+feasibility only and does not change the proposed ADR or enable the agent. See
+the [worker result](../f0-validation.md#websocket-worker-and-separate-broker-feasibility-probe).
 
-The spike's WebSocket JSON-RPC client now has optional `item/tool/call`
-dispatch, fail-closed handling without a callback, and socket-pair regressions
-for callback correlation and terminal-event waiting. It is not wired to a live
-model turn or the separate broker; this is protocol-client evidence only.
+The spike's WebSocket JSON-RPC client dispatches `item/tool/call` through a
+fail-closed callback bound to one thread and turn grant. Socket-pair regressions
+cover callback correlation and terminal-event waiting; negative tests reject
+unknown tools and mismatched thread/turn identifiers before calling the
+broker. The no-model runner invokes synthetic request envelopes through the
+same callback adapter and typed broker client. It did not receive an actual
+App Server callback or start a model turn.
 
 A remote-MCP WebSocket follow-up then used the same worker/broker identities
 with an ephemeral private session token and the durable grant store. App
@@ -243,10 +249,12 @@ The runtime did not expose the configured server when
 does not establish built-in capability isolation. It used no model turn,
 official auth, real auth file, or HA data. This supports remote transport and
 grant feasibility only; it does not change the proposed ADR or enable the
-agent. The latest 2026-12-26 no-model run measured 5,022.149 ms to thread
-creation, 11.157 ms across five synthetic broker calls, and 120 ms App Server
-CPU for those calls. RSS was sampled at 93,268 KiB before and 142,188 KiB
-after. The runner now fails closed if post-tool worker status cannot be
+agent. The remote-MCP variant uses an explicit Compose override that attaches
+the worker to the broker network; its health probe observed HTTP 200. The
+latest 2026-12-26 no-model run measured 5,053.919 ms to thread creation,
+11.269 ms across five synthetic broker calls, and 140 ms App Server CPU for
+those calls. RSS was sampled at 93,616 KiB before and 143,576 KiB after. The
+runner now fails closed if post-tool worker status cannot be
 collected; this rerun collected it and the worker exited cleanly. The
 worker confirmed its mode-0400 synthetic auth marker existed in private tmpfs;
 the distinct UID-1001 broker tried opening that exact worker path and received

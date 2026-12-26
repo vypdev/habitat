@@ -1,0 +1,6 @@
+# Used only by --remote-mcp: App Server needs direct access to the broker.
+services:
+  worker:
+    networks:
+      - worker_net
+      - broker_net
