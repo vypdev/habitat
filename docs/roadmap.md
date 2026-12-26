@@ -119,8 +119,8 @@ remain follow-up decisions.
   exact worker host/runtime remain open. Justify and obtain maintainer approval for
   any technology/dependency before implementation. The no-auth OpenSSH stdio
   prototype on OrbStack ARM64 passed host-key pinning, forced-command,
-  forwarding denial, synthetic host/client key rotation and new-session
-  revocation, and Core-initiated channel checks. A separate test-only
+  remote-root and forwarding denial, synthetic host/client key rotation,
+  new-session revocation, and Core-initiated channel checks. A separate test-only
   network-guard sidecar installed fail-closed IPv4/IPv6 rules before Worker startup and
   after guard restart; it blocked direct and DNS-resolved Worker-originated
   connections to reachable synthetic Core, HA, and LAN controls. OpenSSH is

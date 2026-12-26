@@ -124,10 +124,10 @@ and release evidence.
 ## Current F0 transport evidence
 
 The 2026-12-26 OrbStack ARM64 OpenSSH spike passed synthetic host-key pin
-rotation, client-key rotation, forced-command, forwarding-denial, new-session
-revocation, and fail-closed network-guard checks. An active session survived
-key removal and exited cleanly when Core closed SSH stdin; Core grant
-revocation was not integrated. It did not test durable pairing/key recovery,
+rotation, client-key rotation, forced-command, forwarding-denial, remote-root
+denial, new-session revocation, and fail-closed network-guard checks. An active
+session survived key removal and exited cleanly when Core closed SSH stdin;
+Core grant revocation was not integrated. It did not test durable pairing/key recovery,
 external provider egress, complete tool-child isolation, or an integrated
 deployment. OpenSSH remains
 the leading F0 candidate; do not treat it as the selected product transport

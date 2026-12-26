@@ -102,7 +102,9 @@ forced `habitat-f0-sshd-launcher` command to start the actual pinned App Server
 `--stdio` entrypoint. The primary session sends only `initialize` and
 `initialized`; it also rejects an unpaired client key, a mismatched host key,
 a requested remote `id` command, PTY allocation, and direct TCP forwarding. A
-synthetic client-key rotation then rejects the old key, accepts the replacement,
+remote `root` login is rejected. Synthetic host-key rotation rejects the old
+pin until Core updates its known-host entry. A synthetic client-key rotation
+rejects the old key, accepts the replacement,
 and rejects the replacement after revocation. An active session survives key
 removal and exits cleanly when Core closes SSH stdin. The probe does not
 integrate this close with Core's durable grant-revocation handler.

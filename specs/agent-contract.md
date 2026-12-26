@@ -168,9 +168,9 @@ the proposed contract or qualify either deployment target. See the
 A later no-auth OpenSSH prototype on OrbStack ARM64 pinned the synthetic
 worker host key, authenticated a synthetic Core client key, enforced a forced
 App Server stdio command, and sent only `initialize`/`initialized` to the
-pinned App Server runtime. It denied mismatched host and client keys, PTY,
-direct TCP forwarding, and a requested remote command. After synthetic Worker
-host-key rotation, Core rejected the old pin and connected after updating its
+pinned App Server runtime. It denied mismatched host and client keys, remote
+root login, PTY, direct TCP forwarding, and a requested remote command. After
+synthetic Worker host-key rotation, Core rejected the old pin and connected after updating its
 known-host entry. A synthetic client-key rotation rejected the old key,
 accepted the replacement, and denied new sessions when the replacement was
 removed. An active session survived key removal and exited cleanly when Core

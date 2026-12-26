@@ -1079,6 +1079,15 @@ def main() -> int:
         wrong_client = command(ssh_args(core, identity="/run/f0/wrong_client") + [ssh_target, "true"], timeout=8)
         report["checks"]["unpaired_client_key_rejected"] = wrong_client.returncode != 0 and "Permission denied" in wrong_client.stderr
 
+        root_login = command(
+            ssh_args(core) + [f"root@{worker_ip}", "id"],
+            timeout=8,
+            input_text="",
+        )
+        report["checks"]["remote_root_login_rejected"] = (
+            root_login.returncode != 0 and "Permission denied" in root_login.stderr
+        )
+
         forwarding = command(ssh_args(core) + ["-W", "127.0.0.1:22", ssh_target], timeout=8)
         report["checks"]["direct_tcp_forwarding_rejected"] = (
             forwarding.returncode != 0
@@ -1296,7 +1305,8 @@ def main() -> int:
         "initialize/initialized after recovery. Synthetic client-key rotation rejected the old key, "
         "accepted the replacement, and denied new sessions after removal; synthetic Worker host-key "
         "rotation rejected the old Core pin and accepted the new pin after update. An active session "
-        "exited cleanly when Core closed SSH stdin, without a grant-revocation integration. No provider auth, "
+        "exited cleanly when Core closed SSH stdin, and remote root login was rejected, without a "
+        "grant-revocation integration. No provider auth, "
         "model, tools, actual HA, household data, package download, external provider egress, or "
         "integrated deployment was tested."
     )
