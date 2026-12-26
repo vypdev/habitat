@@ -629,15 +629,23 @@ separate UID-1001 broker attempted to open that exact path and received
 `ENOENT` without reading bytes. Both runs passed their required tool, grant,
 validation, source-scope, network-denial, and clean-shutdown checks and removed
 all temporary containers and networks. With `isolatedDynamicTools=true`, thread
-startup was 5,020.538 ms, worker RSS was 93,172 KiB before and 122,160 KiB after
-five calls, App Server CPU was 50 ms, and direct bridge-to-broker calls took
-9.280 ms total. The runner records and requires post-tool worker status; a
+startup was 5,038.075 ms, worker RSS was 92,856 KiB before and 121,552 KiB after
+five calls, App Server CPU was 90 ms, and direct bridge-to-broker calls took
+12.740 ms total. The runner records and requires post-tool worker status; a
 missing status now fails closed. These are single-run measurements, not budgets. No model turn,
 App Server-launched tool child, real auth file, OpenAI authentication, HA
 endpoint, household data, or device was used. This is sidecar feasibility
 evidence; it does not prove that an App Server child cannot read coordinator
 auth storage or qualify a deployment. The result is
 `artifacts/app-server-ws-isolated-worker-arm64.json`.
+
+The WebSocket JSON-RPC client now dispatches App Server `item/tool/call`
+requests through an optional bridge handler. If no handler is configured, it
+rejects the request; handler failures return a generic failed tool response.
+Socket-pair regressions cover callback correlation while a request is pending
+and while waiting for terminal turn state. This callback transport is not yet
+wired to a model-originated turn or the separate broker, so it adds no live
+model or agent-isolation evidence.
 
 ## Remote MCP with separate WebSocket worker
 
@@ -661,9 +669,9 @@ proposal, validation, clarification, source-scope and post-revocation checks,
 observed zero App Server child processes, exited cleanly on SIGTERM, and
 removed all temporary containers and networks. The broker got `ENOENT` when it
 tried opening the worker's private marker path; the worker confirmed the marker
-was present. The run measured 5,014.868 ms to thread creation and 9.345 ms for
-five broker calls. Process CPU was 80 ms during those calls; RSS was sampled
-at 93,380 KiB before and 143,016 KiB after. The runner records and requires
+was present. The run measured 5,022.149 ms to thread creation and 11.157 ms for
+five broker calls. Process CPU was 120 ms during those calls; RSS was sampled
+at 93,268 KiB before and 142,188 KiB after. The runner records and requires
 post-tool worker status; a missing status now fails closed. These are one-run no-model
 observations, not workload budgets. The probe used no model turn, official auth, real
 auth file, Home Assistant endpoint, household data, or devices.

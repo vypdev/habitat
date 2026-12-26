@@ -28,10 +28,10 @@ qualify a deployed HAOS/Compose launcher. Those gates remain open.
 The documented standard-library suite was rerun on 2026-12-26. Before the two
 private-marker regressions were added, the sandboxed run reached 58 tests,
 with 56 passes and loopback-bind denials in the MCP HTTP and restricted-proxy
-listener tests. The updated command passed all 63 tests with loopback binding
+listener tests. The updated command passed all 67 tests with loopback binding
 permitted.
 
-The synthetic broker, MCP stdio adapter, and geometry compiler all have executable tests. The latest complete local F0 standard-library suite passed 63/63 tests on Darwin arm64, including nested DTO projection, the private-marker open regressions, `/proc` CPU parsing, and fail-closed worker finalization. A bounded experimental host bridge completed a live App Server turn with per-turn grant handoff through the HTTP MCP broker; that path remains an in-memory F0 integration. A separate opt-in SQLite broker spike now persists synthetic turn grants, consent, revocation, draft CAS, idempotency results, clarifications, and hashed MCP session tokens. Its HTTP test survives broker restart, then denies calls after host revocation; the 37-test broker/HTTP/lifecycle suite passed on OrbStack ARM64 with no network. This adapter is not used by the authenticated App Server composition root or a Habitat deployment. Both current transformed GLBs passed the official Khronos browser-local validator with zero reported issues, tied to their emitted SHA-256 values in the validation artifact. That validates these GLBs' syntax and structure, not the general compiler or deployment. Genuine HAOS on Home Assistant Green was revalidated with the local sample app harness at 0.1.4 on 2026-12-26. Ingress returned 200, a direct peer received 403, the result reported both identity-header presences, the allowlisted server child omitted tested token names observed in its parent, and attempted opens of the parent and container-init environment files returned `EACCES` without reading bytes. The parent had `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names; no values were read. The synthetic marker digest remained stable across initial start, Supervisor restart, and stop/start; instance IDs changed and the harness was left stopped. The supplied authenticated Nabu Casa ingress was also opened on 2026-12-26: the stopped 0.1.4 harness was started temporarily, returned its synthetic result with `arm64`, `server_uid=1000`, both Ingress identity headers present, and an empty forbidden-token-name list for the child, then was stopped again. This is not Habitat and contains no App Server or agent, so it does not qualify agent isolation or a Habitat deployment. No Home Assistant API, entity, registry, device, state, or service request was made. A disposable ARM64 Compose security image built and ran under OrbStack, but App Server's Linux sandbox failed closed before any child probe could execute. These limits prevent F0 completion.
+The synthetic broker, MCP stdio adapter, and geometry compiler all have executable tests. The latest complete local F0 standard-library suite passed 67/67 tests on Darwin arm64, including nested DTO projection, private-marker open regressions, `/proc` CPU parsing, fail-closed worker finalization, and WebSocket `item/tool/call` dispatch and terminal-event handling. These WebSocket callback tests use synthetic socket pairs; no model turn ran on OrbStack. A bounded experimental host bridge completed a live App Server turn with per-turn grant handoff through the HTTP MCP broker; that path remains an in-memory F0 integration. A separate opt-in SQLite broker spike now persists synthetic turn grants, consent, revocation, draft CAS, idempotency results, clarifications, and hashed MCP session tokens. Its HTTP test survives broker restart, then denies calls after host revocation; the 37-test broker/HTTP/lifecycle suite passed on OrbStack ARM64 with no network. This adapter is not used by the authenticated App Server composition root or a Habitat deployment. Both current transformed GLBs passed the official Khronos browser-local validator with zero reported issues, tied to their emitted SHA-256 values in the validation artifact. That validates these GLBs' syntax and structure, not the general compiler or deployment. Genuine HAOS on Home Assistant Green was revalidated with the local sample app harness at 0.1.4 on 2026-12-26. Ingress returned 200, a direct peer received 403, the result reported both identity-header presences, the allowlisted server child omitted tested token names observed in its parent, and attempted opens of the parent and container-init environment files returned `EACCES` without reading bytes. The parent had `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names; no values were read. The synthetic marker digest remained stable across initial start, Supervisor restart, and stop/start; instance IDs changed and the harness was left stopped. The supplied authenticated Nabu Casa ingress was also opened on 2026-12-26: the stopped 0.1.4 harness was started temporarily, returned its synthetic result with `arm64`, `server_uid=1000`, both Ingress identity headers present, and an empty forbidden-token-name list for the child, then was stopped again. This is not Habitat and contains no App Server or agent, so it does not qualify agent isolation or a Habitat deployment. No Home Assistant API, entity, registry, device, state, or service request was made. A disposable ARM64 Compose security image built and ran under OrbStack, but App Server's Linux sandbox failed closed before any child probe could execute. These limits prevent F0 completion.
 
 On 2026-12-26, two no-model OrbStack ARM64 WebSocket worker variants used
 worker UID 1002, broker UID 1001, and bridge UID 1000 with internal networks
@@ -43,11 +43,15 @@ mode-0400 marker while the broker's open attempt returned `ENOENT`; App Server
 had zero child processes. The runner now records post-tool worker status and
 fails closed if that status cannot be collected. Both reruns reported clean
 App Server exit and zero leftover containers or networks. The dynamic-only
-run measured 5,020.538 ms to thread creation, 9.280 ms across five broker
-calls, 50 ms App Server CPU, and RSS of 93,172 KiB before / 122,160 KiB after.
-The remote-MCP run measured 5,014.868 ms, 9.345 ms, 80 ms, and RSS of 93,380 /
-143,016 KiB respectively. These one-run results do not qualify a model turn,
-child-to-auth storage, or every built-in capability. A separate disposable
+run measured 5,038.075 ms to thread creation, 12.740 ms across five broker
+calls, 90 ms App Server CPU, and RSS of 92,856 KiB before / 121,552 KiB after.
+The remote-MCP run measured 5,022.149 ms, 11.157 ms, 120 ms, and RSS of 93,268 /
+142,188 KiB respectively. These one-run results do not qualify a model turn,
+child-to-auth storage, or every built-in capability. The WebSocket client has
+synthetic `item/tool/call` dispatch and terminal-wait regressions; it rejects
+requests without a handler and fails closed on handler exceptions. The callback
+path is not yet wired to the separate broker or a model-originated turn. A
+separate disposable
 stable-package check installed `@openai/codex@0.180.0` from
 `registry.npmjs.org:443`, but `codex --version` exited 1 without stdout on the
 fourth approved attempt. Two later authorized, unauthenticated repeats installed
@@ -696,9 +700,9 @@ PID and IPC namespaces, read-only root filesystem, dropped capabilities,
 `no-new-privileges`, no Docker socket, and an internal-only worker network. A
 separate auditor could reach the synthetic control endpoint while the worker
 could not. App Server exited cleanly on SIGTERM. The latest measured thread
-startup was 5,020.538 ms; worker RSS was 93,172 KiB before and 122,160 KiB
-after the synthetic tool calls. App Server used 50 ms CPU, and five direct
-bridge-to-broker calls took 9.280 ms total (1.384–2.236 ms each). The broker,
+startup was 5,038.075 ms; worker RSS was 92,856 KiB before and 121,552 KiB
+after the synthetic tool calls. App Server used 90 ms CPU, and five direct
+bridge-to-broker calls took 12.740 ms total (2.133–3.079 ms each). The broker,
 running as UID 1001, also attempted to open the worker's private synthetic
 auth-marker path and received `ENOENT`, while the worker confirmed the marker
 existed with mode 0400. No bytes were read. Runner cleanup verified zero
@@ -734,10 +738,10 @@ processes after the calls and exited cleanly on SIGTERM. The broker, running
 as UID 1001, tried opening the worker's private synthetic auth-marker path and
 received `ENOENT`; the worker independently confirmed the marker existed with
 mode 0400. The probe did not read bytes. Runner cleanup confirmed zero
-leftover containers and networks. The latest run measured 5,014.868 ms from
-WebSocket connection to thread creation and 9.345 ms total across five broker
-calls. App Server used 80 ms CPU during that synthetic probe; sampled RSS was
-93,380 KiB before the calls and 143,016 KiB after. These are one-run no-model
+leftover containers and networks. The latest run measured 5,022.149 ms from
+WebSocket connection to thread creation and 11.157 ms total across five broker
+calls. App Server used 120 ms CPU during that synthetic probe; sampled RSS was
+93,268 KiB before the calls and 142,188 KiB after. These are one-run no-model
 observations, not workload budgets. The runner records whether post-call
 runtime status was available and fails closed if it was not; the current run
 captured it and exited cleanly.

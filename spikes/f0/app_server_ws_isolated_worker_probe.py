@@ -25,6 +25,7 @@ import tomllib
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
+from typing import Callable
 
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
@@ -386,10 +387,14 @@ def _send_frame(sock: socket.socket, opcode: int, payload: bytes) -> None:
 
 
 class WebSocketJsonRpc:
-    def __init__(self, sock: socket.socket):
+    def __init__(self, sock: socket.socket,
+                 server_request_handler: Callable[[dict], dict] | None = None):
         self.sock = sock
         self.pending: list[dict] = []
         self.next_id = 1
+        self.server_request_handler = server_request_handler
+        self.server_requests_rejected = 0
+        self.events: list[dict] = []
 
     def send(self, value: dict) -> None:
         _send_frame(self.sock, 1, json.dumps(value, separators=(",", ":")).encode("utf-8"))
@@ -429,14 +434,53 @@ class WebSocketJsonRpc:
             if self.pending:
                 return self.pending.pop(0)
 
+    def _handle_server_request(self, message: dict) -> None:
+        request_id = message.get("id")
+        if self.server_request_handler is None:
+            self.server_requests_rejected += 1
+            self.send({
+                "jsonrpc": "2.0", "id": request_id,
+                "error": {"code": -32601, "message": "F0 bridge has no server-request handler"},
+            })
+            return
+        try:
+            result = self.server_request_handler(message)
+            if not isinstance(result, dict):
+                raise TypeError("server-request handler returned a non-object")
+            response = {"jsonrpc": "2.0", "id": request_id, "result": result}
+        except Exception:
+            self.server_requests_rejected += 1
+            response = {
+                "jsonrpc": "2.0", "id": request_id,
+                "result": {"success": False, "errorMessage": "dynamic tool request failed closed"},
+            }
+        self.send(response)
+
+    def _record_notification(self, message: dict) -> dict:
+        method = message.get("method")
+        params = message.get("params") if isinstance(message.get("params"), dict) else {}
+        event = {"method": method}
+        if method in {"turn/started", "turn/completed"}:
+            turn = params.get("turn") if isinstance(params.get("turn"), dict) else {}
+            event.update({"thread_id": params.get("threadId"), "turn_id": turn.get("id"),
+                          "status": turn.get("status")})
+        elif method == "item/agentMessage/delta":
+            event["delta_received"] = isinstance(params.get("delta"), str)
+        self.events.append(event)
+        return event
+
     def request(self, method: str, params: dict) -> dict:
         request_id = self.next_id
         self.next_id += 1
         self.send({"jsonrpc": "2.0", "id": request_id, "method": method, "params": params})
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:
-            message = self.pending.pop(0) if self.pending else self.receive()
-            if message.get("id") == request_id:
+            try:
+                message = self.pending.pop(0) if self.pending else self.receive()
+            except socket.timeout:
+                continue
+            if (message.get("id") == request_id
+                    and not isinstance(message.get("method"), str)):
                 if isinstance(message.get("error"), dict):
                     error = message["error"]
                     detail = error.get("message") if isinstance(error.get("message"), str) else "unspecified error"
@@ -454,11 +498,30 @@ class WebSocketJsonRpc:
                     raise RuntimeError(f"App Server returned no object for {method}")
                 return result
             if isinstance(message.get("method"), str) and "id" in message:
-                self.send({
-                    "jsonrpc": "2.0", "id": message["id"],
-                    "error": {"code": -32601, "message": "F0 no-model probe has no server-request handler"},
-                })
+                self._handle_server_request(message)
+            elif isinstance(message.get("method"), str):
+                self._record_notification(message)
         raise TimeoutError(f"App Server request timed out: {method}")
+
+    def wait_terminal(self, turn_id: str, timeout: float = 120) -> dict | None:
+        terminal = next((event for event in reversed(self.events)
+                         if event.get("method") == "turn/completed" and event.get("turn_id") == turn_id), None)
+        if terminal is not None:
+            return terminal
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            try:
+                message = self.pending.pop(0) if self.pending else self.receive()
+            except socket.timeout:
+                continue
+            if isinstance(message.get("method"), str) and "id" in message:
+                self._handle_server_request(message)
+                continue
+            if isinstance(message.get("method"), str):
+                event = self._record_notification(message)
+                if event.get("method") == "turn/completed" and event.get("turn_id") == turn_id:
+                    return event
+        return None
 
     def notify(self, method: str, params: dict) -> None:
         self.send({"jsonrpc": "2.0", "method": method, "params": params})

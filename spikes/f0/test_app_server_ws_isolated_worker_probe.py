@@ -2,10 +2,15 @@ import contextlib
 import io
 import json
 import pathlib
+import socket
+import struct
 import tempfile
+import threading
 import unittest
 
-from app_server_ws_isolated_worker_probe import finalize_report, probe_marker_open, proc_stat_cpu_ms
+from app_server_ws_isolated_worker_probe import (
+    WebSocketJsonRpc, finalize_report, probe_marker_open, proc_stat_cpu_ms,
+)
 
 
 class ProcStatCpuTests(unittest.TestCase):
@@ -77,6 +82,174 @@ class WorkerFinalizeTests(unittest.TestCase):
         self.assertEqual(result, 1)
         self.assertEqual(report["result"], "fail")
         self.assertEqual(report["failure_type"], "worker_shutdown")
+
+
+def send_server_text(sock, value):
+    payload = json.dumps(value, separators=(",", ":")).encode("utf-8")
+    header = bytearray([0x81])
+    if len(payload) < 126:
+        header.append(len(payload))
+    elif len(payload) <= 0xFFFF:
+        header.append(126)
+        header.extend(struct.pack("!H", len(payload)))
+    else:
+        header.append(127)
+        header.extend(struct.pack("!Q", len(payload)))
+    sock.sendall(bytes(header) + payload)
+
+
+def read_client_text(sock):
+    def read_exact(length):
+        result = bytearray()
+        while len(result) < length:
+            part = sock.recv(length - len(result))
+            if not part:
+                raise ConnectionError("test WebSocket closed")
+            result.extend(part)
+        return bytes(result)
+
+    first, second = read_exact(2)
+    length = second & 0x7F
+    if length == 126:
+        length = struct.unpack("!H", read_exact(2))[0]
+    elif length == 127:
+        length = struct.unpack("!Q", read_exact(8))[0]
+    mask = read_exact(4) if second & 0x80 else None
+    payload = read_exact(length)
+    if mask is not None:
+        payload = bytes(byte ^ mask[index % 4] for index, byte in enumerate(payload))
+    return first & 0x0F, json.loads(payload.decode("utf-8"))
+
+
+class WebSocketDynamicRequestTests(unittest.TestCase):
+    def test_request_dispatches_item_tool_call_and_correlates_response(self):
+        client_sock, server_sock = socket.socketpair()
+        client_sock.settimeout(2)
+        seen = []
+        errors = []
+
+        def handler(message):
+            seen.append(message)
+            return {"success": True, "structuredContent": {"accepted": True}}
+
+        client = WebSocketJsonRpc(client_sock, server_request_handler=handler)
+
+        def server():
+            try:
+                opcode, thread_start = read_client_text(server_sock)
+                self.assertEqual(opcode, 1)
+                self.assertEqual(thread_start["method"], "thread/start")
+                send_server_text(server_sock, {
+                    "jsonrpc": "2.0", "id": 71, "method": "item/tool/call",
+                    "params": {"tool": "list_sources", "arguments": {}, "callId": "call-1"},
+                })
+                opcode, callback_response = read_client_text(server_sock)
+                self.assertEqual(opcode, 1)
+                self.assertEqual(callback_response["id"], 71)
+                self.assertTrue(callback_response["result"]["success"])
+                send_server_text(server_sock, {
+                    "jsonrpc": "2.0", "id": 1,
+                    "result": {"thread": {"id": "synthetic-thread"}},
+                })
+            except Exception as error:
+                errors.append(error)
+
+        server_thread = threading.Thread(target=server)
+        server_thread.start()
+        try:
+            response = client.request("thread/start", {})
+            server_thread.join(timeout=2)
+            self.assertFalse(server_thread.is_alive())
+            self.assertFalse(errors)
+            self.assertEqual(response["thread"]["id"], "synthetic-thread")
+            self.assertEqual(seen[0]["method"], "item/tool/call")
+        finally:
+            client.close()
+            server_sock.close()
+
+    def test_wait_terminal_dispatches_dynamic_call_and_records_completion(self):
+        client_sock, server_sock = socket.socketpair()
+        client_sock.settimeout(2)
+        calls = []
+        errors = []
+
+        def handler(message):
+            calls.append(message["params"]["tool"])
+            return {"success": True, "structuredContent": {"accepted": True}}
+
+        client = WebSocketJsonRpc(client_sock, server_request_handler=handler)
+
+        def server():
+            try:
+                opcode, turn_start = read_client_text(server_sock)
+                self.assertEqual(opcode, 1)
+                self.assertEqual(turn_start["method"], "turn/start")
+                send_server_text(server_sock, {
+                    "jsonrpc": "2.0", "id": 1,
+                    "result": {"turn": {"id": "synthetic-turn", "status": "inProgress"}},
+                })
+                send_server_text(server_sock, {
+                    "jsonrpc": "2.0", "id": 72, "method": "item/tool/call",
+                    "params": {"tool": "validate_model", "arguments": {}, "callId": "call-2"},
+                })
+                opcode, callback_response = read_client_text(server_sock)
+                self.assertEqual(opcode, 1)
+                self.assertEqual(callback_response["id"], 72)
+                send_server_text(server_sock, {
+                    "jsonrpc": "2.0", "method": "turn/completed",
+                    "params": {"threadId": "synthetic-thread", "turn": {
+                        "id": "synthetic-turn", "status": "completed",
+                    }},
+                })
+            except Exception as error:
+                errors.append(error)
+
+        server_thread = threading.Thread(target=server)
+        server_thread.start()
+        try:
+            response = client.request("turn/start", {})
+            self.assertEqual(response["turn"]["id"], "synthetic-turn")
+            terminal = client.wait_terminal("synthetic-turn", timeout=2)
+            server_thread.join(timeout=2)
+            self.assertFalse(server_thread.is_alive())
+            self.assertFalse(errors)
+            self.assertEqual(calls, ["validate_model"])
+            self.assertEqual(terminal["status"], "completed")
+        finally:
+            client.close()
+            server_sock.close()
+
+    def test_missing_handler_rejects_dynamic_tool_call(self):
+        class RecordingClient(WebSocketJsonRpc):
+            def __init__(self):
+                self.server_request_handler = None
+                self.server_requests_rejected = 0
+                self.sent = []
+
+            def send(self, value):
+                self.sent.append(value)
+
+        client = RecordingClient()
+        client._handle_server_request({"jsonrpc": "2.0", "id": 3, "method": "item/tool/call", "params": {}})
+        self.assertEqual(client.server_requests_rejected, 1)
+        self.assertEqual(client.sent[0]["error"]["code"], -32601)
+
+    def test_handler_exception_returns_fail_closed_tool_result(self):
+        class RecordingClient(WebSocketJsonRpc):
+            def __init__(self):
+                self.server_request_handler = lambda _message: (_ for _ in ()).throw(ValueError("synthetic"))
+                self.server_requests_rejected = 0
+                self.sent = []
+
+            def send(self, value):
+                self.sent.append(value)
+
+        client = RecordingClient()
+        client._handle_server_request({"jsonrpc": "2.0", "id": 4, "method": "item/tool/call", "params": {}})
+        self.assertEqual(client.server_requests_rejected, 1)
+        self.assertEqual(client.sent[0]["result"], {
+            "success": False, "errorMessage": "dynamic tool request failed closed",
+        })
 
 
 if __name__ == "__main__":

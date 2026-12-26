@@ -228,6 +228,11 @@ Server-launched child, or real auth file was used; the child-to-auth-storage
 failure is therefore unresolved. This supports sidecar feasibility only and
 does not change the proposed ADR or enable the agent. See the [worker result](../f0-validation.md#websocket-worker-and-separate-broker-feasibility-probe).
 
+The spike's WebSocket JSON-RPC client now has optional `item/tool/call`
+dispatch, fail-closed handling without a callback, and socket-pair regressions
+for callback correlation and terminal-event waiting. It is not wired to a live
+model turn or the separate broker; this is protocol-client evidence only.
+
 A remote-MCP WebSocket follow-up then used the same worker/broker identities
 with an ephemeral private session token and the durable grant store. App
 Server exposed the exact five remote tools; the bridge bound the session to a
@@ -238,9 +243,9 @@ The runtime did not expose the configured server when
 does not establish built-in capability isolation. It used no model turn,
 official auth, real auth file, or HA data. This supports remote transport and
 grant feasibility only; it does not change the proposed ADR or enable the
-agent. The latest 2026-12-26 no-model run measured 5,014.868 ms to thread
-creation, 9.345 ms across five synthetic broker calls, and 80 ms App Server
-CPU for those calls. RSS was sampled at 93,380 KiB before and 143,016 KiB
+agent. The latest 2026-12-26 no-model run measured 5,022.149 ms to thread
+creation, 11.157 ms across five synthetic broker calls, and 120 ms App Server
+CPU for those calls. RSS was sampled at 93,268 KiB before and 142,188 KiB
 after. The runner now fails closed if post-tool worker status cannot be
 collected; this rerun collected it and the worker exited cleanly. The
 worker confirmed its mode-0400 synthetic auth marker existed in private tmpfs;
