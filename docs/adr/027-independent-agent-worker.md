@@ -111,8 +111,9 @@ ARM64 on 2026-12-26. It sends only App Server `initialize`/`initialized` over
 a host-key-pinned public-key SSH stdio session and checks the forced command
 and disabled forwarding controls. It uses cached package `10.3_p1-r2`; it
 does not add a product dependency, select SSH for production, or qualify a
-deployment. Core and Worker shared an internal Docker bridge, so the prototype
-did not enforce Core-only network initiation. See the [F0 validation
+deployment. A reachable synthetic Core TCP control accepted a Worker-originated
+marker on the shared internal Docker bridge, so the prototype failed the
+Core-only network initiation requirement. See the [F0 validation
 record](../f0-validation.md#deployment-qualification-matrix).
 
 No transport is selected by this proposal. If SSH packaging or host-key

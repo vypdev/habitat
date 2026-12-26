@@ -351,9 +351,10 @@ A no-auth OpenSSH prototype later passed selected channel checks on OrbStack
 ARM64: host-key pinning, public-key authentication, forced App Server stdio,
 and denial of mismatched keys, PTY, a remote command, and direct TCP
 forwarding. It used the real pinned App Server but sent no model or tool RPC.
-Core and Worker shared an internal Docker bridge, so worker-to-Core
-initiation was not blocked or tested. This does not select SSH for production
-or close any deployment isolation gate; see the [sanitized F0
+A reachable synthetic Core TCP control accepted a Worker-originated marker on
+their shared internal Docker bridge, so the one-way network requirement
+failed. This does not select SSH for production or close any deployment
+isolation gate; see the [sanitized F0
 result](../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
 
 ## Requirements

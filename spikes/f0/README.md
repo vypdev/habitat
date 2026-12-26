@@ -83,8 +83,9 @@ The App Server runs as UID 1001. The `sshd` parent runs as root with only
 container roots are read-only, capabilities are dropped before the small
 server capability set is added, no-new-privileges is enabled, and all
 temporary keys, containers, network, and image are removed after the run.
-Core and Worker share the internal bridge for this test, so it does not
-prevent Worker-initiated connections to Core on that bridge.
+Core and Worker share the internal bridge for this test. A reachable
+synthetic Core TCP control accepted a Worker-originated marker, confirming
+that this topology fails the one-way network requirement.
 The sanitized result captures one idle CPU, memory, and PID sample after
 App Server initialization; it is not a sustained workload or inference budget.
 

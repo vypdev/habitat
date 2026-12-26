@@ -58,10 +58,11 @@ and [ADR-018](../docs/adr/018-app-server-transport-and-isolation.md).
 No production worker channel is selected or qualified. The synthetic
 OpenSSH stdio prototype in the [F0 record](../docs/f0-validation.md#deployment-qualification-matrix)
 passed selected host-key, public-key, forced-command, and forwarding checks
-on OrbStack ARM64, but it does not qualify either deployment. Core and Worker
-shared one internal Docker bridge, so Worker-to-Core initiation was not
-blocked or tested. Pairing, durable revocation, key recovery, and channel
-reconnect remain unqualified.
+on OrbStack ARM64, but it does not qualify either deployment. A reachable
+synthetic Core TCP control accepted a Worker-originated marker on the shared
+internal Docker bridge, so the one-way network requirement failed. Pairing,
+durable grant revocation, key recovery, and channel reconnect remain
+unqualified.
 
 Before enabling the Agent Worker on either target, run the blocking
 [F0 isolation gate](security-and-privacy.md#f0-deployment-topology-and-isolation-gate).

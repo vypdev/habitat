@@ -170,9 +170,9 @@ App Server stdio command, and sent only `initialize`/`initialized` to the
 pinned App Server runtime. It denied mismatched host and client keys, PTY,
 direct TCP forwarding, and a requested remote command. This does not select
 SSH for production or establish the one-time pairing, key rotation, backup,
-recovery, model turn, or full isolation contract. Core and Worker shared an
-internal Docker bridge, so worker-to-Core initiation was not blocked or
-tested. See the
+recovery, model turn, or full isolation contract. A reachable synthetic Core
+TCP control accepted a Worker-originated marker on their shared internal
+Docker bridge. The one-way network requirement failed. See the
 [OpenSSH result](../docs/f0-validation.md#deployment-qualification-matrix).
 
 For each authorized modeling turn, Habitat creates a grant bound to its job with source scope, `home_id`, draft or `base_revision`, allowed operations, expiry, quotas, and a fencing token. The broker validates strict schemas, actor and scope, authorization and idempotency, draft version, evidence, and sizes. It denies identity changes, publication, and HA control. Each response records a result code and durable references. `request_clarification` pauses the job. A human response starts or resumes an authorized turn after reconciliation. Agent prose never executes as a command.

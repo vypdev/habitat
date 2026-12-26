@@ -246,7 +246,7 @@ def main() -> int:
                 "--pids-limit=16", "--memory=128m", "--cpus=0.25", "--user=1000:1000",
                 "--tmpfs", "/run/f0:rw,noexec,nosuid,nodev,size=16m,uid=1000,gid=1000,mode=0700",
                 "--env", "HOME=/run/f0/home", "--entrypoint", "/bin/sh", image,
-                "-c", "mkdir -p /run/f0/home && exec sleep 300",
+                "-c", "mkdir -p /run/f0/home && /bin/busybox nc -l -p 43123 > /run/f0/core-positive-control & exec sleep 300",
             ]
         )
         created_core = True
@@ -356,6 +356,33 @@ def main() -> int:
         report["checks"]["sshd_listener_ready"] = ready
         if not ready:
             raise ProbeError("sshd_listener_failed")
+
+        core_control = command(
+            [
+                "docker", "exec", "-i", worker, "/bin/sh", "-c",
+                "printf '%s' 'habitat-f0-worker-to-core-positive-control' | /bin/busybox nc -w 3 habitat-core 43123",
+            ],
+            timeout=6,
+        )
+        control_marker = docker_must(
+            [
+                "exec", core, "/bin/sh", "-c",
+                "grep -Fxq 'habitat-f0-worker-to-core-positive-control' /run/f0/core-positive-control && printf reached",
+            ],
+        ).stdout.strip()
+        report["worker_to_core_control"] = {
+            "destination": "core-container:43123",
+            "worker_connect_exit_code": core_control.returncode,
+            "marker_received_by_core": control_marker == "reached",
+        }
+        if core_control.returncode != 0 or control_marker != "reached":
+            raise ProbeError("worker_to_core_positive_control_unreachable")
+        report["checks"]["worker_to_core_positive_control_reached"] = True
+        report["network_directionality_gate"] = {
+            "passed": False,
+            "reason": "worker_connected_to_reachable_core_positive_control",
+            "control": "synthetic TCP listener on Core container port 43123",
+        }
 
         write_core_file(core, "/run/f0/known_hosts", host_key_entry)
         docker_must(

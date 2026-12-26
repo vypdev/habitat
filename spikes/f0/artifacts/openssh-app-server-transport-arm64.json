@@ -38,7 +38,8 @@
     "unpaired_client_key_rejected": true,
     "worker_has_no_host_ports": true,
     "worker_has_only_required_sshd_capabilities": true,
-    "worker_public_key_authenticated": true
+    "worker_public_key_authenticated": true,
+    "worker_to_core_positive_control_reached": true
   },
   "cleanup": {
     "core_container_removed": true,
@@ -53,7 +54,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-63445-1798295038",
+      "network_mode": "habitat-f0-ssh-66364-1798295808",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 1000
@@ -67,7 +68,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-63445-1798295038",
+      "network_mode": "habitat-f0-ssh-66364-1798295808",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 0
@@ -96,14 +97,19 @@
     "platformOs",
     "userAgent"
   ],
-  "initialize_round_trip_ms": 232.137,
+  "initialize_round_trip_ms": 206.712,
   "model_catalog_requested": false,
   "model_selected": false,
   "network": {
     "container_count": 2,
     "internal": true
   },
-  "observed_at": "2026-12-26T14:23:58.662264+00:00",
+  "network_directionality_gate": {
+    "control": "synthetic TCP listener on Core container port 43123",
+    "passed": false,
+    "reason": "worker_connected_to_reachable_core_positive_control"
+  },
+  "observed_at": "2026-12-26T14:36:48.267970+00:00",
   "probe": "OpenSSH host-pinned stdio App Server protocol prototype",
   "protocol_methods_sent": [
     "initialize",
@@ -114,14 +120,14 @@
     "containers": {
       "core": {
         "cpu_percent": "0.00%",
-        "memory_percent": "2.00%",
-        "memory_usage_and_limit": "2.559MiB / 128MiB",
-        "pids": "2"
+        "memory_percent": "1.99%",
+        "memory_usage_and_limit": "2.547MiB / 128MiB",
+        "pids": "3"
       },
       "worker": {
-        "cpu_percent": "0.15%",
-        "memory_percent": "3.04%",
-        "memory_usage_and_limit": "15.56MiB / 512MiB",
+        "cpu_percent": "0.13%",
+        "memory_percent": "3.10%",
+        "memory_usage_and_limit": "15.85MiB / 512MiB",
         "pids": "24"
       }
     },
@@ -148,5 +154,10 @@
   },
   "thread_started": false,
   "tool_calls": 0,
-  "turn_started": false
+  "turn_started": false,
+  "worker_to_core_control": {
+    "destination": "core-container:43123",
+    "marker_received_by_core": true,
+    "worker_connect_exit_code": 0
+  }
 }
