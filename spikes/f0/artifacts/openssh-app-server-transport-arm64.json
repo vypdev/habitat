@@ -31,6 +31,7 @@
     "no_ha_or_household_data_used": true,
     "pty_request_denied": true,
     "remote_command_overridden_by_forced_command": true,
+    "runtime_resource_sampled": true,
     "separate_core_and_worker_uids": true,
     "sshd_config_syntax_valid": true,
     "sshd_listener_ready": true,
@@ -52,7 +53,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-62070-1798294583",
+      "network_mode": "habitat-f0-ssh-63445-1798295038",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 1000
@@ -66,7 +67,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-62070-1798294583",
+      "network_mode": "habitat-f0-ssh-63445-1798295038",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 0
@@ -95,20 +96,37 @@
     "platformOs",
     "userAgent"
   ],
-  "initialize_round_trip_ms": 254.354,
+  "initialize_round_trip_ms": 232.137,
   "model_catalog_requested": false,
   "model_selected": false,
   "network": {
     "container_count": 2,
     "internal": true
   },
-  "observed_at": "2026-12-26T14:16:23.097950+00:00",
+  "observed_at": "2026-12-26T14:23:58.662264+00:00",
   "probe": "OpenSSH host-pinned stdio App Server protocol prototype",
   "protocol_methods_sent": [
     "initialize",
     "initialized"
   ],
   "provider_authenticated": false,
+  "resource_sample": {
+    "containers": {
+      "core": {
+        "cpu_percent": "0.00%",
+        "memory_percent": "2.00%",
+        "memory_usage_and_limit": "2.559MiB / 128MiB",
+        "pids": "2"
+      },
+      "worker": {
+        "cpu_percent": "0.15%",
+        "memory_percent": "3.04%",
+        "memory_usage_and_limit": "15.56MiB / 512MiB",
+        "pids": "24"
+      }
+    },
+    "state": "after_initialize_before_stdin_eof"
+  },
   "result": "pass",
   "runtime_version": "codex-cli 0.180.0-alpha.5.1",
   "scope": "Linux ARM64 synthetic SSH transport prototype using cached images only. One host-key-pinned public-key session launched the pinned App Server over stdio and sent only initialize/initialized. No provider auth, model, tools, HA, household data, package download, or external network access. This does not qualify a production deployment or all App Server tools.",

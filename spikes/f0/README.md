@@ -85,6 +85,8 @@ server capability set is added, no-new-privileges is enabled, and all
 temporary keys, containers, network, and image are removed after the run.
 Core and Worker share the internal bridge for this test, so it does not
 prevent Worker-initiated connections to Core on that bridge.
+The sanitized result captures one idle CPU, memory, and PID sample after
+App Server initialization; it is not a sustained workload or inference budget.
 
 The result is a no-auth, no-model, no-tool, no-HA transport feasibility check.
 It does not select SSH for production or qualify pairing, recovery, built-in

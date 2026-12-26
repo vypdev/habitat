@@ -446,6 +446,29 @@ def main() -> int:
         auth_before = docker_must(["exec", worker, "/bin/sh", "-c", "test ! -e /run/f0/codex/auth.json && printf absent"]).stdout.strip()
         report["checks"]["auth_file_absent_during_worker_session"] = auth_before == "absent"
 
+        resource_sample: dict[str, dict[str, str]] = {}
+        for label, container in (("core", core), ("worker", worker)):
+            sample = docker_must(
+                [
+                    "stats", "--no-stream", "--format",
+                    "{{.CPUPerc}}|{{.MemUsage}}|{{.MemPerc}}|{{.PIDs}}",
+                    container,
+                ]
+            ).stdout.strip().split("|")
+            if len(sample) != 4 or not all(sample[:3]) or not sample[3].isdigit():
+                raise ProbeError("runtime_resource_sample_invalid")
+            resource_sample[label] = {
+                "cpu_percent": sample[0],
+                "memory_usage_and_limit": sample[1],
+                "memory_percent": sample[2],
+                "pids": sample[3],
+            }
+        report["resource_sample"] = {
+            "state": "after_initialize_before_stdin_eof",
+            "containers": resource_sample,
+        }
+        report["checks"]["runtime_resource_sampled"] = set(resource_sample) == {"core", "worker"}
+
         process.stdin.write(b'{"jsonrpc":"2.0","method":"initialized","params":{}}\n')
         process.stdin.flush()
         process.stdin.close()
