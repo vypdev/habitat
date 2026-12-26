@@ -125,10 +125,13 @@ unresolved checks are in [F0 validation](f0-validation.md).
 
 OrbStack ARM64 has synthetic OpenSSH evidence for host-key pin rotation,
 forced stdio, remote-root denial, client-key rotation and denial of new sessions
-after key removal, plus fail-closed network guard startup and restart. An active session
-survived key removal and exited cleanly when Core closed SSH stdin, but this
-was not tied to grant revocation. Neither integrated deployment is qualified;
-both remain required F0 evidence.
+after key removal, plus fail-closed network guard startup and restart. A
+synthetic durable broker/job-ledger grant revocation denied broker calls,
+closed the active SSH channel, and marked the job interrupted. This does not
+qualify product Core integration or streaming-turn cancellation. A simulated
+revocation-storage failure still closed the channel and left a durable retry
+barrier. Neither
+integrated deployment is qualified; both remain required F0 evidence.
 
 ## Planned capability and test inventory
 

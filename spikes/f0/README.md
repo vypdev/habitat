@@ -106,8 +106,13 @@ remote `root` login is rejected. Synthetic host-key rotation rejects the old
 pin until Core updates its known-host entry. A synthetic client-key rotation
 rejects the old key, accepts the replacement,
 and rejects the replacement after revocation. An active session survives key
-removal and exits cleanly when Core closes SSH stdin. The probe does not
-integrate this close with Core's durable grant-revocation handler.
+removal; the synthetic durable broker/job-ledger revocation callback then
+denies subsequent broker calls, closes the SSH channel, and marks the job
+`interrupted`. This is not product Core integration and did not cancel a
+streaming model turn. When synthetic grant persistence was made unwritable,
+the callback still closed a second active channel and the ledger retained a
+`cancel_requested` barrier that rejected retry; after storage access returned,
+Core revoked the grant.
 
 The guard installs IPv4 and IPv6 input, output, and forward `DROP` policies
 before Worker creation. Temporary exact-destination exceptions let positive
@@ -130,12 +135,15 @@ roots are read-only, no-new-privileges is enabled, and all temporary keys,
 containers, network, and image are removed after the run. The sanitized result
 captures one idle CPU, memory, and PID sample after App Server initialization;
 it is not a sustained workload or inference budget. Bubblewrap still reports
-unavailable, and no tool or child isolation is tested.
+unavailable, and this run sends no model-originated App Server tool RPC or
+tests child isolation.
 
-The result is a no-auth, no-model, no-tool, no-HA transport feasibility check.
-It does not qualify one-time pairing, durable key storage/recovery, closure of
-an active session through Core's grant-revocation handler, provider egress,
-built-in tool isolation, any complete deployment, native AMD64, or HAOS. The
+The result is a no-auth, no-model transport feasibility check with a synthetic
+durable grant-revocation callback, storage-failure path, and one direct
+Core-broker control call. It
+does not qualify one-time pairing, durable key storage/recovery, product Core
+integration, streaming-turn cancellation, provider egress, built-in tool
+isolation, any complete deployment, native AMD64, or HAOS. The
 OpenSSH protocol checks support keeping it as the leading F0 transport
 candidate; the product transport is not selected until lifecycle and
 deployment gates pass. See the

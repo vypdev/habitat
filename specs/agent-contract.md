@@ -173,9 +173,13 @@ root login, PTY, direct TCP forwarding, and a requested remote command. After
 synthetic Worker host-key rotation, Core rejected the old pin and connected after updating its
 known-host entry. A synthetic client-key rotation rejected the old key,
 accepted the replacement, and denied new sessions when the replacement was
-removed. An active session survived key removal and exited cleanly when Core
-closed SSH stdin, but this was not connected to Core's grant-revocation
-handler or a durable pairing/recovery flow. A separate test-only egress guard installed
+removed. An active session survived key removal; synthetic durable grant
+revocation denied a later broker call, closed the SSH session, and marked its
+job `interrupted`. This was a local F0 harness callback, not product Core
+integration or a streaming-turn cancellation test. A revocation-storage
+failure still closed the channel and retained a retry-blocking `cancel_requested`
+barrier. Durable pairing and key recovery remain untested. A separate
+test-only egress guard installed
 IPv4/IPv6 input, output, and forward default-drop rules before Worker startup
 and after restart; it blocked direct and DNS-resolved SSRF to reachable
 synthetic Core, HA, and LAN controls, plus link-local metadata. The Worker

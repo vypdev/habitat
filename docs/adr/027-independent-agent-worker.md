@@ -146,11 +146,16 @@ The latest no-model rerun rotated both synthetic keys. After the Worker host
 key changed, Core rejected the old host-key pin and connected only after its
 known-host entry was updated. Replacing the synthetic installation client key
 rejected the old key, accepted the replacement, and denied new sessions after
-removal. An active session survived key removal and exited cleanly when Core
-closed SSH stdin, but this was not connected to durable pairing, recovery, or
-Core grant revocation. This remains a test-only policy candidate on OrbStack ARM64. It
-does not qualify external provider DNS, provider egress, pairing, active
-revocation, recovery, either integrated deployment, or all App Server tools.
+removal. An active session survived key removal; a synthetic durable broker
+grant revocation then denied broker calls, closed the SSH channel, and marked
+the job `interrupted`. A storage-failure case still closed the channel and left
+a `cancel_requested` ledger barrier that rejected retry. This did not use
+product Core or cancel a streaming turn, and it did not test durable home
+pairing or key recovery. This remains a
+test-only policy candidate on OrbStack ARM64. It
+does not qualify external provider DNS, provider egress, pairing, product
+active-session revocation, recovery, either integrated deployment, or all App
+Server tools.
 See the [sanitized F0 result](../../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
 
 OpenSSH is the leading F0 transport candidate, not yet the product transport

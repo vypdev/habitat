@@ -19,6 +19,10 @@ import subprocess
 import tempfile
 import time
 
+from broker import BrokerError
+from durable_broker import DurableScopedBroker
+from job_lifecycle import F0JobLedger, LifecycleError
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CODEX_IMAGE = "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64"
@@ -227,9 +231,13 @@ def wait_for_guard_policy(guard: str, core_ip: str, *, timeout: float = 6) -> di
 def control_markers_present(peer_controls: list[tuple[str, str, str, int]], markers: dict[str, str]) -> dict[str, bool]:
     results: dict[str, bool] = {}
     for label, peer, _, _ in peer_controls:
-        marker_check = docker(
-            ["exec", peer, "/bin/sh", "-c", f"grep -Fxq '{markers[label]}' /run/f0/control"]
-        )
+        check_args = ["exec", peer, "/bin/sh", "-c", f"grep -Fxq '{markers[label]}' /run/f0/control"]
+        deadline = time.monotonic() + 1.0
+        while True:
+            marker_check = docker(check_args)
+            if marker_check.returncode in (0, 1) or time.monotonic() >= deadline:
+                break
+            time.sleep(0.05)
         if marker_check.returncode not in (0, 1):
             raise ProbeError(f"synthetic_control_marker_check_failed:{label}:{marker_check.returncode}")
         results[label] = marker_check.returncode == 0
@@ -412,6 +420,18 @@ def open_stdio_session(container: str, target: str, *, identity: str) -> subproc
         raise
 
 
+def close_stdio_session(process: subprocess.Popen[bytes], *, timeout: float = 8) -> int:
+    if process.stdin is None:
+        raise ProbeError("active_ssh_stdin_missing_at_close")
+    process.stdin.close()
+    try:
+        return process.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait(timeout=3)
+        raise ProbeError("active_ssh_session_close_timeout")
+
+
 def main() -> int:
     now = dt.datetime.now(dt.timezone.utc).isoformat()
     nonce = f"{os.getpid()}-{int(time.time())}"
@@ -447,6 +467,7 @@ def main() -> int:
     created_worker = False
     process: subprocess.Popen[bytes] | None = None
     active_session_process: subprocess.Popen[bytes] | None = None
+    failure_session_process: subprocess.Popen[bytes] | None = None
     try:
         ssh_keygen = shutil.which("ssh-keygen")
         if not ssh_keygen:
@@ -1057,7 +1078,7 @@ def main() -> int:
             "core_initiated_ssh_channel_works_with_egress_policy"
         ]
         report["protocol_methods_sent"] = ["initialize", "initialized"]
-        report["checks"]["no_account_model_thread_turn_or_tool_rpc_sent"] = True
+        report["checks"]["no_account_model_thread_turn_or_app_server_tool_rpc_sent"] = True
         report["checks"]["no_ha_or_household_data_used"] = True
         report["checks"]["auth_file_absent_after_worker_session"] = (
             docker_must(["exec", worker, "/bin/sh", "-c", "test ! -e /run/f0/codex/auth.json && printf absent"]).stdout.strip()
@@ -1166,21 +1187,158 @@ def main() -> int:
         report["checks"]["active_ssh_session_survived_key_removal"] = active_session_process.poll() is None
         if not report["checks"]["active_ssh_session_survived_key_removal"]:
             raise ProbeError("active_ssh_session_closed_by_authorized_keys_update")
-        if active_session_process.stdin is None:
-            raise ProbeError("active_ssh_stdin_missing_at_close")
-        active_session_process.stdin.close()
+        fixture_path = ROOT / "spikes/f0/fixture.json"
+        fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+        core_state = temp / "synthetic-core-state"
+        core_state.mkdir(mode=0o700)
+        broker_state_dir = core_state / "broker"
+        broker_state_dir.mkdir(mode=0o700)
+        broker_state_path = broker_state_dir / "state.sqlite"
+        broker = DurableScopedBroker(fixture, state_path=broker_state_path)
+        ledger = F0JobLedger(core_state / "jobs.sqlite")
+        thread_id = "thread-openssh-synthetic"
+        turn_id = "turn-openssh-synthetic"
+        grant = broker.issue_grant(
+            home_id=fixture["home_id"],
+            thread_id=thread_id,
+            turn_id=turn_id,
+            source_ids=["source-ground-plan"],
+            operations=["list_sources"],
+            ttl_seconds=120,
+        )
+        ledger.create_job(job_id="job-openssh-synthetic", home_id=fixture["home_id"])
+        attempt = ledger.start_attempt(
+            job_id="job-openssh-synthetic",
+            thread_id=thread_id,
+            turn_id=turn_id,
+            grant_id=grant.grant_id,
+        )
+        before_cancel = broker.call(
+            "list_sources", {}, grant_id=grant.grant_id, thread_id=thread_id, turn_id=turn_id,
+        )
+        report["checks"]["durable_grant_accepted_before_cancel"] = (
+            [source.get("id") for source in before_cancel.get("sources", [])] == ["source-ground-plan"]
+        )
+        if not report["checks"]["durable_grant_accepted_before_cancel"]:
+            raise ProbeError("durable_synthetic_grant_precondition_failed")
+
+        active_exit_code: int | None = None
+
+        def revoke_grant_and_close_session(grant_id: str) -> None:
+            nonlocal active_exit_code
+            try:
+                broker.revoke_grant(grant_id)
+            finally:
+                active_exit_code = close_stdio_session(active_session_process)
+
+        final_state = ledger.cancel_attempt(
+            job_id=attempt.job_id,
+            attempt_no=attempt.attempt_no,
+            revoke_grant=revoke_grant_and_close_session,
+            effect_uncertain=False,
+        )
+        status = ledger.status(attempt.job_id)
+        report["active_ssh_session_exit_code_after_grant_revocation"] = active_exit_code
+        report["synthetic_job_state_after_grant_revocation"] = status["state"]
+        report["checks"]["grant_revocation_closed_active_ssh_channel"] = active_exit_code == 0
+        report["checks"]["grant_revocation_marked_synthetic_job_interrupted"] = (
+            final_state == "interrupted" and status["state"] == "interrupted"
+        )
         try:
-            active_exit_code = active_session_process.wait(timeout=8)
-        except subprocess.TimeoutExpired:
-            active_session_process.kill()
-            active_session_process.wait(timeout=3)
-            raise ProbeError("active_ssh_session_close_timeout")
-        report["active_ssh_session_exit_code_after_core_eof"] = active_exit_code
+            broker.call("list_sources", {}, grant_id=grant.grant_id,
+                        thread_id=thread_id, turn_id=turn_id)
+        except BrokerError as error:
+            report["checks"]["durable_broker_denied_revoked_grant"] = error.code == "grant_denied"
+        else:
+            report["checks"]["durable_broker_denied_revoked_grant"] = False
+
+        worker_authorized_keys.write_text(
+            f'restrict,command="/usr/local/bin/habitat-f0-sshd-launcher" {rotated_public}\n',
+            encoding="utf-8",
+        )
+        os.chmod(worker_authorized_keys, 0o600)
+        failure_session_process = open_stdio_session(core, ssh_target, identity=rotated_client_path)
+        failure_grant = broker.issue_grant(
+            home_id=fixture["home_id"],
+            thread_id="thread-openssh-revoke-failure",
+            turn_id="turn-openssh-revoke-failure",
+            source_ids=["source-ground-plan"],
+            operations=["list_sources"],
+            ttl_seconds=120,
+        )
+        ledger.create_job(job_id="job-openssh-revoke-failure", home_id=fixture["home_id"])
+        failure_attempt = ledger.start_attempt(
+            job_id="job-openssh-revoke-failure",
+            thread_id="thread-openssh-revoke-failure",
+            turn_id="turn-openssh-revoke-failure",
+            grant_id=failure_grant.grant_id,
+        )
+        failure_exit_code: int | None = None
+
+        def revoke_with_storage_failure(grant_id: str) -> None:
+            nonlocal failure_exit_code
+            try:
+                broker.revoke_grant(grant_id)
+            finally:
+                failure_exit_code = close_stdio_session(failure_session_process)
+
+        for state_file in broker_state_dir.glob("state.sqlite*"):
+            os.chmod(state_file, 0o400)
+        os.chmod(broker_state_dir, 0o500)
+        revocation_error = None
+        try:
+            ledger.cancel_attempt(
+                job_id=failure_attempt.job_id,
+                attempt_no=failure_attempt.attempt_no,
+                revoke_grant=revoke_with_storage_failure,
+                effect_uncertain=False,
+            )
+        except BrokerError as error:
+            revocation_error = error
+        finally:
+            os.chmod(broker_state_dir, 0o700)
+            for state_file in broker_state_dir.glob("state.sqlite*"):
+                os.chmod(state_file, 0o600)
+        failure_status = ledger.status(failure_attempt.job_id)
+        report["checks"]["revocation_storage_failure_closed_active_ssh_channel"] = failure_exit_code == 0
+        report["checks"]["revocation_storage_failure_left_cancel_barrier"] = (
+            revocation_error is not None
+            and revocation_error.code == "state_store_unavailable"
+            and failure_status["state"] == "cancel_requested"
+        )
+        try:
+            ledger.start_attempt(
+                job_id=failure_attempt.job_id,
+                thread_id="thread-openssh-retry-denied",
+                turn_id="turn-openssh-retry-denied",
+                grant_id="grant-openssh-retry-denied",
+            )
+        except LifecycleError as error:
+            report["checks"]["revocation_storage_failure_blocked_retry"] = error.code == "job_not_retryable"
+        else:
+            report["checks"]["revocation_storage_failure_blocked_retry"] = False
+        broker.revoke_grant(failure_grant.grant_id)
+        try:
+            broker.call("list_sources", {}, grant_id=failure_grant.grant_id,
+                        thread_id=failure_attempt.thread_id, turn_id=failure_attempt.turn_id)
+        except BrokerError as error:
+            report["checks"]["grant_revocation_recovered_after_storage_failure"] = error.code == "grant_denied"
+        else:
+            report["checks"]["grant_revocation_recovered_after_storage_failure"] = False
         report["checks"]["active_ssh_session_closed_when_core_ended_channel"] = active_exit_code == 0
+        report["checks"]["active_session_closed_from_synthetic_grant_revocation"] = active_exit_code == 0
+        report["active_session_close_on_synthetic_grant_revocation_passed"] = active_exit_code == 0
         report["active_session_close_on_grant_revocation_qualified"] = False
         if (
             not report["checks"]["rotated_client_key_rejected_after_revocation"]
             or not report["checks"]["active_ssh_session_closed_when_core_ended_channel"]
+            or not report["checks"]["grant_revocation_closed_active_ssh_channel"]
+            or not report["checks"]["grant_revocation_marked_synthetic_job_interrupted"]
+            or not report["checks"]["durable_broker_denied_revoked_grant"]
+            or not report["checks"]["revocation_storage_failure_closed_active_ssh_channel"]
+            or not report["checks"]["revocation_storage_failure_left_cancel_barrier"]
+            or not report["checks"]["revocation_storage_failure_blocked_retry"]
+            or not report["checks"]["grant_revocation_recovered_after_storage_failure"]
         ):
             raise ProbeError("synthetic_client_key_revocation_failed")
 
@@ -1252,7 +1410,8 @@ def main() -> int:
 
         all_checks = report["checks"]
         report["result"] = "pass" if all(value is True for value in all_checks.values()) else "fail"
-    except (OSError, ProbeError, subprocess.SubprocessError, TimeoutError, ValueError, json.JSONDecodeError) as error:
+    except (OSError, ProbeError, BrokerError, LifecycleError, subprocess.SubprocessError, TimeoutError,
+            ValueError, json.JSONDecodeError) as error:
         message = str(error).replace(str(temp), "<temporary>").replace(str(ROOT), "<repository>")
         report["failure_type"] = message[:240]
     finally:
@@ -1260,6 +1419,12 @@ def main() -> int:
             active_session_process.kill()
             try:
                 active_session_process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                pass
+        if failure_session_process is not None and failure_session_process.poll() is None:
+            failure_session_process.kill()
+            try:
+                failure_session_process.wait(timeout=2)
             except subprocess.TimeoutExpired:
                 pass
         if process is not None and process.poll() is None:
@@ -1305,9 +1470,13 @@ def main() -> int:
         "initialize/initialized after recovery. Synthetic client-key rotation rejected the old key, "
         "accepted the replacement, and denied new sessions after removal; synthetic Worker host-key "
         "rotation rejected the old Core pin and accepted the new pin after update. An active session "
-        "exited cleanly when Core closed SSH stdin, and remote root login was rejected, without a "
-        "grant-revocation integration. No provider auth, "
-        "model, tools, actual HA, household data, package download, external provider egress, or "
+        "survived key removal, then a synthetic durable Core grant revocation denied further broker "
+        "calls and closed the session cleanly, classifying the job as interrupted. When durable grant "
+        "revocation storage failed, the SSH session still closed and the ledger kept a cancel_requested "
+        "barrier that rejected retry; after storage recovered, the grant was revoked. Remote root login "
+        "was rejected. This is not product Core integration or a streaming-turn cancellation test. "
+        "No provider auth, model inference or App Server tool RPC, actual HA, household data, package "
+        "download, external provider egress, or "
         "integrated deployment was tested."
     )
     print(json.dumps(report, indent=2, sort_keys=True))

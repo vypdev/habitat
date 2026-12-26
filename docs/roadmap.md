@@ -124,9 +124,12 @@ remain follow-up decisions.
   network-guard sidecar installed fail-closed IPv4/IPv6 rules before Worker startup and
   after guard restart; it blocked direct and DNS-resolved Worker-originated
   connections to reachable synthetic Core, HA, and LAN controls. OpenSSH is
-  the leading F0 candidate. An active session survived key removal and exited
-  when Core closed SSH stdin, but this was not connected to grant revocation.
-  Pairing, recovery, exact provider egress, child isolation, and both integrated
+  the leading F0 candidate. A synthetic durable broker/job-ledger grant
+  revocation denied later broker calls, closed the active SSH channel, and
+  marked the job interrupted. A storage-failure case still closed the channel
+  and left a retry-blocking cancel barrier. This is not product Core
+  integration or a streaming-turn cancellation test. Pairing, recovery, exact provider egress,
+  child isolation, and both integrated
   deployment targets remain unqualified. Qualify integrated Linux standalone
   first, then HAOS Core with external Worker.
 - **Model structure and deterministic artifacts (F3).** Decide how the

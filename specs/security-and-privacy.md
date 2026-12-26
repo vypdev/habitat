@@ -354,9 +354,12 @@ forwarding, plus an explicit remote-root login denial. Synthetic host-key
 rotation made Core reject the old pin and
 connect after updating its known-host entry. A synthetic client-key rotation
 rejected the old key, accepted the replacement, and denied new sessions after
-removal. An active session survived key removal and exited cleanly when Core
-closed SSH stdin, but active-session closure after grant revocation was not
-integrated. A shared bridge allowed
+removal. An active session survived key removal; synthetic durable broker/job
+grant revocation denied a later broker call, closed the channel, and marked
+the job `interrupted`. Product Core integration and cancellation during a
+streaming turn remain unqualified. When synthetic grant storage failed, the
+channel still closed and the ledger kept a retry-blocking cancellation barrier.
+A shared bridge allowed
 Worker-originated connections, so a separate test-only network-guard
 container was added. It shared the Worker network namespace and held
 `NET_ADMIN`; the Worker UID did not. The guard installed IPv4/IPv6 input,

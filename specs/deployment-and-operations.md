@@ -69,17 +69,20 @@ on OrbStack ARM64, but it does not qualify either deployment. Its latest
 no-model run rotated synthetic host and client keys. Core rejected the old
 host-key pin and connected after updating its known-host entry. The old client
 key was rejected, the replacement authenticated, and new sessions were denied
-after removal. An active session survived key removal and exited cleanly when
-Core closed SSH stdin, but this was not connected to the durable
-grant-revocation handler or a pairing/recovery flow. A separate test-only
+after removal. An active session survived key removal; synthetic durable grant
+revocation denied a later broker call, closed the SSH channel, and marked the
+job `interrupted`. A storage-failure case still closed the channel and
+preserved a retry-blocking `cancel_requested` barrier. This was a test-only
+callback, not product Core integration or cancellation during a streaming
+turn, and it did not exercise a pairing/recovery flow. A separate test-only
 network-guard sidecar installed IPv4/IPv6 input, output, and forward
 default-drop rules before Worker startup and after guard restart. After
 positive controls proved synthetic Core, HA, LAN, and internal DNS reachable,
 the guard denied direct and DNS-resolved Worker-originated connections plus
 link-local metadata. Neither the Worker UID nor its container root context
 could change the rules. Provider DNS forwarding, provider egress, one-time
-pairing, durable grant revocation, key recovery, and channel reconnect remain
-unqualified.
+pairing, product grant-revocation integration, key recovery, and channel
+reconnect remain unqualified.
 Do not treat an internal shared Docker network as directional isolation; a
 topology-specific firewall or network policy must block new Worker-originated
 connections while preserving the established Core channel and approved
