@@ -68,6 +68,39 @@ resource budgets, and backup packaging remain open choices. They require a
 justification, security review, and maintainer approval before introducing a
 dependency or treating a concrete protocol as selected.
 
+## Transport proposal for maintainer review
+
+The current WebSocket probe uses plain `ws://` and a synthetic capability
+token on an internal Compose network. It proves protocol and bridge feasibility
+only; it is not the selected private encrypted channel. The pinned runtime is
+also exercised over `--stdio` by the existing F0 probes.
+
+Prototype a restricted OpenSSH stdio session as the first transport candidate:
+Core opens one non-interactive SSH connection to the paired worker, verifies a
+pinned worker host key, and authenticates with an installation-specific client
+key. A worker-side forced command launches only the configured App Server
+`--stdio` entrypoint. Disable PTY, shell command selection, agent/X11/TCP
+forwarding, and tunneling; close the session on revocation or loss of the Core
+grant. Keep the worker's network egress independently restricted. OpenSSH
+documents the relevant forced-command and forwarding controls in its
+[server configuration reference](https://man.openbsd.org/sshd_config).
+
+This candidate reuses the already exercised App Server stdio protocol and
+avoids exposing an App Server TCP listener. It still needs an authenticated
+pairing and key-rotation flow, package and license review for the client and
+server on each target, exact worker image support, graceful lifecycle tests,
+and proof that SSH cannot expose any other worker command or forwarding path.
+It also does not replace filesystem, process, network, IPC, auth-storage, or
+tool-child isolation. The existing synthetic WebSocket bridge remains useful
+for protocol evidence but is not the transport proposal.
+
+No transport is selected by this proposal. Start a no-model synthetic
+transport spike only after maintainer approval. If SSH packaging or host-key
+management cannot pass the two deployment topologies, compare a
+Core-initiated mutually authenticated TLS WebSocket endpoint next; the current
+App Server listener and spike do not establish native TLS support, so that
+option would need a reviewed TLS termination design and certificate lifecycle.
+
 ## Consequences and verification
 
 This changes F0 qualification from an embedded agent inside each target to an
