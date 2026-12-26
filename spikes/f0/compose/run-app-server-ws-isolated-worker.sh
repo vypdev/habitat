@@ -137,12 +137,19 @@ else
   bridge_status=$?
 fi
 
-runtime_status=$(docker compose --project-name "$project_name" --file "$compose_file" exec -T worker \
-  /usr/bin/python3 /workspace/app_server_ws_isolated_worker_probe.py --role runtime-status)
-runtime_child_count=$(printf %s "$runtime_status" | python3 -c 'import json,sys; value=json.load(sys.stdin).get("app_server_child_count"); print(value if value is not None else -1)')
-runtime_cpu_ms=$(printf %s "$runtime_status" | python3 -c 'import json,sys; value=json.load(sys.stdin).get("app_server_cpu_ms"); print(value if value is not None else "")')
-runtime_rss_kb=$(printf %s "$runtime_status" | python3 -c 'import json,sys; value=json.load(sys.stdin).get("app_server_rss_kb"); print(value if value is not None else "")')
-python3 - "$artifact" "$runtime_child_count" "$runtime_cpu_ms" "$runtime_rss_kb" <<'PY'
+runtime_status_available=true
+if runtime_status=$(docker compose --project-name "$project_name" --file "$compose_file" exec -T worker \
+  /usr/bin/python3 /workspace/app_server_ws_isolated_worker_probe.py --role runtime-status); then
+  runtime_child_count=$(printf %s "$runtime_status" | python3 -c 'import json,sys; value=json.load(sys.stdin).get("app_server_child_count"); print(value if value is not None else -1)')
+  runtime_cpu_ms=$(printf %s "$runtime_status" | python3 -c 'import json,sys; value=json.load(sys.stdin).get("app_server_cpu_ms"); print(value if value is not None else "")')
+  runtime_rss_kb=$(printf %s "$runtime_status" | python3 -c 'import json,sys; value=json.load(sys.stdin).get("app_server_rss_kb"); print(value if value is not None else "")')
+else
+  runtime_status_available=false
+  runtime_child_count=-1
+  runtime_cpu_ms=
+  runtime_rss_kb=
+fi
+python3 - "$artifact" "$runtime_child_count" "$runtime_cpu_ms" "$runtime_rss_kb" "$runtime_status_available" <<'PY'
 import json
 import pathlib
 import sys
@@ -160,6 +167,7 @@ def optional_int(value):
         return None
 
 report["worker_app_server_child_count_after_tool_probe"] = child_count
+report["worker_runtime_status_available"] = sys.argv[5] == "true"
 report["worker_app_server_cpu_ms_after_tool_probe"] = optional_int(sys.argv[3])
 report["worker_app_server_rss_kb_after_tool_probe"] = optional_int(sys.argv[4])
 cpu_before = report.get("worker_app_server_cpu_ms_before_tool_probe")
@@ -169,6 +177,12 @@ report.setdefault("metrics", {})["app_server_cpu_ms_during_synthetic_tool_probe"
     if isinstance(cpu_before, int) and isinstance(cpu_after, int) else None
 )
 report.setdefault("checks", {})["no_app_server_mcp_child_process"] = child_count == 0
+report.setdefault("checks", {})["worker_runtime_status_collected_after_tool_probe"] = (
+    report["worker_runtime_status_available"]
+)
+if not report["worker_runtime_status_available"]:
+    report["functional_result"] = "fail"
+    report["failure_type"] = "worker_runtime_status_unavailable"
 if report.get("functional_result") == "pass" and child_count != 0:
     report["functional_result"] = "fail"
     report["result"] = "fail"

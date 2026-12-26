@@ -171,9 +171,11 @@ remain follow-up decisions.
    Server child, and shut down cleanly. The runtime exposed no configured MCP
    server with `isolatedDynamicTools=true`, so that run used `false` and does
    not establish built-in capability isolation. The latest one-run sample
-   measured 5,057.996 ms to thread creation, 11.443 ms across the five broker
-   calls, and 120 ms App Server CPU for those calls; RSS was sampled at 93,164
-   KiB before and 142,388 KiB after. These no-model observations are not
+   measured 5,014.868 ms to thread creation, 9.345 ms across the five broker
+   calls, and 80 ms App Server CPU for those calls; RSS was sampled at 93,380
+   KiB before and 143,016 KiB after. The runner now fails closed when it cannot
+   collect post-tool status; this rerun collected status, exited cleanly, and
+   cleaned up its containers and networks. These no-model observations are not
    workload budgets. The one explicitly approved
    authenticated synthetic turn completed with a delta and zero tool calls,
    but the exact three-host proxy denied 16 attempts to nine other hosts. A

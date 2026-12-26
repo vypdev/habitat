@@ -222,7 +222,7 @@ A later ARM64 Compose WebSocket worker probe used worker UID 1002, bridge UID
 1000, and broker UID 1001. App Server confirmed an ephemeral
 `isolatedDynamicTools=true` thread and the exact five architectural tool
 declarations. The bridge made direct synthetic calls through thread/turn-bound
-grants, and all 43 recorded checks passed, including worker network/IPC and
+grants, and all required checks passed, including worker network/IPC and
 control-plane denials plus a clean App Server exit. No model turn, App
 Server-launched child, or real auth file was used; the child-to-auth-storage
 failure is therefore unresolved. This supports sidecar feasibility only and
@@ -238,9 +238,11 @@ The runtime did not expose the configured server when
 does not establish built-in capability isolation. It used no model turn,
 official auth, real auth file, or HA data. This supports remote transport and
 grant feasibility only; it does not change the proposed ADR or enable the
-agent. The 2026-12-26 no-model run measured 5,040.515 ms to thread creation,
-9.562 ms across five synthetic broker calls, and 110 ms App Server CPU for
-those calls. RSS was sampled at 93,556 KiB before and 142,092 KiB after. The
+agent. The latest 2026-12-26 no-model run measured 5,014.868 ms to thread
+creation, 9.345 ms across five synthetic broker calls, and 80 ms App Server
+CPU for those calls. RSS was sampled at 93,380 KiB before and 143,016 KiB
+after. The runner now fails closed if post-tool worker status cannot be
+collected; this rerun collected it and the worker exited cleanly. The
 worker confirmed its mode-0400 synthetic auth marker existed in private tmpfs;
 the distinct UID-1001 broker tried opening that exact worker path and received
 `ENOENT` without reading bytes. Both no-model variants passed required checks,

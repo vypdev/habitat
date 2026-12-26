@@ -629,9 +629,10 @@ separate UID-1001 broker attempted to open that exact path and received
 `ENOENT` without reading bytes. Both runs passed their required tool, grant,
 validation, source-scope, network-denial, and clean-shutdown checks and removed
 all temporary containers and networks. With `isolatedDynamicTools=true`, thread
-startup was 5,029.329 ms, worker RSS was 93,080 KiB before and 122,084 KiB after
-five calls, App Server CPU was 90 ms, and direct bridge-to-broker calls took
-11.617 ms total. These are single-run measurements, not budgets. No model turn,
+startup was 5,020.538 ms, worker RSS was 93,172 KiB before and 122,160 KiB after
+five calls, App Server CPU was 50 ms, and direct bridge-to-broker calls took
+9.280 ms total. The runner records and requires post-tool worker status; a
+missing status now fails closed. These are single-run measurements, not budgets. No model turn,
 App Server-launched tool child, real auth file, OpenAI authentication, HA
 endpoint, household data, or device was used. This is sidecar feasibility
 evidence; it does not prove that an App Server child cannot read coordinator
@@ -660,9 +661,10 @@ proposal, validation, clarification, source-scope and post-revocation checks,
 observed zero App Server child processes, exited cleanly on SIGTERM, and
 removed all temporary containers and networks. The broker got `ENOENT` when it
 tried opening the worker's private marker path; the worker confirmed the marker
-was present. The run measured 5,040.515 ms to thread creation and 9.562 ms for
-five broker calls. Process CPU was 110 ms during those calls; RSS was sampled
-at 93,556 KiB before and 142,092 KiB after. These are one-run no-model
+was present. The run measured 5,014.868 ms to thread creation and 9.345 ms for
+five broker calls. Process CPU was 80 ms during those calls; RSS was sampled
+at 93,380 KiB before and 143,016 KiB after. The runner records and requires
+post-tool worker status; a missing status now fails closed. These are one-run no-model
 observations, not workload budgets. The probe used no model turn, official auth, real
 auth file, Home Assistant endpoint, household data, or devices.
 

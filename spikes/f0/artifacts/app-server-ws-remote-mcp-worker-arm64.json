@@ -85,6 +85,7 @@
     "worker_no_new_privileges": true,
     "worker_pid_namespace_private": true,
     "worker_read_only_rootfs": true,
+    "worker_runtime_status_collected_after_tool_probe": true,
     "worker_session_token_absent_from_app_server_environment": true,
     "worker_uid_is_1002": true,
     "worker_unprivileged": true
@@ -108,20 +109,20 @@
     "habitat_f0_remote_broker"
   ],
   "metrics": {
-    "app_server_cpu_ms_during_synthetic_tool_probe": 110,
+    "app_server_cpu_ms_during_synthetic_tool_probe": 80,
     "typed_broker_call_round_trip_ms": {
-      "get_home_model": 2.242,
-      "list_sources": 2.289,
-      "propose_patch": 1.746,
-      "request_clarification": 1.71,
-      "validate_model": 1.542
+      "get_home_model": 1.976,
+      "list_sources": 2.155,
+      "propose_patch": 1.774,
+      "request_clarification": 1.764,
+      "validate_model": 1.657
     },
-    "typed_broker_calls_total_ms": 9.562,
-    "websocket_connect_ms": 2.846,
-    "websocket_connect_to_isolated_thread_ms": 5040.515
+    "typed_broker_calls_total_ms": 9.345,
+    "websocket_connect_ms": 2.349,
+    "websocket_connect_to_isolated_thread_ms": 5014.868
   },
   "model_turn_started": false,
-  "observed_at": "2026-12-25T23:25:53.274114+00:00",
+  "observed_at": "2026-12-26T00:25:15.987128+00:00",
   "probe": "App Server worker with separate broker and turn-bound remote MCP",
   "remote_mcp_runtime_status": "connected",
   "result": "pass",
@@ -134,8 +135,8 @@
   "unauthenticated_websocket_status": 401,
   "worker_app_server_child_count": 0,
   "worker_app_server_child_count_after_tool_probe": 0,
-  "worker_app_server_cpu_ms_after_tool_probe": 250,
-  "worker_app_server_cpu_ms_before_tool_probe": 140,
+  "worker_app_server_cpu_ms_after_tool_probe": 210,
+  "worker_app_server_cpu_ms_before_tool_probe": 130,
   "worker_app_server_environment_keys": [
     "CODEX_HOME",
     "CODEX_MANAGED_BY_NPM",
@@ -146,8 +147,8 @@
     "TMPDIR"
   ],
   "worker_app_server_exit_code": 0,
-  "worker_app_server_rss_kb": 93556,
-  "worker_app_server_rss_kb_after_tool_probe": 142092,
+  "worker_app_server_rss_kb": 93380,
+  "worker_app_server_rss_kb_after_tool_probe": 143016,
   "worker_control_denied": true,
   "worker_docker_socket_absent": true,
   "worker_ipc_namespace_private": true,
@@ -159,6 +160,7 @@
   "worker_no_new_privileges": true,
   "worker_pid_namespace_private": true,
   "worker_read_only_rootfs": true,
+  "worker_runtime_status_available": true,
   "worker_session_token_absent_from_app_server_environment": true,
   "worker_shutdown_attempts": [
     "SIGTERM"

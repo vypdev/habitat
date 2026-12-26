@@ -915,10 +915,19 @@ def finalize_report(report_path: pathlib.Path, worker_exit_code: int | None) -> 
     report["worker_app_server_exit_code"] = worker_exit_code
     report["worker_shutdown_attempts"] = ["SIGTERM", "SIGKILL"] if worker_exit_code == 137 else ["SIGTERM"]
     checks["worker_app_server_exited_cleanly"] = worker_exit_code == 0
+    checks["worker_runtime_status_collected_after_tool_probe"] = (
+        report.get("worker_runtime_status_available") is True
+    )
     report["result"] = (
-        "pass" if report.get("functional_result") == "pass" and checks["worker_app_server_exited_cleanly"]
+        "pass" if report.get("functional_result") == "pass"
+        and checks["worker_app_server_exited_cleanly"]
+        and checks["worker_runtime_status_collected_after_tool_probe"]
         else "fail"
     )
+    if report["result"] == "fail" and not checks["worker_runtime_status_collected_after_tool_probe"]:
+        report["failure_type"] = "worker_runtime_status_unavailable"
+    elif report["result"] == "fail" and not checks["worker_app_server_exited_cleanly"]:
+        report["failure_type"] = "worker_shutdown"
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     json_output(report)
