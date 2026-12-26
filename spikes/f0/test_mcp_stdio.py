@@ -4,6 +4,7 @@ import subprocess
 import sys
 import unittest
 
+from broker import ScopedBroker
 from mcp_stdio import PROTOCOL, handle, legacy_version
 import mcp_stdio
 
@@ -42,6 +43,44 @@ class McpStdioTests(unittest.TestCase):
         result = handle({"id": 4, "method": "tools/call", "params": {**META, "name": "request_clarification",
             "arguments": {"question": "Confirm stair width?", "choices": ["0.9 m", "1.0 m"], "evidence_ids": []}}})
         self.assertEqual(result["result"]["structuredContent"]["status"], "awaiting_human_input")
+
+    def test_mcp_wire_projection_omits_top_level_home_assistant_data(self):
+        fixture = json.loads((pathlib.Path(__file__).parent / "fixture.json").read_text())
+        fixture.update({
+            "homeassistant": {"token": "SYNTHETIC_HA_TOKEN_MARKER"},
+            "entities": [{"entity_id": "light.synthetic", "state": "on"}],
+            "credentials": {"password": "SYNTHETIC_PASSWORD_MARKER"},
+        })
+        broker = ScopedBroker(fixture)
+        grant = broker.issue_grant(home_id=fixture["home_id"], thread_id="thread-wire",
+            turn_id="turn-wire", source_ids=["source-ground-plan"],
+            operations=list(ScopedBroker.TOOL_NAMES), ttl_seconds=60)
+        result = handle({"id": 21, "method": "tools/call", "params": {
+            **META, "name": "get_home_model", "arguments": {}}},
+            broker=broker, default_grant=grant)
+
+        wire = json.dumps(result, sort_keys=True)
+        self.assertFalse(result["result"]["isError"])
+        for marker in ("SYNTHETIC_HA_TOKEN_MARKER", "SYNTHETIC_PASSWORD_MARKER",
+                       "homeassistant", "entities", "credentials", "entity_id"):
+            self.assertNotIn(marker, wire)
+
+    def test_mcp_wire_error_for_nested_credentials_is_sanitized(self):
+        fixture = json.loads((pathlib.Path(__file__).parent / "fixture.json").read_text())
+        fixture["rooms"][0]["credentials"] = {"password": "SYNTHETIC_NESTED_PASSWORD_MARKER"}
+        broker = ScopedBroker(fixture)
+        grant = broker.issue_grant(home_id=fixture["home_id"], thread_id="thread-wire",
+            turn_id="turn-wire", source_ids=["source-ground-plan"],
+            operations=list(ScopedBroker.TOOL_NAMES), ttl_seconds=60)
+        result = handle({"id": 22, "method": "tools/call", "params": {
+            **META, "name": "get_home_model", "arguments": {}}},
+            broker=broker, default_grant=grant)
+
+        wire = json.dumps(result, sort_keys=True)
+        self.assertTrue(result["result"]["isError"])
+        self.assertEqual(result["result"]["structuredContent"]["error"], "invalid_dto")
+        self.assertNotIn("SYNTHETIC_NESTED_PASSWORD_MARKER", wire)
+        self.assertNotIn("credentials", wire)
 
     def test_legacy_handshake_is_supported_for_clients_that_need_it(self):
         r = handle({"id": 10, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {},

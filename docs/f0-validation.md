@@ -39,7 +39,7 @@ grant-scoped broker fix passed all four in the complete run.
 The synthetic broker, MCP stdio adapter, and geometry compiler all have executable tests. An earlier complete local F0 standard-library suite passed 79 tests on Darwin arm64 (78 passed; one Linux-only kernel test skipped), including nested DTO projection, private-marker open regressions, `/proc` CPU parsing, fail-closed worker finalization, worker-mode limitation reporting, live-turn scope-check helpers, and WebSocket `item/tool/call` dispatch and terminal-event handling. These WebSocket callback tests use synthetic socket pairs; no model turn ran on OrbStack. A bounded experimental host bridge completed a live App Server turn with per-turn grant handoff through the HTTP MCP broker; that path remains an in-memory F0 integration. A separate opt-in SQLite broker spike now persists synthetic turn grants, consent, revocation, draft CAS, idempotency results, clarifications, and hashed MCP session tokens. Its HTTP test survives broker restart, then denies calls after host revocation; the 41/41 broker/HTTP/lifecycle tests passed on OrbStack ARM64 with no network. This adapter is not used by the authenticated App Server composition root or a Habitat deployment. Both current transformed GLBs passed the official Khronos browser-local validator with zero reported issues, tied to their emitted SHA-256 values in the validation artifact. That validates these GLBs' syntax and structure, not the general compiler or deployment. Genuine HAOS on Home Assistant Green was revalidated with the local sample app harness at 0.1.4 on 2026-12-26. Ingress returned 200, a direct peer received 403, the result reported both identity-header presences, the allowlisted server child omitted tested token names observed in its parent, and attempted opens of the parent and container-init environment files returned `EACCES` without reading bytes. The parent had `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names; no values were read. The synthetic marker digest remained stable across initial start, Supervisor restart, and stop/start; instance IDs changed and the harness was left stopped. The supplied authenticated Nabu Casa ingress was also opened on 2026-12-26: the stopped 0.1.4 harness was started temporarily, returned its synthetic result with `arm64`, `server_uid=1000`, both Ingress identity headers present, and an empty forbidden-token-name list for the child, then was stopped again. This is not Habitat and contains no App Server or agent, so it does not qualify agent isolation or a Habitat deployment. The F0 probes did not call a Home Assistant API or service. The separate authenticated UI check read system/version and hardware views; it did not inspect entity states or invoke services, and retained no device identifiers from the hardware table. A disposable ARM64 Compose security image built and ran under OrbStack; the standard App Server sandbox still failed closed before its direct child-boundary probe. The separate test-only Landlock/seccomp child wrapper has its narrower result and limitations recorded below. These limits prevent F0 completion.
 
 A fresh full-suite run in the existing network-disabled OrbStack ARM64 image
-passed 79 of 80 tests; the only skip is the raster calibration test, which
+passed 81 of 82 tests; the only skip is the raster calibration test, which
 requires macOS `sips`. The live MCP HTTP and restricted-proxy listener tests
 passed there, as did the Linux Landlock/seccomp child enforcement test. The
 sanitized run record is
@@ -50,7 +50,11 @@ the target-valid listener evidence. The raster measurement remains covered by
 the recorded macOS result above. An exact-command repeat initially exposed a
 fragmented HTTP-control response because the probe read one socket chunk; the
 control now reads through EOF, and the exact README command passed after that
-fix.
+fix. Two MCP stdio regressions carry top-level Home Assistant and nested
+credential markers through JSON-RPC `tools/call` serialization; the response
+omits top-level markers or returns a generic `invalid_dto` error without the
+nested marker. No model was invoked, so this verifies the transport DTO boundary
+but not a live model request.
 
 On a later read-only recheck of the supplied Nabu Casa URL from the ChatGPT
 in-app browser on 2026-12-26, the page showed the Home Assistant login form;
