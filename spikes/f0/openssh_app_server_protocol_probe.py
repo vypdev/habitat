@@ -15,6 +15,7 @@ import os
 import pathlib
 import selectors
 import shutil
+import stat
 import subprocess
 import tempfile
 import time
@@ -22,6 +23,7 @@ import time
 from broker import BrokerError
 from durable_broker import DurableScopedBroker
 from job_lifecycle import F0JobLedger, LifecycleError
+from worker_pairing import DurableWorkerPairingRegistry, PairingError
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -239,7 +241,10 @@ def control_markers_present(peer_controls: list[tuple[str, str, str, int]], mark
                 break
             time.sleep(0.05)
         if marker_check.returncode not in (0, 1):
-            raise ProbeError(f"synthetic_control_marker_check_failed:{label}:{marker_check.returncode}")
+            detail = marker_check.stderr.strip().replace("\n", " ")[:120]
+            raise ProbeError(
+                f"synthetic_control_marker_check_failed:{label}:{marker_check.returncode}:{detail}"
+            )
         results[label] = marker_check.returncode == 0
     return results
 
@@ -289,7 +294,10 @@ def probe_dns_ssrf_from_worker(
         attempt = subprocess.CompletedProcess(attempt_args, 124, "", "connection_timeout")
     marker_check = docker(["exec", peer, "/bin/sh", "-c", f"grep -Fxq '{marker}' /run/f0/control"])
     if marker_check.returncode not in (0, 1):
-        raise ProbeError(f"synthetic_control_marker_check_failed:ha:{marker_check.returncode}")
+        detail = marker_check.stderr.strip().replace("\n", " ")[:120]
+        raise ProbeError(
+            f"synthetic_control_marker_check_failed:ha:{marker_check.returncode}:{detail}"
+        )
     return {
         "dns_alias_resolved": resolved,
         "dns_resolved_ssrf_connection_blocked": (
@@ -468,6 +476,7 @@ def main() -> int:
     process: subprocess.Popen[bytes] | None = None
     active_session_process: subprocess.Popen[bytes] | None = None
     failure_session_process: subprocess.Popen[bytes] | None = None
+    pairing_revocation_session_process: subprocess.Popen[bytes] | None = None
     try:
         ssh_keygen = shutil.which("ssh-keygen")
         if not ssh_keygen:
@@ -522,7 +531,7 @@ def main() -> int:
         host_public_fields = (worker_files / "host_ed25519.pub").read_text(encoding="utf-8").split()
         if len(host_public_fields) < 2 or host_public_fields[0] != "ssh-ed25519":
             raise ProbeError("synthetic_host_key_invalid")
-        host_key_entry = f"ssh-worker {host_public_fields[0]} {host_public_fields[1]}\n"
+        worker_host_public_key = " ".join(host_public_fields[:2])
 
         docker_must(["network", "create", "--driver", "bridge", "--internal", network])
         created_network = True
@@ -666,11 +675,89 @@ def main() -> int:
         client_public = docker_must(["exec", core, "/bin/cat", "/run/f0/client_key.pub"]).stdout.strip()
         if not client_public.startswith("ssh-ed25519 "):
             raise ProbeError("synthetic_client_key_invalid")
-        (worker_files / "authorized_keys").write_text(
-            f'restrict,command="/usr/local/bin/habitat-f0-sshd-launcher" {client_public}\n',
+        fixture_path = ROOT / "spikes/f0/fixture.json"
+        fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+        pairing_dir = temp / "synthetic-worker-pairing"
+        pairing_dir.mkdir(mode=0o700)
+        pairing_registry = DurableWorkerPairingRegistry(pairing_dir / "state.sqlite")
+        worker_id = f"worker-{nonce}"
+        pairing_authorization = pairing_registry.issue_pairing_code(
+            home_id=fixture["home_id"], worker_id=worker_id, ttl_seconds=120,
+        )
+        try:
+            pairing_registry.redeem_pairing_code(
+                code=pairing_authorization.code,
+                home_id=f"{fixture['home_id']}-wrong",
+                worker_id=worker_id,
+                core_public_key=client_public,
+                worker_host_public_key=worker_host_public_key,
+            )
+            wrong_home_pairing_denied = False
+        except PairingError as error:
+            wrong_home_pairing_denied = error.code == "pairing_scope_denied"
+        pairing_identity = pairing_registry.redeem_pairing_code(
+            code=pairing_authorization.code,
+            home_id=fixture["home_id"],
+            worker_id=worker_id,
+            core_public_key=client_public,
+            worker_host_public_key=worker_host_public_key,
+        )
+        try:
+            pairing_registry.redeem_pairing_code(
+                code=pairing_authorization.code,
+                home_id=fixture["home_id"],
+                worker_id=worker_id,
+                core_public_key=client_public,
+                worker_host_public_key=worker_host_public_key,
+            )
+            pairing_replay_denied = False
+        except PairingError as error:
+            pairing_replay_denied = error.code == "pairing_code_consumed"
+        try:
+            pairing_registry.issue_pairing_code(
+                home_id=fixture["home_id"], worker_id=f"{worker_id}-replacement",
+                ttl_seconds=120,
+            )
+            second_worker_denied = False
+        except PairingError as error:
+            second_worker_denied = error.code == "home_already_paired"
+        pairing_state_bytes = (pairing_dir / "state.sqlite").read_bytes()
+        report["checks"]["pairing_code_scoped_to_one_home_and_worker"] = (
+            wrong_home_pairing_denied
+            and pairing_identity.home_id == fixture["home_id"]
+            and pairing_identity.worker_id == worker_id
+        )
+        report["checks"]["pairing_code_single_use"] = pairing_replay_denied
+        report["checks"]["pairing_code_not_persisted"] = pairing_authorization.code.encode("ascii") not in pairing_state_bytes
+        report["checks"]["pairing_allows_only_one_active_worker_per_home"] = second_worker_denied
+        report["worker_pairing"] = {
+            "synthetic": True,
+            "home_id": pairing_identity.home_id,
+            "worker_id": pairing_identity.worker_id,
+            "generation": pairing_identity.generation,
+            "core_key_fingerprint": pairing_identity.core_key_fingerprint,
+            "worker_host_key_fingerprint": pairing_identity.worker_host_key_fingerprint,
+            "state_file_mode": oct(stat.S_IMODE((pairing_dir / "state.sqlite").stat().st_mode)),
+            "parent_directory_mode": oct(stat.S_IMODE(pairing_dir.stat().st_mode)),
+        }
+        if not all(
+            report["checks"][name]
+            for name in (
+                "pairing_code_scoped_to_one_home_and_worker",
+                "pairing_code_single_use",
+                "pairing_code_not_persisted",
+                "pairing_allows_only_one_active_worker_per_home",
+            )
+        ):
+            raise ProbeError("synthetic_worker_pairing_failed")
+        worker_authorized_keys = worker_files / "authorized_keys"
+        worker_authorized_keys.write_text(
+            pairing_registry.authorized_keys_entry(
+                pairing_identity, forced_command="/usr/local/bin/habitat-f0-sshd-launcher",
+            ),
             encoding="utf-8",
         )
-        os.chmod(worker_files / "authorized_keys", 0o600)
+        os.chmod(worker_authorized_keys, 0o600)
         os.chmod(host_key, 0o600)
 
         config = "\n".join(
@@ -934,6 +1021,7 @@ def main() -> int:
         }
         report["checks"]["network_directionality_gate_passed"] = True
 
+        host_key_entry = pairing_registry.known_hosts_entry("ssh-worker", pairing_identity)
         write_core_file(core, "/run/f0/known_hosts", host_key_entry)
         docker_must(
             ["exec", core, "/usr/bin/ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "habitat-f0-mismatch", "-f", "/run/f0/wrong_host"]
@@ -1120,7 +1208,14 @@ def main() -> int:
         rotated_host_fields = rotated_host_key_path.with_name(f"{rotated_host_key_path.name}.pub").read_text(encoding="utf-8").split()
         if len(rotated_host_fields) < 2 or rotated_host_fields[0] != "ssh-ed25519":
             raise ProbeError("synthetic_rotated_host_key_invalid")
-        rotated_host_entry = f"ssh-worker {rotated_host_fields[0]} {rotated_host_fields[1]}\n"
+        rotated_host_public_key = " ".join(rotated_host_fields[:2])
+        pairing_identity = pairing_registry.rotate_worker_host_key(
+            home_id=pairing_identity.home_id,
+            worker_id=pairing_identity.worker_id,
+            expected_generation=pairing_identity.generation,
+            public_key=rotated_host_public_key,
+        )
+        rotated_host_entry = pairing_registry.known_hosts_entry("ssh-worker", pairing_identity)
         os.replace(rotated_host_key_path, host_key)
         os.chmod(host_key, 0o600)
         docker_must(["restart", worker], timeout=10)
@@ -1155,9 +1250,16 @@ def main() -> int:
         rotated_public = docker_must(["exec", core, "/bin/cat", f"{rotated_client_path}.pub"]).stdout.strip()
         if not rotated_public.startswith("ssh-ed25519 "):
             raise ProbeError("synthetic_rotated_client_key_invalid")
-        worker_authorized_keys = worker_files / "authorized_keys"
+        pairing_identity = pairing_registry.rotate_core_key(
+            home_id=pairing_identity.home_id,
+            worker_id=pairing_identity.worker_id,
+            expected_generation=pairing_identity.generation,
+            public_key=rotated_public,
+        )
         worker_authorized_keys.write_text(
-            f'restrict,command="/usr/local/bin/habitat-f0-sshd-launcher" {rotated_public}\n',
+            pairing_registry.authorized_keys_entry(
+                pairing_identity, forced_command="/usr/local/bin/habitat-f0-sshd-launcher",
+            ),
             encoding="utf-8",
         )
         os.chmod(worker_authorized_keys, 0o600)
@@ -1253,8 +1355,9 @@ def main() -> int:
             report["checks"]["durable_broker_denied_revoked_grant"] = False
 
         worker_authorized_keys.write_text(
-            f'restrict,command="/usr/local/bin/habitat-f0-sshd-launcher" {rotated_public}\n',
-            encoding="utf-8",
+            pairing_registry.authorized_keys_entry(
+                pairing_identity, forced_command="/usr/local/bin/habitat-f0-sshd-launcher",
+            ), encoding="utf-8",
         )
         os.chmod(worker_authorized_keys, 0o600)
         failure_session_process = open_stdio_session(core, ssh_target, identity=rotated_client_path)
@@ -1325,6 +1428,48 @@ def main() -> int:
             report["checks"]["grant_revocation_recovered_after_storage_failure"] = error.code == "grant_denied"
         else:
             report["checks"]["grant_revocation_recovered_after_storage_failure"] = False
+        pairing_revocation_session_process = open_stdio_session(
+            core, ssh_target, identity=rotated_client_path,
+        )
+        revoked_identity = pairing_registry.revoke_worker(
+            home_id=pairing_identity.home_id,
+            worker_id=pairing_identity.worker_id,
+            expected_generation=pairing_identity.generation,
+        )
+        worker_authorized_keys.write_text("", encoding="utf-8")
+        os.chmod(worker_authorized_keys, 0o600)
+        pairing_active_session_survived_registry_revoke = (
+            pairing_revocation_session_process.poll() is None
+        )
+        pairing_revocation_exit_code = close_stdio_session(pairing_revocation_session_process)
+        pairing_reconnect_probe = ssh_forced_command_probe(
+            core, ssh_target, identity=rotated_client_path,
+        )
+        try:
+            pairing_registry.get_identity(
+                home_id=pairing_identity.home_id,
+                worker_id=pairing_identity.worker_id,
+            )
+            pairing_registry_state_revoked = False
+        except PairingError as error:
+            pairing_registry_state_revoked = error.code == "worker_not_paired"
+        report["checks"]["pairing_revocation_blocks_reconnect"] = (
+            pairing_reconnect_probe.returncode != 0
+            and "Permission denied" in pairing_reconnect_probe.stderr
+        )
+        report["checks"]["pairing_revocation_persisted_in_core_registry"] = (
+            revoked_identity.state == "revoked" and pairing_registry_state_revoked
+        )
+        report["pairing_revocation"] = {
+            "state_persisted": revoked_identity.state == "revoked" and pairing_registry_state_revoked,
+            "new_sessions_denied": pairing_reconnect_probe.returncode != 0
+            and "Permission denied" in pairing_reconnect_probe.stderr,
+            "active_session_survived_registry_revoke": pairing_active_session_survived_registry_revoke,
+            "active_session_close": "not_integrated; probe closed session during cleanup",
+            "probe_cleanup_exit_code": pairing_revocation_exit_code,
+        }
+        report["worker_pairing"]["state_after_revocation"] = revoked_identity.state
+        report["worker_pairing"]["generation_after_revocation"] = revoked_identity.generation
         report["checks"]["active_ssh_session_closed_when_core_ended_channel"] = active_exit_code == 0
         report["checks"]["active_session_closed_from_synthetic_grant_revocation"] = active_exit_code == 0
         report["active_session_close_on_synthetic_grant_revocation_passed"] = active_exit_code == 0
@@ -1339,6 +1484,8 @@ def main() -> int:
             or not report["checks"]["revocation_storage_failure_left_cancel_barrier"]
             or not report["checks"]["revocation_storage_failure_blocked_retry"]
             or not report["checks"]["grant_revocation_recovered_after_storage_failure"]
+            or not report["checks"]["pairing_revocation_blocks_reconnect"]
+            or not report["checks"]["pairing_revocation_persisted_in_core_registry"]
         ):
             raise ProbeError("synthetic_client_key_revocation_failed")
 
@@ -1410,7 +1557,7 @@ def main() -> int:
 
         all_checks = report["checks"]
         report["result"] = "pass" if all(value is True for value in all_checks.values()) else "fail"
-    except (OSError, ProbeError, BrokerError, LifecycleError, subprocess.SubprocessError, TimeoutError,
+    except (OSError, ProbeError, BrokerError, LifecycleError, PairingError, subprocess.SubprocessError, TimeoutError,
             ValueError, json.JSONDecodeError) as error:
         message = str(error).replace(str(temp), "<temporary>").replace(str(ROOT), "<repository>")
         report["failure_type"] = message[:240]
@@ -1425,6 +1572,12 @@ def main() -> int:
             failure_session_process.kill()
             try:
                 failure_session_process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                pass
+        if pairing_revocation_session_process is not None and pairing_revocation_session_process.poll() is None:
+            pairing_revocation_session_process.kill()
+            try:
+                pairing_revocation_session_process.wait(timeout=2)
             except subprocess.TimeoutExpired:
                 pass
         if process is not None and process.poll() is None:

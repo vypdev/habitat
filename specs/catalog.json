@@ -105,6 +105,7 @@
         "spikes/f0/test_job_lifecycle.py",
         "spikes/f0/test_mcp_stdio.py",
         "spikes/f0/test_mcp_http.py",
+        "spikes/f0/test_worker_pairing.py",
         "spikes/f0/test_mcp_landlock_launcher.py",
         "spikes/f0/test_registry_connect_proxy.py",
         "spikes/f0/test_restricted_connect_proxy.py",
@@ -146,6 +147,7 @@
         "spikes/f0/openssh-prototype.Dockerfile",
         "spikes/f0/openssh_app_server_launcher.sh",
         "spikes/f0/run_openssh_app_server_protocol_arm64.sh",
+        "spikes/f0/worker_pairing.py",
         "spikes/f0/artifacts/openssh-app-server-transport-arm64.json",
         "spikes/f0/openssh_network_directionality_probe.py",
         "spikes/f0/run_openssh_network_directionality_arm64.sh",
@@ -311,19 +313,22 @@
       "id": "habitat-repository-automation",
       "title": "Repository automation",
       "status": "proposed",
-      "scope": "Proposed CI, packaging qualifications, release workflow, and repository documentation.",
+      "scope": "PR-only synthetic F0 tests on the vypdev runner group; packaging, release, and repository documentation.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-24",
+      "lastVerified": "2026-12-26",
       "specs": [
         "specs/repository-automation.md"
       ],
-      "workflows": [],
+      "workflows": [
+        ".github/workflows/f0-pr-tests.yml"
+      ],
       "entrypoints": [],
       "code": [],
       "tests": [],
       "documentation": [
         "specs/README.md",
-        "AGENTS.md"
+        "AGENTS.md",
+        ".github/workflows/f0-pr-tests.yml"
       ]
     }
   ]

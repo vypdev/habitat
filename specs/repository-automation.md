@@ -17,27 +17,30 @@ Related decisions: [ADR-009](../docs/adr/009-asset-and-parser-licensing.md).
 
 ## CI and repository operations
 
-Repository automation is deferred. Do not configure `vypdev/copilot`,
-install its tooling, copy generated workflows or issue forms, or add
-CI/CD, release, or issue automation during documentation and F0.
-Existing references to Copilot's specification layout describe
-documentation format only.
+Maintainer authorization in F0 allows the synthetic standard-library suite
+to run on the `vypdev` runner group from `pull_request` events. The initial
+workflow `.github/workflows/f0-pr-tests.yml` runs only when a PR is opened,
+reopened, or marked ready for review. It asserts native Linux `x86_64` and
+Python 3.11. It has no `push`, `schedule`, release, or issue trigger. Do not
+configure `vypdev/copilot`, install its tooling, or copy its generated
+workflows or issue forms. Existing references to Copilot's specification
+layout describe documentation format only.
 
-Future automation requires separate maintainer approval. Candidate checks
-include backend tests, frontend verification, app packaging, and security
-checks where a ruleset requires them. Before configuring protection,
-verify exact check names and the proposed toolchain, including Python,
-Node, pnpm, parser and container versions, and AMD64/ARM64 builds.
-Later packaging and publishing may require locked dependencies, SBOM,
-provenance, an image published by digest, verified smoke checks, and
-rollback evidence. Keep credentials and household data out of public
-verification and dependency installation. Use isolated execution for
-untrusted pull request code.
+The test suite uses synthetic fixtures, requires no secrets, Home Assistant,
+or provider authentication, and makes no external network requests. The
+workflow retrieves the PR source through GitHub Actions. It does not qualify
+App Server startup, the Agent Worker security boundary, container isolation,
+packaging, or a supported deployment. Any additional workflow capability must
+stay within the maintainer's PR-only runner authorization.
+Future packaging and publishing may require locked dependencies, SBOM,
+provenance, an image published by digest, verified smoke checks, and rollback
+evidence. Keep credentials and household data out of verification and
+dependency installation. Use isolated execution for untrusted pull request
+code.
 
-The source proposed production on `master` and development on
-`develop`. Beyond the current `master` branch, branching and release
-policy remain proposals. No workflow, branch, issue, release, or
-dependency is introduced by this specification.
+The source proposed production on `master` and development on `develop`.
+Beyond the current `master` branch, branching and release policy remain
+proposals. No release or issue automation is introduced by this specification.
 
 ## Documentation deliverables
 

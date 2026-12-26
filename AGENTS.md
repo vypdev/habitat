@@ -10,8 +10,9 @@ is not a multi-tenant property management platform.
 Habitat is in documentation and F0 discovery. The design and roadmap describe
 proposed behavior. They do not establish implementation or runtime verification.
 Keep Copilot integration deferred. Do not install or configure `vypdev/copilot`,
-add it as a dependency, generate its workflows, or introduce CI/CD, release, or
-issue automation during this stage.
+add it as a dependency, or generate its workflows. Habitat CI is allowed only
+for `pull_request` checks on the `vypdev` runner group. Do not add `push`,
+schedule, release, or issue automation.
 
 ## Documentation and conflicts
 
@@ -125,16 +126,18 @@ and release evidence.
 
 The 2026-12-26 OrbStack ARM64 OpenSSH spike passed synthetic host-key pin
 rotation, client-key rotation, forced-command, forwarding-denial, remote-root
-denial, new-session revocation, and fail-closed network-guard checks. An active
-session survived key removal. A synthetic durable broker/job-ledger grant
-revocation then denied broker calls, closed the active SSH channel, and marked
-the job `interrupted`. When grant persistence failed, the channel still closed
-and the ledger kept a `cancel_requested` barrier that rejected retry. Product
-Core integration and cancellation during a streaming turn remain unqualified.
-It did not test durable home pairing/key
-recovery, external provider egress, complete tool-child isolation, or an
-integrated deployment. OpenSSH remains
-the leading F0 candidate; do not treat it as the selected product transport
-or enable the Agent Worker until the remaining F0 gates pass on each target.
+denial, new-session revocation, and fail-closed network-guard checks. A
+test-only SQLite pairing registry passed nine unit tests for single-use,
+one-home scope, rotation CAS, and revocation. Registry revocation denied new
+sessions, but an active SSH session remained open and the probe closed it only
+for cleanup. A synthetic durable broker/job-ledger grant revocation separately
+denied broker calls, closed the active SSH channel, and marked the job
+`interrupted`. When grant persistence failed, the channel still closed and the
+ledger kept a `cancel_requested` barrier that rejected retry. Product Core
+integration and cancellation during a streaming turn remain unqualified. The
+spike did not test durable key recovery, external provider egress, complete
+tool-child isolation, or an integrated deployment. OpenSSH remains the leading
+F0 candidate; do not treat it as the selected product transport or enable the
+Agent Worker until the remaining F0 gates pass on each target.
 See [F0 validation](docs/f0-validation.md) and
 [ADR-027](docs/adr/027-independent-agent-worker.md).

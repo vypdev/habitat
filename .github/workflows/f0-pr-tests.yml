@@ -1,0 +1,50 @@
+name: Habitat F0 PR tests
+
+on:
+  pull_request:
+    branches:
+      - master
+    types:
+      - opened
+      - reopened
+      - ready_for_review
+
+permissions:
+  contents: read
+
+concurrency:
+  group: habitat-f0-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  synthetic-unit-suite:
+    name: Synthetic suite on native Linux x64
+    runs-on:
+      group: vypdev
+      labels: [self-hosted, codex, Linux]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Verify native Linux x64 and Python 3.11
+        shell: bash
+        run: |
+          set -eu
+          test "$(uname -s)" = Linux
+          test "$(uname -m)" = x86_64
+          python3 - <<'PY'
+          import sys
+
+          print(sys.version)
+          if sys.version_info[:2] != (3, 11):
+              raise SystemExit("F0 PR suite requires Python 3.11")
+          PY
+
+      - name: Run standard-library F0 tests
+        shell: bash
+        run: |
+          set -eu
+          cd spikes/f0
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v

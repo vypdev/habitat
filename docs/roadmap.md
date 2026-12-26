@@ -109,9 +109,11 @@ remain follow-up decisions.
   instruction flags and completing protocol `initialize`. Upstream's current
   Linux x86_64-musl release workflow includes low-ISA App Server startup
   checks; that evidence does not transfer to Habitat's pinned binary or the
-  `vypdev` runners. The maintainer reports Ubuntu, Windows, and Linux x64
-  machines in the group, but no Habitat F0 command has run there. See the
-  [F0 runtime record](f0-validation.md#technology-licensing-and-open-decisions).
+  `vypdev` runners. A Habitat PR-only workflow now runs the standard-library
+  synthetic suite on the `vypdev` Linux runner group and asserts native
+  `x86_64` plus Python 3.11. This provides unit-test evidence only; pinned
+  App Server startup, CPU flags, and deployment isolation remain open. See
+  the [F0 runtime record](f0-validation.md#technology-licensing-and-open-decisions).
 - **Agent Worker channel and pairing (F0).** ADR-027 selects the trust
   topology and Core-initiated private authenticated encrypted typed RPC, but
   the transport protocol, cryptographic dependency, pairing wire format,
@@ -128,8 +130,12 @@ remain follow-up decisions.
   revocation denied later broker calls, closed the active SSH channel, and
   marked the job interrupted. A storage-failure case still closed the channel
   and left a retry-blocking cancel barrier. This is not product Core
-  integration or a streaming-turn cancellation test. Pairing, recovery, exact provider egress,
-  child isolation, and both integrated
+  integration or a streaming-turn cancellation test. A test-only SQLite
+  pairing registry passed nine unit tests for one-time code scope, immutable
+  binding, key-generation CAS, and revocation. The ARM64 probe denied wrong
+  home, replay, and revoked-key reconnect, but an active channel survived the
+  registry revoke and was closed only by probe cleanup. Product pairing,
+  active-channel revocation, recovery, exact provider egress, child isolation, and both integrated
   deployment targets remain unqualified. Qualify integrated Linux standalone
   first, then HAOS Core with external Worker.
 - **Model structure and deterministic artifacts (F3).** Decide how the

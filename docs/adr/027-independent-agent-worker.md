@@ -98,11 +98,13 @@ bypass ([advisory](https://www.alpinelinux.org/posts/2026-11-05-openssh-password
 disabling password authentication remains required for this prototype.
 
 This candidate reuses the already exercised App Server stdio protocol and
-avoids exposing an App Server TCP listener. It still needs one-time home
-pairing, durable key rotation and recovery, package and license review for the
-client and server on each target, exact worker image support, integrated
-grant-revocation lifecycle tests, and proof that SSH cannot expose any other
-worker command or forwarding path.
+avoids exposing an App Server TCP listener. A test-only SQLite pairing
+registry now exercises one-time code scope, key-generation CAS, and revocation,
+but it is not integrated with product Core or Worker updates. Durable key
+recovery, package and license review for the client and server on each target,
+exact worker image support, integrated grant-revocation lifecycle tests, and
+proof that SSH cannot expose any other worker command or forwarding path
+remain open.
 It also does not replace filesystem, process, network, IPC, auth-storage, or
 tool-child isolation. The existing synthetic WebSocket bridge remains useful
 for protocol evidence but is not the transport proposal.
@@ -152,7 +154,12 @@ the job `interrupted`. A storage-failure case still closed the channel and left
 a `cancel_requested` ledger barrier that rejected retry. This did not use
 product Core or cancel a streaming turn, and it did not test durable home
 pairing or key recovery. This remains a
-test-only policy candidate on OrbStack ARM64. It
+test-only policy candidate on OrbStack ARM64. A separate pairing registry
+spike passed nine unit tests and the probe denied wrong-home/replayed codes,
+persisted only a code digest, denied a revoked-key reconnect, and recorded
+private state-file modes. The registry did not close an existing SSH session;
+the probe closed it during cleanup, so immediate pairing revocation of active
+channels remains unimplemented. This
 does not qualify external provider DNS, provider egress, pairing, product
 active-session revocation, recovery, either integrated deployment, or all App
 Server tools.

@@ -62,6 +62,17 @@ still require actual qualification. It is not a security pass. See the
 [F0 contract review](../docs/f0-validation.md#supervisor-app-topology-constraint-official-contract-review-2026-12-26)
 and [ADR-018](../docs/adr/018-app-server-transport-and-isolation.md).
 
+A test-only pairing registry passed nine standard-library tests on the
+developer host and was exercised in the no-model OrbStack ARM64 OpenSSH
+probe. It checked single-use short-lived codes, one-home scope, immutable
+Worker binding, one active Worker per home, generation-based key rotation,
+private state-file modes, revocation, and denial of new sessions after
+revocation. The synthetic registry did not coordinate Worker authorized-key
+updates with Core or close an active channel: the existing session survived
+registry revocation and the probe closed it during cleanup. These results do
+not implement worker pairing, durable key recovery, backup/restore, or an
+integrated deployment lifecycle.
+
 No production worker channel is selected or qualified. The synthetic
 OpenSSH stdio prototype in the [F0 record](../docs/f0-validation.md#deployment-qualification-matrix)
 passed selected host-key, public-key, forced-command, and forwarding checks

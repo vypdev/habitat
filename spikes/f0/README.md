@@ -34,7 +34,7 @@ docker run --rm --pull=never --platform linux/arm64 --network=none \
   habitat-f0-codex-security:0.180.0-alpha.5.1-arm64 -m unittest -v
 ```
 
-The recorded run passed 85 tests and skipped only the `sips` raster test; see
+The recorded run passed 94 tests and skipped only the `sips` raster test; see
 [`f0-unit-suite-arm64.json`](artifacts/f0-unit-suite-arm64.json).
 
 ## Native Linux AMD64 standard-library suite
@@ -56,9 +56,12 @@ tests use loopback listeners, so localhost must remain available. The tests
 do not make external network requests and require no Docker, provider
 authentication, or Home Assistant; this command does not enforce the runner's
 egress policy. The maintainer reports Ubuntu, Windows, and Linux x64 machines
-in the `vypdev` group; this Linux command has not yet run on any of them. A
-passing run would establish x86_64 unit-suite evidence only, not Agent Worker
-isolation or deployment qualification.
+in the `vypdev` group. The PR-only workflow
+[`f0-pr-tests.yml`](../../.github/workflows/f0-pr-tests.yml) runs this suite on
+the group’s Linux runners and fails unless the process reports native Linux
+`x86_64` and Python 3.11. It has no `push` trigger. A passing run establishes
+x86_64 unit-suite evidence only, not App Server startup, Agent Worker
+isolation, or deployment qualification.
 
 ## Protocol-only App Server startup on OrbStack ARM64
 
@@ -140,10 +143,14 @@ tests child isolation.
 
 The result is a no-auth, no-model transport feasibility check with a synthetic
 durable grant-revocation callback, storage-failure path, and one direct
-Core-broker control call. It
-does not qualify one-time pairing, durable key storage/recovery, product Core
-integration, streaming-turn cancellation, provider egress, built-in tool
-isolation, any complete deployment, native AMD64, or HAOS. The
+Core-broker control call. A test-only SQLite pairing registry adds nine unit
+checks and the probe verifies wrong-home/replayed code denial, code-digest-only
+persistence, key rotation, revoked-key reconnect denial, and private state
+modes. Registry revocation does not close an existing SSH session; the probe
+closes that session only during cleanup. This does not qualify product Core
+pairing, active-channel revocation, durable key recovery, streaming-turn
+cancellation, provider egress, built-in tool isolation, any complete
+deployment, native AMD64 App Server, or HAOS. The
 OpenSSH protocol checks support keeping it as the leading F0 transport
 candidate; the product transport is not selected until lifecycle and
 deployment gates pass. See the
@@ -178,7 +185,8 @@ From `spikes/f0/`:
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v \
   test_broker.py test_mcp_stdio.py test_mcp_http.py test_geometry.py \
   test_restricted_connect_proxy.py test_registry_connect_proxy.py \
-  test_job_lifecycle.py test_app_server_ws_isolated_worker_probe.py
+  test_job_lifecycle.py test_app_server_ws_isolated_worker_probe.py \
+  test_worker_pairing.py
 python3 geometry.py
 node app_server_probe.mjs
 node security_denial_probe.mjs

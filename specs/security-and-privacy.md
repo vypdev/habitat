@@ -175,6 +175,14 @@ MUST remain disabled there until maintainers approve and verify a solution.
 Manual modeling remains available. Recheck the actual Supervisor credential
 and adapter configuration at F5 before enabling the native connection.
 
+On 2026-12-26, a test-only SQLite pairing registry passed nine standard-library
+tests and the synthetic OpenSSH ARM64 probe denied wrong-home and replayed
+codes, persisted only the code digest, enforced private state-file modes, and
+denied new connections after revocation. An active SSH session remained open
+after registry revocation and was closed only during probe cleanup. This is
+state-machine evidence, not proof of product pairing, immediate channel
+revocation, recovery, or the effective Agent Worker isolation gate.
+
 A later synthetic macOS probe selected the pinned CLI's experimental named
 `f0-isolation` profile through `thread/start.permissions`. Its direct
 `command/exec` child was denied the synthetic outside-workspace marker, fake
@@ -226,8 +234,10 @@ marker in the serialized response, and scope and schema failures return typed
 errors without echoing the untrusted source data. This verifies the F0
 transport DTO and authorization boundary only. No model was invoked, so it
 does not prove what a live inference request receives. The current offline
-OrbStack ARM64 suite ran 86 tests: 85 passed and the one
-macOS `sips` raster test was skipped. See the [sanitized suite result](../spikes/f0/artifacts/f0-unit-suite-arm64.json).
+OrbStack ARM64 suite ran 95 tests: 94 passed and the one macOS `sips` raster
+test was skipped. Nine additional tests cover the synthetic worker pairing
+registry; they do not qualify a product pairing flow. See the [sanitized suite
+result](../spikes/f0/artifacts/f0-unit-suite-arm64.json).
 
 A later source-scope audit found that the in-memory broker exposed the full
 two-floor semantic draft to a grant containing only the ground-floor source;

@@ -130,7 +130,14 @@ synthetic durable broker/job-ledger grant revocation denied broker calls,
 closed the active SSH channel, and marked the job interrupted. This does not
 qualify product Core integration or streaming-turn cancellation. A simulated
 revocation-storage failure still closed the channel and left a durable retry
-barrier. Neither
+barrier. Nine `test_worker_pairing.py` tests passed for a separate synthetic
+SQLite state adapter. The ARM64 probe confirmed wrong-home and replay denial,
+private pairing-state files, key-generation CAS, and denial of new connections
+after revocation. An existing SSH session survived pairing-registry revocation
+and was closed only by probe cleanup, so immediate product channel revocation
+remains open. A PR-only `vypdev` runner workflow covers the synthetic suite and
+asserts native Linux x64; it does not qualify App Server or the deployment.
+Neither
 integrated deployment is qualified; both remain required F0 evidence.
 
 ## Planned capability and test inventory
@@ -143,7 +150,7 @@ This inventory retains the finer capability IDs and proposed test or entrypoint 
 | habitat-architecture-model | [Single home and architectural model](../specs/architecture-model.md) | domain/geometry, revisions | test_geometry, test_revisions |
 | habitat-geometry-compiler | [Geometry reconstruction and compiler](../specs/geometry-compiler.md) | application/publish, infrastructure/compiler | test_glb_manifest, test_multifloor_golden |
 | habitat-single-home | [Single home and architectural model](../specs/architecture-model.md) | domain/home, setup | test_singleton_setup, test_reset_restore |
-| habitat-codex-runtime | [Codex agent contract](../specs/agent-contract.md) | application/agent, infrastructure/codex | test_broker (F0 in-memory and SQLite spike), test_mcp_http (F0 restart path), test_job_lifecycle (F0 cancellation/recovery), test_app_server_contract, test_agent_policy, test_job_recovery (planned) |
+| habitat-codex-runtime | [Codex agent contract](../specs/agent-contract.md) | application/agent, infrastructure/codex | test_broker (F0 in-memory and SQLite spike), test_mcp_http (F0 restart path), test_job_lifecycle (F0 cancellation/recovery), test_worker_pairing (F0 synthetic registry), test_app_server_contract, test_agent_policy, test_job_recovery (planned) |
 | habitat-live-projection | [Home Assistant integration](../specs/home-assistant-integration.md) | domain/behavior, application/observe | test_profiles, test_sim_isolation |
 | habitat-spatial-topology | [Spatial export and future presence](../specs/spatial-export.md) | domain/topology, application/export | test_portals, test_spatial_snapshot |
 | habitat-photo-reconciliation | [Evidence ingestion and photo reconciliation](../specs/evidence-ingestion.md) | application/reconstruct | test_photo_alignment |

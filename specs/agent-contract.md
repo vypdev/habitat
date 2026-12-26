@@ -178,7 +178,7 @@ revocation denied a later broker call, closed the SSH session, and marked its
 job `interrupted`. This was a local F0 harness callback, not product Core
 integration or a streaming-turn cancellation test. A revocation-storage
 failure still closed the channel and retained a retry-blocking `cancel_requested`
-barrier. Durable pairing and key recovery remain untested. A separate
+barrier. Product pairing and key recovery remain untested. A separate
 test-only egress guard installed
 IPv4/IPv6 input, output, and forward default-drop rules before Worker startup
 and after restart; it blocked direct and DNS-resolved SSRF to reachable
@@ -187,6 +187,17 @@ could not alter the firewall. OpenSSH is the leading F0 candidate, but these
 checks do not select a product transport or establish pairing, active grant
 revocation, recovery, provider egress, model-originated calls, or full
 isolation. See the [OpenSSH result](../docs/f0-validation.md#deployment-qualification-matrix).
+
+A test-only SQLite pairing registry was added on 2026-12-26. Nine standard
+library tests cover short-lived single-use authorization, one-home scope,
+immutable worker binding, one active worker per home, key-generation CAS,
+revocation, reconnect denial, and SSH entry construction. The ARM64 probe
+also checked wrong-home denial, code replay, code-digest-only persistence,
+private file modes, host/client key rotations, and revoked-key reconnect
+denial. It is not a product Core pairing flow: the registry did not close an
+already-open SSH session, which survived revocation and was closed only by
+probe cleanup. Durable recovery, backup/restore, and Core-to-Worker update
+coordination remain open.
 
 For each authorized modeling turn, Habitat creates a grant bound to its job with source scope, `home_id`, draft or `base_revision`, allowed operations, expiry, quotas, and a fencing token. The broker validates strict schemas, actor and scope, authorization and idempotency, draft version, evidence, and sizes. It denies identity changes, publication, and HA control. Each response records a result code and durable references. `request_clarification` pauses the job. A human response starts or resumes an authorized turn after reconciliation. Agent prose never executes as a command.
 
