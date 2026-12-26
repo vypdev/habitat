@@ -207,6 +207,15 @@ model-list diagnostic](../spikes/f0/artifacts/app-server-catalog-proxy-diagnosti
 [host-bridge result](../spikes/f0/artifacts/app-server-broker-host-bridge-compose-arm64.json),
 and [earlier single-turn result](../spikes/f0/artifacts/app-server-one-inference-compose-arm64.json).
 
+OpenAI's current general network guidance for ChatGPT/Codex lists
+`*.oaiusercontent.com`, identifies it in the file-upload troubleshooting
+section, and says Codex model sampling/streaming uses a secure WebSocket to
+`chatgpt.com:443` ([network recommendations](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps),
+reviewed 2026-12-26). This is broad client-network guidance, not a minimal
+App Server egress contract; it does not establish why each of the nine exact
+regional hosts was attempted or authorize adding them. The F0 allowlist and
+approval boundary remain unchanged.
+
 The geometry spike now reads checked-in tagged synthetic vector PDFs, calibrates
 their points to meters, reconstructs the semantic model from those vectors and
 annotations, and compiles that reconstructed model. The GLB now contains one
