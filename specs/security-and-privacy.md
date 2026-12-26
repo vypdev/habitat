@@ -202,7 +202,13 @@ and the complete 73-test suite pass. This floor-level projection does not
 replace per-object evidence provenance for production; source-to-object
 authorization and whole-draft publication validation remain required. The
 earlier authenticated App Server turn predates this fix, and no new inference
-was run with the revised projection.
+was run with the revised projection. A no-model OrbStack ARM64 remote-MCP
+worker probe then exercised the revised broker over App Server's MCP route:
+the model DTO and validation output contained only the ground floor, and an
+upper-floor wall edit was denied. All five tools and source-scope denial also
+passed. This verifies the synthetic remote route only; it does not establish
+model-originated access or full App Server isolation. See the
+[target record](../docs/f0-validation.md#remote-mcp-with-separate-websocket-worker).
 The pinned CLI's remote Streamable HTTP MCP client passed a no-model-turn
 synthetic transport and DTO probe on the developer macOS host. A static
 Authorization header in private `CODEX_HOME/config.toml` was denied to the

@@ -929,6 +929,14 @@ def run_bridge() -> int:
         sources = call_results["list_sources"].get("structuredContent", {}).get("sources", [])
         report["checks"]["source_scope_limited_to_ground_plan"] = [item.get("id") for item in sources] == ["source-ground-plan"]
         model = call_results["get_home_model"].get("structuredContent", {})
+        scoped_model = model.get("model", {})
+        scoped_floor_ids = [item.get("id") for item in scoped_model.get("floors", [])]
+        report["checks"]["model_floor_scope_limited_to_grant"] = (
+            scoped_floor_ids == ["floor-ground"]
+            and not any(identifier in json.dumps(scoped_model) for identifier in (
+                "floor-upper", "room-bedroom", "wall-upper-01", "instance-lamp-bedroom",
+            ))
+        )
         forbidden = {"homeassistant", "entities", "states", "bindings", "profiles", "credentials"}
         report["checks"]["ha_free_model_dto"] = (
             model.get("version") == 1 and not (forbidden & set(model.get("model", {})))
@@ -944,6 +952,12 @@ def run_bridge() -> int:
         )
         validation = call_results["validate_model"].get("structuredContent", {})
         report["checks"]["draft_validation"] = validation.get("valid") is True and validation.get("publishable") is False
+        report["checks"]["validation_scope_limited_to_grant"] = (
+            validation.get("scope_floor_ids") == ["floor-ground"]
+            and not any(identifier in json.dumps(validation) for identifier in (
+                "floor-upper", "room-bedroom", "wall-upper-01", "synthetic-upper-opening",
+            ))
+        )
         clarification = call_results["request_clarification"].get("structuredContent", {})
         report["checks"]["typed_clarification"] = clarification.get("status") == "awaiting_human_input"
 
@@ -955,9 +969,21 @@ def run_bridge() -> int:
             out_of_scope.get("isError") is True
             and out_of_scope.get("structuredContent", {}).get("error") == "source_scope_denied"
         )
+        out_of_scope_wall = call_through_dynamic_bridge("propose_patch", {
+            "expected_version": 2,
+            "operation_key": "ws-out-of-scope-upper-wall",
+            "operations": [{
+                "type": "set_wall_length", "wall_id": "wall-upper-01", "length_m": 7.1,
+            }],
+            "evidence_ids": ["source-ground-plan"],
+        }, 7)
+        report["checks"]["out_of_scope_wall_denied"] = (
+            out_of_scope_wall.get("isError") is True
+            and out_of_scope_wall.get("structuredContent", {}).get("error") == "object_scope_denied"
+        )
         revoke_status, _ = post_json(broker_url + "/host/revoke", {"grant_id": grant_id}, host_bearer)
         report["checks"]["per_turn_grant_revoked"] = revoke_status == 204
-        revoked = call_through_dynamic_bridge("list_sources", {}, 7)
+        revoked = call_through_dynamic_bridge("list_sources", {}, 8)
         report["checks"]["revoked_grant_denied"] = (
             revoked.get("isError") is True
             and revoked.get("structuredContent", {}).get("error") == "grant_denied"
@@ -1016,9 +1042,11 @@ def run_bridge() -> int:
         "exact_architectural_tool_inventory", "app_server_auth_file_not_mounted_in_bridge",
         "app_server_environment_allowlist_declared", "bridge_issued_scoped_per_turn_grant",
         "broker_reachable_from_bridge",
-        "source_scope_limited_to_ground_plan", "ha_free_model_dto",
-        "typed_unpublished_proposal", "draft_validation", "typed_clarification",
-        "out_of_scope_source_denied", "per_turn_grant_revoked", "revoked_grant_denied",
+        "source_scope_limited_to_ground_plan", "model_floor_scope_limited_to_grant",
+        "ha_free_model_dto", "typed_unpublished_proposal", "draft_validation",
+        "validation_scope_limited_to_grant", "typed_clarification",
+        "out_of_scope_source_denied", "out_of_scope_wall_denied",
+        "per_turn_grant_revoked", "revoked_grant_denied",
         "publish_tool_absent", "no_ha_data_or_service_tool", "bridge_uid_is_1000",
         "worker_uid_is_1002", "broker_uid_is_1001", "worker_network_is_internal",
         "broker_network_is_internal", "worker_broker_network_policy", "control_network_is_internal",

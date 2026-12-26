@@ -56,10 +56,12 @@
     "exact_architectural_tool_inventory": true,
     "ha_free_model_dto": true,
     "isolated_dynamic_tools_confirmed": false,
+    "model_floor_scope_limited_to_grant": true,
     "no_app_server_mcp_child_process": true,
     "no_ha_data_or_service_tool": true,
     "no_host_ports_published": true,
     "out_of_scope_source_denied": true,
+    "out_of_scope_wall_denied": true,
     "per_turn_grant_revoked": true,
     "private_websocket_jsonrpc_initialized": true,
     "publish_tool_absent": true,
@@ -72,6 +74,7 @@
     "typed_clarification": true,
     "typed_unpublished_proposal": true,
     "unauthenticated_websocket_denied": true,
+    "validation_scope_limited_to_grant": true,
     "worker_app_server_env_allowlisted": true,
     "worker_app_server_exited_cleanly": true,
     "worker_app_server_ha_tokens_absent": true,
@@ -111,20 +114,20 @@
     "habitat_f0_remote_broker"
   ],
   "metrics": {
-    "app_server_cpu_ms_during_synthetic_tool_probe": 140,
+    "app_server_cpu_ms_during_synthetic_tool_probe": 120,
     "typed_broker_call_round_trip_ms": {
-      "get_home_model": 2.276,
-      "list_sources": 3.029,
-      "propose_patch": 2.195,
-      "request_clarification": 1.928,
-      "validate_model": 1.822
+      "get_home_model": 1.73,
+      "list_sources": 2.116,
+      "propose_patch": 2.012,
+      "request_clarification": 1.604,
+      "validate_model": 1.637
     },
-    "typed_broker_calls_total_ms": 11.269,
-    "websocket_connect_ms": 6.355,
-    "websocket_connect_to_isolated_thread_ms": 5053.919
+    "typed_broker_calls_total_ms": 9.12,
+    "websocket_connect_ms": 3.623,
+    "websocket_connect_to_isolated_thread_ms": 5031.611
   },
   "model_turn_started": false,
-  "observed_at": "2026-12-26T01:08:29.543625+00:00",
+  "observed_at": "2026-12-26T01:47:21.600953+00:00",
   "probe": "App Server worker with separate broker and turn-bound remote MCP",
   "remote_mcp_runtime_status": "connected",
   "result": "pass",
@@ -137,8 +140,8 @@
   "unauthenticated_websocket_status": 401,
   "worker_app_server_child_count": 0,
   "worker_app_server_child_count_after_tool_probe": 0,
-  "worker_app_server_cpu_ms_after_tool_probe": 270,
-  "worker_app_server_cpu_ms_before_tool_probe": 130,
+  "worker_app_server_cpu_ms_after_tool_probe": 230,
+  "worker_app_server_cpu_ms_before_tool_probe": 110,
   "worker_app_server_environment_keys": [
     "CODEX_HOME",
     "CODEX_MANAGED_BY_NPM",
@@ -149,8 +152,8 @@
     "TMPDIR"
   ],
   "worker_app_server_exit_code": 0,
-  "worker_app_server_rss_kb": 93616,
-  "worker_app_server_rss_kb_after_tool_probe": 143576,
+  "worker_app_server_rss_kb": 93120,
+  "worker_app_server_rss_kb_after_tool_probe": 142524,
   "worker_broker_probe_collected": true,
   "worker_broker_reachable": true,
   "worker_control_denied": true,

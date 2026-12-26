@@ -774,12 +774,17 @@ received `ENOENT`; the worker independently confirmed the marker existed with
 mode 0400. The probe did not read bytes. Runner cleanup confirmed zero
 leftover containers and networks. This remote-MCP variant intentionally joins
 the worker and broker networks; the worker's health probe observed the broker
-with HTTP 200. The latest run measured 5,053.919 ms from WebSocket connection
-to thread creation and 11.269 ms total across five broker calls. App Server
-used 140 ms CPU during that synthetic probe; sampled RSS was 93,616 KiB before
-the calls and 143,576 KiB after. These are one-run no-model
+with HTTP 200. A rerun after the broker source-scope fix explicitly verified
+that `get_home_model` exposed only `floor-ground`, `validate_model` reported
+only that floor, and an attempted edit to `wall-upper-01` returned
+`object_scope_denied`; out-of-scope source evidence was also denied. All five
+architectural tools passed through App Server's remote MCP route under the
+synthetic thread grant. The 2026-12-26 rerun measured 5,031.611 ms from
+WebSocket connection to thread creation and 9.120 ms total across five broker
+calls. App Server used 120 ms CPU during the probe; sampled RSS was 93,120 KiB
+before the calls and 142,524 KiB after. These are one-run no-model
 observations, not workload budgets. The runner records whether post-call
-runtime status was available and fails closed if it was not; the current run
+runtime status was available and fails closed if it was not; the rerun
 captured it and exited cleanly.
 
 This probe used no official auth, `turn/start`, inference, real auth file,
@@ -1027,6 +1032,7 @@ remains untouched pending restoration or documentation of that tooling.
 - [x] Run a no-model OrbStack Compose host bridge to the separate synthetic broker. The exact five calls, typed proposal, validation, clarification, source scope, and grant revocation passed; no inference or auth file was used. This does not qualify App Server child isolation.
 - [x] Rerun the durable no-model remote-MCP Compose probe. A SHA-256-persisted session token was bound to a thread-scoped synthetic turn grant; App Server listed and called all five tools, then denied calls after revocation. Functional checks passed, but shutdown required SIGTERM then SIGKILL (exit `-9`). This is remote transport and grant-binding evidence, not live-turn or isolation qualification.
 - [x] Rerun both integrated WebSocket App Server worker and separate-broker feasibility variants on OrbStack ARM64. With `isolatedDynamicTools=true`, the dynamic-only variant passed its required checks; the remote-MCP variant used `false` and passed its required transport and grant checks. Both confirmed the worker's mode-0400 synthetic auth marker existed while the UID-1001 broker got `ENOENT` opening that exact path. Both collected post-tool worker status, observed zero App Server child processes, exited cleanly, and removed temporary containers and networks. Regression tests now fail closed when post-tool status is unavailable or shutdown is unclean. No model turn ran; this does not prove child-to-auth-file denial or full built-in isolation.
+- [x] After the floor-level scope fix, rerun the remote-MCP worker probe with explicit model projection, validation-scope, and upper-wall denial checks. All three passed over App Server's actual MCP route, alongside all five typed tools and grant revocation. No model turn or Home Assistant access ran. This confirms scoped DTO behavior on the synthetic remote path; it does not qualify model-originated calls or full App Server isolation.
 - [x] Attempt the disposable stable `0.180.0` package check through a registry-only proxy. The fourth approved attempt, two later authorized repeats, and a further explicitly approved repeat installed the package but `codex --version` exited 1 without stdout; stderr classification was unclassified. App Server startup and protocol initialization did not run. The latest run used no auth, model list, turn, inference, or HA access, and the project pin was unchanged.
 - [x] Run the integrated App Server worker identity feasibility probe. Thirty of 31 checks passed; the shutdown check failed with exit `-9`. No model turn or MCP child ran, so descendant auth-storage isolation remains open.
 - [x] Run the earlier authenticated `model/list` diagnostic without inference; it identified 26 denied `chatgpt.com:443` connections under the previous two-host proxy.
