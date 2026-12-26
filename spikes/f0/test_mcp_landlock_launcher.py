@@ -102,6 +102,17 @@ class McpLandlockLauncherTests(unittest.TestCase):
         machine = os.uname().machine
         if machine not in {"aarch64", "arm64", "x86_64", "amd64"}:
             self.skipTest(f"unsupported Linux architecture: {machine}")
+        create_number, _, _ = sandbox.landlock_syscall_numbers(machine)
+        try:
+            abi = sandbox._syscall(
+                create_number, None, 0, sandbox.LANDLOCK_CREATE_RULESET_VERSION
+            )
+        except OSError as error:
+            self.skipTest(f"kernel blocks Landlock ABI query (errno {error.errno})")
+        if abi < 9:
+            self.skipTest(
+                f"Landlock ABI {abi}; ABI 9 is required for pathname Unix-socket controls"
+            )
         with tempfile.TemporaryDirectory(prefix="habitat-f0-landlock-") as temp_name:
             root = pathlib.Path(temp_name)
             workspace = root / "workspace"
