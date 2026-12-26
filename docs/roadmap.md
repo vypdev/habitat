@@ -133,7 +133,7 @@ remain follow-up decisions.
 2. Resolve the App Server child boundary. The synthetic broker now has nested
    DTO allowlists and local grant/consent/CAS/idempotency tests; an opt-in
    SQLite adapter also persists grants, consent, draft CAS, and idempotency
-   across broker restart. Its 37-test broker/HTTP/lifecycle suite passed on
+   across broker restart. Its 41-test broker/HTTP/lifecycle suite passed on
    OrbStack ARM64 without network; the HTTP test proves grant persistence and
    revocation after server restart. The authenticated App Server model turn
    still used the in-memory composition, and the synthetic adapter is not
@@ -175,13 +175,13 @@ remain follow-up decisions.
    health probe that previously reached broker `/healthz` with HTTP 200 now
    reports denial, while the dual-homed bridge completes grant-bound calls.
    The remote-MCP variant uses an explicit Compose override to attach the
-   worker to the broker network and reports HTTP 200 by design. Latest one-run
-   samples were 5,035.562 ms to thread creation, 7.882 ms across five dynamic
-   bridge broker calls, 90 ms App Server CPU, and RSS of 92,632 / 121,264 KiB;
-   the remote-MCP run measured 5,053.919 ms, 11.269 ms, 140 ms, and RSS of
-   93,616 / 143,576 KiB. The runner now fails closed when it cannot collect
-   post-tool status; both reruns collected status, exited cleanly, and removed
-   their containers and networks. These no-model observations are not
+   worker to the broker network and reports HTTP 200 by design. The latest
+   2026-12-26 one-run samples were 5,021.819 ms to thread creation, 8.534 ms
+   across five dynamic bridge broker calls, 70 ms App Server CPU, and RSS of
+   92,808 / 121,584 KiB; the remote-MCP run measured 5,021.144 ms, 10.542 ms,
+   120 ms, and RSS of 93,536 / 143,052 KiB. The runner now fails closed when it
+   cannot collect post-tool status; both reruns collected status, exited
+   cleanly, and removed their containers and networks. These no-model observations are not
    workload budgets. The one explicitly approved
    authenticated synthetic turn completed with a delta and zero tool calls,
    but the exact three-host proxy denied 16 attempts to nine other hosts. A

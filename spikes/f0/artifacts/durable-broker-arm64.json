@@ -33,9 +33,9 @@
     "This does not qualify App Server child isolation or a Habitat deployment."
   ],
   "metrics": {
-    "test_duration_seconds": 0.281
+    "test_duration_seconds": 0.296
   },
-  "observed_at": "2026-12-26T01:39:23.528310+00:00",
+  "observed_at": "2026-12-26T02:25:16.892973+00:00",
   "probe": "synthetic F0 durable broker, HTTP transport, and job recovery suite",
   "result": "pass",
   "target": {
