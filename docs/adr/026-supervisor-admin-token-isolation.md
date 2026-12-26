@@ -3,6 +3,7 @@
 - Status: Proposed; F0 and F5 isolation evidence pending
 - Basis: Habitat unified SDD 0.3.0-draft, 2026-12-24
 - Related specifications: [Security and privacy](../../specs/security-and-privacy.md), [Home Assistant integration](../../specs/home-assistant-integration.md)
+- Agent Worker placement is defined by [ADR-027](027-independent-agent-worker.md); this ADR retains the HA credential boundary.
 
 ## Context
 
@@ -21,9 +22,9 @@ the verified Home Assistant contract supports the required read operations.
 ## Consequences and verification
 
 Use synthetic markers for both deployment targets at the blocking
-[F0 isolation gate](../../specs/security-and-privacy.md#f0-isolation-gate).
+[F0 isolation gate](../../specs/security-and-privacy.md#f0-deployment-topology-and-isolation-gate).
 At F5, repeat isolation checks with the selected adapter and real deployment
-credential configuration. The browser and embedded agent MUST NOT obtain the
+credential configuration. The browser and Agent Worker MUST NOT obtain the
 credential or reach its authority. See [F0 validation](../f0-validation.md)
 and the [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence)
 for remaining evidence.

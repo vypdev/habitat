@@ -53,5 +53,5 @@ A separate direct App Server MCP probe under the same profile confirmed the
 five synthetic broker tools but found the stdio MCP child could open a
 synthetic copy of the Codex auth file. No contents were read. This fails
 auth-storage isolation for that process path, so the lifecycle pass does not
-qualify use of stdio MCP in an embedded agent. The runtime remains provisional
+qualify use of stdio MCP in an Agent Worker. The runtime remains provisional
 and the agent stays disabled pending a verified boundary for all children.

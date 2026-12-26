@@ -6,7 +6,7 @@
 
 ## Context
 
-The embedded agent needs architectural and catalog data to model the home. HA connections carry a separate authority.
+The Agent Worker needs architectural and catalog data to model the home. HA connections carry a separate authority.
 
 ## Decision
 
@@ -20,7 +20,7 @@ publication. Users confirm bindings manually in the application.
 
 ## Consequences and verification
 
-The [F0 gate](../../specs/security-and-privacy.md#f0-isolation-gate)
+The [F0 gate](../../specs/security-and-privacy.md#f0-deployment-topology-and-isolation-gate)
 requires runtime evidence of environment allowlisting, process and
 filesystem isolation, restricted network and IPC, no Docker socket, and
 effective broker enforcement. Treat source content as untrusted. Private
@@ -48,6 +48,6 @@ data was sent or read. A separate read-only inspection of an existing UI
 session confirmed HAOS on Home Assistant Green and its software versions. The
 hardware overview was opened to identify the board; no entity state was read,
 and no hardware-device entries were retained in the artifact. These
-operator-side checks do not alter the agent boundary: the embedded agent must
+operator-side checks do not alter the agent boundary: the Agent Worker must
 not access the HA API, registries, devices, states, credentials, bindings, or
 profiles. See [F0 validation](../f0-validation.md).

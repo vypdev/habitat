@@ -78,16 +78,25 @@ lint, test, or formatting commands to satisfy documentation placeholders.
 
 ## Non-negotiable security boundaries
 
-- Habitat manages Codex App Server, subject to F0 validation, and uses its
-  internal execution loop. The embedded agent MUST use the scoped
-  architectural MCP broker. Agent output is an untrusted, typed proposal.
-  Validate it on the server and require an authorized human to approve
-  publication.
-- The embedded agent MUST NOT access Home Assistant, its registries, device
-  state, credentials, services, bindings, or behavioral profiles. Enforce an
-  allowlisted process environment without `SUPERVISOR_TOKEN` or Home Assistant
-  credentials, plus filesystem, process, network, and IPC isolation. Never
-  give the agent Docker socket access. A prompt is not a security control.
+- Habitat manages Codex App Server inside the independent Agent Worker,
+  subject to F0 validation, and uses its internal execution loop. Core owns
+  durable home, conversation, job, grant, and proposal state. The Agent
+  Worker MUST use the scoped architectural broker through the approved
+  typed worker contract. Agent output is an untrusted, typed proposal.
+  Validate it in Core and require an authorized human to approve publication.
+- The Agent Worker MUST NOT access Home Assistant, its registries, device
+  state, credentials, services, bindings, or behavioral profiles. The HA
+  Adapter alone holds HA credentials. Enforce an allowlisted worker process
+  environment without `SUPERVISOR_TOKEN` or any HA credentials, plus
+  filesystem, process, network, IPC, auth-storage, built-in-tool, and MCP
+  child isolation. Never give the worker Docker socket access. A prompt,
+  runtime flag, or reported tool list is not a security control.
+- On HAOS, Core and the HA Adapter run in the Supervisor app and the Agent
+  Worker runs on a separate Linux host or VM. On standalone Compose, keep
+  Core/HA Adapter and Agent Worker in separately identified containers,
+  volumes, and networks. Core initiates the private authenticated encrypted
+  channel. Keep the integrated HAOS agent disabled unless separately
+  qualified. See [ADR-027](docs/adr/027-independent-agent-worker.md).
 - Require explicit, scoped consent before sending private evidence to an
   external AI provider. Treat document content and OCR as untrusted data.
   Never put secrets in source code, fixtures, logs, or documentation. Public
@@ -97,9 +106,10 @@ lint, test, or formatting commands to satisfy documentation placeholders.
   MUST work without Codex running. F1–F6 MUST NOT write to Home Assistant.
   Simulation MUST NOT affect physical devices in any phase. Future human
   device actions require separate F7+ approval.
-- Keep the agent disabled on any target without passing F0 isolation evidence.
-  Qualify Supervisor/HAOS and standalone separately. See the
-  [security specification](specs/security-and-privacy.md#f0-isolation-gate).
+- Keep the agent disabled on any topology without passing F0 isolation
+  evidence. Qualify HAOS with its external worker and standalone Compose
+  separately. See the
+  [security specification](specs/security-and-privacy.md#f0-deployment-topology-and-isolation-gate).
 
 ## Definition of done
 

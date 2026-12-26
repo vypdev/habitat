@@ -77,6 +77,15 @@ In F1–F6, binding, profile, and simulation writes MUST remain in Habitat.
 None of these endpoints can issue physical Home Assistant mutations.
 Publication and asset approval are separately authorized human operations.
 
+The `/api/v1/agent/*` routes are Core-owned control and status facades for the
+paired Agent Worker. Core communicates only over the established private
+worker channel; these routes MUST NOT expose a generic worker proxy, App
+Server endpoint, provider credential, HA route, or arbitrary RPC. The exact
+pairing wire format and worker transport are open choices in
+[ADR-027](../docs/adr/027-independent-agent-worker.md). The Core API remains
+authoritative for durable conversation/job state, grant revocation, and
+recovery even when App Server threads are ephemeral.
+
 HTTP handlers enforce the effective permissions used by the UI. A safe error includes `code`, `message_key`, `correlation_id`, `retryable`, and authorized invalid field details. Omit stack traces and upstream bodies. Use 400 for syntax, 401 for missing identity, 403 for denied access, 404 to avoid resource enumeration, 409 for CAS conflicts, 413 for size, 422 for invariants, 429 for quotas, and 503 for temporary unavailability. HTTP, tool, and job statuses have distinct semantics.
 
 Domain patches use typed operations such as `CreateFloor`, `UpdateWallGeometry`, `AddOpening`, `SetMaterial`, `ReassignSpace`, `BindEvidence`, `CreateAssetProposal`, `PlaceInstances`, `MoveInstance`, `ReplaceInstanceAsset`, and `UpgradeSelectedInstances`. Domain commands validate ownership, references, preconditions, evidence, and dependencies in one transaction. Atomic batches are allowed. IDs are opaque and are never reused after deletion. Editing the same object preserves its ID. Deletion tombstones the binding. Architectural and catalog operations are separate from HA binding changes. If a change affects slots, validate both versions at publication and mark incompatible bindings `pending_review` in the authorized UI. The architectural agent cannot read or modify bindings.

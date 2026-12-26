@@ -1,0 +1,97 @@
+# ADR-027 — Independent Agent Worker
+
+- Status: Selected for F0 design by maintainer; implementation and qualification pending
+- Date: 2026-12-26
+- Related specifications: [Codex agent contract](../../specs/agent-contract.md), [Security and privacy](../../specs/security-and-privacy.md), [Deployment and operations](../../specs/deployment-and-operations.md), [Home Assistant integration](../../specs/home-assistant-integration.md), [HTTP API, jobs, and revisions](../../specs/api-and-jobs.md)
+- Supersedes: the Agent Worker placement and deferral in [ADR-013](013-remote-worker-and-mobile-capture.md); it does not change ADR-013's mobile-capture deferral.
+
+## Context
+
+The F0 probes found that App Server-launched MCP children can open a
+synthetic copy of App Server's private auth file. The experimental App Server
+profile and outer Compose network boundary do not prove effective isolation
+for all built-in tools and descendants. Linux bubblewrap also fails in the
+maintainer-confirmed OrbStack environment. The HAOS Supervisor app contract
+provides a shared app network and one container per app; another app does not
+create the required network boundary. A local agent in the same HAOS app as
+the trusted Home Assistant adapter therefore has no passing F0 isolation
+evidence.
+
+The product remains local-first and single-home. The trusted HA Adapter must
+retain the only Home Assistant authority. The model and the human-approved
+publication path remain in Core. App Server requires its official private
+authentication storage, while the architectural broker must continue to
+validate typed proposals and grants.
+
+## Decision
+
+Adopt one independent Agent Worker contract for both supported deployment
+modes. Core owns home state, durable conversations and jobs, authorization,
+consent, grants, the architectural broker, validation, and human publication.
+The trusted HA Adapter alone owns Home Assistant credentials, routes,
+registries, observations, and bindings. A bounded Geometry Worker has no HA
+authority. The Agent Worker hosts the isolated Codex App Server runtime and
+its private official authentication material; it receives only the minimum
+consented architectural DTOs and short-lived scoped grants.
+
+- **Supervisor/HAOS:** the Supervisor app hosts Core and the HA Adapter. The
+  Agent Worker runs on a separate Linux host or VM. Do not place it in a
+  second privileged Supervisor app. Keep an integrated HAOS agent disabled
+  unless it is separately qualified later.
+- **Standalone Compose:** Core/HA Adapter and Agent Worker use separate
+  identities, private volumes, containers, and networks. Stronger VM
+  isolation is supported. Do not use the Docker socket, host networking, or
+  privileged shortcuts.
+- **Shared worker contract:** Core initiates a private authenticated and
+  encrypted channel to a paired worker. RPC is typed and scoped. Pairing is
+  for one installation/home; grants expire and can be revoked. A worker
+  cannot initiate arbitrary connections to Core, HA, or the LAN. Keep
+  inference/authentication egress explicit and fail closed. Do not expand an
+  egress allowlist without maintainer approval.
+- App Server control and authentication remain private to the Agent Worker.
+  The worker does not receive HA credentials, routes, inventory, bindings,
+  backend database access, or unrestricted tools. The architectural broker
+  mediates all model capabilities. Experimental runtime flags and reported
+  tool inventories are evidence inputs, not security controls by themselves.
+- Core persists conversation, job, grant, and proposal state. Upstream
+  App Server thread IDs are runtime references, not durable authority. On
+  disconnect or restart, revoke grants and reconcile the durable ledger.
+  Never silently replay private evidence. An uncertain effect requires
+  recovery before retry.
+- If the Agent Worker is offline, disabled, or lacks approved egress, local
+  editing, viewing, manual modeling, geometry, and catalog operations remain
+  available. Show the agent as unavailable or paused.
+
+The transport and key-management implementation, pairing wire format,
+cryptographic library, supported worker OS/runtime, exact egress destinations,
+resource budgets, and backup packaging remain open choices. They require a
+justification, security review, and maintainer approval before introducing a
+dependency or treating a concrete protocol as selected.
+
+## Consequences and verification
+
+This changes F0 qualification from an embedded agent inside each target to an
+integrated Core/HA Adapter plus external Agent Worker on HAOS, and separate
+Compose services on the standalone target. It does not qualify either
+topology. The known OrbStack ARM64 worker probes are no-model sidecar
+feasibility evidence only; they do not prove all built-in capabilities,
+MCP-child auth-storage denial, live model-originated calls, or the approved
+deployment contract. The sample HAOS harness is packaging evidence only.
+
+Before enabling an Agent Worker, demonstrate reachable positive controls and
+effective filesystem, process, network, IPC, auth-storage, built-in-tool, and
+MCP-child denials on the actual target. Exercise the exact five architectural
+tools in an authenticated synthetic turn, typed DTO scope, consent, per-turn
+grant expiry/revocation, CAS, clarification, validation, cancellation, and
+recovery. No HA data or service call may enter the agent path. Qualify native
+architectures only where claimed. A failed target remains disabled.
+
+Define and verify one-time pairing, identity replacement, revocation,
+reconnect, offline UX, cancellation, backup/restore, and recovery semantics
+before release. Core backups exclude worker private keys, App Server auth,
+and all HA credentials. Restoring Core revokes active grants and requires
+worker identity verification or re-pairing. Worker credentials are backed up
+and recovered separately under the selected credential policy.
+
+The implementation and all deployment gates remain incomplete. See the
+[F0 validation record](../f0-validation.md), [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence), and [verification matrix](../verification.md).

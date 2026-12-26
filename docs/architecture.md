@@ -16,39 +16,47 @@ flowchart LR
   APP --> DOMAIN["Semantic model and policies"]
   APP --> STORE["Persistence, artifacts, catalog, and durable jobs"]
   APP --> WORKER["Isolated ingestion and compilation workers"]
-  APP --> SUP["Habitat process supervisor"]
-  subgraph Runtime["Isolated architectural agent"]
-    CODEX["Codex App Server"]
+  APP --> BROKER["Core architectural MCP broker"]
+  APP -->|Core-initiated private authenticated encrypted channel; typed RPC| WORKER_ENDPOINT
+  subgraph Worker["Independent Agent Worker; isolated identity, storage and network"]
+    WORKER_ENDPOINT["Worker channel endpoint"]
+    SUP["App Server supervisor"] -->|Private JSON-RPC over stdio| CODEX["Codex App Server"]
+    AUTH["Private official auth storage"] --> CODEX
   end
-  SUP -->|Private JSON-RPC over stdio| CODEX
-  CODEX -->|Approved inference egress only| CLOUD["OpenAI"]
-  CODEX -->|Scoped authenticated local IPC| BROKER["Architectural MCP broker"]
-  BROKER --> DRAFT["Authorized architectural and catalog proposals"]
-  DRAFT --> DOMAIN
+  CODEX -->|Explicit approved inference/auth egress| CLOUD["OpenAI"]
+  CODEX -->|Scoped tool request over established worker channel| WORKER_ENDPOINT
+  WORKER_ENDPOINT -->|Typed scoped RPC| BROKER
+  BROKER -->|Validated use cases| DOMAIN
+  BROKER --> DRAFT["Untrusted architectural and catalog proposal"]
+  DRAFT -->|Human review and separate publication| DOMAIN
   API --> LIVE["Authorized manual binding and visual projection"]
-  LIVE --> AD["Trusted Home Assistant adapter"]
+  LIVE --> AD["Trusted HA Adapter; sole HA credential holder"]
   AD <-->|Native WebSocket and targeted REST| HA["Home Assistant Core"]
+  APP -->|Bounded work package without HA authority| GEO["Geometry Worker"]
   LIVE -->|Local observations and profiles| UI
 ```
 
-The UI uses Habitat's HTTP API. Architectural use cases validate changes to
-the semantic model, invoke persistence and worker ports, and manage the
-embedded agent through the process supervisor. The agent can submit typed
-proposals through the local broker. An authorized human publishes a revision
-through a separate application operation. The trusted backend adapter is
-the only Habitat component that connects to Home Assistant. Authorized
-application use cases handle discovery, registry sync, bindings, and visual
-projection. The live path operates with Codex stopped. Modeling works
-without Home Assistant.
+The UI uses Habitat's HTTP API. Core owns the semantic model, durable
+conversation and job state, broker, grants, validation, and human publication.
+Core initiates a private authenticated encrypted channel to the independent
+Agent Worker. App Server and its private official authentication storage live
+there; only minimum consented architectural DTOs and scoped grants cross the
+channel. Agent output remains an untrusted proposal and publication is a
+separate human-authorized Core operation. The bounded Geometry Worker has no
+Home Assistant authority. The trusted HA Adapter is the only Habitat
+component connected to Home Assistant. The live path operates with the Agent
+Worker stopped, and modeling works without Home Assistant.
 
-The [security specification](../specs/security-and-privacy.md#f0-isolation-gate)
-defines the blocking isolation gate. App Server runs with private stdio,
-isolated identity and storage, an allowlisted environment without
-`SUPERVISOR_TOKEN` or Home Assistant credentials, restricted IPC and
-network access, and no Docker socket. Broker authorization and schema
-validation apply to agent requests even when their source material contains
-prompt injection. The browser has no direct access to provider credentials
-or a generic Home Assistant proxy. Gateway is a historical reference.
+The [security specification](../specs/security-and-privacy.md#f0-deployment-topology-and-isolation-gate)
+defines the blocking isolation gate. On HAOS, the Supervisor app hosts Core
+and the HA Adapter while the Agent Worker is on a separate Linux host or VM.
+Standalone Compose uses distinct identities, private volumes, containers,
+and networks. App Server runs with private stdio and official auth storage,
+an allowlisted environment without `SUPERVISOR_TOKEN` or HA credentials,
+restricted filesystem/process/network/IPC access, and no Docker socket.
+These are requirements, not passing evidence. Broker authorization and DTO
+validation apply even when source material contains prompt injection. The
+browser has no provider credentials or generic HA proxy. See [ADR-027](adr/027-independent-agent-worker.md).
 
 ## Responsibilities and repository layout
 
@@ -149,7 +157,7 @@ on `application/bind`, `application/observe`, or
 `infrastructure/home_assistant`. Agent DTOs MUST NOT contain Home Assistant
 identifiers, state, registry records, bindings, or behavioral profiles.
 Enforce the dependency boundary through import checks and the runtime
-boundary through [F0 isolation evidence](../specs/security-and-privacy.md#f0-isolation-gate).
+boundary through [F0 isolation evidence](../specs/security-and-privacy.md#f0-deployment-topology-and-isolation-gate).
 
 ## Ports
 

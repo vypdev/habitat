@@ -12,12 +12,12 @@
 
 Related contracts: [Security and privacy](security-and-privacy.md), [Reusable 3D asset catalog](asset-catalog.md), [Editor and viewer](editor-and-viewer.md).
 
-Related decisions: [ADR-001](../docs/adr/001-native-home-assistant-api.md), [ADR-007](../docs/adr/007-observation-before-actuation.md), [ADR-010](../docs/adr/010-home-assistant-contract-and-auth.md), [ADR-015](../docs/adr/015-separate-live-projection.md), [ADR-016](../docs/adr/016-isolated-simulation.md), [ADR-024](../docs/adr/024-home-assistant-websocket-subscriptions.md).
+Related decisions: [ADR-001](../docs/adr/001-native-home-assistant-api.md), [ADR-007](../docs/adr/007-observation-before-actuation.md), [ADR-010](../docs/adr/010-home-assistant-contract-and-auth.md), [ADR-015](../docs/adr/015-separate-live-projection.md), [ADR-016](../docs/adr/016-isolated-simulation.md), [ADR-024](../docs/adr/024-home-assistant-websocket-subscriptions.md), [ADR-027](../docs/adr/027-independent-agent-worker.md).
 
 
 ## Native Home Assistant integration and lessons from Gateway
 
-Gateway (G1–G7) informs the architecture through its use of ports and adapters, access controls, validation, and auditing. Habitat keeps its own runtime, packaging, and API. Its agent models architecture and its backend synchronizes the home directly through HA Core.
+Gateway (G1–G7) informs the architecture through its use of ports and adapters, access controls, validation, and auditing. Habitat keeps its own runtime, packaging, and API. Its Agent Worker models architecture through Core's scoped broker. The trusted HA Adapter in Core synchronizes the home directly through HA Core.
 
 | Evidence | Decision for Habitat |
 |---|---|
@@ -38,7 +38,7 @@ a separate decision.
 
 ## Direct Home Assistant integration (F5)
 
-The Habitat backend connects directly to HA Core over WebSocket with targeted REST requests. It owns inventory, subscriptions, manual bindings, profiles, and separately reviewed human actions in F7+. Home Assistant remains authoritative for devices, state, and automations. The 3D catalog works independently of the connection. The embedded agent cannot access the HA connection, inventory, or credentials.
+The trusted HA Adapter connects directly to HA Core over WebSocket with targeted REST requests. It owns the HA credential, inventory, subscriptions, manual bindings, profiles, and separately reviewed human actions in F7+. Home Assistant remains authoritative for devices, state, and automations. The 3D catalog works independently of the connection. The Agent Worker has no HA credentials, routes, inventory, observations, bindings, or behavioral profiles; the Core broker exposes no HA DTOs or operations to it.
 
 ```mermaid
 sequenceDiagram

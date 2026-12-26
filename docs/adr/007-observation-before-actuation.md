@@ -10,7 +10,7 @@ Device actions introduce physical effects and require a distinct authorization a
 
 ## Decision
 
-F1–F6 MUST NOT perform Home Assistant writes. Only separately approved, explicit human actions may enter scope in F7+. The embedded agent and simulation remain unable to control devices in every phase.
+F1–F6 MUST NOT perform Home Assistant writes. Only separately approved, explicit human actions may enter scope in F7+. The Agent Worker and simulation remain unable to control devices in every phase.
 
 ## Consequences and verification
 

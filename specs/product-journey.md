@@ -27,7 +27,7 @@ architectural state persist independently of conversations and agent
 processes.
 
 Codex App Server is the initially selected modeling runtime, subject
-to the [F0 isolation gate](security-and-privacy.md#f0-isolation-gate)
+to the [F0 isolation gate](security-and-privacy.md#f0-deployment-topology-and-isolation-gate)
 and protocol and authentication qualification. Habitat manages lifecycle,
 jobs, permissions, the architectural broker, validation, and publication.
 App Server manages conversation, planning, and tool invocation. Model
@@ -46,7 +46,7 @@ The owner can continue refining the model after publication. They can create reu
 The proposed architecture uses ports and adapters, durable local jobs,
 auditing, and separate authenticated boundaries for Ingress and internal
 MCP. See [technology choices](../docs/architecture.md#technology-choices)
-for candidates and required evidence. The embedded agent works only
+for candidates and required evidence. The Agent Worker works only
 with authorized evidence, geometry, reusable assets, and placements.
 It MUST NOT access Home Assistant or the product's source repository.
 
@@ -136,7 +136,7 @@ Initial exclusions include multi-home installations and project selectors, multi
 - Use metric dimensions with explicit precision, provenance, and uncertainty. Unknown dimensions MUST remain unknown or be labeled as estimates. Inference is distinct from confirmation.
 - Preserve stable identities across compatible corrections. Openings belong to walls, and junctions and portals derive from topology.
 - Changes MUST be typed, validated proposals. Publication requires an authorized human and produces an immutable revision. Draft changes use compare-and-swap.
-- The editor and scoped MCP broker use the same validated application contracts. The embedded agent MUST NOT bypass the broker or directly edit source code, the database, scripts, or rendered assets.
+- The editor and scoped MCP broker use the same validated application contracts. The Agent Worker MUST NOT bypass the broker or directly edit source code, the database, scripts, or rendered assets.
 - Home Assistant observations, bindings, and profiles remain independent of model and asset revisions. The agent MUST NOT access them. Only authorized application use cases and humans can read observations and confirm bindings.
 - An asset revision is immutable. Each instance retains its own identity, pose, visual state, and independent binding. Asset upgrades require explicit selection and review. Duplication does not copy bindings.
 - F1–F6 MUST NOT perform Home Assistant writes. Simulation MUST NOT affect physical devices in any phase. Future positioning is opt-in and does not authorize actions.

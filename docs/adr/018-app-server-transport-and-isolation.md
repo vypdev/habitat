@@ -3,21 +3,23 @@
 - Status: Proposed; F0 isolation gate pending
 - Basis: Habitat unified SDD 0.3.0-draft, 2026-12-24
 - Related specifications: [Codex agent contract](../../specs/agent-contract.md), [Security and privacy](../../specs/security-and-privacy.md)
+- Placement and topology: superseded by [ADR-027](027-independent-agent-worker.md). This ADR continues to govern App Server transport and runtime isolation within the Agent Worker.
 
 ## Context
 
-The embedded agent processes sensitive sources and must have permission only for the current modeling task.
+The Agent Worker processes sensitive sources and must have permission only for the current modeling task.
 
 ## Decision
 
 Use private stdio for App Server control, official authentication,
-a scoped local architectural broker, and grants per turn. Isolation
-requires a verified process environment, filesystem, network, and IPC
-boundary.
+a scoped architectural broker, and grants per turn. App Server and its
+children run in the independent Agent Worker defined by ADR-027. Isolation
+requires verified process environment, filesystem, network, IPC, and
+auth-storage boundaries for every runtime tool and child.
 
 ## Consequences and verification
 
-Keep the agent disabled until the [F0 isolation gate](../../specs/security-and-privacy.md#f0-isolation-gate) passes for that deployment target. Qualify Supervisor/HAOS and standalone separately. No passing agent-isolation evidence is recorded yet. See the [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence) for remaining approval or evidence.
+Keep the Agent Worker disabled until the [F0 isolation gate](../../specs/security-and-privacy.md#f0-deployment-topology-and-isolation-gate) passes for the complete Core/HA Adapter plus Agent Worker topology. Qualify HAOS with its external worker and standalone Compose separately. No passing agent-isolation evidence is recorded yet. See the [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence) for remaining approval or evidence.
 
 The local macOS `command/exec` probe found that a synthetic marker outside the
 workspace could be read under both `workspaceWrite` and stricter `readOnly`
@@ -79,7 +81,7 @@ with the profile selected but not a per-turn grant handoff, broker-only model
 turn, or target qualification. The stdio child could open a synthetic copy of
 the temporary Codex auth file despite `CODEX_HOME` being absent from its
 environment. No contents were read. This fails auth-storage isolation for the
-MCP process path; do not enable this transport for an embedded agent without a
+MCP process path; do not enable this transport for an Agent Worker without a
 verified process boundary. See [F0 validation](../f0-validation.md).
 
 An ARM64 Compose security spike under OrbStack installed and started the

@@ -24,7 +24,7 @@ records. Use the [ADR template](_template.md) for a new decision.
 | [ADR-010](010-home-assistant-contract-and-auth.md) | Home Assistant contract and authentication | Proposed; deployed evidence pending | [Home Assistant integration](../../specs/home-assistant-integration.md) |
 | [ADR-011](011-geometry-and-roof-stack.md) | Geometry and roof model stack | Proposed; limited fixture spike, stack choice pending | [Geometry reconstruction and compiler](../../specs/geometry-compiler.md) |
 | [ADR-012](012-deployment-identity-and-rbac.md) | Deployment identity and authorization | Proposed; platform verification pending | [Security and privacy](../../specs/security-and-privacy.md) |
-| [ADR-013](013-remote-worker-and-mobile-capture.md) | Remote worker and mobile capture | Deferred to F7+ | [Evidence ingestion and photo reconciliation](../../specs/evidence-ingestion.md) |
+| [ADR-013](013-remote-worker-and-mobile-capture.md) | Remote worker and mobile capture | Partially superseded by ADR-027; mobile capture and other remote workers deferred to F7+ | [Evidence ingestion and photo reconciliation](../../specs/evidence-ingestion.md) |
 | [ADR-014](014-one-home-per-installation.md) | One home per installation | Proposed | [Single home and architectural model](../../specs/architecture-model.md) |
 | [ADR-015](015-separate-live-projection.md) | Separate live projection from geometry | Proposed | [Home Assistant integration](../../specs/home-assistant-integration.md) |
 | [ADR-016](016-isolated-simulation.md) | Isolated simulation | Proposed | [Home Assistant integration](../../specs/home-assistant-integration.md) |
@@ -38,3 +38,4 @@ records. Use the [ADR template](_template.md) for a new decision.
 | [ADR-024](024-home-assistant-websocket-subscriptions.md) | Home Assistant WebSocket subscriptions | Proposed; proof of concept pending | [Home Assistant integration](../../specs/home-assistant-integration.md) |
 | [ADR-025](025-private-portable-asset-packages.md) | Private portable asset packages | Proposed | [Reusable 3D asset catalog](../../specs/asset-catalog.md) |
 | [ADR-026](026-supervisor-admin-token-isolation.md) | Supervisor administrator token isolation | Proposed; F0 and F5 isolation evidence pending | [Security and privacy](../../specs/security-and-privacy.md) |
+| [ADR-027](027-independent-agent-worker.md) | Independent Agent Worker | Selected for F0 design; implementation and qualification pending | [Codex agent contract](../../specs/agent-contract.md) |

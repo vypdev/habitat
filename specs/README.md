@@ -14,7 +14,7 @@ for technical terms and normative language.
 | [Single home and architectural model](architecture-model.md) | Home identity, metric coordinates, semantic entities, evidence, and revision records. |
 | [Evidence ingestion and photo reconciliation](evidence-ingestion.md) | Document intake, calibration, photographs, metric scans, and provenance. |
 | [Geometry reconstruction and compiler](geometry-compiler.md) | Floor topology, structure reconstruction, validation, and reproducible 2D and GLB artifacts. |
-| [Codex agent contract](agent-contract.md) | App Server, authorized source access, typed tools, session lifecycle, and recovery. |
+| [Codex agent contract](agent-contract.md) | Independent Agent Worker, App Server, authorized source access, typed tools, pairing, session lifecycle, and recovery. |
 | [Home Assistant integration](home-assistant-integration.md) | Native HA Core observation, manual bindings, behaviors, simulation, and later human actions. |
 | [Reusable 3D asset catalog](asset-catalog.md) | Asset definitions, immutable revisions, independent instances, and portable exchange. |
 | [Spatial export and future presence](spatial-export.md) | Versioned navigable topology, obstacles, anchors, and the optional future presence interface. |

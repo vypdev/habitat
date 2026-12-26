@@ -4,7 +4,7 @@
 - Source baseline: Habitat 0.3.0-draft (2026-12-24)
 - Catalog capability ID: habitat-codex-runtime
 - Owners: Habitat maintainers (proposed)
-- Scope: App Server, authorized source access, typed tools, session lifecycle, and recovery.
+- Scope: Independent Agent Worker, App Server, authorized source access, typed tools, session lifecycle, and recovery.
 - Required review gates: Architecture, security and privacy, and testing
 - Open decisions: [Phase gates](../docs/roadmap.md#decisions-that-require-approval-or-evidence)
 
@@ -12,17 +12,27 @@
 
 Related contracts: [Evidence ingestion and photo reconciliation](evidence-ingestion.md), [HTTP API, jobs, and revisions](api-and-jobs.md), [Security and privacy](security-and-privacy.md), [Reusable 3D asset catalog](asset-catalog.md).
 
-Related decisions: [ADR-003](../docs/adr/003-codex-app-server-runtime.md), [ADR-018](../docs/adr/018-app-server-transport-and-isolation.md), [ADR-023](../docs/adr/023-architectural-agent-only.md).
+Related decisions: [ADR-003](../docs/adr/003-codex-app-server-runtime.md), [ADR-018](../docs/adr/018-app-server-transport-and-isolation.md), [ADR-023](../docs/adr/023-architectural-agent-only.md), [ADR-027](../docs/adr/027-independent-agent-worker.md).
 
 
 ## AI agent design with Codex App Server
 
 Codex App Server is the initially selected runtime, subject to F0
-qualification. Habitat owns process lifecycle, the user-facing session,
-authentication state, permissions, jobs, validation, and publication.
-App Server owns planning, turns, model interaction, and invocation of
-the scoped tools. Habitat MUST NOT reimplement its internal execution
-loop. The semantic model, evidence, and revision history are authoritative.
+qualification. It runs inside an independent Agent Worker with its own
+identity, private storage, and explicit egress. Core owns home state,
+conversations, jobs, authorization, consent, grants, the architectural
+broker, proposal validation, and human publication. App Server owns planning,
+turns, model interaction, and invocation of scoped tools. Habitat MUST NOT
+reimplement its internal execution loop. The semantic model, evidence, and
+revision history in Core remain authoritative.
+
+The Agent Worker has no HA credentials, routes, inventory, bindings,
+behavioral profiles, backend database access, Docker socket, or unrestricted
+tools. It receives only minimum consented architectural DTOs and short-lived
+grants over a typed private channel initiated by Core. It cannot initiate
+arbitrary connections to Core, Home Assistant, or the LAN. Exact transport,
+cryptographic, pairing, and key-management choices remain open as recorded in
+[ADR-027](../docs/adr/027-independent-agent-worker.md).
 
 The agent may interpret documents and photographs, analyze evidence,
 propose geometry and placements, model reusable assets, and help a user
@@ -35,36 +45,45 @@ state, registries, credentials, live bindings, or behavioral profiles.
 ```mermaid
 sequenceDiagram
   participant U as Owner
-  participant H as Habitat
+  participant H as Core
+  participant W as Agent Worker
   participant C as Codex App Server
-  participant B as Local MCP broker
-  participant D as Domain and workers
-  H->>C: initialize
-  C-->>H: capabilities and version
-  H->>C: initialized
+  participant B as Core MCP broker
+  participant D as Domain and persistence
+  U->>H: Authorize one-time pairing
+  H->>W: Initiate private authenticated encrypted channel
+  W->>C: Start private JSON-RPC over stdio
   U->>H: Connect Codex
-  H->>C: account/read and account/login/start
-  C-->>H: Device URL and code if permitted
-  U->>U: Authorize in the official browser flow
-  C-->>H: account/login/completed and account/updated
-  H->>C: thread/start or thread/resume
-  U->>H: Send a message and consented sources
-  H->>H: Create job, lease, and scoped grant
-  H->>C: turn/start with minimum context
+  H->>W: Request official account/login flow
+  W->>C: account/read and account/login/start
+  C-->>W: Device URL and code if permitted
+  W-->>H: Safe login status and user-facing device code
+  U->>U: Authorize through official browser flow
+  U->>H: Message and consented source references
+  H->>D: Persist job, conversation, lease, and scoped grant
+  H->>W: Send minimum authorized context over established channel
+  W->>C: turn/start
   loop Codex planning
-    C->>B: Typed MCP tool call
-    B->>D: Check grant, schema, and revision, then execute
-    D-->>B: Result and evidence
-    B-->>C: Sanitized result
-    C-->>H: Item and progress events
+    C->>W: Typed architectural tool request
+    W->>B: Typed RPC inside established Core-initiated channel
+    B->>D: Check grant, DTO schema, source scope, and draft CAS
+    D-->>B: Authorized result and evidence references
+    B-->>W: Sanitized typed result
+    W-->>C: MCP result
+    C-->>W: Progress and proposal events
   end
-  C-->>H: turn/completed
-  H->>H: Reconcile the ledger and validate the proposal
-  H-->>U: Diff, preview, and questions
-  U->>H: Separately authorize publication of the validated revision
+  W-->>H: Sanitized terminal events and typed result references
+  H->>D: Reconcile durable ledger and validate proposal
+  H-->>U: Diff, preview, clarification, and status
+  U->>H: Separately authorize publication of validated revision
 ```
 
-Habitat negotiates the protocol and the owner authenticates through the official flow. Each turn runs with a job, lease, and scoped grant. The tool broker checks each operation before dispatch. Habitat reconciles the results against its ledger and presents a proposal. Publication is a separate authorized operation.
+Core creates and revokes each turn grant. The worker channel carries only
+versioned typed requests and responses with explicit scopes; it is not a
+proxy to arbitrary Core routes. The broker performs authorization and DTO
+validation before invoking architectural use cases. Habitat reconciles
+results against its durable ledger and presents an untrusted proposal.
+Publication remains a separate authorized operation in Core.
 
 **Illustrative protocol contract.** Pin the generated artifacts and test against the selected App Server version. See the [platform contract notes](../docs/research.md#platform-contracts-and-verification).
 
@@ -73,21 +92,54 @@ Habitat negotiates the protocol and the owner authenticates through the official
 | `initialize` → `initialized` | Negotiate JSON-RPC over stdio. Distinguish responses, requests, and notifications. | Reject incompatible schemas. Set a timeout, monitor sanitized stderr, and reconcile before restart. |
 | `account/read`, `account/login/start` | Read account status. Use `chatgptDeviceCode` where enabled, with an official key as an alternative. | Display the official `verificationUrl` and `userCode`. Show the short-lived sign-in code only to the authorized user. Keep access and refresh tokens out of the browser and logs. |
 | `account/login/completed`, `account/updated` | Observe confirmation and check access with a harmless turn. | Follow the pinned cancellation and logout contract. Require separate consent for document egress. |
-| `thread/start`, `thread/resume` | Maintain a persistent thread for the single home. | Map the upstream thread to a local conversation. Reject arbitrary upstream IDs from clients. |
+| `thread/start`, `thread/resume` | Start or resume an upstream runtime thread when supported. | Core conversation and job state are durable; upstream thread IDs are replaceable references. Do not assume thread recovery or silently replay private evidence. |
 | `turn/start` | Send text and, with consent, `localImage`. Scope the context and grant. | Enforce server-side permissions and sandboxing. Observe the outcome before retrying uncertain effects. |
 | `item/*`, `turn/*` | Consume deltas, tool calls, events, and reported usage. | Normalize and redact. Track a local cursor and omit private reasoning and secrets. |
 | `turn/interrupt` | Cancel a turn by correlated identity. | Revoke the grant immediately and close processes and leases according to policy. |
 | Approval requests | Distinguish runtime approval from domain review. | Reject approvals that would grant shell access, arbitrary network access, or privilege escalation. |
 | MCP startup/status | Check the local server and its tools before accepting turns. | Fail closed on version or schema mismatch, any validation error, or a missing grant. |
 
-Habitat owns the MCP configuration. Use private stdio for App Server
-control and authenticate local IPC to the broker. The supervisor issues
-short-lived grants outside the prompt. Verify grant-to-turn binding,
-isolation across threads, permission invalidation, and restart on both
-targets. If transport cannot reliably bind turn identity, use an isolated
-session or process per job, subject to the same isolation gate. Keep the
-broker off the LAN. V1 serializes draft-changing turns. The editor and
-broker invoke the same validated architectural use cases.
+The Agent Worker owns the private App Server configuration and official
+authentication storage. The broker and durable grants remain in Core. Core
+initiates the worker channel, binds each request to a home, conversation,
+job, turn, source scope, draft revision, expiry, and fencing token, and
+revokes the grant on cancellation or loss of authorization. The worker is
+not a general route to Core. Keep the broker unavailable on the LAN except
+through the selected private channel. V1 serializes draft-changing turns.
+The editor and broker invoke the same validated architectural use cases.
+
+### Agent Worker channel, pairing, and recovery
+
+An authorized user creates a one-time, short-lived pairing authorization in
+Core for one worker and one installation/home. Pairing binds a worker
+identity to that home. Re-pairing, replacing a worker, or revoking it requires
+an authorized Core operation. Core initiates an authenticated encrypted
+private channel; the wire protocol, cryptographic dependency, key rotation,
+and exact authentication mechanism are not yet selected. Do not expose a
+public App Server endpoint or permit worker-initiated arbitrary connections.
+
+RPC messages use versioned explicit DTO allowlists. They carry no Home
+Assistant data, credentials, routes, bindings, backend database access,
+arbitrary paths, or arbitrary URLs. A source may cross only under explicit
+scoped consent and only in its minimum authorized form. Each RPC is checked
+against the durable grant and current draft state in Core; worker replies are
+untrusted and sanitized before persistence or display.
+
+Core persists conversation, job, grant, and proposal state. App Server thread
+IDs are optional runtime references and do not authorize a retry. On worker
+loss, cancellation, restart, or revocation, Core revokes the grant at once
+and reconciles the ledger. Mark the operation `interrupted` if no effect is
+uncertain, or `recovery_required` if an effect may have occurred. Require
+reconciliation and explicit user intent before retry. Never silently replay
+private evidence; require consent to be checked again before any new transfer.
+
+The local Core backup excludes worker private keys, App Server auth, and all
+Home Assistant credentials. A Core restore revokes active grants and marks
+paired-worker identity for verification or re-pairing. Worker auth recovery
+uses a separately selected backup and recovery policy. When the worker is
+offline or egress is disabled, local editing, viewing, manual modeling,
+geometry, and catalog work remain available, with a visible unavailable or
+paused agent state.
 
 F0 evidence note: the pinned App Server's experimental
 `isolatedDynamicTools` policy was exercised on one developer macOS host. An
@@ -146,13 +198,13 @@ Blender command, arbitrary fetch, or Home Assistant route. Agent text and
 tool output MUST pass schema, authorization, draft version, and semantic
 validation before changing a draft.
 
-The [F0 isolation gate](security-and-privacy.md#f0-isolation-gate) applies
+The [F0 isolation gate](security-and-privacy.md#f0-deployment-topology-and-isolation-gate) applies
 to the agent process and built-in runtime capabilities, as well as the
 broker. Verify filesystem, process, network, environment, and IPC
 boundaries with synthetic fixtures on Supervisor/HAOS and standalone.
 The environment MUST come from an allowlist that excludes
 `SUPERVISOR_TOKEN` and every Home Assistant credential. No Docker socket
-is allowed. Keep the agent disabled on any target without passing
+is allowed. Keep the Agent Worker disabled on any topology without passing
 evidence. Treat instructions embedded in uploaded material as data.
 Only authorized human approval through Habitat can publish a validated
 revision.
@@ -199,7 +251,8 @@ Conversation states are `creating, ready, active, interrupted, auth_required, ar
 | <a name="r-agt-02"></a>R-AGT-02 | F1–F3 | The agent MUST use the scoped architectural MCP broker and typed tool contracts. Habitat manages checkpoints, pausing, and review while App Server owns its execution loop. | Runtime failure preserves progress. Requests for privilege are denied. |
 | <a name="r-agt-03"></a>R-AGT-03 | F3/F4 | Provide evidence, a typed diff, preview, and human confirmation for architectural and catalog proposals. | “Add a window” and “Repeat this lamp” produce proposals only. |
 | <a name="r-agt-01"></a>R-AGT-01 | F1 | Use the initially selected Codex App Server runtime only after F0 qualification, with scoped consent, durable conversation state, a manual fallback, and visible status. | Authenticate, cancel, and model without HA. |
-| <a name="r-agt-06"></a>R-AGT-06 | F1–F6 | The embedded agent MUST NOT access Home Assistant data, operations, credentials, live bindings, or behavioral profiles in any phase. | Verify denial at the broker and runtime boundaries using synthetic fixtures, including under prompt injection. |
+| <a name="r-agt-06"></a>R-AGT-06 | F1–F6 | The Agent Worker MUST NOT access Home Assistant data, operations, credentials, live bindings, or behavioral profiles in any phase. | Verify denial at the broker, channel, and runtime boundaries using synthetic fixtures, including under prompt injection. |
+| <a name="r-agt-07"></a>R-AGT-07 | F0 gate; applies from F1 | Use one paired, private, Core-initiated typed worker contract on both deployment modes. Core owns durable state, grants, revocation, and recovery. | Revoke grants on cancellation or disconnect, reconcile uncertain effects, and never silently replay private evidence. |
 
 ## Acceptance scenarios
 
@@ -212,6 +265,8 @@ Conversation states are `creating, ready, active, interrupted, auth_required, ar
 | <a name="ac-28"></a>AC-28 | An active turn with a draft and an MCP response | Close and reopen the UI or lose the runtime | Retain jobs and drafts, reconcile uncertain results, and require an explicit retry of the turn. |
 | <a name="ac-30"></a>AC-30 | A repeated operation key or an expired grant | Submit the batch | The same intent digest is idempotent, a different digest conflicts, and revoked or expired grants deny the operation. |
 | <a name="ac-39"></a>AC-39 | A revoked runtime session with prior history | Start another task | Show expired permissions, require authentication again, and explain retention of already transferred data. |
+| <a name="ac-60"></a>AC-60 | An unpaired worker and authorized Core user | Pair, reconnect, revoke, or replace the worker | Bind one worker to one home through a one-time authorization; Core initiates the private authenticated encrypted typed channel; revocation blocks later RPCs. |
+| <a name="ac-61"></a>AC-61 | A worker disconnect, cancellation, restart, or uncertain response during a consented turn | Recover or retry | Core revokes the grant, reconciles durable job/proposal state, distinguishes `interrupted` from `recovery_required`, and does not replay private evidence without fresh consent. |
 
 ## Related acceptance scenarios
 

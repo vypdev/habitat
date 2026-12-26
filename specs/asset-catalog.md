@@ -115,7 +115,7 @@ Store a mesh digest per revision. Deduplicate identical blobs using content, man
 The synthetic example has four instances of one asset revision. Three
 have poses and appear in the viewer. The fourth remains in the inventory
 as pending placement. The separate `BindingSet` is never exposed to the
-embedded agent:
+Agent Worker:
 
 ```json
 {

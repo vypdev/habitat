@@ -91,7 +91,7 @@
       "id": "habitat-codex-runtime",
       "title": "Codex agent contract",
       "status": "proposed",
-      "scope": "App Server, authorized source access, typed tools, session lifecycle, and recovery.",
+      "scope": "Independent Agent Worker, App Server, authorized source access, typed tools, pairing, session lifecycle, and recovery.",
       "owner": "Habitat maintainers",
       "lastVerified": "2026-12-26",
       "specs": [
@@ -141,7 +141,9 @@
         "spikes/f0/artifacts/codex-stable-0.180.0-arm64.json",
         "spikes/f0/artifacts/runtime-license-inventory-arm64.json",
         "spikes/f0/artifacts/app-server-mcp-landlock-child-arm64.json",
-        "spikes/f0/artifacts/f0-unit-suite-arm64.json"
+        "spikes/f0/artifacts/f0-unit-suite-arm64.json",
+        "docs/adr/027-independent-agent-worker.md",
+        "specs/agent-contract.md"
       ]
     },
     {
@@ -244,7 +246,7 @@
       "id": "habitat-privacy-operations",
       "title": "Security and privacy",
       "status": "proposed",
-      "scope": "Threats, roles, data consent, credential isolation, and worker confinement.",
+      "scope": "Threats, roles, data consent, credential isolation, worker channel, and confinement.",
       "owner": "Habitat maintainers",
       "lastVerified": "2026-12-26",
       "specs": [
@@ -265,16 +267,18 @@
         "docs/adr/006-local-first-data-isolation.md",
         "docs/f0-validation.md",
         "spikes/f0/artifacts/app-server-mcp-landlock-child-arm64.json",
-        "spikes/f0/artifacts/f0-unit-suite-arm64.json"
+        "spikes/f0/artifacts/f0-unit-suite-arm64.json",
+        "docs/adr/027-independent-agent-worker.md",
+        "specs/security-and-privacy.md"
       ]
     },
     {
       "id": "habitat-deployment-operations",
       "title": "Deployment and operations",
       "status": "proposed",
-      "scope": "Deployment targets, observability, operational budgets, failure recovery, and migrations.",
+      "scope": "Core and Agent Worker topologies, observability, budgets, failure recovery, and migrations.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "specs": [
         "specs/deployment-and-operations.md"
       ],
@@ -286,7 +290,9 @@
         "specs/README.md",
         "docs/configuration.md",
         "docs/f0-validation.md",
-        "spikes/f0/artifacts/codex-stable-0.180.0-arm64.json"
+        "spikes/f0/artifacts/codex-stable-0.180.0-arm64.json",
+        "docs/adr/027-independent-agent-worker.md",
+        "specs/deployment-and-operations.md"
       ]
     },
     {

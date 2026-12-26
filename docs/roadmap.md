@@ -6,14 +6,14 @@ These phases are proposed. Use the [area specifications](../specs/README.md) for
 
 | Phase and target version | Proposed scope | Required evidence before completion |
 |---|---|---|
-| F0 / Discovery | Pin candidate App Server artifacts, qualify official authentication and scoped MCP, evaluate licenses and hardware, and prepare a synthetic two-floor fixture. | Real isolation checks on Supervisor/HAOS and standalone Compose, with AMD64 and ARM64 qualification where claimed. A target that cannot enforce isolation keeps the agent disabled. See the [current F0 record](f0-validation.md). |
-| F1 / 0.1 | App and Compose, single-home setup, Codex sign-in and status, durable jobs and threads, chat, and basic manual editor. | Clean install, authentication, process restart, thread recovery, and cancellation on qualified targets. |
+| F0 / Discovery | Select and qualify the independent Agent Worker contract, pin candidate App Server artifacts, qualify official authentication and scoped MCP, evaluate licenses and hardware, and prepare a synthetic two-floor fixture. | Real isolation checks on HAOS Core plus an external Linux Worker and integrated standalone Compose, with native AMD64/ARM64 qualification where claimed. A target that cannot enforce isolation keeps its worker disabled. See the [current F0 record](f0-validation.md). |
+| F1 / 0.1 | HAOS Core and standalone Core, paired external Agent Worker, official sign-in/status, durable local conversations and jobs, chat, and basic manual editor. | Clean install and pairing, authentication, worker reconnect, process restart, recovery, cancellation, and offline manual work on qualified targets. |
 | F2 / 0.2 | PDF and image intake, evidence, variant selection, calibration, consented crops, and clarification. | Analyze synthetic multi-page PDFs and images. Reject unauthorized sources and retain citations and checkpoints. |
 | F3 / 0.3 | Construction, topology, editing, GLB, floor views, review, export and restore, and a minimum asset-instance contract. | Validate multi-floor synthetic geometry, private M15 locally, reproducible GLB, and independent instances of one repeated asset. |
 | F4 / 0.4 | Local 3D catalog, modeling from photos, validated local asset import, reuse, revisions, batch placement, and refinement. | Verify independent placements, selective upgrades, preserved IDs and dimensions, and asset approval. |
 | F5 / 0.5 | Native read-only Home Assistant adapter, subscription, manual bindings, profiles, live view, and simulation. | Verify compatibility, credential isolation, deltas, reconnect, stale and unknown state on disposable Home Assistant with Gateway absent and Codex stopped. Verify zero Home Assistant writes. |
 | F6 / 0.6 | Spatial export, portable asset exchange, and an optional Home Assistant card with separate review. | Verify privacy-safe export, reimport with ID mapping, no external MCP endpoint, and zero Home Assistant writes. |
-| F7+ | Metric capture and CAD/BIM options, possible remote workers and advanced rendering, independent BLE presence, and optional explicit human actions. | Separate approval, ADR, security review, and feature-specific evidence. |
+| F7+ | Metric/mobile capture, CAD/BIM options, remote workers outside the Codex Agent Worker contract, advanced rendering, independent BLE presence, and optional explicit human actions. | Separate approval, ADR, security review, and feature-specific evidence. |
 
 F1–F3 are the initial construction scope. F1–F4 support acquisition,
 catalog work, and refinement. F2 accepts photographs as sources while
@@ -26,7 +26,7 @@ belong to separately approved F7+ work.
 
 | Epic | Proposed deliverable | Depends on | Phase |
 |---|---|---|---|
-| H0 | ADR review, authorized setup, synthetic fixture, pinned App Server proof of concept, deployment isolation, wheels, and licensing review | SDD review | F0 |
+| H0 | ADR-027 review, selected worker contract, authorized setup, synthetic fixture, pinned App Server proof of concept, complete topology isolation, pairing/recovery design, dependency and licensing review | SDD review | F0 |
 | H1 | Single-home domain, schema, identity, setup, authorization, SQLite | H0 | F1 |
 | H2 | App Server lifecycle, official authentication, process supervision, JSON-RPC, and test double | H0, H1 | F1 |
 | H3 | Durable queue, scoped broker, replay ledger, HTTP API, and SSE | H1, H2 | F1 |
@@ -39,7 +39,7 @@ belong to separately approved F7+ work.
 | H10 | Native WebSocket and REST reads, credential isolation, registry sync, manual bindings, and projection profiles | H8, H9 | F5 |
 | H11 | Live viewer, isolated simulation, visual events, and performance | H10 | F5 |
 | H12 | Spatial snapshot export, portable catalog exchange, optional Home Assistant card | H6, H9, H11 | F6 |
-| H13 | Metric capture, IFC and CAD, possible remote worker, and advanced renderer | H9 and approved ADRs | F7+ |
+| H13 | Metric/mobile capture, IFC and CAD, remote worker use cases outside ADR-027, and advanced renderer | H9 and approved ADRs | F7+ |
 | H14 | Separately approved, opt-in BLE presence consumer | H12, consented data, and ADR | F7+ |
 | H15 | Separately approved explicit human Home Assistant actions, local policy, and audit | H11, ADR, approval, and security evidence | F7+ |
 
@@ -53,7 +53,7 @@ Codex stopped, and F6 asset exchange without exporting the home.
 
 | Risk | Approximate probability and impact | Response |
 |---|---|---|
-| App Server or isolation incompatible with HAOS/ARM64 | High / high | Pin and qualify the runtime on actual targets. Keep the agent disabled where isolation fails. |
+| App Server or isolation incompatible with HAOS or worker architectures | High / high | Qualify HAOS Core with an external Worker and standalone Compose separately. Keep the Agent Worker disabled where isolation fails. |
 | Codex account or protocol changes | Medium / high | Pin reviewed artifacts, verify entitlement, and report errors without hidden provider fallback. |
 | Variations in PDF symbols or scan quality | High / high | Extract vectors first, support manual corrections, and use varied synthetic golden fixtures. |
 | Wrong plan variant or mirrored layout | High / high | Require explicit selection where ambiguous. Show evidence and overlays. |
@@ -76,7 +76,7 @@ Codex stopped, and F6 asset exchange without exporting the home.
 
 | Gate | Decision or evidence required |
 |---|---|
-| F0 | Maintainers review project licensing (MIT remains a candidate), dependencies and asset rights, hardware, Python and PDF tooling, exact Codex artifacts and eligible authentication, deployment identity, MCP grants, cost and egress limits, and the HAOS app topology. Pass the blocking Supervisor/HAOS and standalone isolation checks before enabling the agent on the corresponding target. Current Supervisor apps share an internal network and one app is one container; approve a package topology or keep the agent unavailable on HAOS. Keep the agent disabled where proof is unavailable. |
+| F0 | ADR-027 selects the independent Agent Worker design. Maintainers still review project licensing (MIT remains a candidate), dependencies and asset rights, hardware, Python/PDF tooling, exact Codex artifacts and eligible authentication, pairing/channel and key management, deployment identity, MCP grants, resource budgets, and inference/auth egress. Pass the blocking integrated HAOS Core plus external Linux Worker and standalone Compose isolation checks before enabling either worker. Keep the worker disabled where proof is unavailable. |
 | F2 | Approve document selection, calibration rules, and consent behavior. |
 | F3 | Validate topology and reproducible compilation and agree on the minimum asset and instance schema. |
 | F4 | Approve the photo and catalog dataset, declarative formats, pivot and anchor conventions, slots, limits, and licensing. |
@@ -104,6 +104,13 @@ remain follow-up decisions.
   API is experimental, and effective filesystem/process/network/IPC/auth-file
   denials and deployment qualification remain open. Verify those boundaries
   on each supported target. See the [turn result](f0-validation.md#isolated-dynamic-tools-broker-turn).
+- **Agent Worker channel and pairing (F0).** ADR-027 selects the trust
+  topology and Core-initiated private authenticated encrypted typed RPC, but
+  the transport protocol, cryptographic dependency, pairing wire format,
+  key rotation/recovery, egress destinations, resource budgets, and exact
+  worker host/runtime remain open. Justify and obtain maintainer approval for
+  any technology/dependency before implementation. Qualify integrated Linux
+  standalone first, then HAOS Core with external Worker.
 - **Model structure and deterministic artifacts (F3).** Decide how the
   schema identifies multiple buildings and outdoor spaces within one
   home. Define the reproducibility comparison for GLB and manifests
@@ -200,7 +207,7 @@ remain follow-up decisions.
 3. Qualify genuine Supervisor/HAOS and the maintainer-confirmed standalone
    Habitat Compose host separately. Record native or emulated architecture,
    Ingress identity, storage, lifecycle, runtime versions, and the complete
-   [F0 isolation gate](../specs/security-and-privacy.md#f0-isolation-gate).
+   [F0 isolation gate](../specs/security-and-privacy.md#f0-deployment-topology-and-isolation-gate).
    The maintainer identified OrbStack ARM64 as the standalone Compose target.
    No Habitat deployment package is present there yet; the ordinary local
    `homeassistant.local` name did not resolve from the shell. Two no-auth,

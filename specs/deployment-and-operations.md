@@ -15,60 +15,61 @@ Related contracts: [HTTP API, jobs, and revisions](api-and-jobs.md), [Security a
 
 ## Compatibility, migration, rollout, and rollback
 
-### Two deployment targets, one core
+### Two deployment targets, one Agent Worker contract
 
 | Concern | Supervisor app on Home Assistant OS | Standalone container with Compose |
 |---|---|---|
-| UI | Ingress-relative routes, internal port, verified proxy identity | Loopback or an authenticated TLS proxy; private access may use a VPN |
-| Persistence | Private `/data` with supported backup and artifact manifest | Exclusive `/data` volume with authorized backup and restore |
-| Optional Home Assistant | Supervisor Core WebSocket and REST proxy, or a supported direct connection | Explicitly configured native WebSocket and REST endpoints; TLS for remote access |
-| Home Assistant credentials | Privileged Core proxy credential, or a dedicated credential if supported | Dedicated credential with the least privileges that satisfy the verified read commands |
-| Codex | Pinned executable and protocol, private stdio and auth storage, qualified isolation | Same pinned runtime contract, non-root process, scoped grants, and independently qualified isolation |
+| UI and identity | Ingress-relative routes and verified proxy identity in the Core app | Loopback or an authenticated TLS proxy; private access may use a VPN |
+| Core persistence | Private `/data` with supported backup and artifact manifest | Exclusive `/data` volume with authorized backup and restore |
+| Home Assistant Adapter | Core app contains the trusted adapter and optional Supervisor Core proxy connection | Core service contains the trusted adapter and explicitly configured native endpoint |
+| HA credentials | `SUPERVISOR_TOKEN` or approved dedicated credential stays in trusted adapter | Dedicated least-privilege credential stays in trusted adapter |
+| Agent Worker | Separate Linux host or VM; never a second privileged Supervisor app | Separate identity, container, private volume, and network; stronger VM boundary supported |
+| App Server and auth | Private to the external Agent Worker; isolated runtime and private official auth storage | Private to Agent Worker; same runtime contract and private auth storage |
+| Worker channel | Core initiates a private authenticated encrypted typed-RPC channel to one paired worker | Same worker contract; no public App Server endpoint or arbitrary worker-initiated network |
+| Geometry Worker | Bounded worker with no HA authority; placement may be separate | Bounded worker with no HA authority, network access, or Docker socket |
 | Home identity | One persisted home; explicit reset or restore | Same contract with an exclusive volume |
-| Workers | Isolated processing with verified resource and access limits | Isolated geometry worker with no network access |
-| Internal MCP | Private, authenticated architectural broker | Same contract with scoped IPC |
-| Catalog | Local versioned assets, backups, and private exports | Same catalog and portability contract |
-| Health | Process health, storage readiness, and sanitized diagnostics | Compose health checks with the same application semantics |
-| CPU | AMD64 and ARM64 qualification pending | AMD64 and ARM64 qualification pending |
+| Health and recovery | Core readiness independent of worker; visibly report worker offline/revoked | Compose health checks with same semantics; worker loss revokes grants and reconciles jobs |
+| CPU | HAOS/Core and external worker architectures qualified independently | AMD64 and ARM64 qualification pending; label emulated evidence |
 
-The proposed Supervisor package uses Ingress, its own artwork, and
-deployment documentation. Administration does not require exposure to
-the public internet. The package MUST NOT mount the Docker socket or
-Home Assistant's `/config`. If F5 uses the Core proxy and the selected
-Supervisor version supports it, request only `homeassistant_api` for
-that connection. Keep the optional connection off until authorized.
-`SUPERVISOR_TOKEN` grants Core administrator access through the proxy.
-Keep it in the trusted adapter and exclude it from the agent and workers.
+The Supervisor package uses Ingress, its own artwork, and deployment
+instructions. Administration does not require public internet exposure. The
+package MUST NOT mount the Docker socket or Home Assistant's `/config`. If F5
+uses the Core proxy and the selected Supervisor version supports it, request
+only `homeassistant_api` for that connection. Keep the optional connection off
+until authorized. `SUPERVISOR_TOKEN` grants Core administrator access through
+the proxy. Keep it in the trusted HA Adapter and exclude it from the Agent
+Worker, Geometry Worker, and browser.
 
-**F0 Supervisor topology finding.** Current Home Assistant app documentation
-defines an app as one Supervisor-managed container. S6 overlay may supervise
-multiple programs in that container, while the Supervisor connects all app
-containers to a shared internal network with Core, Supervisor, and other apps.
-Inter-app ports are reachable without a separate permission. The app manifest
-does not expose a per-process network or IPC namespace setting. Separate UIDs
-and private file permissions inside one app therefore do not establish the
-required network or IPC isolation. Separate Supervisor apps would have
-separate containers and private `/data`, but still share that network and
-independently managed lifecycles. No Habitat topology has demonstrated the
-required denials. Maintainers must choose and approve a package topology, or
-keep the embedded agent unavailable on HAOS; the choice itself does not pass
-F0. See the [F0 contract review](../docs/f0-validation.md#supervisor-app-topology-constraint-official-contract-review-2026-12-26)
+**F0 Supervisor topology finding and selected design.** Current Home Assistant
+app documentation defines an app as one Supervisor-managed container. S6
+overlay may supervise multiple programs in that container, while the
+Supervisor connects all app containers to a shared internal network with
+Core, Supervisor, and other apps. Inter-app ports are reachable without a
+separate permission. The manifest does not expose a per-process network or
+IPC namespace setting. Separate UIDs and private file permissions therefore
+do not establish the needed isolation inside an app; a second app shares the
+network too. [ADR-027](../docs/adr/027-independent-agent-worker.md) selects a
+separate Linux host or VM for the HAOS Agent Worker. This avoids placing the
+worker in the Supervisor trust domain, but the channel and complete topology
+still require actual qualification. It is not a security pass. See the
+[F0 contract review](../docs/f0-validation.md#supervisor-app-topology-constraint-official-contract-review-2026-12-26)
 and [ADR-018](../docs/adr/018-app-server-transport-and-isolation.md).
 
-Before enabling the embedded agent on either target, run the blocking
-[F0 isolation gate](security-and-privacy.md#f0-isolation-gate). Verify the
-actual environment, filesystem, process, network, IPC, and broker
-boundaries with synthetic fixtures. If a target cannot enforce them,
-keep the agent disabled there and retain manual modeling. Repeat the
-credential and adapter isolation check with the approved F5 connection.
-The F0 and F5 checks have not run. F1–F6 MUST NOT perform Home Assistant
-writes.
+Before enabling the Agent Worker on either target, run the blocking
+[F0 isolation gate](security-and-privacy.md#f0-deployment-topology-and-isolation-gate).
+Verify effective environment, filesystem, process, network, IPC, auth-storage,
+built-in-tool, MCP-child, channel, and broker boundaries with reachable
+synthetic fixtures. For HAOS, qualify the integrated Supervisor Core/HA
+Adapter plus the external Linux worker. For standalone, qualify the complete
+Compose deployment. If a target cannot enforce every boundary, keep the agent
+disabled there and retain manual modeling. Repeat the credential and adapter
+isolation check with the approved F5 connection. F1–F6 MUST NOT perform Home
+Assistant writes.
 
-A remote worker is a deferred F7+ deployment option. It would require an
-approved trust and data policy, authenticated scoped work packages with
-digests and expiration, and verified output artifacts. It would receive
-no Home Assistant or inference credentials. Keep the initial database on
-one node and do not place SQLite WAL on a shared network filesystem.
+The Codex Agent Worker is the F0 worker exception selected by ADR-027. Other
+remote workers, metric capture, mobile capture, and distributed processing
+remain deferred to F7+. Keep Core's initial database on one node and do not
+place SQLite WAL on a shared network filesystem.
 
 ### Versioning and migrations
 
@@ -149,13 +150,16 @@ Domain errors include `AMBIGUOUS_VARIANT`, `CALIBRATION_MISSING`, `GEOMETRY_CONF
 | ID | Phase | Required behavior | Acceptance summary |
 |---|---|---|---|
 | <a name="r-ops-01"></a>R-OPS-01 | F1–F3 | Support backup, restore, health, readiness, cancellation, and diagnostics. | Restore and compare digests successfully with secrets excluded by default. |
+| <a name="r-ops-02"></a>R-OPS-02 | F0 gate; applies from F1 | Keep Core useful offline from the Agent Worker and recover paired-worker state safely. | Worker loss leaves local editing/viewing available; Core restore excludes worker/App Server/HA secrets, revokes grants, and requires worker identity verification or re-pairing. |
 
 ## Acceptance scenarios
 
 | AC | Given | When | Then |
 |---|---|---|---|
 | <a name="ac-19"></a>AC-19 | A synthetic sensitive PDF and a proposed backup or export | Back up or export | Exclude credentials and data disallowed by the selected export policy. Verify manifest checksums and test an authorized restore. |
-| <a name="ac-24"></a>AC-24 | Clean Home Assistant App and Compose installations | Run F1 and F3 smoke checks | Demonstrate setup, login, and restart, followed by synthetic import, job execution, revision, GLB, and restore. HA remains optional. |
+| <a name="ac-24"></a>AC-24 | Clean HAOS Core plus external Linux Worker and clean standalone Compose installation | Run F1 and F3 smoke checks | Demonstrate Core setup, worker pairing, official login, disconnect/reconnect, synthetic import, job execution, revision, GLB, and restore. HA remains optional. |
+| <a name="ac-62"></a>AC-62 | Paired Agent Worker becomes offline or egress is disabled | Continue local work | Manual editing, viewing, geometry, and catalog operations remain usable; agent state is clearly unavailable or paused and no grant remains active. |
+| <a name="ac-63"></a>AC-63 | Core backup is restored to the same or replacement host | Resume agent use | Backup contains no worker private key, App Server auth, or HA credential; active grants are revoked and the worker must be verified or paired again. |
 
 ## Related acceptance scenarios
 

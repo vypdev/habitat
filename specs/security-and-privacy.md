@@ -12,7 +12,7 @@
 
 Related contracts: [Codex agent contract](agent-contract.md), [Deployment and operations](deployment-and-operations.md), [Home Assistant integration](home-assistant-integration.md).
 
-Related decisions: [ADR-006](../docs/adr/006-local-first-data-isolation.md), [ADR-012](../docs/adr/012-deployment-identity-and-rbac.md), [ADR-026](../docs/adr/026-supervisor-admin-token-isolation.md).
+Related decisions: [ADR-006](../docs/adr/006-local-first-data-isolation.md), [ADR-012](../docs/adr/012-deployment-identity-and-rbac.md), [ADR-026](../docs/adr/026-supervisor-admin-token-isolation.md), [ADR-027](../docs/adr/027-independent-agent-worker.md).
 
 
 ## Security and privacy controls
@@ -41,7 +41,7 @@ Related decisions: [ADR-006](../docs/adr/006-local-first-data-isolation.md), [AD
 
 ### Roles and permissions
 
-| Habitat capability | Administrator | Editor | Viewer | Embedded agent |
+| Habitat capability | Administrator | Editor | Viewer | Agent Worker |
 |---|---|---|---|---|
 | Read architectural home or revision data | Authorized | Authorized | Published only, within scope | Job-scoped architecture DTOs |
 | Read original evidence | Authorized | Authorized | If explicitly authorized | Consented crops or measurements within scope |
@@ -61,7 +61,7 @@ no Habitat administrative authority. If role or identity verification
 fails, deny privileged operations. The Supervisor Core proxy has its own
 privileged identity, so Habitat MUST apply its own policy before using it.
 Standalone requires a secure local session or a verified authenticated
-proxy. The embedded agent has no operator role and the internal MCP broker
+proxy. The Agent Worker has no operator role and the internal MCP broker
 accepts architectural grants only.
 
 ### Data policy
@@ -71,7 +71,7 @@ accepts architectural grants only.
 - Strip GPS EXIF and personal metadata from egress and general export derivatives. Retain originals according to their policy. Offer optional local redaction of faces, license plates, and documents.
 - F1–F4 store neither continuous video nor presence histories. F5 uses a state cache with TTL. Any history requires opt-in, scopes, and retention.
 - Portable asset export omits instance poses, floor and room IDs, bindings, live state, private sources, and EXIF by default. License and attribution travel with authorized geometry.
-- Store credentials in protected deployment storage with mode `0600` where applicable. Exclude credentials from default backups. At-rest encryption depends on storage and key management.
+- Store credentials in protected deployment storage with mode `0600` where applicable. Core backups exclude worker private keys, App Server auth, and all Home Assistant credentials. A Core restore revokes active grants and requires worker identity verification or re-pairing. Worker auth recovery follows a separate approved policy. At-rest encryption depends on storage and key management.
 - Audit by identity, time, home, action, decision, opaque reference, proposal digest, result, and correlation ID. Exclude source content and secrets. Default retention is 90 days and configurable. The audit log is logically append-only.
 - Reset or deletion revokes scopes, grants, conversations, and jobs, removes unreferenced files and derived artifacts, clears caches, and reports remaining backups and retention. Provide export and auditable deletion.
 
@@ -84,12 +84,32 @@ privileges, network access, or a Docker socket, and MUST have read-only
 filesystem access outside the workspace. Demonstrate equivalent controls on
 HAOS before enabling the relevant workers.
 
-### F0 isolation gate
+<a id="f0-isolation-gate"></a>
+## F0 deployment topology and isolation gate
 
-Habitat MUST enforce the following controls for App Server and its child
-processes. Test the effective controls on Supervisor/HAOS and standalone
-Compose before enabling the embedded agent on either target. Use an
-authorized qualification environment with synthetic data.
+[ADR-027](../docs/adr/027-independent-agent-worker.md) selects the Agent
+Worker architecture for F0 design. On HAOS, Core and the trusted HA Adapter
+run in the Supervisor app and the Agent Worker runs on a separate Linux host
+or VM. Do not put it in a second privileged Supervisor app. On standalone
+Compose, Core/HA Adapter and Agent Worker use separate identities, private
+volumes, containers, and networks; stronger VM isolation is supported. Keep
+the integrated HAOS agent disabled unless separately qualified.
+
+Habitat MUST enforce the following controls for App Server and every child
+process in the Agent Worker, plus the channel and Core broker boundaries.
+Test the effective controls on the complete HAOS-plus-external-worker and
+standalone Compose topologies before enabling the Agent Worker on either topology.
+Use an authorized qualification environment with synthetic data. A UID,
+container boundary, prompt, App Server policy flag, reported tool inventory,
+or a test-only wrapper alone does not pass this gate.
+
+Core initiates a private authenticated encrypted channel to one paired
+worker. The worker cannot initiate arbitrary connections to Core, Home
+Assistant, or the LAN. Use an explicit allowlist for authentication and
+inference egress, verify effective denials against reachable synthetic
+controls, and do not expand destinations without maintainer approval. Typed
+RPC is restricted to the architectural broker and declared control messages;
+it is not a generic HTTP, filesystem, or network proxy.
 
 - Construct the agent environment from an explicit allowlist. Exclude
   `SUPERVISOR_TOKEN`, legacy aliases, and all Home Assistant credentials.
@@ -110,7 +130,7 @@ authorized qualification environment with synthetic data.
 - Restrict network access to the authorized inference and authentication
   destinations. Deny Home Assistant and Supervisor destinations. Restrict
   IPC to the authenticated architectural broker and declared control
-  channels. The browser and embedded agent MUST NOT receive credentials
+  channels. The browser and Agent Worker MUST NOT receive credentials
   or access the adapter directly. Authorized browsers may use Habitat's
   separate sanitized observation and binding interfaces. Those interfaces
   remain inaccessible to the agent.
@@ -150,7 +170,7 @@ Token values and the remote user ID were not read or retained. This demonstrates
 package-contract behavior for a sample server only; the app did not contain
 App Server or an agent, and the standalone Habitat target remains unconfirmed.
 Neither target has passed the F0 agent isolation gate. If any
-boundary cannot be demonstrated on a supported target, the embedded agent
+boundary cannot be demonstrated on a supported target, the Agent Worker
 MUST remain disabled there until maintainers approve and verify a solution.
 Manual modeling remains available. Recheck the actual Supervisor credential
 and adapter configuration at F5 before enabling the native connection.
@@ -269,7 +289,7 @@ SIGINT ended it with exit `-2`; the shutdown remains unclean. The pinned client
 protocol schema exposes no shutdown request or exit notification. The sidecar
 probe and thread-start smoke do not satisfy this F0 gate or resolve the known child
 and Linux sandbox failures. Neither checks the Habitat deployment lifecycle,
-and neither qualifies HAOS. Keep the agent disabled until real target evidence
+and neither qualifies HAOS. Keep the Agent Worker disabled until real target evidence
 passes.
 
 A later OrbStack Compose no-model bridge pass exercised the separate synthetic
@@ -315,11 +335,24 @@ child-to-auth-storage boundary. It remains F0 spike evidence only; keep the
 agent disabled until the full gate passes on each target. See the
 [remote-MCP worker record](../docs/f0-validation.md#remote-mcp-with-separate-websocket-worker).
 
+
+The selected topology does not pass F0 by itself. Existing OrbStack ARM64
+worker runs are sidecar/no-model feasibility evidence; they do not prove
+model-originated calls, all built-in tools, child-to-auth-storage denial, or
+a complete Habitat deployment. The HAOS sample harness is packaging evidence
+only. The unwrapped App Server-launched MCP child opened a synthetic auth
+file, and Linux App Server sandbox startup failed in the tested OrbStack
+runtime. Keep the Agent Worker disabled on both targets until all required
+reachable-control denials pass on their actual integrated deployments. See
+[ADR-027](../docs/adr/027-independent-agent-worker.md) and the
+[F0 record](../docs/f0-validation.md).
+
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |
 |---|---|---|---|
-| <a name="r-sec-02"></a>R-SEC-02 | F0 gate; applies from F1 | The embedded agent MUST remain disabled on each target until real isolation and scoped tools are verified in F0. | Confirm denial across environment, filesystem, process, network, IPC, and broker boundaries on Supervisor/HAOS and standalone. |
+| <a name="r-sec-02"></a>R-SEC-02 | F0 gate; applies from F1 | The Agent Worker MUST remain disabled on each topology until full isolation and scoped tools are verified in F0. | Confirm denial across worker environment, filesystem, process, network, IPC, auth storage, built-in tools, MCP children, channel, and broker on HAOS with external worker and standalone Compose. |
+| <a name="r-sec-03"></a>R-SEC-03 | F0 gate; applies from F1 | Core MUST initiate a private authenticated encrypted channel to a home-paired Agent Worker using typed scoped RPC; the worker MUST have no HA authority or arbitrary Core/LAN initiation. | Pair, revoke, reconnect, and probe reachable controls with synthetic markers; verify all HA credentials and data remain outside the worker. |
 | <a name="r-prv-01"></a>R-PRV-01 | F2 | Private evidence MUST NOT leave the installation for external inference without explicit, revocable source or crop consent. Enforce retention rules. | Revocation prevents new agent reads and transfers. |
 | <a name="r-sec-01"></a>R-SEC-01 | F1–F6 | Enforce server-side authorization, validate untrusted data, and issue minimum grants. | Cover the threats in [Threat model](#threat-model) with negative tests. |
 
@@ -331,7 +364,8 @@ agent disabled until the full gate passes on each target. See the
 | <a name="ac-17"></a>AC-17 | An architectural grant for Codex | Attempt to read HA inventory, states, bindings, services, or an out-of-scope source | The tool set, DTOs, authorization, sandbox, and network prevent access and egress. |
 | <a name="ac-29"></a>AC-29 | A prompt to read `/config` or secrets | Agent invokes a built-in tool or asks for approval | The actual sandbox and broker deny the operation. Disable the agent on a host where isolation cannot be verified. |
 | <a name="ac-31"></a>AC-31 | Photographs and plans with different consent | Attach an extract | Send only authorized data, strip GPS EXIF, and prevent future reads on revocation. |
-| <a name="ac-52"></a>AC-52 | A synthetic isolation fixture for the actual Supervisor/HAOS or standalone runtime | Exercise the environment, filesystem, process, network, IPC, and tool boundaries with synthetic markers | Confirm that Home Assistant credentials, state, services, and bindings remain inaccessible. Keep the agent disabled on any target that does not pass. |
+| <a name="ac-52"></a>AC-52 | A synthetic isolation fixture for an actual supported topology | Exercise worker environment, filesystem, process, network, IPC, auth storage, built-in tools, MCP children, channel, and broker with reachable controls | Confirm that HA credentials, state, services, routes, inventory, and bindings remain inaccessible. Keep the Agent Worker disabled on any target that does not pass. |
+| <a name="ac-59"></a>AC-59 | HAOS Core with an external Agent Worker, or standalone Compose with separated worker identity/storage/networks | Run the exact authenticated synthetic broker turn and attack every reachable boundary | Only the five scoped architectural tools are available; DTO scope, consent, CAS, clarification, validation, grant revocation, cancellation, and recovery pass; no HA data/service path is reachable. |
 
 ## Related acceptance scenarios
 

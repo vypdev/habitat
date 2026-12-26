@@ -10,7 +10,7 @@ Configuration applies to the [area specifications](../specs/README.md). The exam
 - Accept PDFs, images, and user confirmations. Classify sensitivity and authorize the minimum necessary region or source. Manual editing works with the agent disabled.
 - Home Assistant (F5) is optional. Use the Supervisor proxy or a configured URL and dedicated credential. Validate identity, registries, subscriptions, and effective permissions. The Supervisor proxy grants Core administrator access. Keep its credential in the trusted adapter and unavailable to the browser or agent. Prefer a dedicated user with narrower privileges when it can run the required commands.
 - The local asset catalog accepts consented sources, display units, styles, categories, materials, and mesh and texture limits. Create assets from photographs or measurements. Only validated revisions can be activated. Instances without confirmed poses remain pending placement. The catalog has no remote publication.
-- Configure worker counts, quotas, and per-stage limits. V1 allows multiple conversations and serializes mutating turns for the home. Use compare-and-swap for editor and agent changes. A remote worker is a later option.
+- Configure worker counts, quotas, and per-stage limits. V1 allows multiple conversations and serializes mutating turns for the home. Use compare-and-swap for editor and agent changes. The independent Agent Worker is a selected F0 design; keep it unavailable until the complete topology passes the F0 gate.
 - Initial UI locales are English and Spanish, with room for French. Include light, dark, and automatic themes, configurable language and units, density, and effects.
 - The owner can edit the floor count without changing `home_id`. Import, export, restore, reset, and deletion follow the explicit authorization and retention rules.
 
@@ -60,7 +60,7 @@ The example uses Supervisor's documented Core WebSocket proxy address.
 Verify that the selected Supervisor release and deployment support it.
 `credential_ref` is a reference, never a credential value. Resolve Home
 Assistant credentials only in the trusted backend adapter. Keep the agent
-disabled until the [F0 isolation gate](../specs/security-and-privacy.md#f0-isolation-gate)
+disabled until the [F0 isolation gate](../specs/security-and-privacy.md#f0-deployment-topology-and-isolation-gate)
 passes on that target. F1–F6 MUST NOT write to Home Assistant, regardless of
 configuration. F7+ controls require separate approval.
 

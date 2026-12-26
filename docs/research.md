@@ -118,7 +118,7 @@ Habitat has no dependency on Gateway and no external MCP endpoint.
 A4 is a public precedent for packaging Codex in a Home Assistant app.
 Its repository describes work against the Home Assistant configuration
 folder. It does not validate Habitat's design. Habitat MUST NOT give
-its embedded agent access to that folder or to Home Assistant. The
+its Agent Worker access to that folder or to Home Assistant. The
 published App Server API and upstream examples do not establish that
 Habitat's chosen binary, runtime options, or host isolation satisfy
 the F0 gate.
