@@ -198,7 +198,7 @@ the same grant could edit an upper-floor wall and receive upper-floor
 validation findings. The F0 spike now projects only floors whose complete set
 of declared sources is included in the grant, limits edits to walls in those
 floors, and scopes validation output the same way. Four synthetic scope regressions
-and the complete 74-test suite pass. This floor-level projection does not
+and the complete 77-test suite pass. This floor-level projection does not
 replace per-object evidence provenance for production; source-to-object
 authorization and whole-draft publication validation remain required. The
 earlier authenticated App Server turn predates this fix, and no new inference

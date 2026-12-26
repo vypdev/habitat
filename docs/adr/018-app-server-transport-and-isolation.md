@@ -137,7 +137,7 @@ could read the full two-floor draft, edit a wall on the ungranted floor, and
 receive that floor's validation findings. Three regressions reproduced these
 leaks. The F0 broker now exposes only floors whose complete declared source
 set is in the grant, limits wall edits to the resulting projection, and scopes
-validation findings the same way. All four regressions and the full 74-test
+validation findings the same way. All four regressions and the full 77-test
 suite pass on the developer host. This coarse floor-based spike does not
 replace per-object evidence provenance in the product and is not target
 qualification. The earlier authenticated App Server turn predates this change;
