@@ -79,11 +79,22 @@ Prototype a restricted OpenSSH stdio session as the first transport candidate:
 Core opens one non-interactive SSH connection to the paired worker, verifies a
 pinned worker host key, and authenticates with an installation-specific client
 key. A worker-side forced command launches only the configured App Server
-`--stdio` entrypoint. Disable PTY, shell command selection, agent/X11/TCP
-forwarding, and tunneling; close the session on revocation or loss of the Core
-grant. Keep the worker's network egress independently restricted. OpenSSH
-documents the relevant forced-command and forwarding controls in its
+`--stdio` entrypoint. Set `AuthenticationMethods publickey`,
+`PasswordAuthentication no`, `KbdInteractiveAuthentication no`, and
+`PermitRootLogin no`; validate the effective configuration with `sshd -t` and
+`sshd -T`. Disable PTY, client-selected commands, agent/X11/TCP forwarding,
+and tunneling; close the session on revocation or loss of the Core grant. Keep
+the worker's network egress independently restricted. OpenSSH documents the
+relevant forced-command and forwarding controls in its
 [server configuration reference](https://man.openbsd.org/sshd_config).
+
+For the existing Alpine 3.24.1 F0 image, use the fixed Alpine 3.24 package
+revision `10.3_p1-r2` if the prototype is approved; the previous revisions are
+not acceptable. Alpine's advisory and security tracker identify that revision
+as fixed for the 2026 password-authentication bypass
+([advisory](https://www.alpinelinux.org/posts/2026-11-05-openssh-password-authentication-bypass/),
+[package status](https://security.alpinelinux.org/srcpkg/openssh)). Explicitly
+disabling password authentication remains required for this prototype.
 
 This candidate reuses the already exercised App Server stdio protocol and
 avoids exposing an App Server TCP listener. It still needs an authenticated

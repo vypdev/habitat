@@ -916,6 +916,12 @@ in the [sanitized availability result](../spikes/f0/artifacts/openssh-package-av
 The Alpine package index labels `openssh-client-default` as `SSH-OpenSSH`; this
 is package metadata, not a Habitat dependency or license approval
 ([official package record](https://pkgs.alpinelinux.org/package/v3.24/main/aarch64/openssh-client-default)).
+Alpine's official advisory marks OpenSSH `10.3_p1-r2` as the fixed package for
+branch 3.24. Any approved SSH prototype must pin that revision and explicitly
+disable password and keyboard-interactive authentication, even though its
+transport identity uses public keys
+([Alpine advisory](https://www.alpinelinux.org/posts/2026-11-05-openssh-password-authentication-bypass/),
+[Alpine package security status](https://security.alpinelinux.org/srcpkg/openssh)).
 Repeat the local availability check without network access from the repository
 root:
 
