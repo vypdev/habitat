@@ -238,14 +238,19 @@ allowed destinations `auth.openai.com:443`, `api.openai.com:443`, and
 calls, but the proxy denied 16 attempts to nine other hosts. A separate
 one-call approval authorized a strict two-host `model/list` diagnostic; it
 completed without creating a thread or starting inference and denied
-`chatgpt.com:443`. Under a later single-turn approval, a Compose probe offered
-the exact broker tool inventory and synthetic hostile evidence. The proxy
-denied nine unique `*.oaiusercontent.com:443` destinations; an egress monitor
-interrupted the turn before any tool call or response delta. The artifact
-retains only denied host:port labels. No further inference or destination
-expansion is approved. This does not qualify the child boundary or deployment.
-Keep the ADR proposed and the agent disabled. See the [OrbStack
-evidence](../f0-validation.md#deployment-qualification-matrix).
+`chatgpt.com:443`. One later three-host broker-turn probe was interrupted
+before any tool call by nine denied `*.oaiusercontent.com:443` destinations.
+After explicit grouped approval for exactly twelve TCP/443 hosts, one
+OrbStack ARM64 turn completed on 2026-12-26T23:45Z. The model called all five
+broker tools with synthetic hostile evidence; DTO scope, non-publication,
+validation, clarification, out-of-scope denial, grant revocation, and
+post-revocation denial passed. The proxy recorded zero denials, the auth copy
+was removed, and App Server exited cleanly. The single-turn authorization is
+consumed. This is a broker-turn slice only; it does not qualify child
+isolation, streaming cancellation, recovery, workload budgets, HAOS, x64, or
+an integrated deployment. Keep the ADR proposed and the agent disabled. See
+the [sanitized run artifact](../../spikes/f0/artifacts/app-server-one-broker-turn-compose-arm64.json)
+and [OrbStack evidence matrix](../f0-validation.md#deployment-qualification-matrix).
 
 A later no-model probe wrapped an actual App Server-launched MCP stdio child
 with test-only Landlock/seccomp on the same ARM64 daemon. It denied selected

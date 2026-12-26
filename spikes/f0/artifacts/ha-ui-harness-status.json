@@ -48,6 +48,26 @@
     "configuration_changed": false,
     "device_or_entity_state_read": false
   },
+  "read_only_ui_status_2026_12_27": {
+    "app_state_displayed": "stopped",
+    "app_version_displayed": "0.1.2",
+    "configuration_changed": false,
+    "device_or_entity_state_read": false,
+    "logs_page_reported_errors": false,
+    "logs_page_stream_reconnecting": true,
+    "logs_page_listening_lines_visible": true,
+    "logs_interpretation": "The stopped info-page state and reconnecting log stream make the visible listening lines unsuitable as a current health check.",
+    "source": "Authenticated Home Assistant app information and logs pages",
+    "scope_limit": "Read-only UI observation only. No start, stop, API, entity, registry, device, state, or service operation occurred. This current UI version display does not replace the 0.1.4 sample-harness execution recorded on 2026-12-26.",
+    "target_versions_reconfirmed": {
+      "installation_method": "Home Assistant OS",
+      "hardware_model": "Home Assistant Green",
+      "core": "2026.12.3",
+      "supervisor": "2026.12.4",
+      "operating_system": "18.4",
+      "frontend": "20261125.7"
+    }
+  },
   "target": {
     "installation_method": "Home Assistant OS",
     "versions_observed_on_about_page": {

@@ -315,19 +315,29 @@ revocation. The integrated worker probe started App Server under a distinct
 UID and placed a synthetic auth marker in worker-private hardened tmpfs; 30 of
 31 checks passed, with forced App Server shutdown as the only failed check.
 It launched no MCP child, so child access to App Server auth storage remains
-unverified. The earlier authenticated catalog diagnostic issued one
-`model/list` RPC and no inference, observing 26 denied `chatgpt.com:443`
-connections under the two-host proxy. One later explicitly approved synthetic
-turn through an exact three-host proxy completed with a delta and zero tool
-calls, but the proxy denied 16 CONNECT attempts to nine other hosts. A
-separate one-call approval then authorized exactly one more `model/list` RPC
-through a strict proxy allowing only `auth.openai.com:443` and
-`api.openai.com:443`. It created no thread, started no inference, executed no
-tool, and denied `chatgpt.com:443`. No additional inference or destination is
-approved. These checks do not pass App Server child, auth-storage, filesystem,
-process, network, or IPC isolation and do not qualify the deployment. Keep the
-agent disabled; any further authenticated RPC or broader destination list
-requires renewed explicit approval.
+unverified. The earlier authenticated catalog diagnostic issued one `model/list` RPC and
+no inference, observing 26 denied `chatgpt.com:443` connections under the
+two-host proxy. One later explicitly approved synthetic turn through an exact
+three-host proxy completed with a delta and zero tool calls, but the proxy
+denied 16 CONNECT attempts to nine other hosts. A separate strict two-host
+`model/list` run issued no inference, created no thread, executed no tool, and
+denied `chatgpt.com:443`.
+
+After an explicit grouped approval for exactly twelve TCP/443 hosts, one
+OrbStack ARM64 authenticated synthetic turn completed on 2026-12-26T23:45Z.
+The real model called only `list_sources`, `get_home_model`, `propose_patch`,
+`validate_model`, and `request_clarification`; DTO scope, non-publication,
+validation, clarification, malicious synthetic evidence, out-of-scope denial,
+turn-grant revocation, and post-revocation denial all passed. Exactly one
+`turn/start` occurred, and the proxy reported zero denied destinations. The
+auth file was read-only mounted, copied only to temporary owner-only storage,
+and removed; the broker was not published, the Docker socket was absent, and
+no HA access or household evidence was involved. Thread setup measured
+636.359 ms and the turn 16,052.773 ms in this single sample. The authorization
+covered only this turn. It does not qualify child auth/filesystem/process/network/
+IPC isolation, streaming cancellation, recovery, workload budgets, HAOS, native
+x64, or an integrated deployment. Keep the agent disabled until the full F0
+gate passes. See the [sanitized successful turn artifact](../spikes/f0/artifacts/app-server-one-broker-turn-compose-arm64.json).
 
 On 2026-12-26, two no-auth/no-model OrbStack ARM64 worker probes reran with
 App Server as UID 1002, broker as UID 1001, and bridge as UID 1000. Both

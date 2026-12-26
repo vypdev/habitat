@@ -223,17 +223,21 @@ remain follow-up decisions.
    170 ms, and RSS of 93,384 / 143,320 KiB. The runner now fails closed when it
    cannot collect post-tool status; both reruns collected status, exited
    cleanly, and removed their containers and networks. These no-model
-   observations are not workload budgets. The one explicitly approved
-   authenticated synthetic turn completed with a delta and zero tool calls,
-   but the exact three-host proxy denied 16 attempts to nine other hosts. A
-   later one-call `model/list` approval used only the strict two-host proxy;
-   it was metadata evidence and authorized no inference. A subsequent one-turn
-   approval offered the exact broker catalog and hostile synthetic evidence;
-   the proxy denied nine unique `*.oaiusercontent.com:443` destinations and
-   interrupted App Server before any broker call or response delta. Only denied
-   host:port labels were retained. No further inference or destination
-   expansion is approved. Keep agent isolation and F0
-   deployment qualification open.
+   observations are not workload budgets. One earlier explicitly approved
+   authenticated synthetic turn completed with a delta and zero tool calls, but
+   the exact three-host proxy denied 16 attempts to nine other hosts. A later
+   one-turn probe was interrupted before any broker call by nine denied
+   `*.oaiusercontent.com:443` destinations. After a grouped approval enumerated
+   exactly twelve TCP/443 hosts, one turn completed on OrbStack ARM64 on
+   2026-12-26T23:45Z: the model called the exact five broker tools, hostile
+   synthetic evidence was exercised, a typed draft remained unpublished, scope
+   and revocation checks passed, and the proxy recorded zero denials. The
+   sanitized artifact reports 16,052.773 ms turn time, 636.359 ms thread setup,
+   a read-only auth mount with temporary auth copy removal, and clean App Server
+   shutdown. The single-run approval is consumed. This does not establish a
+   product egress policy, child isolation, cancellation/recovery, workload
+   budgets, HAOS, x64, or integrated deployment qualification. Keep agent
+   isolation and F0 deployment qualification open.
    A no-network ARM64 follow-up confirmed `Seccomp: 2`, `NoNewPrivs: 1`, and
    bubblewrap's `--unshare-user` permission denial under the daemon's built-in
    seccomp profile. User-namespace sysctl paths were unavailable inside the

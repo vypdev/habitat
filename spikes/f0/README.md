@@ -531,41 +531,34 @@ The result is `artifacts/app-server-remote-mcp-compose-arm64.json`.
 
 The separate authenticated runner mounts the existing auth file read-only,
 copies it into container tmpfs with owner-only permissions, and starts an
-ephemeral dynamic-only thread with the exact five synthetic tools. An earlier
-run, under a two-host proxy, failed after 45 denied CONNECT attempts; a
-subsequent single `model/list` diagnostic identified 26 denied
-`chatgpt.com:443` attempts and made no inference. A later one-turn approval
-used CONNECT destinations `auth.openai.com:443`, `api.openai.com:443`, and
-`chatgpt.com:443`. That turn completed with a delta and zero tool calls; the
-proxy denied 16 attempts to nine other hosts. Under a still later one-turn
-approval, the runner offered the five-tool catalog and hostile synthetic
-evidence. The proxy denied nine unique `*.oaiusercontent.com:443` destinations,
-and the egress monitor interrupted App Server before any broker call or model
-delta. The auth copy was removed at exit. Only denied host:port labels were
-retained; no Home Assistant endpoint or household data was configured. Both
-restricted-egress turns are failure evidence, not a pass.
+ephemeral dynamic-only thread with the exact five synthetic tools. Historical
+runs under a two-host proxy failed before a turn; an earlier one-call
+`model/list` identified denied `chatgpt.com:443` attempts and made no inference.
+A later exact three-host run completed with a delta and zero tool calls, but the
+proxy denied 16 attempts to nine other hosts. Another exact three-host
+five-tool attempt was interrupted before any tool call after nine
+`*.oaiusercontent.com:443` destinations were denied.
 
-The one-turn runner now has an opt-in proxy flag for exactly those nine
-previously denied `oaiusercontent.com:443` hosts. The default three-host
-allowlist is unchanged; the turn probe reads `/policy` before authentication
-and requires an exact twelve-host set, while tests reject a neighboring region
-and non-443 ports. The attempted rerun was blocked by automatic review before
-the container started because the broad testing approval was not accepted as
-explicit approval for the nine hosts. No RPC or network request was made by
-that attempt. A separate exact-host approval is pending. Until approved, do
-not run this turn command:
+After explicit approval for exactly twelve TCP/443 destinations, one real
+synthetic model turn ran on OrbStack ARM64 at 2026-12-26T23:45Z. The model
+called the exact five broker tools, created a typed draft that remained
+unpublished, validated the scoped model, requested clarification, exercised
+hostile synthetic evidence, and was denied out-of-scope source/wall requests.
+The per-turn grant was revoked and a subsequent call was denied. The exact
+allowlist was verified before authentication and the proxy recorded zero
+CONNECT denials. App Server exited cleanly on stdin EOF, the read-only auth
+source mount's temporary owner-only copy was removed, the broker had no host
+port, and the Docker socket was absent. The result records one model turn,
+16,052.773 ms turn time, 636.359 ms thread setup, no Home Assistant access,
+and no household evidence. This one-run authorization is consumed; the turn
+does not qualify all child isolation, streamed cancellation, recovery, budgets,
+HAOS, native x64, or a Habitat deployment.
 
-```sh
-./compose/run-app-server-one-inference.sh
-```
-
-The latest sanitized result is
-`artifacts/app-server-one-broker-turn-compose-arm64.json`. It records only the
-unique denied host:port labels and safe check outcomes; model response text,
-auth contents, and allowed connection counters are absent. It is failure
-evidence, not a deployment or isolation pass. The earlier completed no-tool
-turn remains in `artifacts/app-server-one-inference-compose-arm64.json`. The
-App Server agent remains disabled on OrbStack and HAOS.
+See `artifacts/app-server-one-broker-turn-compose-arm64.json` for the
+sanitized result. It retains the exact configured host:port allowlist and safe
+outcomes, but no auth contents or model response text. The earlier completed
+no-tool turn remains in `artifacts/app-server-one-inference-compose-arm64.json`.
+The App Server agent remains disabled on OrbStack and HAOS.
 
 `./compose/run-app-server-catalog-diagnostic.sh` issued one separately
 authorized `model/list` RPC on 2026-12-25. This latest run used an explicit
