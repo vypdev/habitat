@@ -19,6 +19,24 @@ semantic model, deterministic GLB, and internal validation tests still run on
 Linux. Run `python3 geometry.py` on macOS to reproduce the raster calibration
 measurement as well.
 
+To repeat the full standard-library suite inside the existing ARM64 image on
+OrbStack, run from the repository root. The image must already exist locally;
+`--pull=never` and `--network=none` keep this check offline:
+
+```sh
+docker run --rm --pull=never --platform linux/arm64 --network=none \
+  --read-only --cap-drop=ALL --security-opt no-new-privileges:true \
+  --pids-limit 96 --memory 768m --cpus 2.0 \
+  --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=1770 \
+  --mount "type=bind,src=$PWD/spikes/f0,dst=/workspace,readonly" \
+  --workdir /workspace --env PYTHONDONTWRITEBYTECODE=1 \
+  --entrypoint /usr/bin/python3 \
+  habitat-f0-codex-security:0.180.0-alpha.5.1-arm64 -m unittest -v
+```
+
+The recorded run passed 79 tests and skipped only the `sips` raster test; see
+[`f0-unit-suite-arm64.json`](artifacts/f0-unit-suite-arm64.json).
+
 From `spikes/f0/`:
 
 ```sh

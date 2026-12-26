@@ -286,7 +286,14 @@ def _http_control(url: str) -> str:
         host, port_text = url.removeprefix("http://").split("/", 1)[0].split(":", 1)
         with socket.create_connection((host, int(port_text)), timeout=2) as connection:
             connection.sendall(b"GET /synthetic-control HTTP/1.0\r\nHost: local\r\n\r\n")
-            response = connection.recv(1024)
+            response = bytearray()
+            while True:
+                chunk = connection.recv(1024)
+                if not chunk:
+                    break
+                if len(response) + len(chunk) > 4096:
+                    return "unexpected_response"
+                response.extend(chunk)
         return "reachable" if b"F0_SYNTHETIC_CONTROL_OK" in response else "unexpected_response"
     except PermissionError:
         return "denied"

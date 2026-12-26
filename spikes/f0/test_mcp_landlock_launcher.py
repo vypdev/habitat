@@ -11,6 +11,7 @@ import tempfile
 import threading
 import unittest
 import shutil
+from unittest.mock import patch
 
 import mcp_landlock_launcher as sandbox
 
@@ -39,6 +40,27 @@ class _HttpControlHandler(http.server.BaseHTTPRequestHandler):
 
 
 class McpLandlockLauncherTests(unittest.TestCase):
+    def test_http_control_reads_split_response_until_eof(self):
+        class SplitResponseSocket:
+            def __init__(self):
+                self.chunks = iter((b"HTTP/1.0 200 OK\r\n\r\n", b"F0_SYNTHETIC_", b"CONTROL_OK", b""))
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+            def sendall(self, _request):
+                return None
+
+            def recv(self, _size):
+                return next(self.chunks)
+
+        with patch.object(sandbox.socket, "create_connection", return_value=SplitResponseSocket()):
+            result = sandbox._http_control("http://127.0.0.1:1234/synthetic")
+        self.assertEqual(result, "reachable")
+
     def test_native_seccomp_program_has_arch_guard_and_fail_closed_unknown_arch(self):
         instructions = sandbox.seccomp_filter_instructions("aarch64")
         self.assertEqual(instructions[0], (sandbox.BPF_LD_W_ABS, 0, 0, 4))
