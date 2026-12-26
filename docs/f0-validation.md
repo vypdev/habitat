@@ -947,8 +947,15 @@ The machine-readable [`specs/catalog.json`](../specs/catalog.json) links this
 record as existing F0 evidence for the affected capabilities. The repository
 does not contain catalog-generation tooling, and [`specs/CATALOG.md`](../specs/CATALOG.md)
 prohibits hand-editing its generated view, so that view has not been
-regenerated and its summary counts remain stale until the project restores or
-documents a verified generator.
+regenerated. A read-only comparison found all 13 status labels still match
+(`proposed` / `Proposed`), but the generated view still reports
+`2026-12-24` and `2 paths` for every row. The JSON has newer `lastVerified`
+dates for evidence ingestion, geometry compiler, Codex runtime, asset catalog,
+privacy operations, and deployment operations (`2026-12-25` or `2026-12-26`);
+their current non-spec path counts are 3, 9, 35, 3, 7, and 4, respectively.
+The view's date and evidence counts are stale for those six entries. No
+verified generator or approved regeneration command was found, so the view
+remains untouched pending restoration or documentation of that tooling.
 
 ## F0 checklist
 
