@@ -1,0 +1,33 @@
+{
+  "probe": "OpenSSH availability in pinned F0 ARM64 image",
+  "tested_at": "2026-12-26",
+  "image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+  "target": {
+    "os": "Alpine Linux v3.24.1",
+    "architecture": "aarch64",
+    "docker_server": "29.8.2"
+  },
+  "container_controls": {
+    "network": "none",
+    "read_only_root": true,
+    "privileged": false,
+    "capabilities_dropped": "ALL",
+    "uid": 1000
+  },
+  "binaries": {
+    "ssh": false,
+    "sshd": false,
+    "ssh-keygen": false
+  },
+  "apk_cache": {
+    "checked_paths": ["/var/cache/apk", "/etc/apk/cache"],
+    "cached_archives_found": false
+  },
+  "repositories": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.24/main",
+    "https://dl-cdn.alpinelinux.org/alpine/v3.24/community"
+  ],
+  "package_install_attempted": false,
+  "candidate_ready": false,
+  "scope": "Binary and local-cache availability only. No package download, authentication, model, Home Assistant, image modification, or external network access; this is not transport or deployment qualification."
+}
