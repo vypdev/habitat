@@ -198,13 +198,22 @@ concurrent compare-and-swap, idempotency, and consent expiry/revocation.
 These tests are in-memory spike evidence and do not establish durable grant or
 draft persistence.
 
+Two additional MCP stdio regressions serialize `tools/call` responses with
+synthetic Home Assistant and credential markers. Unknown top-level data is
+omitted; nested credentials fail closed as `invalid_dto` without the marker in
+the serialized response. This verifies the F0 transport DTO boundary only. No
+model was invoked, so it does not prove what a live inference request receives.
+The current offline OrbStack ARM64 suite ran 82 tests: 81 passed and the one
+macOS `sips` raster test was skipped. See the [sanitized suite result](../spikes/f0/artifacts/f0-unit-suite-arm64.json).
+
 A later source-scope audit found that the in-memory broker exposed the full
 two-floor semantic draft to a grant containing only the ground-floor source;
 the same grant could edit an upper-floor wall and receive upper-floor
 validation findings. The F0 spike now projects only floors whose complete set
 of declared sources is included in the grant, limits edits to walls in those
-floors, and scopes validation output the same way. Four synthetic scope regressions
-and the 79-test suite passed on the developer host (78 passed; one Linux-only kernel test skipped). This floor-level projection does not
+floors, and scopes validation output the same way. Four synthetic scope
+regressions and the then-current 79-test suite passed on the developer host
+(78 passed; one Linux-only kernel test skipped). This floor-level projection does not
 replace per-object evidence provenance for production; source-to-object
 authorization and whole-draft publication validation remain required. The
 earlier authenticated App Server turn predates this fix, and no new inference
