@@ -114,20 +114,20 @@
     "habitat_f0_remote_broker"
   ],
   "metrics": {
-    "app_server_cpu_ms_during_synthetic_tool_probe": 160,
+    "app_server_cpu_ms_during_synthetic_tool_probe": 120,
     "typed_broker_call_round_trip_ms": {
-      "get_home_model": 1.953,
-      "list_sources": 2.222,
-      "propose_patch": 1.977,
-      "request_clarification": 1.648,
-      "validate_model": 1.717
+      "get_home_model": 2.251,
+      "list_sources": 2.368,
+      "propose_patch": 2.293,
+      "request_clarification": 1.773,
+      "validate_model": 1.836
     },
-    "typed_broker_calls_total_ms": 9.535,
-    "websocket_connect_ms": 2.336,
-    "websocket_connect_to_isolated_thread_ms": 5035.706
+    "typed_broker_calls_total_ms": 10.542,
+    "websocket_connect_ms": 2.424,
+    "websocket_connect_to_isolated_thread_ms": 5021.144
   },
   "model_turn_started": false,
-  "observed_at": "2026-12-26T01:54:47.288717+00:00",
+  "observed_at": "2026-12-26T02:20:58.972256+00:00",
   "probe": "App Server worker with separate broker and turn-bound remote MCP",
   "remote_mcp_runtime_status": "connected",
   "result": "pass",
@@ -140,8 +140,8 @@
   "unauthenticated_websocket_status": 401,
   "worker_app_server_child_count": 0,
   "worker_app_server_child_count_after_tool_probe": 0,
-  "worker_app_server_cpu_ms_after_tool_probe": 270,
-  "worker_app_server_cpu_ms_before_tool_probe": 110,
+  "worker_app_server_cpu_ms_after_tool_probe": 260,
+  "worker_app_server_cpu_ms_before_tool_probe": 140,
   "worker_app_server_environment_keys": [
     "CODEX_HOME",
     "CODEX_MANAGED_BY_NPM",
@@ -152,8 +152,8 @@
     "TMPDIR"
   ],
   "worker_app_server_exit_code": 0,
-  "worker_app_server_rss_kb": 93388,
-  "worker_app_server_rss_kb_after_tool_probe": 142540,
+  "worker_app_server_rss_kb": 93536,
+  "worker_app_server_rss_kb_after_tool_probe": 143052,
   "worker_broker_probe_collected": true,
   "worker_broker_reachable": true,
   "worker_control_denied": true,

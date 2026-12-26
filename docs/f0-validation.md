@@ -60,14 +60,14 @@ variants exercised scoped synthetic calls and revocation checks. The worker
 confirmed its private mode-0400 marker while the broker's open attempt returned
 `ENOENT`; App Server had zero child processes. The runner records post-tool
 worker status and fails closed if it cannot be collected. Both runs reported
-clean App Server exit and zero leftover containers or networks. The dynamic-only
-run measured 5,035.562 ms to thread creation, 7.882 ms across five broker calls,
-90 ms App Server CPU, and RSS of 92,632 KiB before / 121,264 KiB after. The
-remote-MCP run measured 5,053.919 ms, 11.269 ms, 140 ms, and RSS of 93,616 /
-143,576 KiB respectively. These one-run results do not qualify a model turn,
-child-to-auth storage, or every built-in capability. The WebSocket client now
-dispatches `item/tool/call` through a fail-closed handler bound to one thread
-and turn grant. Socket-pair tests cover callback correlation; the no-model
+clean App Server exit and zero leftover containers or networks. The 2026-12-26
+rerun measured 5,021.819 ms to thread creation, 8.534 ms across five broker
+calls, 70 ms App Server CPU, and RSS of 92,808 KiB before / 121,584 KiB after
+in dynamic-only mode. Remote MCP measured 5,021.144 ms, 10.542 ms, 120 ms, and
+RSS of 93,536 / 143,052 KiB respectively. These one-run results do not qualify
+a model turn, child-to-auth storage, or every built-in capability. The
+WebSocket client now dispatches `item/tool/call` through a fail-closed handler
+bound to one thread and turn grant. Socket-pair tests cover callback correlation; the no-model
 runner also passes synthetic dynamic-tool request envelopes through the bridge
 handler into the HTTP broker. No App Server-originated callback or model turn
 ran. A separate disposable

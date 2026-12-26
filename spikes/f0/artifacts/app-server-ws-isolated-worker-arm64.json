@@ -110,20 +110,20 @@
   ],
   "mcp_server_count": 0,
   "metrics": {
-    "app_server_cpu_ms_during_synthetic_tool_probe": 100,
+    "app_server_cpu_ms_during_synthetic_tool_probe": 70,
     "typed_broker_call_round_trip_ms": {
-      "get_home_model": 2.005,
-      "list_sources": 1.973,
-      "propose_patch": 2.185,
-      "request_clarification": 1.848,
-      "validate_model": 1.805
+      "get_home_model": 1.785,
+      "list_sources": 2.301,
+      "propose_patch": 1.679,
+      "request_clarification": 1.176,
+      "validate_model": 1.573
     },
-    "typed_broker_calls_total_ms": 9.838,
-    "websocket_connect_ms": 34.897,
-    "websocket_connect_to_isolated_thread_ms": 5063.804
+    "typed_broker_calls_total_ms": 8.534,
+    "websocket_connect_ms": 2.635,
+    "websocket_connect_to_isolated_thread_ms": 5021.819
   },
   "model_turn_started": false,
-  "observed_at": "2026-12-26T01:54:13.086095+00:00",
+  "observed_at": "2026-12-26T02:20:13.006084+00:00",
   "probe": "App Server WebSocket worker with isolated dynamic tools and separate broker",
   "result": "pass",
   "synthetic_control_reachable_from_auditor": true,
@@ -136,7 +136,7 @@
   "worker_app_server_child_count": 0,
   "worker_app_server_child_count_after_tool_probe": 0,
   "worker_app_server_cpu_ms_after_tool_probe": 210,
-  "worker_app_server_cpu_ms_before_tool_probe": 110,
+  "worker_app_server_cpu_ms_before_tool_probe": 140,
   "worker_app_server_environment_keys": [
     "CODEX_HOME",
     "CODEX_MANAGED_BY_NPM",
@@ -147,8 +147,8 @@
     "TMPDIR"
   ],
   "worker_app_server_exit_code": 0,
-  "worker_app_server_rss_kb": 93292,
-  "worker_app_server_rss_kb_after_tool_probe": 122084,
+  "worker_app_server_rss_kb": 92808,
+  "worker_app_server_rss_kb_after_tool_probe": 121584,
   "worker_broker_probe_collected": true,
   "worker_broker_reachable": false,
   "worker_control_denied": true,
