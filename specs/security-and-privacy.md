@@ -237,10 +237,12 @@ does not prove what a live inference request receives. The current offline
 OrbStack ARM64 suite ran 104 tests: 103 passed, zero failed, and the one macOS
 `sips` raster test was skipped. The same 104-test revision ran on native Linux
 x64: 103 passed, zero failed, and one macOS `sips` test was skipped. The
-selected synthetic child-boundary test passed on Landlock ABI 8 by denying all
-socket syscalls through seccomp, with filesystem restrictions still enforced
-by Landlock. Twelve tests cover the synthetic worker pairing registry; they do
-not qualify a product pairing flow or all App Server tool children. These
+selected synthetic child-boundary test passed through the Landlock/seccomp
+wrapper with the complete socket-syscall deny range; the latest runner's ABI
+was not captured. A prior x64 run recorded ABI 8 before the final two deny
+entries were added. Landlock retained filesystem restrictions. Twelve tests
+cover the synthetic worker pairing registry; they do not qualify a product
+pairing flow or all App Server tool children. These
 standard-library results do not qualify a deployment. See the [ARM64 record](../spikes/f0/artifacts/f0-unit-suite-arm64.json)
 and [x64 record](../spikes/f0/artifacts/f0-unit-suite-linux-x64.json).
 

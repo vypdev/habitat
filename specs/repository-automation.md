@@ -35,12 +35,16 @@ App Server startup, the Agent Worker security boundary, container isolation,
 packaging, or a supported deployment. Any additional workflow capability must
 stay within the maintainer's PR-only runner authorization.
 
-On 2026-12-26, a manual dispatch on the current F0 branch ran the standard
+On 2026-12-27, a manual dispatch on the current F0 branch ran the standard
 library suite on native Linux `x86_64` with Python 3.14.4: 104 tests, 103
-passed, zero failed, and one macOS-only raster skip in 2.068 seconds. The
-selected synthetic child-boundary test also passed with runner Landlock ABI 8
-using seccomp socket-syscall denial plus Landlock filesystem restrictions.
-The [sanitized run record](../spikes/f0/artifacts/f0-unit-suite-linux-x64.json)
+passed, zero failed, and one macOS-only raster skip in 2.091 seconds. The
+selected synthetic child-boundary test passed through the Landlock/seccomp
+wrapper with the complete socket-syscall deny range; this runner's ABI was not
+captured. An earlier run recorded ABI 8 before the final two deny entries were
+added. One successful run was excluded after its checkout SHA did not match the
+reported event SHA. The workflow now sets checkout `ref` to `${{ github.sha }}`
+and asserts the exact `HEAD` before tests. The
+[sanitized run record](../spikes/f0/artifacts/f0-unit-suite-linux-x64.json)
 is unit-suite and selected wrapper evidence only. Automatic PR events remain
 inactive until the workflow is merged into `master`.
 

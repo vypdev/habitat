@@ -168,9 +168,10 @@ See the [sanitized F0 result](../../spikes/f0/artifacts/openssh-app-server-trans
 
 The current 104-test synthetic suite also passed on native Linux x64: 103
 passed, zero failed, and one macOS raster test skipped. The test-only child
-boundary wrapper passed on that runner's Landlock ABI 8 by denying all socket
-syscalls through seccomp while retaining Landlock filesystem restrictions.
-This verifies one wrapper path only. It does not resolve the App Server's
+boundary wrapper passed on the latest runner; its Landlock ABI was not
+captured. A prior x64 run recorded ABI 8 on the earlier wrapper version,
+before the final two socket-syscall denial entries were added. This verifies
+one wrapper path only. It does not resolve the App Server's
 bubblewrap startup issue, qualify every built-in/MCP child, or qualify a
 deployment. See the [sanitized x64 suite record](../../spikes/f0/artifacts/f0-unit-suite-linux-x64.json).
 

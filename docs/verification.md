@@ -137,11 +137,14 @@ after revocation. An existing SSH session survived pairing-registry revocation
 when only its authorized key was removed. The latest test-only pairing
 coordinator removed new-session authorization, persisted revocation, and closed
 registered active channels; product Core integration and streamed-turn
-cancellation remain open. The current 104-test revision ran on native Linux
-x64 through manual dispatch: 103 passed, zero failed, and one macOS raster
-test skipped in 2.068 seconds on Python 3.14.4. The selected synthetic
-child-boundary test also passed with Landlock ABI 8 by denying all socket
-syscalls through seccomp. See the [sanitized x64 suite record]
+cancellation remain open. The 104-test revision ran on native Linux x64
+through manual dispatch: 103 passed, zero failed, and one macOS raster test
+skipped in 2.091 seconds on Python 3.14.4. The run asserted that checkout HEAD
+matched the event SHA. Its selected synthetic child-boundary test passed
+through the Landlock/seccomp wrapper; this runner's ABI was not captured. A
+prior x64 run recorded ABI 8 before the final two socket-syscall denial
+entries were added. An intervening successful run checked out a stale SHA and
+is excluded. See the [sanitized x64 suite record]
 (../spikes/f0/artifacts/f0-unit-suite-linux-x64.json). This does not qualify
 all App Server tool children, startup, or deployment.
 Neither

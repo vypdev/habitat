@@ -1,24 +1,48 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "result": "pass",
   "scope": "standard-library synthetic F0 unit suite only",
   "runner": {
     "group": "vypdev",
     "os": "Linux",
     "architecture": "x86_64",
-    "name": "ubuntu-runner-2",
+    "name": "ubuntu-runner-3",
     "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]"
   },
   "command": "cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
   "latest_run": {
-    "observed_at": "2026-12-26T22:49:51Z",
-    "completed_at": "2026-12-26T22:50:04Z",
+    "observed_at": "2026-12-26T23:00:47Z",
+    "completed_at": "2026-12-26T23:01:02Z",
+    "git_head_sha": "8a29558b33eb56847a93a55f0746b4d2043434b9",
+    "event": "workflow_dispatch",
+    "run_id": 52021816785,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52021816785",
+    "job_id": 160847724684,
+    "job_url": "https://github.com/vypdev/habitat/actions/runs/52021816785/job/160847724684",
+    "test_run_duration_seconds": 2.091,
+    "tests": {
+      "total": 104,
+      "passed": 103,
+      "failed": 0,
+      "skipped": 1,
+      "skip_reasons": [
+        "Raster rendering requires macOS sips."
+      ]
+    },
+    "landlock_abi": null,
+    "child_boundary_test": "passed; Landlock/seccomp test-only wrapper denied all socket syscalls; ABI was not logged on this runner",
+    "limitations": [
+      "No Docker, Home Assistant, secrets, provider authentication, model listing, or inference was used.",
+      "The passing child-boundary result is from the test-only Landlock/seccomp wrapper, not the Codex App Server's complete built-in or MCP child boundary.",
+      "This unit suite does not qualify App Server startup or either integrated deployment topology."
+    ]
+  },
+  "previous_run": {
     "git_head_sha": "9d7d5e4e8acecab00a4d23a21211f23157fbc9bb",
     "event": "workflow_dispatch",
     "run_id": 52020596488,
-    "run_url": "https://github.com/vypdev/habitat/actions/runs/52020596488",
-    "job_id": 160843822294,
-    "job_url": "https://github.com/vypdev/habitat/actions/runs/52020596488/job/160843822294",
+    "runner_name": "ubuntu-runner-2",
+    "landlock_abi": 8,
     "test_run_duration_seconds": 2.068,
     "tests": {
       "total": 104,
@@ -29,28 +53,12 @@
         "Raster rendering requires macOS sips."
       ]
     },
-    "landlock_abi": 8,
-    "child_boundary_test": "passed; Landlock filesystem restrictions stacked with seccomp denial of socket, connect, socketpair, and all other socket syscalls",
-    "limitations": [
-      "No Docker, Home Assistant, secrets, provider authentication, model listing, or inference was used.",
-      "The passing child-boundary result is from the test-only Landlock/seccomp wrapper, not the Codex App Server's complete built-in or MCP child boundary.",
-      "This unit suite does not qualify App Server startup or either integrated deployment topology."
-    ]
+    "child_boundary_test": "passed on the earlier wrapper version; ABI 8 was captured before the final getsockname/getpeername (51/52) denial entries were added"
   },
-  "previous_run": {
-    "git_head_sha": "2bf25496cb9c6f56d40d53f53c98e1e929ac7337",
-    "event": "workflow_dispatch",
-    "run_id": 52019122614,
-    "test_run_duration_seconds": 1.654,
-    "tests": {
-      "total": 104,
-      "passed": 102,
-      "failed": 0,
-      "skipped": 2,
-      "skip_reasons": [
-        "Raster rendering requires macOS sips.",
-        "Landlock ABI 8; ABI 9 was required for pathname Unix-socket resolution in the prior wrapper."
-      ]
-    }
+  "excluded_run": {
+    "run_id": 52021606605,
+    "reported_head_sha": "b1392ddf0b6c3a7a4f350bb0b53858a309138791",
+    "checked_out_sha": "9d7d5e4e8acecab00a4d23a21211f23157fbc9bb",
+    "reason": "Runner checkout was stale despite a successful job; this result is excluded. The workflow now pins github.sha and asserts the checked-out HEAD."
   }
 }

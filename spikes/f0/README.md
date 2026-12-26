@@ -64,15 +64,19 @@ in the `vypdev` group. The PR-only workflow
 the group’s Linux runners and fails unless the process reports native Linux
 `x86_64` and Python 3.11 or newer. It declares `workflow_dispatch` and has no
 `push` event. Although the workflow is still absent from the default branch,
-GitHub accepted a manual dispatch on the current PR head. The 2026-12-26
-[native run](https://github.com/vypdev/habitat/actions/runs/52020596488) used
-Python 3.14.4 and passed 103 of 104 tests in 2.068 seconds with zero failures.
-Only macOS raster rendering was skipped. The selected child-boundary test also
-passed on the runner's Landlock ABI 8: the wrapper denied all socket syscalls
-with seccomp and retained Landlock filesystem restrictions. The sanitized
-record is
+GitHub accepted manual dispatches on the current PR head. The 2026-12-27
+[native run](https://github.com/vypdev/habitat/actions/runs/52021816785)
+checked out event SHA `8a29558b33eb56847a93a55f0746b4d2043434b9` exactly, used
+Python 3.14.4, and passed 103 of 104 tests in 2.091 seconds with zero
+failures. Only macOS raster rendering was skipped. The selected child-boundary
+test passed through the test-only Landlock/seccomp wrapper; this runner's
+Landlock ABI was not captured. A prior run on `ubuntu-runner-2` recorded ABI 8
+and passed the earlier wrapper version, before the final `getsockname` and
+`getpeername` denials were added. An intervening successful run was excluded
+because its runner checked out a stale SHA; the workflow now pins
+`${{ github.sha }}` and fails if `HEAD` differs. The sanitized record is
 [`f0-unit-suite-linux-x64.json`](artifacts/f0-unit-suite-linux-x64.json).
-This establishes current-head unit-suite and selected wrapper evidence; it
+This establishes tested-revision unit-suite and selected wrapper evidence; it
 does not qualify all child isolation, App Server startup, Agent Worker
 isolation, or a deployment.
 
