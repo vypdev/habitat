@@ -34,10 +34,10 @@ docker run --rm --pull=never --platform linux/arm64 --network=none \
   habitat-f0-codex-security:0.180.0-alpha.5.1-arm64 -m unittest -v
 ```
 
-The 2026-12-26 native OrbStack ARM64 run on the current F0 branch ran 101
-tests: 100 passed and only the macOS `sips` raster test was skipped. It used
-no network, a read-only root and source mount, and dropped all capabilities.
-See
+The 2026-12-26 native OrbStack ARM64 run on commit
+`f96690a22d2df50d8fd07f3ce08055ce7ad673d4` ran 104 tests: 103 passed and
+only the macOS `sips` raster test was skipped. It used no network, a read-only
+root and source mount, and dropped all capabilities. See
 [`f0-unit-suite-arm64.json`](artifacts/f0-unit-suite-arm64.json).
 
 ## Native Linux AMD64 standard-library suite
@@ -68,7 +68,7 @@ only on this branch and not the default branch. The 2026-12-26 [native run](http
 passed 93 of 95 tests on `ubuntu-runner-4` with Python 3.14.4 for an earlier
 revision. One skip is macOS-only raster rendering; the other is child
 isolation, because the runner kernel reports Landlock ABI 8 while
-pathname Unix-socket controls require ABI 9. The 101-test revision recorded
+pathname Unix-socket controls require ABI 9. The 104-test revision recorded
 above has not run on native x86_64. This is unit-suite evidence only; it does
 not qualify kernel isolation, App Server startup, Agent Worker isolation, or a
 deployment.
