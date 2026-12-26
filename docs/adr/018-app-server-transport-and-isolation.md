@@ -100,6 +100,23 @@ persistence across initial start, Supervisor restart, and stop/start, and an
 allowlisted sample server child. It runs no App Server or agent and does not qualify standalone
 Compose or the Habitat agent. See the [F0 record](../f0-validation.md#supervisor-contract-checks-and-remaining-target-work).
 
+The 2026-12-26 review of the current Home Assistant app contract confirms an
+app is one Supervisor-managed container. S6 overlay can supervise multiple
+programs inside that container; it does not provide per-program container,
+network, or IPC namespaces. All app containers join the shared internal
+network with Core, Supervisor, and other apps, and exposed inter-app ports do
+not have a separate permission check. Separate UIDs and files in one app are
+not sufficient evidence for the F0 network and IPC boundary. Multiple
+Supervisor apps would still share the internal network and have independent
+Supervisor lifecycles. No Habitat package topology has passed these controls.
+Maintainers must approve a topology or keep the agent unavailable on HAOS;
+this documentation finding does not change the proposed status or waive the
+F0 gate. See the [topology finding](../f0-validation.md#supervisor-app-topology-constraint-official-contract-review-2026-12-26),
+[How apps work](https://contributors.home-assistant.io/apps/how-apps-work/),
+[S6 overlay](https://contributors.home-assistant.io/apps/guides/s6-overlay/),
+[runtime environment](https://contributors.home-assistant.io/apps/reference/environment/),
+and [app communication](https://contributors.home-assistant.io/apps/guides/communication/).
+
 The synthetic broker DTO projection now uses explicit nested allowlists for
 architectural sources, floors, rooms, openings, walls, stairs, assets, and
 instances. Unknown top-level data is omitted; unknown nested fields fail

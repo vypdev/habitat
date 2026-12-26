@@ -76,7 +76,7 @@ Codex stopped, and F6 asset exchange without exporting the home.
 
 | Gate | Decision or evidence required |
 |---|---|
-| F0 | Maintainers review project licensing (MIT remains a candidate), dependencies and asset rights, hardware, Python and PDF tooling, exact Codex artifacts and eligible authentication, deployment identity, MCP grants, and cost and egress limits. Pass the blocking Supervisor/HAOS and standalone isolation checks before enabling the agent on the corresponding target. Keep the agent disabled where proof is unavailable. |
+| F0 | Maintainers review project licensing (MIT remains a candidate), dependencies and asset rights, hardware, Python and PDF tooling, exact Codex artifacts and eligible authentication, deployment identity, MCP grants, cost and egress limits, and the HAOS app topology. Pass the blocking Supervisor/HAOS and standalone isolation checks before enabling the agent on the corresponding target. Current Supervisor apps share an internal network and one app is one container; approve a package topology or keep the agent unavailable on HAOS. Keep the agent disabled where proof is unavailable. |
 | F2 | Approve document selection, calibration rules, and consent behavior. |
 | F3 | Validate topology and reproducible compilation and agree on the minimum asset and instance schema. |
 | F4 | Approve the photo and catalog dataset, declarative formats, pivot and anchor conventions, slots, limits, and licensing. |

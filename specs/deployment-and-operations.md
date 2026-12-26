@@ -40,6 +40,21 @@ that connection. Keep the optional connection off until authorized.
 `SUPERVISOR_TOKEN` grants Core administrator access through the proxy.
 Keep it in the trusted adapter and exclude it from the agent and workers.
 
+**F0 Supervisor topology finding.** Current Home Assistant app documentation
+defines an app as one Supervisor-managed container. S6 overlay may supervise
+multiple programs in that container, while the Supervisor connects all app
+containers to a shared internal network with Core, Supervisor, and other apps.
+Inter-app ports are reachable without a separate permission. The app manifest
+does not expose a per-process network or IPC namespace setting. Separate UIDs
+and private file permissions inside one app therefore do not establish the
+required network or IPC isolation. Separate Supervisor apps would have
+separate containers and private `/data`, but still share that network and
+independently managed lifecycles. No Habitat topology has demonstrated the
+required denials. Maintainers must choose and approve a package topology, or
+keep the embedded agent unavailable on HAOS; the choice itself does not pass
+F0. See the [F0 contract review](../docs/f0-validation.md#supervisor-app-topology-constraint-official-contract-review-2026-12-26)
+and [ADR-018](../docs/adr/018-app-server-transport-and-isolation.md).
+
 Before enabling the embedded agent on either target, run the blocking
 [F0 isolation gate](security-and-privacy.md#f0-isolation-gate). Verify the
 actual environment, filesystem, process, network, IPC, and broker

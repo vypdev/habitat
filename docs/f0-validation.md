@@ -903,6 +903,43 @@ Supervisor app manifest requests no extra capabilities. This local correction
 is not evidence that the actual HAOS container supplies those defaults or that
 App Server tools are isolated.
 
+### Supervisor app topology constraint (official contract review, 2026-12-26)
+
+The current Home Assistant Contributors documentation describes one app as one
+Supervisor-managed container built from one app manifest and one Docker image.
+The supported S6 overlay can supervise several programs inside that container,
+but it does not create per-program container, network, or IPC namespaces. The
+Supervisor puts every app container on the shared `172.30.32.0/23` internal
+network with Core, Supervisor, and other apps; an app can reach another app's
+exposed internal ports without a separate permission. Each app also receives
+its own `SUPERVISOR_TOKEN` and legacy `HASSIO_TOKEN` environment names. The
+manifest documents app-wide options such as `host_ipc`, `host_network`,
+`apparmor`, and `docker_api`; it does not document per-process network or IPC
+policies or a multi-container app topology. See [How apps work](https://contributors.home-assistant.io/apps/how-apps-work/),
+[S6 overlay](https://contributors.home-assistant.io/apps/guides/s6-overlay/),
+[runtime environment](https://contributors.home-assistant.io/apps/reference/environment/),
+[communication](https://contributors.home-assistant.io/apps/guides/communication/),
+and [app configuration](https://contributors.home-assistant.io/apps/reference/configuration/).
+
+This contract review narrows the HAOS design question. Putting App Server,
+broker, and bridge in one app with separate UIDs and private files would still
+leave them in the same container network and IPC namespaces; UID separation
+alone does not pass the F0 gate. Splitting them into separate Supervisor apps
+would create separate containers and `/data` volumes, but the apps would still
+share the internal network and Supervisor-managed lifecycle. No narrow
+inter-app channel or effective denial of Core, Supervisor, other apps, or the
+synthetic HA control endpoint has been demonstrated. A privileged container,
+host networking, Docker API access, or a prompt rule is not an acceptable
+substitute. The agent remains disabled on HAOS.
+
+The existing read-only HA recheck confirmed the installed sample harness is
+still version 0.1.4 and stopped; its description says it is not the Habitat
+runtime. No app control or setting was changed. Before any HAOS runtime is
+qualified, maintainers must choose and approve a package topology (or decide
+that the agent stays unavailable on HAOS), then require effective environment,
+filesystem, process, network, IPC, auth-storage, built-in-tool, and MCP-child
+denials on that topology. Documentation alone is not target evidence.
+
 ## Geometry, extraction, and compilation
 
 The synthetic fixture has two floors at 0 m and 3 m, four rooms, ten walls, five doors/windows, one stair run, and one 0.3 × 0.3 × 0.5 m lamp asset reused by two separate instances. The checked-in tagged vector PDFs contain a known 7 m calibration baseline at 100 pt/m. `geometry.py` parses the PDF entities, takes non-geometric metadata from annotations, reconstructs semantic geometry, and feeds that reconstructed model to the GLB compiler. It does not compile `fixture.json`.
