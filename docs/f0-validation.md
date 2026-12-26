@@ -61,6 +61,17 @@ top-level data, returns typed generic errors, and does not echo the nested
 secret or out-of-scope source ID. No model was invoked, so these tests verify
 the transport DTO and authorization boundary but not a live model request.
 
+The current 104-test revision also ran on native Linux `x86_64` through a
+manual `workflow_dispatch` on the `vypdev` runner group. Python 3.14.4 ran 104
+tests in 1.654 seconds: 102 passed, zero failed, and two skipped. The skips
+were macOS-only `sips` raster rendering and a Landlock child-enforcement check
+that requires ABI 9; the runner reported ABI 8. The run used no Docker,
+secrets, Home Assistant, provider authentication, model listing, or inference.
+Its sanitized record is
+[`f0-unit-suite-linux-x64.json`](../spikes/f0/artifacts/f0-unit-suite-linux-x64.json).
+This establishes current-head unit-suite evidence only; native App Server
+startup, ABI-9 child enforcement, and deployment qualification remain open.
+
 
 The standard F0 suite was rerun on the developer macOS host on 2026-12-26.
 With local loopback binding permitted for its synthetic HTTP tests, the
@@ -1135,8 +1146,9 @@ qualification branch. It targets the `vypdev` Linux runner group, asserts
 `uname -m=x86_64` and Python 3.11 or newer, and runs the synthetic standard-library
 suite. Its `pull_request` event types exclude `synchronize`; it declares
 `workflow_dispatch` and has no `push` event. Since the workflow file is only
-on this branch, GitHub has not exposed its manual dispatch or run it for this
-PR. To keep fork code off the persistent runner, the PR job is limited to
+on this branch, automatic pull-request events are not active from `master`.
+GitHub accepted a manual dispatch on the current head, recorded below. To keep
+fork code off the persistent runner, the PR job is limited to
 branches in this repository. The
 first native run found Python 3.14.4 and stopped on an overly narrow exact-3.11
 check. The corrected [manual run](https://github.com/vypdev/habitat/actions/runs/52008035959)
@@ -1144,18 +1156,18 @@ passed on native `ubuntu-runner-4` with Python 3.14.4: 95 tests ran, 93
 passed, and two were skipped. Raster rendering requires macOS `sips`; the
 Linux child-isolation test found Landlock ABI 8, below its required ABI 9 for
 pathname Unix-socket controls. That skip is not isolation evidence; kernel
-enforcement remains blocked on this runner. The current branch's 104-test
-revision has no x64 run yet.
-The workflow file is only present on this branch, not the default branch, so
-GitHub has not exposed its manual dispatch and has not run it for this PR.
-On 2026-12-26, the maintainer reported that Habitat had been added to this
-runner group for x64 tests. An earlier Habitat revision reached the native
-runner and completed its 95-test standard-library suite. That confirms
-runner-group access and compatibility for that revision, but not for the
-current 104-test revision or kernel isolation.
+enforcement remains blocked on this runner. The current 104-test revision has
+now run on native x64. GitHub accepted a manual dispatch of head
+`2bf25496cb9c6f56d40d53f53c98e1e929ac7337`: 104 tests, 102 passed, zero
+failed, and two skipped in 1.654 seconds with Python 3.14.4. The skips were
+macOS raster rendering and Landlock child enforcement (ABI 8 on this runner;
+ABI 9 is required). The [sanitized record](../spikes/f0/artifacts/f0-unit-suite-linux-x64.json)
+captures the run. The workflow file remains only on this branch, so automatic
+PR events are not active from `master`; PR #2 proposes the default-branch
+bootstrap.
 The maintainer also reports that only the Apple Silicon runner currently has
 Docker. The x64 workflow therefore cannot run the containerized Compose and
-isolation probes in this record. A passing native unit suite would establish
+isolation probes in this record. The passing native unit suite establishes
 only standard-library test evidence; native App Server startup and deployment
 qualification remain separate gates.
 
@@ -1170,7 +1182,7 @@ qualification remain separate gates.
 | Supervisor / HAOS | Genuine Home Assistant OS on Green; Core 2026.12.3, Supervisor 2026.12.4, OS 18.4, Frontend 20261125.7. Green board metadata specifies `SUPERVISOR_ARCH=aarch64`; sample Node runtime reported `arm64`. An authenticated read-only system page recheck on 2026-12-26 confirmed the Green model and these version values. | Sample app harness 0.1.4 was installed from the local package directory. Authenticated Ingress returned 200; direct Terminal peer probe returned 403. Forwarding-prefix and remote-user-ID header presence were true; values were not retained. The synthetic marker digest remained stable across initial start, Supervisor restart, and stop/start; instance IDs changed. The harness was left stopped. No app was removed and no boot/watchdog/autoupdate/sidebar settings changed. See the [sanitized harness result](../spikes/f0/artifacts/haos-harness-result.json). | Harness parent had `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names. Its allowlisted UID-1000 server child had no tested HA-token names. Read-only opens of the parent and container-init environment files returned `EACCES`; no bytes were read. No Codex App Server, Habitat runtime, malicious evidence, built-in-tool probe, or agent was present; actual agent filesystem, process, network, IPC, auth-storage, and tool isolation remain untested. | **Partial sample app contract checks passed; agent and deployment remain unqualified** |
 | Standalone Compose Core + Agent Worker | Maintainer-confirmed OrbStack Linux ARM64 target; no Habitat runtime package deployed. | No integrated Core/HA Adapter/Agent Worker services, pairing, channel, or persistence lifecycle. | No channel, worker, built-in-tool, MCP-child, or end-to-end isolation checks. Existing OrbStack rows are synthetic sidecar probes only. | **Selected topology; not deployed or qualified** |
 | HAOS Core + external Agent Worker | HAOS Green/Core 2026.12.3/Supervisor 2026.12.4/OS 18.4 evidence exists for the separate sample harness only; no external worker host/runtime version was available or deployed. | No Habitat Core, HA Adapter, paired Agent Worker, or channel deployment. | No channel, worker, built-in-tool, MCP-child, or end-to-end isolation checks. | **Selected topology; not deployed or qualified** |
-| AMD64 | Native Linux `x86_64`, `ubuntu-runner-4`, Python 3.14.4; [manual workflow run](https://github.com/vypdev/habitat/actions/runs/52008035959) is for an earlier revision and ran 95 tests: 93 passed, one macOS `sips` raster test skipped, and the Linux child-enforcement test skipped because the kernel reports Landlock ABI 8 while pathname Unix-socket controls require ABI 9. The current 104-test revision has not run on x64. The maintainer reports that only the Apple Silicon runner currently has Docker. A separate Gateway Docker job reports a macOS ARM64 host / Linux ARM64 daemon and builds AMD64 with QEMU. | Synthetic harness only; no Habitat runtime, native x64 deployment, or HAOS app | Earlier revision's unit suite passed. No current-revision suite or native AMD64 child-isolation evidence. | **PASS: earlier native x64 unit suite; BLOCKED: current revision, kernel isolation, runtime, and deployment** |
+| AMD64 | Native Linux `x86_64`, Python 3.14.4; current head `2bf25496cb9c6f56d40d53f53c98e1e929ac7337`; [manual workflow run](https://github.com/vypdev/habitat/actions/runs/52019122614) ran 104 tests in 1.654 seconds: 102 passed, zero failed, two skipped. | Synthetic standard-library suite only; no Docker, HA, provider authentication, or inference. | Landlock child-enforcement was skipped because the runner reports ABI 8 and pathname Unix-socket controls require ABI 9; no native App Server startup or deployed Worker test. | **PASS: current x64 unit suite; BLOCKED: ABI-9 enforcement, runtime, and deployment** |
 
 The synthetic job lifecycle suite also passed 9/9 on OrbStack ARM64 in the
 pinned image with no network, read-only root and workspace, all capabilities
@@ -1192,7 +1204,7 @@ authentication, Home Assistant endpoint, or household data. Its result is
 The adapter remains an F0 synthetic composition and does not qualify the
 authenticated App Server path, agent isolation, or a Habitat deployment.
 
-The HAOS sample run provides partial Supervisor app packaging evidence. It does not qualify Habitat or its agent. The OrbStack guest reports aarch64 and is the maintainer-confirmed standalone Compose target, but only isolated F0 security probes—not a Habitat deployment—ran there. A synthetic AMD64 harness ran under emulation. Gateway CI corroborates that the `vypdev` runner group has an Ubuntu Linux test runner with an `x64` Python toolchain; Habitat's earlier run confirms native `x86_64`. The maintainer reports that the x64 runners do not currently have Docker. The earlier PR-only suite passed 93 of 95 tests on `ubuntu-runner-4` with Python 3.14.4; one macOS raster test and one kernel-enforcement test were skipped. The current 104-test revision has only ARM64 evidence so far. The earlier kernel skip requires Landlock ABI 9 but this runner reports ABI 8, so native AMD64 isolation remains blocked. The workflow does not test App Server startup or a deployment. No deployment passes F0. See the [Compose security reproduction](../spikes/f0/README.md#arm64-compose-isolation-spike), the [synthetic app contract harness](../spikes/f0/README.md#synthetic-supervisor-app-contract-harness), and its [actual HAOS harness run](../spikes/f0/artifacts/haos-harness-result.json).
+The HAOS sample run provides partial Supervisor app packaging evidence. It does not qualify Habitat or its agent. The OrbStack guest reports aarch64 and is the maintainer-confirmed standalone Compose target, but only isolated F0 security probes—not a Habitat deployment—ran there. A synthetic AMD64 harness ran under emulation. The current Habitat head also ran on the native `vypdev` Linux x64 runner through manual dispatch: 104 tests, 102 passed, zero failed, two skipped, using Python 3.14.4; one skip needs macOS `sips`, and the other needs Landlock ABI 9 while the runner reports ABI 8. This is standard-library unit evidence only; the workflow does not test App Server startup, kernel enforcement, or deployment. The x64 host has no Docker, so containerized Compose probes remain on the Apple Silicon host. PR #2 proposes adding the PR-only workflow to `master`; no deployment passes F0. See the [Compose security reproduction](../spikes/f0/README.md#arm64-compose-isolation-spike), the [synthetic app contract harness](../spikes/f0/README.md#synthetic-supervisor-app-contract-harness), and its [actual HAOS harness run](../spikes/f0/artifacts/haos-harness-result.json).
 
 An earlier synthetic harness version 0.1.2 run recorded a warm Compose-up-to-first-probe
 time of 1.391 s on native ARM64 and 3.465 s on emulated AMD64. Restart-to-probe

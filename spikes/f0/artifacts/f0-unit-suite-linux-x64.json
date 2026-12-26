@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-26T22:36:32Z",
+  "completed_at": "2026-12-26T22:38:17Z",
+  "result": "pass",
+  "scope": "standard-library synthetic F0 unit suite only",
+  "git": {
+    "branch": "f0/openssh-pairing-pr-tests",
+    "head_sha": "2bf25496cb9c6f56d40d53f53c98e1e929ac7337"
+  },
+  "workflow": {
+    "name": "Habitat F0 PR tests",
+    "event": "workflow_dispatch",
+    "run_id": 52019122614,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52019122614",
+    "job_id": 160839066698,
+    "job_url": "https://github.com/vypdev/habitat/actions/runs/52019122614/job/160839066698",
+    "runner_group": "vypdev",
+    "runner_os": "Linux",
+    "runner_architecture": "x86_64"
+  },
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "command": "cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+  "test_run_duration_seconds": 1.654,
+  "tests": {
+    "total": 104,
+    "passed": 102,
+    "failed": 0,
+    "skipped": 2,
+    "skip_reasons": [
+      "Raster rendering requires macOS sips.",
+      "Landlock ABI 8; ABI 9 is required for pathname Unix-socket controls."
+    ]
+  },
+  "limitations": [
+    "No Docker, Home Assistant, secrets, provider authentication, model listing, or inference was used.",
+    "The Landlock child-enforcement test was skipped on this runner; this run does not qualify kernel isolation.",
+    "This unit suite does not qualify App Server startup or either integrated deployment topology."
+  ]
+}

@@ -63,15 +63,15 @@ in the `vypdev` group. The PR-only workflow
 [`f0-pr-tests.yml`](../../.github/workflows/f0-pr-tests.yml) runs this suite on
 the group’s Linux runners and fails unless the process reports native Linux
 `x86_64` and Python 3.11 or newer. It declares `workflow_dispatch` and has no
-`push` event. GitHub has not exposed manual dispatch while the workflow exists
-only on this branch and not the default branch. The 2026-12-26 [native run](https://github.com/vypdev/habitat/actions/runs/52008035959)
-passed 93 of 95 tests on `ubuntu-runner-4` with Python 3.14.4 for an earlier
-revision. One skip is macOS-only raster rendering; the other is child
-isolation, because the runner kernel reports Landlock ABI 8 while
-pathname Unix-socket controls require ABI 9. The 104-test revision recorded
-above has not run on native x86_64. This is unit-suite evidence only; it does
-not qualify kernel isolation, App Server startup, Agent Worker isolation, or a
-deployment.
+`push` event. Although the workflow is still absent from the default branch,
+GitHub accepted a manual dispatch on the current PR head. The 2026-12-26
+[native run](https://github.com/vypdev/habitat/actions/runs/52019122614) used
+Python 3.14.4 and passed 102 of 104 tests in 1.654 seconds with zero failures.
+The two skips were macOS-only raster rendering and a child-isolation check
+requiring Landlock ABI 9; the runner reported ABI 8. The sanitized record is
+[`f0-unit-suite-linux-x64.json`](artifacts/f0-unit-suite-linux-x64.json).
+This establishes current-head unit-suite evidence only; it does not qualify
+kernel isolation, App Server startup, Agent Worker isolation, or a deployment.
 
 ## Protocol-only App Server startup on OrbStack ARM64
 

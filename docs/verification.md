@@ -134,12 +134,15 @@ barrier. Nine `test_worker_pairing.py` tests passed for a separate synthetic
 SQLite state adapter. The ARM64 probe confirmed wrong-home and replay denial,
 private pairing-state files, key-generation CAS, and denial of new connections
 after revocation. An existing SSH session survived pairing-registry revocation
-and was closed only by probe cleanup, so immediate product channel revocation
-remains open. The PR-only `vypdev` runner workflow passed 93 of 95 tests on
-native Linux x64; it skipped macOS raster rendering and the Landlock
-child-enforcement check because the runner kernel has ABI 8 and the probe
-requires ABI 9. This does not qualify kernel isolation, App Server startup, or
-deployment.
+when only its authorized key was removed. The latest test-only pairing
+coordinator removed new-session authorization, persisted revocation, and closed
+registered active channels; product Core integration and streamed-turn
+cancellation remain open. The current 104-test revision ran on native Linux
+x64 through manual dispatch: 102 passed, zero failed, and two skipped in 1.654
+seconds on Python 3.14.4. The skips were macOS raster rendering and Landlock
+child enforcement (runner ABI 8; pathname Unix-socket controls require ABI 9).
+See the [sanitized x64 suite record](../spikes/f0/artifacts/f0-unit-suite-linux-x64.json).
+This does not qualify kernel isolation, App Server startup, or deployment.
 Neither
 integrated deployment is qualified; both remain required F0 evidence.
 
