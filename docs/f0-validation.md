@@ -708,7 +708,7 @@ The response matched the checked-in
 [`InitializeResponse` schema](../spikes/f0/schemas/v1/InitializeResponse.json),
 the auth file was absent before and after the process, and closing stdin let
 App Server exit with status 0. The latest one-run initialization round trip
-took 70.559 ms; this is not a workload budget.
+took 77.467 ms; this is not a workload budget.
 The container used `network=none`, UID 1000, read-only root and source mount,
 all capabilities dropped, `no-new-privileges`, 32 PIDs, 512 MiB and one CPU;
 it had no host ports or Docker socket and was removed afterward.

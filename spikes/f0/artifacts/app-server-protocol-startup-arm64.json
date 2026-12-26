@@ -58,10 +58,10 @@
     "platformOs",
     "userAgent"
   ],
-  "initialize_round_trip_ms": 70.559,
+  "initialize_round_trip_ms": 77.467,
   "model_catalog_requested": false,
   "model_selected": false,
-  "observed_at": "2026-12-26T12:51:07.825953+00:00",
+  "observed_at": "2026-12-26T15:30:22.199904+00:00",
   "platform_family": "unix",
   "platform_os": "linux",
   "probe": "Codex App Server stdio protocol startup only",
