@@ -109,7 +109,9 @@ remain follow-up decisions.
   instruction flags and completing protocol `initialize`. Upstream's current
   Linux x86_64-musl release workflow includes low-ISA App Server startup
   checks; that evidence does not transfer to Habitat's pinned binary or the
-  `vypdev` runner. See the [F0 runtime record](f0-validation.md#technology-licensing-and-open-decisions).
+  `vypdev` runners. The maintainer reports Ubuntu, Windows, and Linux x64
+  machines in the group, but no Habitat F0 command has run there. See the
+  [F0 runtime record](f0-validation.md#technology-licensing-and-open-decisions).
 - **Agent Worker channel and pairing (F0).** ADR-027 selects the trust
   topology and Core-initiated private authenticated encrypted typed RPC, but
   the transport protocol, cryptographic dependency, pairing wire format,

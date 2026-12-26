@@ -55,7 +55,8 @@ The suite uses synthetic fixtures and the Python standard library. Its HTTP
 tests use loopback listeners, so localhost must remain available. The tests
 do not make external network requests and require no Docker, provider
 authentication, or Home Assistant; this command does not enforce the runner's
-egress policy. It has not yet been run on the `vypdev` Ubuntu runner. A
+egress policy. The maintainer reports Ubuntu, Windows, and Linux x64 machines
+in the `vypdev` group; this Linux command has not yet run on any of them. A
 passing run would establish x86_64 unit-suite evidence only, not Agent Worker
 isolation or deployment qualification.
 
