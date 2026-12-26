@@ -59,7 +59,8 @@ egress policy. The maintainer reports Ubuntu, Windows, and Linux x64 machines
 in the `vypdev` group. The PR-only workflow
 [`f0-pr-tests.yml`](../../.github/workflows/f0-pr-tests.yml) runs this suite on
 the group’s Linux runners and fails unless the process reports native Linux
-`x86_64` and Python 3.11. It has no `push` trigger. A passing run establishes
+`x86_64` and Python 3.11 or newer. The workflow can also be started manually;
+neither path runs on `push`. A passing run establishes
 x86_64 unit-suite evidence only, not App Server startup, Agent Worker
 isolation, or deployment qualification.
 

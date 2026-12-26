@@ -19,9 +19,10 @@ Related decisions: [ADR-009](../docs/adr/009-asset-and-parser-licensing.md).
 
 Maintainer authorization in F0 allows the synthetic standard-library suite
 to run on the `vypdev` runner group from `pull_request` events. The initial
-workflow `.github/workflows/f0-pr-tests.yml` runs only when a PR is opened,
-reopened, or marked ready for review. It asserts native Linux `x86_64` and
-Python 3.11. It has no `push`, `schedule`, release, or issue trigger. Do not
+workflow `.github/workflows/f0-pr-tests.yml` runs when a PR is opened, reopened,
+or marked ready for review, or when manually dispatched. It asserts native
+Linux `x86_64` and Python 3.11 or newer. It has no `push`, `schedule`, release,
+or issue trigger. Do not
 configure `vypdev/copilot`, install its tooling, or copy its generated
 workflows or issue forms. Existing references to Copilot's specification
 layout describe documentation format only.

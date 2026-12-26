@@ -1,6 +1,7 @@
 name: Habitat F0 PR tests
 
 on:
+  workflow_dispatch:
   pull_request:
     branches:
       - master
@@ -28,7 +29,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Verify native Linux x64 and Python 3.11
+      - name: Verify native Linux x64 and Python 3.11+
         shell: bash
         run: |
           set -eu
@@ -38,8 +39,8 @@ jobs:
           import sys
 
           print(sys.version)
-          if sys.version_info[:2] != (3, 11):
-              raise SystemExit("F0 PR suite requires Python 3.11")
+          if sys.version_info < (3, 11):
+              raise SystemExit("F0 PR suite requires Python 3.11 or newer")
           PY
 
       - name: Run standard-library F0 tests

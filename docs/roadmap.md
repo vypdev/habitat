@@ -111,7 +111,8 @@ remain follow-up decisions.
   checks; that evidence does not transfer to Habitat's pinned binary or the
   `vypdev` runners. A Habitat PR-only workflow now runs the standard-library
   synthetic suite on the `vypdev` Linux runner group and asserts native
-  `x86_64` plus Python 3.11. This provides unit-test evidence only; pinned
+  `x86_64` plus Python 3.11 or newer. This provides unit-test evidence only;
+  pinned
   App Server startup, CPU flags, and deployment isolation remain open. See
   the [F0 runtime record](f0-validation.md#technology-licensing-and-open-decisions).
 - **Agent Worker channel and pairing (F0).** ADR-027 selects the trust

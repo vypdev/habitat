@@ -1103,12 +1103,17 @@ This verifies the ARM64-hosted cross-build path and supports the user's report
 that the `vypdev` pool also has Ubuntu x64 capacity; it is not native x64
 Agent Worker evidence. A Habitat PR-only workflow is now present on this
 qualification branch. It targets the `vypdev` Linux runner group, asserts
-`uname -m=x86_64` and Python 3.11, and runs the synthetic standard-library
-suite. Its `pull_request` event types exclude `synchronize`; it has no `push`
-event. The native runner result is pending.
+`uname -m=x86_64` and Python 3.11 or newer, and runs the synthetic standard-library
+suite. Its `pull_request` event types exclude `synchronize`; it can also be
+manually dispatched and has no `push` event. The first native run reached Linux
+x86_64 on `actions-runner-4` but
+stopped at the workflow's exact Python 3.11 assertion: that host has Python
+3.14.4. No tests ran in that attempt. The workflow now accepts the suite's
+documented Python 3.11+ range; the follow-up native result is pending.
 On 2026-12-26, the maintainer reported that Habitat had been added to this
-runner group for x64 tests. Group membership and runner access have not been
-exercised, so this remains an execution opportunity rather than F0 evidence.
+runner group for x64 tests. The first Habitat run confirms runner-group access
+and native Linux x86_64, but did not reach tests because the workflow required
+the wrong Python minor version.
 The maintainer also reports that only the Apple Silicon runner currently has
 Docker. The x64 workflow therefore cannot run the containerized Compose and
 isolation probes in this record. A passing native unit suite would establish
@@ -1148,7 +1153,7 @@ authentication, Home Assistant endpoint, or household data. Its result is
 The adapter remains an F0 synthetic composition and does not qualify the
 authenticated App Server path, agent isolation, or a Habitat deployment.
 
-The HAOS sample run provides partial Supervisor app packaging evidence. It does not qualify Habitat or its agent. The OrbStack guest reports aarch64 and is the maintainer-confirmed standalone Compose target, but only isolated F0 security probes—not a Habitat deployment—ran there. A synthetic AMD64 harness ran under emulation. Gateway CI corroborates that the `vypdev` runner group has an Ubuntu Linux test runner with an `x64` Python toolchain; it does not provide Habitat F0 evidence or independently log the runner's machine architecture. The maintainer reports that the x64 runners do not currently have Docker. Habitat now has a PR-only workflow that verifies native Linux `x86_64`, Python 3.11, and the full synthetic standard-library suite; the first native run is pending. This workflow does not test the Agent Worker runtime or a deployment. No deployment passes F0. See the [Compose security reproduction](../spikes/f0/README.md#arm64-compose-isolation-spike), the [synthetic app contract harness](../spikes/f0/README.md#synthetic-supervisor-app-contract-harness), and its [actual HAOS harness run](../spikes/f0/artifacts/haos-harness-result.json).
+The HAOS sample run provides partial Supervisor app packaging evidence. It does not qualify Habitat or its agent. The OrbStack guest reports aarch64 and is the maintainer-confirmed standalone Compose target, but only isolated F0 security probes—not a Habitat deployment—ran there. A synthetic AMD64 harness ran under emulation. Gateway CI corroborates that the `vypdev` runner group has an Ubuntu Linux test runner with an `x64` Python toolchain; it does not provide Habitat F0 evidence or independently log the runner's machine architecture. The maintainer reports that the x64 runners do not currently have Docker. Habitat now has a PR-only workflow that verifies native Linux `x86_64`, Python 3.11 or newer, and the full synthetic standard-library suite. The first native job reached Linux x86_64 but stopped before tests because the runner had Python 3.14.4 and the workflow incorrectly required exactly 3.11; a manually dispatched follow-up is pending. This workflow does not test the Agent Worker runtime or a deployment. No deployment passes F0. See the [Compose security reproduction](../spikes/f0/README.md#arm64-compose-isolation-spike), the [synthetic app contract harness](../spikes/f0/README.md#synthetic-supervisor-app-contract-harness), and its [actual HAOS harness run](../spikes/f0/artifacts/haos-harness-result.json).
 
 An earlier synthetic harness version 0.1.2 run recorded a warm Compose-up-to-first-probe
 time of 1.391 s on native ARM64 and 3.465 s on emulated AMD64. Restart-to-probe
