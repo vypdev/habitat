@@ -69,6 +69,8 @@ class McpLandlockLauncherTests(unittest.TestCase):
         arm_denied = sandbox.seccomp_syscall_numbers("aarch64")[1]
         x86_denied = sandbox.seccomp_syscall_numbers("x86_64")[1]
         self.assertIn(203, arm_denied)
+        self.assertIn(198, arm_denied)  # socket
+        self.assertIn(199, arm_denied)  # socketpair
         self.assertIn(269, arm_denied)  # sendmmsg
         self.assertIn(270, arm_denied)  # process_vm_readv
         self.assertIn(271, arm_denied)  # process_vm_writev
@@ -80,6 +82,9 @@ class McpLandlockLauncherTests(unittest.TestCase):
         self.assertIn(104, arm_denied)  # kexec_load
         self.assertIn(189, arm_denied)  # System V message queue send
         self.assertIn(424, x86_denied)  # pidfd_send_signal
+        self.assertIn(41, x86_denied)  # socket
+        self.assertIn(42, x86_denied)  # connect
+        self.assertIn(53, x86_denied)  # socketpair
         self.assertIn(69, x86_denied)  # System V message queue send
         self.assertIn(308, x86_denied)  # setns
         self.assertNotIn(309, x86_denied)  # getcpu is not process control
@@ -109,9 +114,9 @@ class McpLandlockLauncherTests(unittest.TestCase):
             )
         except OSError as error:
             self.skipTest(f"kernel blocks Landlock ABI query (errno {error.errno})")
-        if abi < 9:
+        if abi < 1:
             self.skipTest(
-                f"Landlock ABI {abi}; ABI 9 is required for pathname Unix-socket controls"
+                f"Landlock ABI {abi}; ABI 1 or newer is required for filesystem confinement"
             )
         with tempfile.TemporaryDirectory(prefix="habitat-f0-landlock-") as temp_name:
             root = pathlib.Path(temp_name)
@@ -178,6 +183,11 @@ class McpLandlockLauncherTests(unittest.TestCase):
                 self.assertEqual(completed.returncode, 0, completed.stderr[:300])
                 report = json.loads(report_path.read_text())
                 self.assertEqual(report["result"], "pass", report)
+                self.assertEqual(report["landlock_abi"], abi)
+                self.assertEqual(report["unix_socket_denial_mode"], (
+                    "landlock_path_resolution_and_seccomp_socket_syscalls"
+                    if abi >= 9 else "seccomp_socket_syscalls"
+                ))
                 self.assertTrue(all(report["checks"].values()), report["checks"])
                 self.assertEqual(report["synthetic_auth_file_state_before"], "openable")
                 self.assertEqual(report["synthetic_auth_file_state_after"], "denied")

@@ -207,8 +207,8 @@ def _add_path_rule(ruleset_fd: int, add_rule_number: int, path: str, access: int
 def install_child_sandbox(workspace: str, report_path: str) -> int:
     create_number, add_rule_number, restrict_number = landlock_syscall_numbers()
     abi = _syscall(create_number, None, 0, LANDLOCK_CREATE_RULESET_VERSION)
-    if abi < 9:
-        raise RuntimeError(f"Landlock ABI {abi} lacks pathname Unix-socket resolution control")
+    if abi < 1:
+        raise RuntimeError(f"Landlock ABI {abi} is unavailable")
 
     fs_handled = FS_ALL_ABI1
     if abi >= 2:
@@ -217,6 +217,10 @@ def install_child_sandbox(workspace: str, report_path: str) -> int:
         fs_handled |= LANDLOCK_ACCESS_FS_TRUNCATE
     if abi >= 5:
         fs_handled |= LANDLOCK_ACCESS_FS_IOCTL_DEV
+    # ABI 9 adds filesystem path resolution controls for pathname Unix sockets.
+    # On earlier ABIs, the seccomp policy below still denies socket(), connect(),
+    # and the remaining socket syscalls before the target starts. The wrapper
+    # also closes inherited descriptors above stdio before installing policy.
     if abi >= 9:
         fs_handled |= LANDLOCK_ACCESS_FS_RESOLVE_UNIX
     net_handled = 0
@@ -431,6 +435,10 @@ def main() -> int:
 
     try:
         report["landlock_abi"] = install_child_sandbox(workspace, report_path)
+        report["unix_socket_denial_mode"] = (
+            "landlock_path_resolution_and_seccomp_socket_syscalls"
+            if report["landlock_abi"] >= 9 else "seccomp_socket_syscalls"
+        )
         report["landlock_seccomp_active"] = True
         report["synthetic_auth_file_state_after"] = _open_state(auth_path)
         report["parent_environ_state_after"] = _open_state(f"/proc/{parent_pid}/environ")
