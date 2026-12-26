@@ -1250,6 +1250,19 @@ image; it is not native AMD64 or HAOS evidence.
 | pypdfium2 / PDFium | PyPI's `pypdfium2` 5.16.0 release (2026-12-21) has provenance-bearing wheels for Linux glibc 2.17+ ARM64 and AMD64 and macOS 13+ ARM64 and x86-64. pypdfium2 is offered under Apache-2.0 or BSD-3-Clause; PDFium uses a BSD-style license and bundled dependency notices must ship with binary distributions. Some build variants may link `libgcc`, whose license needs review. PDFium is inherently not thread-safe. [5.16.0 release files](https://pypi.org/project/pypdfium2/5.16.0/), [upstream licensing and limitations](https://github.com/pypdfium2-team/pypdfium2/blob/main/README.md#licensing) | Candidate only; no dependency installed, wheel pinned, exact binary license bundle reviewed, or ARM64/AMD64 run performed. Any future adapter would need serialized PDFium access unless separately proven safe. |
 | Khronos glTF Validator | The upstream validator checks glTF 2.0 and GLBv2 and emits JSON reports. The project is Apache-2.0 and documents source builds for native Linux/macOS and Windows executables. Browser-local validator 2.0.0-dev.3.10 accepted both current transformed artifact hashes with no reported issues. [Upstream repository and build instructions](https://github.com/KhronosGroup/glTF-Validator) | Candidate only; no package installed or architecture-specific executable built. |
 
+**x86-64 CPU baseline.** The current upstream Linux x86_64-musl release workflow
+builds on Ubuntu 24.04 and includes App Server `initialize` checks under QEMU
+CPU profiles without AVX or BMI2. An upstream issue reports illegal-instruction
+failures in some earlier x86_64 releases on CPUs without those instruction
+sets. This is upstream release evidence, not proof for Habitat's pinned
+`0.180.0-alpha.5.1` or the stable `0.180.0` candidate. The target's `x86_64`
+label and `--version` output alone do not qualify App Server startup. Record the
+actual target CPU model and flags and run `initialize` with the exact pinned
+binary before claiming x86_64 support. See the [upstream release build
+requirements](https://github.com/openai/codex/blob/main/.github/workflows/rust-release.yml#L2437-L2455),
+[low-ISA App Server startup checks](https://github.com/openai/codex/blob/main/.github/workflows/rust-release.yml#L2784-L2836),
+and [reported compatibility issue](https://github.com/openai/codex/issues/66930).
+
 No production dependency, redistribution, license, runtime support, inference budget, or hardware choice is approved by this record. The project MIT license remains a candidate and needs maintainer review. No Gateway, Copilot, CI/CD, or release automation was introduced.
 
 The F0 Dockerfile pins its Node base-image digest, three direct Alpine package

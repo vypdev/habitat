@@ -162,6 +162,9 @@ Before an eventual release:
 - Verify the declared deployment and CPU architecture matrix with
   versioned, reproducible evidence. Smoke-test the published image by
   digest, including applicable import, GLB, backup, and restore flows.
+- For each Linux x86_64 target, record the CPU model and instruction flags
+  and complete protocol `initialize` with the exact pinned App Server binary;
+  an architecture label or `--version` output alone is insufficient.
 - Keep M15 and all household material outside Git and public tests.
   Run its acceptance checks only in the authorized private environment.
 - Verify authentication, the scoped broker, runtime confinement, budgets,

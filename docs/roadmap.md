@@ -104,6 +104,12 @@ remain follow-up decisions.
   API is experimental, and effective filesystem/process/network/IPC/auth-file
   denials and deployment qualification remain open. Verify those boundaries
   on each supported target. See the [turn result](f0-validation.md#isolated-dynamic-tools-broker-turn).
+- **Linux x86_64 CPU/runtime compatibility (F0).** Qualify the exact pinned
+  App Server on each intended x86_64 target, recording CPU model and
+  instruction flags and completing protocol `initialize`. Upstream's current
+  Linux x86_64-musl release workflow includes low-ISA App Server startup
+  checks; that evidence does not transfer to Habitat's pinned binary or the
+  `vypdev` runner. See the [F0 runtime record](f0-validation.md#technology-licensing-and-open-decisions).
 - **Agent Worker channel and pairing (F0).** ADR-027 selects the trust
   topology and Core-initiated private authenticated encrypted typed RPC, but
   the transport protocol, cryptographic dependency, pairing wire format,

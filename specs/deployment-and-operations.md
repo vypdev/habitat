@@ -31,6 +31,13 @@ Related contracts: [HTTP API, jobs, and revisions](api-and-jobs.md), [Security a
 | Health and recovery | Core readiness independent of worker; visibly report worker offline/revoked | Compose health checks with same semantics; worker loss revokes grants and reconciles jobs |
 | CPU | HAOS/Core and external worker architectures qualified independently | AMD64 and ARM64 qualification pending; label emulated evidence |
 
+For Linux x86_64, record the target CPU model and instruction flags and run
+`initialize` on the exact pinned App Server before claiming runtime support.
+An architecture label or `--version` output alone does not establish CPU
+compatibility. The current upstream x86_64-musl release workflow includes
+App Server startup checks on QEMU CPU profiles without AVX or BMI2; this is
+not qualification evidence for Habitat's pin or deployment.
+
 The Supervisor package uses Ingress, its own artwork, and deployment
 instructions. Administration does not require public internet exposure. The
 package MUST NOT mount the Docker socket or Home Assistant's `/config`. If F5
