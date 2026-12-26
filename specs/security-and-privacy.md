@@ -191,6 +191,18 @@ fields, synthetic credential/HA data, source scope, thread and turn binding,
 concurrent compare-and-swap, idempotency, and consent expiry/revocation.
 These tests are in-memory spike evidence and do not establish durable grant or
 draft persistence.
+
+A later source-scope audit found that the in-memory broker exposed the full
+two-floor semantic draft to a grant containing only the ground-floor source;
+the same grant could edit an upper-floor wall and receive upper-floor
+validation findings. The F0 spike now projects only floors whose complete set
+of declared sources is included in the grant, limits edits to walls in those
+floors, and scopes validation output the same way. Four synthetic scope regressions
+and the complete 73-test suite pass. This floor-level projection does not
+replace per-object evidence provenance for production; source-to-object
+authorization and whole-draft publication validation remain required. The
+earlier authenticated App Server turn predates this fix, and no new inference
+was run with the revised projection.
 The pinned CLI's remote Streamable HTTP MCP client passed a no-model-turn
 synthetic transport and DTO probe on the developer macOS host. A static
 Authorization header in private `CODEX_HOME/config.toml` was denied to the

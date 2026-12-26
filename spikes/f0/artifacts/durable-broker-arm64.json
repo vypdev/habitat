@@ -8,7 +8,7 @@
     "inference": false,
     "model_turn_started": false,
     "temporary_networks_removed": true,
-    "test_count": 37
+    "test_count": 41
   },
   "cleanup": {
     "leftover_containers": 0,
@@ -33,9 +33,9 @@
     "This does not qualify App Server child isolation or a Habitat deployment."
   ],
   "metrics": {
-    "test_duration_seconds": 0.27
+    "test_duration_seconds": 0.281
   },
-  "observed_at": "2026-12-25T21:00:57.767754+00:00",
+  "observed_at": "2026-12-26T01:39:23.528310+00:00",
   "probe": "synthetic F0 durable broker, HTTP transport, and job recovery suite",
   "result": "pass",
   "target": {
@@ -69,6 +69,10 @@
       "result": "ok"
     },
     {
+      "name": "test_floor_requires_all_its_sources_in_the_grant",
+      "result": "ok"
+    },
+    {
       "name": "test_idempotency_key_with_changed_intent_conflicts",
       "result": "ok"
     },
@@ -81,11 +85,19 @@
       "result": "ok"
     },
     {
+      "name": "test_model_projection_excludes_floors_outside_source_grant",
+      "result": "ok"
+    },
+    {
       "name": "test_nested_unknown_credentials_fail_closed_before_model_output",
       "result": "ok"
     },
     {
       "name": "test_opening_semantics_and_validation",
+      "result": "ok"
+    },
+    {
+      "name": "test_patch_cannot_modify_wall_outside_source_grant",
       "result": "ok"
     },
     {
@@ -142,6 +154,10 @@
     },
     {
       "name": "test_typed_proposal_is_draft_only",
+      "result": "ok"
+    },
+    {
+      "name": "test_validation_does_not_return_out_of_scope_object_findings",
       "result": "ok"
     },
     {

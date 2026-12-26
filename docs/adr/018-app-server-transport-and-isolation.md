@@ -124,13 +124,24 @@ closed. Local tests also exercise concurrent compare-and-swap, idempotency,
 consent expiry, and revocation. An opt-in SQLite-backed F0 broker now persists
 synthetic grants, consent, draft CAS, idempotency results, and clarifications;
 its HTTP regression survives broker process restart and then denies calls
-after host revocation. A 37-test broker/HTTP/lifecycle suite passed on OrbStack
+after host revocation. The 41/41 broker/HTTP/lifecycle tests passed on OrbStack
 ARM64 with no network. This state adapter is not used by the authenticated App
 Server integration or a Habitat runtime. The durability probe does not change
 the App Server boundary result: the stdio MCP child still opened a synthetic
 auth file. A later host bridge connects
 experimental dynamic functions to the HTTP broker for one live synthetic
 turn, as described below.
+
+A later source-scope audit found that a grant for one synthetic floor source
+could read the full two-floor draft, edit a wall on the ungranted floor, and
+receive that floor's validation findings. Three regressions reproduced these
+leaks. The F0 broker now exposes only floors whose complete declared source
+set is in the grant, limits wall edits to the resulting projection, and scopes
+validation findings the same way. All four regressions and the full 73-test
+suite pass on the developer host. This coarse floor-based spike does not
+replace per-object evidence provenance in the product and is not target
+qualification. The earlier authenticated App Server turn predates this change;
+no new inference was run with the revised projection.
 
 A separate synthetic SQLite job/attempt ledger now exercises the approved
 three-attempt and cancellation/recovery contract across a child-process exit.

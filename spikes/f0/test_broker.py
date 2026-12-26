@@ -34,6 +34,60 @@ class BrokerTests(unittest.TestCase):
         for forbidden in ("entities", "states", "bindings", "profiles", "credentials", "homeassistant"):
             self.assertNotIn(forbidden, dto)
 
+    def test_model_projection_excludes_floors_outside_source_grant(self):
+        dto = self.call("get_home_model", {})["model"]
+        self.assertEqual([floor["id"] for floor in dto["floors"]], ["floor-ground"])
+        self.assertTrue(all(room["floor_id"] == "floor-ground" for room in dto["rooms"]))
+        self.assertTrue(all(wall["floor_id"] == "floor-ground" for wall in dto["walls"]))
+        self.assertEqual(dto["stairs"], [])
+        self.assertEqual([instance["id"] for instance in dto["instances"]], ["instance-lamp-living"])
+        self.assertEqual([asset["id"] for asset in dto["assets"]], ["asset-lamp"])
+        encoded = json.dumps(dto, sort_keys=True)
+        for out_of_scope in ("floor-upper", "room-bedroom", "wall-upper-01", "source-upper-plan",
+                             "instance-lamp-bedroom", "stairs-main"):
+            self.assertNotIn(out_of_scope, encoded)
+
+    def test_floor_requires_all_its_sources_in_the_grant(self):
+        fixture = copy.deepcopy(FIXTURE)
+        fixture["sources"].append({"id": "source-ground-survey", "kind": "synthetic-survey",
+            "floor_id": "floor-ground", "sensitivity": "synthetic"})
+        broker = ScopedBroker(fixture, clock=lambda: self.now)
+        partial_grant = broker.issue_grant(home_id=fixture["home_id"], thread_id="thread-synth",
+            turn_id="turn-partial", source_ids=["source-ground-plan"], operations=TOOLS, ttl_seconds=60)
+        partial_model = broker.call("get_home_model", {}, grant_id=partial_grant.grant_id,
+            thread_id="thread-synth", turn_id="turn-partial")["model"]
+        self.assertEqual(partial_model["floors"], [])
+        full_grant = broker.issue_grant(home_id=fixture["home_id"], thread_id="thread-synth",
+            turn_id="turn-full", source_ids=["source-ground-plan", "source-ground-survey"],
+            operations=TOOLS, ttl_seconds=60)
+        full_model = broker.call("get_home_model", {}, grant_id=full_grant.grant_id,
+            thread_id="thread-synth", turn_id="turn-full")["model"]
+        self.assertEqual([floor["id"] for floor in full_model["floors"]], ["floor-ground"])
+
+    def test_patch_cannot_modify_wall_outside_source_grant(self):
+        before = copy.deepcopy(self.b.draft)
+        with self.assertRaisesRegex(BrokerError, "object_scope_denied") as caught:
+            self.call("propose_patch", {"expected_version": 1, "operation_key": "outside-wall",
+                "operations": [{"type": "set_wall_length", "wall_id": "wall-upper-01", "length_m": 7.2}],
+                "evidence_ids": ["source-ground-plan"]})
+        self.assertNotIn("wall-upper-01", str(caught.exception))
+        self.assertEqual(before, self.b.draft)
+
+    def test_validation_does_not_return_out_of_scope_object_findings(self):
+        fixture = copy.deepcopy(FIXTURE)
+        upper_wall = next(wall for wall in fixture["walls"] if wall["id"] == "wall-upper-01")
+        upper_wall["openings"] = [{"id": "synthetic-upper-opening", "kind": "window",
+            "offset_m": 6.9, "width_m": 0.5, "sill_m": 0.9, "head_m": 2.0}]
+        broker = ScopedBroker(fixture, clock=lambda: self.now)
+        grant = broker.issue_grant(home_id=FIXTURE["home_id"], thread_id="thread-synth",
+            turn_id="turn-synth", source_ids=["source-ground-plan"], operations=TOOLS, ttl_seconds=60)
+        result = broker.call("validate_model", {"expected_version": 1}, grant_id=grant.grant_id,
+            thread_id="thread-synth", turn_id="turn-synth")
+        self.assertEqual(result["scope_floor_ids"], ["floor-ground"])
+        self.assertTrue(result["valid"])
+        self.assertEqual(result["issues"], [])
+        self.assertNotIn("wall-upper-01", json.dumps(result))
+
     def test_typed_proposal_is_draft_only(self):
         r = self.call("propose_patch", {"expected_version": 1, "operation_key": "edit-1",
             "operations": [{"type": "set_wall_length", "wall_id": "wall-ground-01", "length_m": 7.2}],

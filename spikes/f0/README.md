@@ -124,7 +124,7 @@ confirmed ARM64 target with:
 ./compose/run-durable-broker-arm64.sh
 ```
 
-The recorded no-network OrbStack ARM64 run passed 37/37 tests and removed its
+The recorded no-network OrbStack ARM64 run passed 41/41 tests and removed its
 temporary container and networks. It started no model, used no authentication,
 and did not contact Home Assistant. The durable adapter was not used by an
 authenticated App Server turn and this test does not qualify Habitat or agent

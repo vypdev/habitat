@@ -264,6 +264,25 @@ def project_architectural_model(value: Any) -> ArchitecturalModelDTO:
     return result
 
 
+def scope_architectural_model(model: ArchitecturalModelDTO,
+                              allowed_floor_ids: set[str]) -> ArchitecturalModelDTO:
+    floors = [floor for floor in model["floors"] if floor["id"] in allowed_floor_ids]
+    rooms = [room for room in model["rooms"] if room["floor_id"] in allowed_floor_ids]
+    room_ids = {room["id"] for room in rooms}
+    instances = [instance for instance in model["instances"]
+                 if instance["floor_id"] in allowed_floor_ids and instance["room_id"] in room_ids]
+    asset_ids = {instance["asset_id"] for instance in instances}
+    return {
+        "floors": floors,
+        "rooms": rooms,
+        "walls": [wall for wall in model["walls"] if wall["floor_id"] in allowed_floor_ids],
+        "stairs": [stair for stair in model["stairs"]
+                   if stair["from_floor"] in allowed_floor_ids and stair["to_floor"] in allowed_floor_ids],
+        "assets": [asset for asset in model["assets"] if asset["id"] in asset_ids],
+        "instances": instances,
+    }
+
+
 class ScopedBroker:
     TOOL_NAMES = frozenset({"list_sources", "get_home_model", "propose_patch", "validate_model", "request_clarification"})
 
@@ -366,7 +385,7 @@ class ScopedBroker:
             return {"sources": [project_source(s) for s in self.home["sources"] if s["id"] in grant.source_ids]}
         if tool == "get_home_model":
             strict_object(arguments, set(), set(), "arguments")
-            model = project_architectural_model(self.draft)
+            model = self._project_granted_model(grant)
             return {"home_id": grant.home_id, "draft_id": self.draft["draft_id"],
                     "version": self.draft["version"], "model": model}
         if tool == "propose_patch":
@@ -377,7 +396,7 @@ class ScopedBroker:
                 raise BrokerError("invalid_schema", "expected_version must be an integer")
             if arguments["expected_version"] != self.draft["version"]:
                 raise BrokerError("stale_draft", "draft version changed")
-            return self._validate()
+            return self._validate(self._project_granted_model(grant))
         if tool == "request_clarification":
             strict_object(arguments, {"question", "choices", "evidence_ids"}, set(), "arguments")
             question, choices, evidence = arguments["question"], arguments["choices"], arguments["evidence_ids"]
@@ -393,6 +412,16 @@ class ScopedBroker:
             self.pending_questions.append(item)
             return item
         raise BrokerError("tool_denied", "tool is not in the architectural allowlist")
+
+    def _project_granted_model(self, grant: Grant) -> ArchitecturalModelDTO:
+        source_ids_by_floor: dict[str, set[str]] = {}
+        for raw_source in self.home["sources"]:
+            source = project_source(raw_source)
+            source_ids_by_floor.setdefault(source["floor_id"], set()).add(source["id"])
+        allowed_floor_ids = {floor_id for floor_id, source_ids in source_ids_by_floor.items()
+                             if source_ids <= grant.source_ids}
+        model = project_architectural_model(self.draft)
+        return scope_architectural_model(model, allowed_floor_ids)
 
     def _check_sources(self, evidence_ids: Any, grant: Grant) -> None:
         if (not isinstance(evidence_ids, list) or any(not isinstance(x, str) for x in evidence_ids)
@@ -421,12 +450,15 @@ class ScopedBroker:
         ops = arguments["operations"]
         if not isinstance(ops, list) or not 1 <= len(ops) <= 32:
             raise BrokerError("invalid_schema", "operations must contain 1..32 typed operations")
+        allowed_wall_ids = {wall["id"] for wall in self._project_granted_model(grant)["walls"]}
         candidate = copy.deepcopy(self.draft)
         normalized = []
         for op in ops:
             strict_object(op, {"type", "wall_id", "length_m"}, set(), "operation")
             if op["type"] != "set_wall_length" or not isinstance(op["wall_id"], str):
                 raise BrokerError("invalid_schema", "unsupported typed patch operation")
+            if op["wall_id"] not in allowed_wall_ids:
+                raise BrokerError("object_scope_denied", "object is outside the grant scope")
             value = op["length_m"]
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0.1 <= value <= 100:
                 raise BrokerError("invalid_schema", "wall length must be a finite metric value in range")
@@ -450,19 +482,20 @@ class ScopedBroker:
         self.idempotency[ledger_key] = (fingerprint, copy.deepcopy(result))
         return result
 
-    def _validate(self) -> dict[str, Any]:
-        floor_ids = {f["id"] for f in self.draft["floors"]}
+    def _validate(self, model: ArchitecturalModelDTO) -> dict[str, Any]:
+        floor_ids = {f["id"] for f in model["floors"]}
         issues = []
-        for room in self.draft["rooms"]:
+        for room in model["rooms"]:
             if room["floor_id"] not in floor_ids:
                 issues.append({"code": "unknown_floor", "object_id": room["id"]})
-        for wall in self.draft["walls"]:
+        for wall in model["walls"]:
             if wall["floor_id"] not in floor_ids or wall["length_m"] <= 0:
                 issues.append({"code": "invalid_wall", "object_id": wall["id"]})
             for opening in wall["openings"]:
                 if opening["offset_m"] < 0 or opening["width_m"] <= 0 or opening["offset_m"] + opening["width_m"] > wall["length_m"]:
                     issues.append({"code": "opening_outside_wall", "object_id": opening["id"]})
         return {"draft_id": self.draft["draft_id"], "version": self.draft["version"],
+                "scope_floor_ids": sorted(floor_ids),
                 "valid": not issues, "issues": issues, "publishable": False}
 
 
@@ -472,12 +505,12 @@ def tool_schemas() -> list[dict[str, Any]]:
     string = {"type": "string"}
     return [
         {"name": "list_sources", "description": "List only source metadata inside the current grant.", "inputSchema": obj({})},
-        {"name": "get_home_model", "description": "Read the current architectural draft without HA data.", "inputSchema": obj({})},
+        {"name": "get_home_model", "description": "Read the current architectural draft only for floors whose evidence is inside the current grant; excludes out-of-scope floors.", "inputSchema": obj({})},
         {"name": "propose_patch", "description": "Submit typed metric edits to the draft for human review.", "inputSchema": obj({
             "expected_version": {"type": "integer", "minimum": 1}, "operation_key": {"type": "string", "minLength": 1, "maxLength": 100},
             "operations": {"type": "array", "minItems": 1, "maxItems": 32, "items": obj({"type": {"const": "set_wall_length"}, "wall_id": string, "length_m": {"type": "number", "minimum": 0.1, "maximum": 100}})},
             "evidence_ids": {"type": "array", "uniqueItems": True, "items": string}})},
-        {"name": "validate_model", "description": "Validate a draft version; cannot publish.", "inputSchema": obj({"expected_version": {"type": "integer", "minimum": 1}})},
+        {"name": "validate_model", "description": "Validate the current grant-scoped architectural draft; cannot publish.", "inputSchema": obj({"expected_version": {"type": "integer", "minimum": 1}})},
         {"name": "request_clarification", "description": "Pause the job for an authorized human answer.", "inputSchema": obj({
             "question": {"type": "string", "minLength": 1, "maxLength": 500},
             "choices": {"type": "array", "minItems": 2, "maxItems": 6, "items": {"type": "string", "minLength": 1, "maxLength": 120}},

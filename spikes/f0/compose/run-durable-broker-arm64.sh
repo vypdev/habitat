@@ -46,8 +46,8 @@ summary = re.search(r"^Ran (\d+) tests? in ([0-9.]+)s$", raw, re.M)
 run_status = int(status_text)
 leftover_containers = int(containers_text)
 leftover_networks = int(networks_text)
-tests_passed = (run_status == 0 and summary is not None and int(summary.group(1)) == 37
-                and len(tests) == 37 and all(item["result"] == "ok" for item in tests))
+tests_passed = (run_status == 0 and summary is not None and int(summary.group(1)) == 41
+                and len(tests) == 41 and all(item["result"] == "ok" for item in tests))
 cleanup_passed = leftover_containers == 0 and leftover_networks == 0
 passed = tests_passed and cleanup_passed
 result = {
