@@ -1,0 +1,27 @@
+{
+  "observed_on": "2026-12-26",
+  "result": "pass",
+  "runner": {
+    "image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+    "platform": "linux/arm64",
+    "network": "none",
+    "root_filesystem": "read-only",
+    "capabilities": "all dropped",
+    "no_new_privileges": true,
+    "pids_limit": 96,
+    "memory_limit_mib": 768,
+    "cpu_limit": 2,
+    "source_mount": "spikes/f0 read-only",
+    "docker_socket_mounted": false
+  },
+  "suite": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+    "tests_run": 79,
+    "passed": 78,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 1,
+    "skip_reason": "test_raster_calibration_and_result_artifacts requires macOS sips"
+  },
+  "scope": "Synthetic F0 tests only. No authentication, model turn, Home Assistant request, or household data was used. Linux Landlock/seccomp enforcement tests ran in this container."
+}

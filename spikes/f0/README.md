@@ -14,6 +14,11 @@ are used.
 - macOS `sips` for the raster leg. The vector parser and GLB spike have no
   third-party Python dependencies.
 
+The raster test is skipped when `sips` is unavailable; the synthetic PDF vector,
+semantic model, deterministic GLB, and internal validation tests still run on
+Linux. Run `python3 geometry.py` on macOS to reproduce the raster calibration
+measurement as well.
+
 From `spikes/f0/`:
 
 ```sh

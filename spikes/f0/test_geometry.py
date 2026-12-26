@@ -1,6 +1,7 @@
 import json
 import hashlib
 import pathlib
+import shutil
 import tempfile
 import unittest
 
@@ -80,6 +81,8 @@ class GeometryTests(unittest.TestCase):
             geometry.compile_glb(model)
 
     def test_raster_calibration_and_result_artifacts(self):
+        if shutil.which("sips") is None:
+            self.skipTest("raster rendering requires macOS sips")
         with tempfile.TemporaryDirectory(prefix="habitat-f0-geometry-") as temp:
             result = geometry.run(temp)
             self.assertEqual(result["floor_count"], 2)

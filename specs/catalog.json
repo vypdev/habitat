@@ -65,7 +65,7 @@
       "status": "proposed",
       "scope": "Floor topology, structure reconstruction, validation, and reproducible 2D and GLB artifacts.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "specs": [
         "specs/geometry-compiler.md"
       ],
@@ -83,7 +83,8 @@
         "spikes/f0/artifacts/geometry-linux-arm64.json",
         "spikes/f0/artifacts/khronos-glb-validation.json",
         "spikes/f0/artifacts/synthetic-two-floor-home.glb",
-        "spikes/f0/artifacts/synthetic-two-floor-home-modified.glb"
+        "spikes/f0/artifacts/synthetic-two-floor-home-modified.glb",
+        "spikes/f0/artifacts/f0-unit-suite-arm64.json"
       ]
     },
     {
@@ -139,7 +140,8 @@
         "spikes/f0/artifacts/durable-broker-arm64.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-arm64.json",
         "spikes/f0/artifacts/runtime-license-inventory-arm64.json",
-        "spikes/f0/artifacts/app-server-mcp-landlock-child-arm64.json"
+        "spikes/f0/artifacts/app-server-mcp-landlock-child-arm64.json",
+        "spikes/f0/artifacts/f0-unit-suite-arm64.json"
       ]
     },
     {
@@ -262,7 +264,8 @@
         "specs/README.md",
         "docs/adr/006-local-first-data-isolation.md",
         "docs/f0-validation.md",
-        "spikes/f0/artifacts/app-server-mcp-landlock-child-arm64.json"
+        "spikes/f0/artifacts/app-server-mcp-landlock-child-arm64.json",
+        "spikes/f0/artifacts/f0-unit-suite-arm64.json"
       ]
     },
     {
