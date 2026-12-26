@@ -126,6 +126,20 @@
     ],
     "scope_limit": "Synthetic sample app lifecycle evidence only; no Codex App Server, agent, Home Assistant data, API, entity, device, state, or service was accessed."
   },
+  "ui_status_recheck_2026_12_26": {
+    "app_version": "0.1.4",
+    "app_state": "stopped",
+    "control_switches": {
+      "automatic_updates": false,
+      "on_boot": false,
+      "show_in_sidebar": false,
+      "watchdog": false
+    },
+    "settings_changed": false,
+    "entity_or_device_data_accessed": false,
+    "source": "Authenticated Home Assistant app information page",
+    "scope_limit": "Read-only UI recheck; no new start/stop operation or Home Assistant API request."
+  },
   "storage_and_lifecycle": {
     "version_scope": "Historical 0.1.2 observation",
     "distinct_process_instance_ids_observed": 3,

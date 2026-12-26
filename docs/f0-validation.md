@@ -41,9 +41,12 @@ in-app browser on 2026-12-26, the page showed the Home Assistant login form;
 no credentials were entered and that tab yielded no fresh HA state. The
 already-authenticated native Chrome session showed the Habitat F0 Supervisor
 harness information page at version 0.1.4 with status `Detenido`. No harness
-controls were changed. This confirms the sample harness is currently stopped,
+controls were changed. The startup, watchdog, automatic-update, and sidebar
+switches were all off. This confirms the sample harness is currently stopped,
 but it remains a synthetic app contract harness rather than the Habitat
-runtime.
+runtime. The [sanitized HAOS result](../spikes/f0/artifacts/haos-harness-result.json)
+records the earlier lifecycle sequence; the current UI state is a read-only
+recheck, not a new lifecycle run.
 
 On 2026-12-26, two no-model OrbStack ARM64 WebSocket worker variants used
 worker UID 1002, broker UID 1001, and bridge UID 1000 with internal networks
