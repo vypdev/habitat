@@ -90,6 +90,24 @@ def expected_tool_specs() -> list[dict]:
     ]
 
 
+def worker_probe_limitations(remote_mcp: bool) -> list[str]:
+    limitations = [
+        "No OpenAI auth, model inference, HA endpoint, household data, or device operation was used.",
+        "App Server thread startup and typed broker calls were tested; no model-originated turn ran.",
+        "The worker stores a synthetic auth marker only; no real App Server auth file was mounted.",
+        "No-model tool calls do not qualify a model-originated turn or every built-in capability.",
+    ]
+    if remote_mcp:
+        limitations.append(
+            "The remote mode uses a per-session remote HTTP MCP grant; App Server launches no MCP child."
+        )
+    else:
+        limitations.append(
+            "Dynamic-only mode supplies the five tools through the trusted bridge; the worker cannot reach the broker."
+        )
+    return limitations
+
+
 def run_worker() -> int:
     token_hash = os.environ.get("HABITAT_F0_WS_TOKEN_SHA256", "")
     if len(token_hash) != 64 or any(ch not in "0123456789abcdef" for ch in token_hash):
@@ -648,13 +666,7 @@ def run_bridge() -> int:
         "agent_enabled": False,
         "checks": {},
         "metrics": {},
-        "limitations": [
-            "No OpenAI auth, model inference, HA endpoint, household data, or device operation was used.",
-            "App Server thread startup and typed broker calls were tested; no model-originated turn ran.",
-            "The worker stores a synthetic auth marker only; no real App Server auth file was mounted.",
-            "The remote mode uses a per-session remote HTTP MCP grant; App Server launches no MCP child.",
-            "No-model tool calls do not qualify a model-originated turn or every built-in capability.",
-        ],
+        "limitations": worker_probe_limitations(remote_mcp),
     }
     report["bridge_uid"] = os.getuid()
     report["worker_uid"] = os.environ.get("HABITAT_F0_WORKER_UID")

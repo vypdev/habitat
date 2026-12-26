@@ -10,7 +10,7 @@ import unittest
 
 from app_server_ws_isolated_worker_probe import (
     WebSocketJsonRpc, bind_dynamic_tool_handler, finalize_report, probe_marker_open,
-    proc_stat_cpu_ms,
+    proc_stat_cpu_ms, worker_probe_limitations,
 )
 
 
@@ -25,6 +25,16 @@ class ProcStatCpuTests(unittest.TestCase):
         self.assertIsNone(proc_stat_cpu_ms("123 no-command-delimiter", 100))
         self.assertIsNone(proc_stat_cpu_ms("123 (worker) S 0 1", 100))
         self.assertIsNone(proc_stat_cpu_ms("123 (worker) S", 0))
+
+
+class WorkerProbeLimitationTests(unittest.TestCase):
+    def test_limitations_describe_only_the_selected_worker_mode(self):
+        dynamic = worker_probe_limitations(remote_mcp=False)
+        remote = worker_probe_limitations(remote_mcp=True)
+        self.assertTrue(any("trusted bridge" in item for item in dynamic))
+        self.assertFalse(any("remote HTTP MCP" in item for item in dynamic))
+        self.assertTrue(any("remote HTTP MCP" in item for item in remote))
+        self.assertFalse(any("trusted bridge" in item for item in remote))
 
 
 class MarkerOpenProbeTests(unittest.TestCase):

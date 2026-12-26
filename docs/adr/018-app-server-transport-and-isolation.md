@@ -137,7 +137,7 @@ could read the full two-floor draft, edit a wall on the ungranted floor, and
 receive that floor's validation findings. Three regressions reproduced these
 leaks. The F0 broker now exposes only floors whose complete declared source
 set is in the grant, limits wall edits to the resulting projection, and scopes
-validation findings the same way. All four regressions and the full 73-test
+validation findings the same way. All four regressions and the full 74-test
 suite pass on the developer host. This coarse floor-based spike does not
 replace per-object evidence provenance in the product and is not target
 qualification. The earlier authenticated App Server turn predates this change;
@@ -279,18 +279,22 @@ official auth, real auth file, or HA data. This supports remote transport and
 grant feasibility only; it does not change the proposed ADR or enable the
 agent. The remote-MCP variant uses an explicit Compose override that attaches
 the worker to the broker network; its health probe observed HTTP 200. The
-latest 2026-12-26 no-model run measured 5,053.919 ms to thread creation,
-11.269 ms across five synthetic broker calls, and 140 ms App Server CPU for
-those calls. RSS was sampled at 93,616 KiB before and 143,576 KiB after. The
+latest 2026-12-26 no-model run measured 5,035.706 ms to thread creation,
+9.535 ms across five synthetic broker calls, and 160 ms App Server CPU for
+those calls. RSS was sampled at 93,388 KiB before and 142,540 KiB after. The
 runner now fails closed if post-tool worker status cannot be
 collected; this rerun collected it and the worker exited cleanly. The
 worker confirmed its mode-0400 synthetic auth marker existed in private tmpfs;
 the distinct UID-1001 broker tried opening that exact worker path and received
 `ENOENT` without reading bytes. Both no-model variants passed required checks,
 observed zero App Server child processes, and cleaned up all containers and
-networks. These observations strengthen sidecar storage evidence but do not
-prove a model-originated turn or full built-in isolation and are not workload
-budgets. See the
+networks. After the floor-scope fix, both variants also confirmed that model
+projection and validation contained only `floor-ground`, while an attempted
+edit to `wall-upper-01` and out-of-scope source evidence were denied. The
+dynamic-only worker still could not reach the broker directly; the remote
+variant intentionally could. These observations strengthen scoped sidecar
+evidence but do not prove a model-originated turn or full target isolation and
+are not workload budgets. See the
 [worker result](../f0-validation.md#remote-mcp-with-separate-websocket-worker).
 
 A disposable stable `0.180.0` package check used a proxy restricted to
