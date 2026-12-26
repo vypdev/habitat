@@ -1256,10 +1256,11 @@ regenerated. A read-only comparison found all 13 status labels still match
 `2026-12-24` and `2 paths` for every row. The JSON has newer `lastVerified`
 dates for evidence ingestion, geometry compiler, Codex runtime, asset catalog,
 privacy operations, and deployment operations (`2026-12-25` or `2026-12-26`);
-their current non-spec path counts are 2, 8, 31, 2, 5, and 4, respectively.
-The view's date and evidence counts are stale for those six entries. No
-verified generator or approved regeneration command was found, so the view
-remains untouched pending restoration or documentation of that tooling.
+the comparison's non-spec path counts were 2, 8, 31, 2, 5, and 4,
+respectively. The OpenSSH prototype added five more Codex-runtime references
+after that comparison, so its path count is also stale. No verified generator
+or approved regeneration command was found; do not hand-edit the generated
+view. Reconcile it when the maintainers provide the tooling.
 
 ## F0 checklist
 
