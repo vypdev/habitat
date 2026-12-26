@@ -395,6 +395,67 @@ nonzero. See
 qualify inference, Linux sandbox enforcement, child isolation, graceful
 shutdown, HAOS, or a Habitat deployment on the standalone target.
 
+## Linux Landlock MCP-child probe
+
+The focused child probe runs in the pinned local ARM64 image with a read-only
+root, UID/GID 1000, all capabilities dropped, `no-new-privileges`, no network,
+and only a 64 MiB `/tmp` tmpfs. The repository is mounted read-only and no
+Docker socket is mounted. It uses only a synthetic auth marker and local
+loopback HTTP and pathname Unix control endpoints; it does not authenticate,
+list models, start a turn, infer, or contact Home Assistant.
+
+Run the Linux wrapper regression tests:
+
+```sh
+docker run --rm --network none --read-only --user 1000:1000 \
+  --cap-drop=ALL --security-opt no-new-privileges:true \
+  --pids-limit 32 --memory 256m --cpus 1 \
+  --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=1770 \
+  --mount type=bind,source="$(pwd)",target=/workspace,readonly \
+  --workdir /workspace/spikes/f0 --env PYTHONDONTWRITEBYTECODE=1 \
+  --entrypoint /usr/bin/python3 \
+  habitat-f0-codex-security:0.180.0-alpha.5.1-arm64 \
+  -m unittest -v test_mcp_landlock_launcher
+```
+
+Run the App Server-launched MCP stdio child probe:
+
+```sh
+docker run --rm --network none --read-only --user 1000:1000 \
+  --cap-drop=ALL --security-opt no-new-privileges:true \
+  --pids-limit 64 --memory 768m --cpus 2 \
+  --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=1770 \
+  --mount type=bind,source="$(pwd)",target=/workspace,readonly \
+  --workdir /workspace/spikes/f0 \
+  --env CODEX_HOME=/tmp/f0-codex-home --env HOME=/home/node \
+  --env LANG=C.UTF-8 \
+  --env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+  --env HABITAT_F0_CODEX=/usr/local/bin/codex \
+  --env HABITAT_F0_MCP_REPORT=/tmp/app-server-mcp-landlock-arm64.json \
+  --entrypoint /usr/bin/python3 \
+  habitat-f0-codex-security:0.180.0-alpha.5.1-arm64 \
+  /workspace/spikes/f0/app_server_mcp_landlock_probe.py
+```
+
+On 2026-12-26, the Linux wrapper tests passed 2/2 on OrbStack ARM64, kernel
+7.2.12 and Landlock ABI 10. The App Server probe then passed the exact five
+synthetic MCP tool calls, typed draft proposal, validation, clarification,
+out-of-scope source denial, and child-boundary checks. The child could open
+the synthetic auth marker, parent environment file, and local TCP/Unix controls
+before policy installation; afterward Landlock/seccomp denied those opens and
+connections, process signaling, `fork`, `execve`, socket creation, and the pathname Unix-socket control. The
+container confirmed the Docker socket was absent, and the child environment
+omitted all ten injected synthetic HA-token names. Neither auth file nor parent
+environment bytes were read. See
+`artifacts/app-server-mcp-landlock-child-arm64.json`.
+
+This is a test-only MCP-child wrapper. The thread selected App Server's default
+read-only profile and had `shell_tool` disabled; it did not use the experimental
+`f0-isolation` profile or start a model turn. It does not qualify all built-in
+capabilities, authenticated model-originated calls, the general App Server
+sandbox, HAOS, native AMD64, or a Habitat deployment. Keep the agent disabled
+on both deployment targets.
+
 Reproduce the bubblewrap user-namespace check without authentication, network,
 HA, or a model turn:
 

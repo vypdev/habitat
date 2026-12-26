@@ -139,8 +139,7 @@ remain follow-up decisions.
    still used the in-memory composition, and the synthetic adapter is not
    production. The SQLite job ledger has nine regressions, including a real
    persisted broker-grant revocation after child-process restart. Neither
-   spike is connected to App Server jobs. The stdio child can still read a synthetic auth file,
-   and the HTTP host bridge and broker share the host identity. Evaluate
+   spike is connected to App Server jobs. The unwrapped stdio child can still read a synthetic auth file; a test-only Landlock/seccomp wrapper on OrbStack ARM64 denied selected child paths but is not the standard App Server policy and does not qualify all built-ins or a deployment. The HTTP host bridge and broker still share the host identity. Evaluate
    separate broker and worker identities, private storage, and narrow IPC,
    then prove effective denials for process, filesystem, network, IPC,
    auth-storage, built-in capability, and MCP child paths on each target. A
@@ -153,7 +152,7 @@ remain follow-up decisions.
    Its latest cleanup found no client shutdown request or exit notification in
    the pinned protocol schema: stdin EOF left the process alive, and SIGINT
    ended it with nonzero status `-2`. The smoke remains failed for clean
-   shutdown and sandbox qualification.
+   shutdown and sandbox qualification. A later no-model probe wrapped an actual App Server-launched MCP child in the test-only Landlock/seccomp wrapper; selected synthetic auth, parent-process, process-creation/exec, loopback HTTP, and pathname Unix-socket denials passed after positive controls. It does not qualify the standard sandbox, all built-in tools, live inference, HAOS, or a Habitat deployment. See the [child result](../spikes/f0/artifacts/app-server-mcp-landlock-child-arm64.json).
    A later no-model host bridge called the five synthetic broker tools with
    scoped grants and passed on OrbStack. A corrected no-model remote-MCP
    probe also connected to the separate broker over `/mcp`, listed and called
@@ -217,9 +216,7 @@ remain follow-up decisions.
    child omitted the tested HA-token names; the launcher parent contained the
    `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names. The marker digest matched the
    previous observation across initial start, Supervisor restart, and an
-   explicit stop/start; the harness was left stopped. No settings changed and
-   no Home Assistant APIs or household data were accessed. A separate
-   Home Assistant Hardware page snapshot showed 18% host CPU and 2.6/4 GB
+   explicit stop/start; the harness was left stopped. No settings changed and the harness made no direct Home Assistant API or service call. A separate user-authorized read-only UI recheck confirmed the Green model and software versions; no entity state was inspected, no service was invoked, and device identifiers from the hardware table were not retained. An earlier Home Assistant Hardware page snapshot showed 18% host CPU and 2.6/4 GB
    memory while the harness was stopped; this is not app workload evidence.
    Synthetic harness 0.1.4 separately passed fourteen Compose assertions on
    native ARM64 and emulated AMD64. These are sample package-contract checks

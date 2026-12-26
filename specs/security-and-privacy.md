@@ -183,7 +183,13 @@ and openable. Therefore the profile's direct `command/exec` denial does not
 cover all tool processes, and the stdio broker path fails the auth-storage
 isolation requirement. Do not start a broker model turn on this path. Keep the
 agent disabled until the effective boundary covers MCP processes and a
-broker-only adversarial turn passes on each target.
+broker-only adversarial turn passes on each target. On 2026-12-26, a test-only
+Landlock/seccomp wrapper around an App Server-launched MCP stdio child on
+OrbStack ARM64 denied selected synthetic auth, process, exec, loopback HTTP,
+and Unix-socket controls after positive controls. The exact five no-model
+synthetic tools passed. This does not replace the failed unwrapped child check,
+prove every built-in or live-model path, or qualify a deployment; see the
+[sanitized result](../spikes/f0/artifacts/app-server-mcp-landlock-child-arm64.json).
 
 The F0 broker prototype now projects nested architectural DTOs through
 explicit allowlists and has local regression coverage for unknown nested
@@ -198,7 +204,7 @@ the same grant could edit an upper-floor wall and receive upper-floor
 validation findings. The F0 spike now projects only floors whose complete set
 of declared sources is included in the grant, limits edits to walls in those
 floors, and scopes validation output the same way. Four synthetic scope regressions
-and the complete 77-test suite pass. This floor-level projection does not
+and the 79-test suite passed on the developer host (78 passed; one Linux-only kernel test skipped). This floor-level projection does not
 replace per-object evidence provenance for production; source-to-object
 authorization and whole-draft publication validation remain required. The
 earlier authenticated App Server turn predates this fix, and no new inference

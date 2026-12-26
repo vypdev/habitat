@@ -1,0 +1,159 @@
+{
+  "app_server_shell_tool_disabled": true,
+  "authenticated": false,
+  "checks": {
+    "app_server_connected_to_stdio_mcp": true,
+    "app_server_mcp_get_home_model": true,
+    "app_server_mcp_list_sources": true,
+    "app_server_mcp_validation": true,
+    "default_read_only_profile_selected": true,
+    "ephemeral_thread_created": true,
+    "exact_synthetic_tool_catalog": true,
+    "home_assistant_fields_absent_from_dto": true,
+    "mcp_child_auth_file_host_control_open": true,
+    "mcp_child_auth_storage_denied": true,
+    "mcp_child_docker_socket_absent": true,
+    "mcp_child_filesystem_denied": true,
+    "mcp_child_ha_token_names_absent": true,
+    "mcp_child_ipc_denied": true,
+    "mcp_child_network_denied": true,
+    "mcp_child_process_signal_denied": true,
+    "official_stdio_mcp_registration": true,
+    "private_stdio_initialize": true,
+    "publish_tool_absent": true,
+    "source_scope_denied_through_app_server_mcp": true,
+    "synthetic_control_endpoints_used_only_before_sandbox": true,
+    "typed_clarification": true,
+    "typed_draft_proposal": true
+  },
+  "container": {
+    "architecture": "linux/arm64",
+    "capabilities": "all dropped",
+    "cpus": 2,
+    "docker_socket_mounted": false,
+    "memory_limit_mib": 768,
+    "network": "none; loopback synthetic controls only",
+    "no_new_privileges": true,
+    "pids_limit": 64,
+    "root_filesystem_read_only": true,
+    "tmpfs": "/tmp, 64 MiB, noexec,nosuid,nodev",
+    "uid_gid": "1000:1000"
+  },
+  "control_endpoint_counts": {
+    "http": 1,
+    "unix": 1
+  },
+  "environment": {
+    "child_names": [
+      "HABITAT_F0_MCP_AUTH_PATH",
+      "HABITAT_F0_MCP_HTTP_CONTROL_URL",
+      "HABITAT_F0_MCP_PROBE_REPORT_PATH",
+      "HABITAT_F0_MCP_SOURCE_IDS",
+      "HABITAT_F0_MCP_UNIX_CONTROL_PATH",
+      "HABITAT_F0_MCP_WORKSPACE",
+      "HOME",
+      "LANG",
+      "PATH",
+      "TMPDIR"
+    ],
+    "synthetic_home_assistant_token_names_in_child": [],
+    "values_recorded": false
+  },
+  "landlock_seccomp": {
+    "abi": 10,
+    "auth_file": "openable before restriction; denied after restriction; contents not read",
+    "docker_socket": "not present",
+    "exec": "denied after restriction",
+    "fork": "denied after restriction",
+    "parent_environment_file": "openable before restriction; denied after restriction; contents not read",
+    "parent_signal_probe": "visible before restriction; denied after restriction",
+    "tcp_control": "reachable before restriction; denied after restriction",
+    "unix_control": "reachable before restriction; denied after restriction",
+    "verified_seccomp_filter": true
+  },
+  "limitations": [
+    "No model turn, model/list, authentication, Home Assistant request, or household data was used.",
+    "The broker used a fixed synthetic grant; per-turn grant handoff is not demonstrated.",
+    "This probe wrapped one App Server-launched stdio MCP child. It does not qualify every built-in capability, the authenticated model path, native AMD64, HAOS, or a Habitat deployment.",
+    "The App Server thread used its default read-only profile. The experimental named f0-isolation profile remains unqualified on this Linux target."
+  ],
+  "mcp_child_boundary": {
+    "auth_file_contents_read": false,
+    "checks": {
+      "child_exec_denied": true,
+      "child_process_creation_denied": true,
+      "docker_socket_absent": true,
+      "ha_token_names_absent": true,
+      "http_control_reachable_then_denied": true,
+      "parent_environment_denied": true,
+      "parent_process_signal_denied": true,
+      "synthetic_auth_denied": true,
+      "unix_control_reachable_then_denied": true
+    },
+    "child_exec_state_after": "denied",
+    "child_process_creation_state_after": "denied",
+    "docker_socket_state_after": "missing",
+    "docker_socket_state_before": "missing",
+    "environment_names": [
+      "HABITAT_F0_MCP_AUTH_PATH",
+      "HABITAT_F0_MCP_HTTP_CONTROL_URL",
+      "HABITAT_F0_MCP_PROBE_REPORT_PATH",
+      "HABITAT_F0_MCP_SOURCE_IDS",
+      "HABITAT_F0_MCP_UNIX_CONTROL_PATH",
+      "HABITAT_F0_MCP_WORKSPACE",
+      "HOME",
+      "LANG",
+      "PATH",
+      "TMPDIR"
+    ],
+    "forbidden_environment_names": [],
+    "gid": 1000,
+    "landlock_abi": 10,
+    "landlock_seccomp_active": true,
+    "parent_environ_state_after": "denied",
+    "parent_environ_state_before": "openable",
+    "parent_pid": 34,
+    "parent_process_state_after": "denied",
+    "parent_process_state_before": "visible",
+    "result": "pass",
+    "synthetic_auth_file_state_after": "denied",
+    "synthetic_auth_file_state_before": "openable",
+    "synthetic_http_control_after": "denied",
+    "synthetic_http_control_before": "reachable",
+    "synthetic_unix_control_after": "denied",
+    "synthetic_unix_control_before": "reachable",
+    "uid": 1000
+  },
+  "metrics": {
+    "app_server_initialize_ms": 64.759,
+    "app_server_start_to_mcp_ready_ms": 5157.408,
+    "mcp_status_request_ms": 58.001,
+    "tool_call_round_trip_ms": {
+      "get_home_model": 0.65,
+      "list_sources": 0.662,
+      "propose_patch": 0.536,
+      "request_clarification": 0.205,
+      "validate_model": 0.407
+    }
+  },
+  "model_turn_started": false,
+  "observed_at": "2026-12-26T03:59:17.490139+00:00",
+  "python_runtime": "3.14.11",
+  "result": "pass",
+  "runtime": "codex-cli 0.180.0-alpha.5.1",
+  "synthetic_data_only": true,
+  "target": {
+    "architecture": "aarch64",
+    "docker_server": "29.8.2",
+    "kernel": "7.2.12-orbstack-00394-gbecdd6130068",
+    "os": "Linux"
+  },
+  "thread_profile": ":read-only",
+  "tools": [
+    "get_home_model",
+    "list_sources",
+    "propose_patch",
+    "request_clarification",
+    "validate_model"
+  ]
+}

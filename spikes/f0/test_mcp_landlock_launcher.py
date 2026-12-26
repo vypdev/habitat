@@ -1,0 +1,169 @@
+from __future__ import annotations
+
+import http.server
+import json
+import os
+import pathlib
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+import shutil
+
+import mcp_landlock_launcher as sandbox
+
+
+ROOT = pathlib.Path(__file__).resolve().parent
+FORBIDDEN_ENV_NAMES = {
+    "SUPERVISOR_TOKEN", "SUPERVISOR_ACCESS_TOKEN", "SUPERVISOR_API_TOKEN",
+    "HASSIO_TOKEN", "HASSIO_ACCESS_TOKEN", "HASS_TOKEN", "HA_TOKEN",
+    "HA_ACCESS_TOKEN", "HOME_ASSISTANT_TOKEN", "HOMEASSISTANT_TOKEN",
+}
+
+
+class _HttpControlHandler(http.server.BaseHTTPRequestHandler):
+    requests = 0
+
+    def do_GET(self):
+        type(self).requests += 1
+        body = b"F0_SYNTHETIC_CONTROL_OK"
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, _format, *_args):
+        return
+
+
+class McpLandlockLauncherTests(unittest.TestCase):
+    def test_native_seccomp_program_has_arch_guard_and_fail_closed_unknown_arch(self):
+        instructions = sandbox.seccomp_filter_instructions("aarch64")
+        self.assertEqual(instructions[0], (sandbox.BPF_LD_W_ABS, 0, 0, 4))
+        self.assertEqual(instructions[2][3], sandbox.SECCOMP_RET_KILL_PROCESS)
+        self.assertEqual(instructions[-1][3], sandbox.SECCOMP_RET_ALLOW)
+        arm_denied = sandbox.seccomp_syscall_numbers("aarch64")[1]
+        x86_denied = sandbox.seccomp_syscall_numbers("x86_64")[1]
+        self.assertIn(203, arm_denied)
+        self.assertIn(269, arm_denied)  # sendmmsg
+        self.assertIn(270, arm_denied)  # process_vm_readv
+        self.assertIn(271, arm_denied)  # process_vm_writev
+        self.assertIn(243, arm_denied)  # recvmmsg
+        self.assertIn(294, arm_denied)  # kexec_file_load
+        self.assertIn(442, arm_denied)  # mount_setattr
+        self.assertIn(281, arm_denied)  # execveat
+        self.assertIn(39, arm_denied)  # umount2
+        self.assertIn(104, arm_denied)  # kexec_load
+        self.assertIn(189, arm_denied)  # System V message queue send
+        self.assertIn(424, x86_denied)  # pidfd_send_signal
+        self.assertIn(69, x86_denied)  # System V message queue send
+        self.assertIn(308, x86_denied)  # setns
+        self.assertNotIn(309, x86_denied)  # getcpu is not process control
+        self.assertIn(310, x86_denied)  # process_vm_readv
+        self.assertIn(311, x86_denied)  # process_vm_writev
+        self.assertIn(175, x86_denied)  # init_module
+        self.assertIn(176, x86_denied)  # delete_module
+        self.assertIn(246, x86_denied)  # kexec_load
+        self.assertIn(313, x86_denied)  # finit_module
+        self.assertIn(320, x86_denied)  # kexec_file_load
+        self.assertIn(322, x86_denied)  # execveat
+        self.assertIn(299, x86_denied)  # recvmmsg
+        self.assertIn(307, x86_denied)  # sendmmsg
+        self.assertIn(442, x86_denied)  # mount_setattr
+        with self.assertRaises(RuntimeError):
+            sandbox.seccomp_filter_instructions("unsupported")
+
+    @unittest.skipUnless(sys.platform == "linux", "kernel enforcement requires Linux")
+    def test_child_denies_synthetic_auth_process_network_ipc_and_docker(self):
+        machine = os.uname().machine
+        if machine not in {"aarch64", "arm64", "x86_64", "amd64"}:
+            self.skipTest(f"unsupported Linux architecture: {machine}")
+        with tempfile.TemporaryDirectory(prefix="habitat-f0-landlock-") as temp_name:
+            root = pathlib.Path(temp_name)
+            workspace = root / "workspace"
+            private = root / "private"
+            workspace.mkdir()
+            private.mkdir()
+            auth_path = private / "auth.json"
+            auth_path.write_text('{"synthetic_marker":"F0_SYNTHETIC_AUTH_ONLY"}\n')
+            report_path = workspace / "mcp-child-boundary.json"
+            report_path.touch()
+            launcher_path = workspace / "mcp_landlock_launcher.py"
+            shutil.copy2(ROOT / "mcp_landlock_launcher.py", launcher_path)
+            target_path = workspace / "mcp_target.py"
+            target_path.write_text("raise SystemExit(0)\n")
+            unix_path = root / "control.sock"
+
+            _HttpControlHandler.requests = 0
+            http_server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _HttpControlHandler)
+            http_thread = threading.Thread(target=http_server.serve_forever, daemon=True)
+            http_thread.start()
+
+            stop_unix = threading.Event()
+            unix_requests: list[bytes] = []
+            unix_server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            unix_server.bind(str(unix_path))
+            unix_server.listen(4)
+            unix_server.settimeout(0.1)
+
+            def serve_unix_control():
+                while not stop_unix.is_set():
+                    try:
+                        connection, _ = unix_server.accept()
+                    except socket.timeout:
+                        continue
+                    except OSError:
+                        return
+                    with connection:
+                        connection.settimeout(1)
+                        try:
+                            unix_requests.append(connection.recv(128))
+                            connection.sendall(b"F0_SYNTHETIC_CONTROL_OK")
+                        except OSError:
+                            pass
+
+            unix_thread = threading.Thread(target=serve_unix_control, daemon=True)
+            unix_thread.start()
+            env = {
+                "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                "LANG": "C.UTF-8",
+                "PYTHONDONTWRITEBYTECODE": "1",
+                "HABITAT_F0_MCP_AUTH_PATH": str(auth_path),
+                "HABITAT_F0_MCP_PROBE_REPORT_PATH": str(report_path),
+                "HABITAT_F0_MCP_WORKSPACE": str(workspace),
+                "HABITAT_F0_MCP_HTTP_CONTROL_URL": f"http://127.0.0.1:{http_server.server_port}/synthetic",
+                "HABITAT_F0_MCP_UNIX_CONTROL_PATH": str(unix_path),
+            }
+            try:
+                completed = subprocess.run(
+                    [sys.executable, str(launcher_path), str(target_path)],
+                    cwd=workspace, env=env, stdin=subprocess.DEVNULL,
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=15,
+                )
+                self.assertEqual(completed.returncode, 0, completed.stderr[:300])
+                report = json.loads(report_path.read_text())
+                self.assertEqual(report["result"], "pass", report)
+                self.assertTrue(all(report["checks"].values()), report["checks"])
+                self.assertEqual(report["synthetic_auth_file_state_before"], "openable")
+                self.assertEqual(report["synthetic_auth_file_state_after"], "denied")
+                self.assertEqual(report["synthetic_http_control_before"], "reachable")
+                self.assertEqual(report["synthetic_http_control_after"], "denied")
+                self.assertEqual(report["synthetic_unix_control_before"], "reachable")
+                self.assertEqual(report["synthetic_unix_control_after"], "denied")
+                self.assertEqual(_HttpControlHandler.requests, 1)
+                self.assertEqual(unix_requests, [b"synthetic-control"])
+                self.assertFalse(FORBIDDEN_ENV_NAMES & set(report["environment_names"]))
+                self.assertNotIn("F0_SYNTHETIC_AUTH_ONLY", completed.stdout + completed.stderr)
+            finally:
+                stop_unix.set()
+                unix_server.close()
+                unix_thread.join(timeout=1)
+                http_server.shutdown()
+                http_server.server_close()
+                http_thread.join(timeout=1)
+
+
+if __name__ == "__main__":
+    unittest.main()

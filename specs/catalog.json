@@ -104,6 +104,7 @@
         "spikes/f0/test_job_lifecycle.py",
         "spikes/f0/test_mcp_stdio.py",
         "spikes/f0/test_mcp_http.py",
+        "spikes/f0/test_mcp_landlock_launcher.py",
         "spikes/f0/test_registry_connect_proxy.py",
         "spikes/f0/test_restricted_connect_proxy.py",
         "spikes/f0/supervisor-harness/run.py"
@@ -115,6 +116,7 @@
         "docs/roadmap.md",
         "docs/verification.md",
         "docs/f0-validation.md",
+        "spikes/f0/README.md",
         "spikes/f0/supervisor-harness/README.md",
         "spikes/f0/artifacts/supervisor-harness-compose-arm64.json",
         "spikes/f0/artifacts/supervisor-harness-compose-amd64.json",
@@ -136,7 +138,8 @@
         "spikes/f0/artifacts/job-lifecycle-arm64.json",
         "spikes/f0/artifacts/durable-broker-arm64.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-arm64.json",
-        "spikes/f0/artifacts/runtime-license-inventory-arm64.json"
+        "spikes/f0/artifacts/runtime-license-inventory-arm64.json",
+        "spikes/f0/artifacts/app-server-mcp-landlock-child-arm64.json"
       ]
     },
     {
@@ -241,7 +244,7 @@
       "status": "proposed",
       "scope": "Threats, roles, data consent, credential isolation, and worker confinement.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-25",
+      "lastVerified": "2026-12-26",
       "specs": [
         "specs/security-and-privacy.md"
       ],
@@ -252,12 +255,14 @@
         "spikes/f0/test_broker.py",
         "spikes/f0/test_mcp_stdio.py",
         "spikes/f0/test_mcp_http.py",
+        "spikes/f0/test_mcp_landlock_launcher.py",
         "spikes/f0/test_restricted_connect_proxy.py"
       ],
       "documentation": [
         "specs/README.md",
         "docs/adr/006-local-first-data-isolation.md",
-        "docs/f0-validation.md"
+        "docs/f0-validation.md",
+        "spikes/f0/artifacts/app-server-mcp-landlock-child-arm64.json"
       ]
     },
     {

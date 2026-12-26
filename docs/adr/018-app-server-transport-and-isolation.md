@@ -137,8 +137,7 @@ could read the full two-floor draft, edit a wall on the ungranted floor, and
 receive that floor's validation findings. Three regressions reproduced these
 leaks. The F0 broker now exposes only floors whose complete declared source
 set is in the grant, limits wall edits to the resulting projection, and scopes
-validation findings the same way. All four regressions and the full 77-test
-suite pass on the developer host. This coarse floor-based spike does not
+validation findings the same way. All four regressions and the 79-test suite pass on the developer host (78 passed; one Linux-only kernel test skipped). This coarse floor-based spike does not
 replace per-object evidence provenance in the product and is not target
 qualification. The earlier authenticated App Server turn predates this change;
 no new inference was run with the revised projection.
@@ -245,6 +244,16 @@ retains only denied host:port labels. No further inference or destination
 expansion is approved. This does not qualify the child boundary or deployment.
 Keep the ADR proposed and the agent disabled. See the [OrbStack
 evidence](../f0-validation.md#deployment-qualification-matrix).
+
+A later no-model probe wrapped an actual App Server-launched MCP stdio child
+with test-only Landlock/seccomp on the same ARM64 daemon. It denied selected
+synthetic auth, parent `/proc`, process signaling/creation, `execve`, loopback
+HTTP, and pathname Unix-socket access after positive controls. It exercised the
+exact five typed broker tools, with no model or HA access. This narrows only the
+observed child path for the wrapper; it does not qualify every built-in, a live
+model turn, the standard App Server sandbox, or a Habitat deployment. The
+unwrapped child failure and bubblewrap user-namespace denial remain. No ADR
+decision changed; see the [sanitized artifact](../../spikes/f0/artifacts/app-server-mcp-landlock-child-arm64.json).
 
 A later ARM64 Compose WebSocket worker probe used worker UID 1002, bridge UID
 1000, and broker UID 1001. App Server confirmed an ephemeral

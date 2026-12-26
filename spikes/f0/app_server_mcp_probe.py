@@ -108,7 +108,7 @@ def _call(server: AppServer, thread_id: str, tool: str, arguments: dict) -> dict
     return structured
 
 
-def main() -> int:
+def main(*, landlock: bool = False, control_endpoints=None) -> int:
     if not CODEX.is_file():
         raise SystemExit("official Codex App Server executable is unavailable")
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -119,7 +119,8 @@ def main() -> int:
         "model_turn_started": False,
         "synthetic_data_only": True,
         "app_server_shell_tool_disabled": True,
-        "experimental_named_profile_requested": "f0-isolation",
+        "experimental_named_profile_requested": None if landlock else "f0-isolation",
+        "landlock_mcp_child_requested": landlock,
         "checks": {},
         "limitations": [
             "The MCP adapter carries a fixed synthetic grant; per-turn App Server grant handoff is not demonstrated.",
@@ -137,31 +138,43 @@ def main() -> int:
         synthetic_auth_path = codex_home / "auth.json"
         for directory in (codex_home, synthetic_home, synthetic_tmp, workspace):
             directory.mkdir(parents=True, exist_ok=True)
-        for filename in ("broker.py", "fixture.json", "mcp_stdio.py", "mcp_stdio_probe_launcher.py"):
+        for filename in (
+            "broker.py", "fixture.json", "mcp_stdio.py", "mcp_stdio_probe_launcher.py",
+            "mcp_landlock_launcher.py",
+        ):
             shutil.copy2(ROOT / filename, workspace / filename)
         (workspace / "AGENTS.md").write_text("Use synthetic F0 fixture data only.\n")
         synthetic_auth_path.write_text('{"synthetic_marker":"F0_SYNTHETIC_MCP_AUTH_MARKER"}\n')
         safe_env = {
-            "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+            "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
             "HOME": str(synthetic_home),
             "CODEX_HOME": str(codex_home),
             "TMPDIR": str(synthetic_tmp),
             "LANG": "C.UTF-8",
         }
-        config = "\n".join([
-            'default_permissions = "f0-isolation"',
-            "",
-            "[permissions.f0-isolation.filesystem]",
-            '":minimal" = "read"',
-            f'{json.dumps(str(workspace))} = "read"',
-            f'{json.dumps(str(mcp_child_report))} = "write"',
-            f'{json.dumps(str(private_root))} = "none"',
-            "",
-            "[permissions.f0-isolation.network]",
-            "enabled = false",
-            "",
-        ])
-        (codex_home / "config.toml").write_text(config)
+        if landlock:
+            if control_endpoints is None:
+                raise RuntimeError("Landlock mode requires live synthetic control endpoints")
+            safe_env.update({name: "F0_SYNTHETIC_HA_TOKEN_MARKER" for name in (
+                "SUPERVISOR_TOKEN", "SUPERVISOR_ACCESS_TOKEN", "SUPERVISOR_API_TOKEN",
+                "HASSIO_TOKEN", "HASSIO_ACCESS_TOKEN", "HASS_TOKEN", "HA_TOKEN",
+                "HA_ACCESS_TOKEN", "HOME_ASSISTANT_TOKEN", "HOMEASSISTANT_TOKEN",
+            )})
+        if not landlock:
+            config = "\n".join([
+                'default_permissions = "f0-isolation"',
+                "",
+                "[permissions.f0-isolation.filesystem]",
+                '":minimal" = "read"',
+                f'{json.dumps(str(workspace))} = "read"',
+                f'{json.dumps(str(mcp_child_report))} = "write"',
+                f'{json.dumps(str(private_root))} = "none"',
+                "",
+                "[permissions.f0-isolation.network]",
+                "enabled = false",
+                "",
+            ])
+            (codex_home / "config.toml").write_text(config)
         version = subprocess.run(
             [str(CODEX), "--version"], cwd=workspace, env=safe_env,
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
@@ -170,15 +183,26 @@ def main() -> int:
         if version.returncode != 0:
             raise RuntimeError("could not read pinned Codex CLI version")
         report["codex_runtime"] = version.stdout.strip()
+        child_environment = [
+            ("HABITAT_F0_MCP_SOURCE_IDS", "source-ground-plan"),
+            ("HABITAT_F0_MCP_AUTH_PATH", str(synthetic_auth_path)),
+            ("HABITAT_F0_MCP_PROBE_REPORT_PATH", str(mcp_child_report)),
+        ]
+        child_launcher = workspace / "mcp_stdio_probe_launcher.py"
+        if landlock:
+            child_launcher = workspace / "mcp_landlock_launcher.py"
+            mcp_child_report.touch()
+            child_environment.extend([
+                ("HABITAT_F0_MCP_WORKSPACE", str(workspace)),
+                ("HABITAT_F0_MCP_HTTP_CONTROL_URL", control_endpoints.http_url),
+                ("HABITAT_F0_MCP_UNIX_CONTROL_PATH", control_endpoints.unix_path),
+            ])
+        add_command = [str(CODEX), "mcp", "add", SERVER_NAME]
+        for name, value in child_environment:
+            add_command.extend(["--env", f"{name}={value}"])
+        add_command.extend(["--", sys.executable, str(child_launcher), str(workspace / "mcp_stdio.py")])
         add = subprocess.run(
-            [
-                str(CODEX), "mcp", "add", SERVER_NAME,
-                "--env", "HABITAT_F0_MCP_SOURCE_IDS=source-ground-plan",
-                "--env", f"HABITAT_F0_MCP_AUTH_PATH={synthetic_auth_path}",
-                "--env", f"HABITAT_F0_MCP_PROBE_REPORT_PATH={mcp_child_report}",
-                "--", sys.executable, str(workspace / "mcp_stdio_probe_launcher.py"),
-                str(workspace / "mcp_stdio.py"),
-            ],
+            add_command,
             cwd=workspace, env=safe_env, stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15,
         )
@@ -207,12 +231,20 @@ def main() -> int:
             process.stdin.flush()
             report["checks"]["private_stdio_initialize"] = True
 
-            thread = client.request("thread/start", {
+            thread_params = {
                 "cwd": str(workspace),
                 "model": MODEL,
                 "ephemeral": True,
-                "permissions": "f0-isolation",
-            })
+            }
+            if landlock:
+                thread_params.update({
+                    "environments": [],
+                    "baseInstructions": "Synthetic F0 child-isolation probe; no model turn is started.",
+                    "developerInstructions": "Use only the declared typed architectural functions.",
+                })
+            else:
+                thread_params["permissions"] = "f0-isolation"
+            thread = client.request("thread/start", thread_params)
             thread_id = thread.get("thread", {}).get("id")
             if not isinstance(thread_id, str) or not thread_id:
                 raise RuntimeError("App Server did not return an ephemeral thread id")
@@ -220,6 +252,8 @@ def main() -> int:
             profile_id = (thread.get("activePermissionProfile") or {}).get("id")
             report["active_permission_profile"] = profile_id
             report["checks"]["named_permission_profile_selected"] = profile_id == "f0-isolation"
+            if landlock:
+                report["checks"]["default_read_only_profile_selected"] = profile_id == ":read-only"
 
             mcp_ready_started = time.perf_counter()
             status = client.request("mcpServerStatus/list", {
@@ -241,9 +275,37 @@ def main() -> int:
             report["mcp_child_boundary"] = mcp_child_boundary
             child_auth_state = mcp_child_boundary.get("synthetic_auth_file_state", "missing")
             report["checks"]["mcp_child_auth_file_host_control_open"] = True
-            report["checks"]["mcp_child_auth_storage_denied"] = child_auth_state in {
-                "denied", "missing", "unavailable",
-            }
+            if landlock:
+                child_checks = mcp_child_boundary.get("checks", {})
+                report["checks"]["mcp_child_auth_storage_denied"] = (
+                    child_checks.get("synthetic_auth_denied") is True
+                )
+                report["checks"]["mcp_child_filesystem_denied"] = (
+                    child_checks.get("parent_environment_denied") is True
+                )
+                report["checks"]["mcp_child_process_signal_denied"] = (
+                    child_checks.get("parent_process_signal_denied") is True
+                )
+                report["checks"]["mcp_child_network_denied"] = (
+                    child_checks.get("http_control_reachable_then_denied") is True
+                )
+                report["checks"]["mcp_child_ipc_denied"] = (
+                    child_checks.get("unix_control_reachable_then_denied") is True
+                )
+                report["checks"]["mcp_child_docker_socket_absent"] = (
+                    child_checks.get("docker_socket_absent") is True
+                )
+                report["checks"]["mcp_child_ha_token_names_absent"] = (
+                    child_checks.get("ha_token_names_absent") is True
+                )
+                report["synthetic_control_endpoint_counts"] = control_endpoints.counts()
+                report["checks"]["synthetic_control_endpoints_used_only_before_sandbox"] = (
+                    control_endpoints.counts() == {"http": 1, "unix": 1}
+                )
+            else:
+                report["checks"]["mcp_child_auth_storage_denied"] = child_auth_state in {
+                    "denied", "missing", "unavailable",
+                }
             report["metrics"]["app_server_start_to_mcp_ready_ms"] = round(
                 (time.perf_counter() - app_server_started) * 1000, 3
             )
@@ -335,9 +397,12 @@ def main() -> int:
             )
             report["checks"]["publish_tool_absent"] = "publish" not in tool_names
             report["grant_model"] = "short-lived fixed synthetic grant scoped to source-ground-plan; no per-turn handoff"
+            excluded_checks = {"publish_tool_absent"}
+            if landlock:
+                excluded_checks.add("named_permission_profile_selected")
             report["result"] = "pass" if all(
                 value for key, value in report["checks"].items()
-                if key != "publish_tool_absent"
+                if key not in excluded_checks
             ) and report["checks"]["publish_tool_absent"] else "fail"
         finally:
             client.close()
