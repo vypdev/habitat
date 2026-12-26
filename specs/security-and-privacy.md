@@ -198,12 +198,15 @@ concurrent compare-and-swap, idempotency, and consent expiry/revocation.
 These tests are in-memory spike evidence and do not establish durable grant or
 draft persistence.
 
-Two additional MCP stdio regressions serialize `tools/call` responses with
-synthetic Home Assistant and credential markers. Unknown top-level data is
-omitted; nested credentials fail closed as `invalid_dto` without the marker in
-the serialized response. This verifies the F0 transport DTO boundary only. No
-model was invoked, so it does not prove what a live inference request receives.
-The current offline OrbStack ARM64 suite ran 82 tests: 81 passed and the one
+Six additional MCP stdio regressions serialize `tools/call` responses with
+synthetic Home Assistant and credential markers, missing or malformed grant
+context, malformed proposals, and out-of-grant evidence. Unknown top-level
+data is omitted; nested credentials fail closed as `invalid_dto` without the
+marker in the serialized response, and scope and schema failures return typed
+errors without echoing the untrusted source data. This verifies the F0
+transport DTO and authorization boundary only. No model was invoked, so it
+does not prove what a live inference request receives. The current offline
+OrbStack ARM64 suite ran 86 tests: 85 passed and the one
 macOS `sips` raster test was skipped. See the [sanitized suite result](../spikes/f0/artifacts/f0-unit-suite-arm64.json).
 
 A later source-scope audit found that the in-memory broker exposed the full

@@ -34,7 +34,7 @@ docker run --rm --pull=never --platform linux/arm64 --network=none \
   habitat-f0-codex-security:0.180.0-alpha.5.1-arm64 -m unittest -v
 ```
 
-The recorded run passed 81 tests and skipped only the `sips` raster test; see
+The recorded run passed 85 tests and skipped only the `sips` raster test; see
 [`f0-unit-suite-arm64.json`](artifacts/f0-unit-suite-arm64.json).
 
 From `spikes/f0/`:

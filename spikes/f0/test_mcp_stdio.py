@@ -82,6 +82,64 @@ class McpStdioTests(unittest.TestCase):
         self.assertNotIn("SYNTHETIC_NESTED_PASSWORD_MARKER", wire)
         self.assertNotIn("credentials", wire)
 
+    def test_scoped_mcp_call_without_authorization_fails_closed(self):
+        fixture = json.loads((pathlib.Path(__file__).parent / "fixture.json").read_text())
+        broker = ScopedBroker(fixture)
+        grant = broker.issue_grant(home_id=fixture["home_id"], thread_id="thread-wire",
+            turn_id="turn-wire", source_ids=["source-ground-plan"],
+            operations=list(ScopedBroker.TOOL_NAMES), ttl_seconds=60)
+        result = handle({"id": 23, "method": "tools/call", "params": {
+            **META, "name": "list_sources", "arguments": {}}},
+            broker=broker, default_grant=grant, require_authorization=True)
+        self.assertTrue(result["result"]["isError"])
+        self.assertEqual(result["result"]["structuredContent"]["error"], "grant_context_required")
+
+    def test_malformed_mcp_authorization_is_rejected_without_echo(self):
+        fixture = json.loads((pathlib.Path(__file__).parent / "fixture.json").read_text())
+        broker = ScopedBroker(fixture)
+        grant = broker.issue_grant(home_id=fixture["home_id"], thread_id="thread-wire",
+            turn_id="turn-wire", source_ids=["source-ground-plan"],
+            operations=list(ScopedBroker.TOOL_NAMES), ttl_seconds=60)
+        result = handle({"id": 24, "method": "tools/call", "params": {
+            **META, "name": "list_sources", "arguments": {}}},
+            authorization={"grant_id": grant.grant_id, "thread_id": "thread-wire",
+                "turn_id": "turn-wire", "secret": "SYNTHETIC_AUTH_CONTEXT_MARKER"},
+            broker=broker, default_grant=grant, require_authorization=True)
+        wire = json.dumps(result, sort_keys=True)
+        self.assertEqual(result["error"]["code"], -32602)
+        self.assertNotIn("SYNTHETIC_AUTH_CONTEXT_MARKER", wire)
+
+    def test_malformed_proposal_returns_typed_wire_error(self):
+        fixture = json.loads((pathlib.Path(__file__).parent / "fixture.json").read_text())
+        broker = ScopedBroker(fixture)
+        grant = broker.issue_grant(home_id=fixture["home_id"], thread_id="thread-wire",
+            turn_id="turn-wire", source_ids=["source-ground-plan"],
+            operations=list(ScopedBroker.TOOL_NAMES), ttl_seconds=60)
+        result = handle({"id": 25, "method": "tools/call", "params": {
+            **META, "name": "propose_patch", "arguments": {
+                "expected_version": True, "operation_key": "bad-version",
+                "operations": [], "evidence_ids": []}}},
+            broker=broker, default_grant=grant)
+        self.assertTrue(result["result"]["isError"])
+        self.assertEqual(result["result"]["structuredContent"]["error"], "invalid_schema")
+
+    def test_out_of_grant_evidence_is_denied_without_echoing_source_content(self):
+        fixture = json.loads((pathlib.Path(__file__).parent / "fixture.json").read_text())
+        broker = ScopedBroker(fixture)
+        grant = broker.issue_grant(home_id=fixture["home_id"], thread_id="thread-wire",
+            turn_id="turn-wire", source_ids=["source-ground-plan"],
+            operations=list(ScopedBroker.TOOL_NAMES), ttl_seconds=60)
+        result = handle({"id": 26, "method": "tools/call", "params": {
+            **META, "name": "propose_patch", "arguments": {
+                "expected_version": 1, "operation_key": "out-of-grant",
+                "operations": [{"type": "set_wall_length", "wall_id": "wall-ground-01", "length_m": 7.1}],
+                "evidence_ids": ["source-upper-plan"]}}},
+            broker=broker, default_grant=grant)
+        wire = json.dumps(result, sort_keys=True)
+        self.assertTrue(result["result"]["isError"])
+        self.assertEqual(result["result"]["structuredContent"]["error"], "source_scope_denied")
+        self.assertNotIn("source-upper-plan", wire)
+
     def test_legacy_handshake_is_supported_for_clients_that_need_it(self):
         r = handle({"id": 10, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {},
                 "clientInfo": {"name": "legacy-client", "version": "0.1"}}})
