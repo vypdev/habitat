@@ -135,8 +135,11 @@ SQLite state adapter. The ARM64 probe confirmed wrong-home and replay denial,
 private pairing-state files, key-generation CAS, and denial of new connections
 after revocation. An existing SSH session survived pairing-registry revocation
 and was closed only by probe cleanup, so immediate product channel revocation
-remains open. A PR-only `vypdev` runner workflow covers the synthetic suite and
-asserts native Linux x64; it does not qualify App Server or the deployment.
+remains open. The PR-only `vypdev` runner workflow passed 93 of 95 tests on
+native Linux x64; it skipped macOS raster rendering and the Landlock
+child-enforcement check because the runner kernel has ABI 8 and the probe
+requires ABI 9. This does not qualify kernel isolation, App Server startup, or
+deployment.
 Neither
 integrated deployment is qualified; both remain required F0 evidence.
 

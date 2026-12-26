@@ -22,8 +22,9 @@ to run on the `vypdev` runner group from `pull_request` events. The initial
 workflow `.github/workflows/f0-pr-tests.yml` runs when a PR is opened, reopened,
 or marked ready for review, or when manually dispatched. It asserts native
 Linux `x86_64` and Python 3.11 or newer. It has no `push`, `schedule`, release,
-or issue trigger. Do not
-configure `vypdev/copilot`, install its tooling, or copy its generated
+or issue trigger. PR jobs run only for branches in this repository; fork PRs
+do not execute source on the persistent self-hosted runner. Do not configure
+`vypdev/copilot`, install its tooling, or copy its generated
 workflows or issue forms. Existing references to Copilot's specification
 layout describe documentation format only.
 
@@ -36,8 +37,9 @@ stay within the maintainer's PR-only runner authorization.
 Future packaging and publishing may require locked dependencies, SBOM,
 provenance, an image published by digest, verified smoke checks, and rollback
 evidence. Keep credentials and household data out of verification and
-dependency installation. Use isolated execution for untrusted pull request
-code.
+dependency installation. Do not execute fork pull request source on the
+persistent self-hosted runner; the F0 job condition permits only same-repository
+PR branches.
 
 The source proposed production on `master` and development on `develop`.
 Beyond the current `master` branch, branching and release policy remain

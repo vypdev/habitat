@@ -112,8 +112,10 @@ remain follow-up decisions.
   `vypdev` runners. A Habitat PR-only workflow now runs the standard-library
   synthetic suite on the `vypdev` Linux runner group and asserts native
   `x86_64` plus Python 3.11 or newer. This provides unit-test evidence only;
-  pinned
-  App Server startup, CPU flags, and deployment isolation remain open. See
+  the latest run passed 93 of 95 tests and skipped macOS raster rendering plus
+  the Landlock check because the runner kernel reports ABI 8 and needs ABI 9
+  for pathname Unix-socket controls. App Server startup, CPU flags, kernel
+  isolation, and deployment remain open. See
   the [F0 runtime record](f0-validation.md#technology-licensing-and-open-decisions).
 - **Agent Worker channel and pairing (F0).** ADR-027 selects the trust
   topology and Core-initiated private authenticated encrypted typed RPC, but
