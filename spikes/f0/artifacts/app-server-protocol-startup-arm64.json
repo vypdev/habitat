@@ -1,0 +1,83 @@
+{
+  "app_server_environment_names": [
+    "CODEX_HOME",
+    "HOME",
+    "LANG",
+    "PATH",
+    "TMPDIR"
+  ],
+  "app_server_exit_code": 0,
+  "authenticated": false,
+  "checks": {
+    "account_rpc_not_sent": true,
+    "app_server_clean_exit": true,
+    "app_server_process_stopped": true,
+    "codex_auth_file_absent_after_stop": true,
+    "codex_auth_file_absent_before_start": true,
+    "container_removed": true,
+    "ha_token_names_absent_from_child_environment": true,
+    "initialize_contract_matches_v1_schema": true,
+    "initialize_error_absent": true,
+    "initialize_result_typed": true,
+    "initialized_notification_sent": true,
+    "model_or_tool_rpc_not_sent": true,
+    "model_selection_not_requested": true,
+    "pinned_cli_version_available": true,
+    "protocol_startup_passed": true,
+    "thread_turn_and_tool_rpcs_not_sent": true
+  },
+  "cleanup": {
+    "container_removed": true
+  },
+  "codex_auth_file_present_after_stop": false,
+  "codex_auth_file_present_before_start": false,
+  "codex_home_matches": true,
+  "container_configuration": {
+    "capabilities_dropped": "ALL",
+    "cpu_limit": 1.0,
+    "docker_server": "linux/arm64",
+    "docker_socket_mounted": false,
+    "docker_version": "29.8.2",
+    "host_ports_published": false,
+    "image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+    "memory_limit_mib": 512,
+    "network": "none",
+    "no_new_privileges": true,
+    "pids_limit": 32,
+    "platform": "linux/arm64",
+    "privileged": false,
+    "root_filesystem_read_only": true,
+    "source_mount_read_only": true,
+    "uid": 1000
+  },
+  "ha_access": false,
+  "home_assistant_token_names_in_child_environment": [],
+  "initialize_result_keys": [
+    "codexHome",
+    "platformFamily",
+    "platformOs",
+    "userAgent"
+  ],
+  "initialize_round_trip_ms": 70.559,
+  "model_catalog_requested": false,
+  "model_selected": false,
+  "observed_at": "2026-12-26T12:51:07.825953+00:00",
+  "platform_family": "unix",
+  "platform_os": "linux",
+  "probe": "Codex App Server stdio protocol startup only",
+  "protocol_methods_sent": [
+    "initialize",
+    "initialized"
+  ],
+  "result": "pass",
+  "runtime_path": "/usr/local/bin/codex",
+  "runtime_version": "codex-cli 0.180.0-alpha.5.1",
+  "scope": "Linux ARM64 no-network protocol startup only. No auth, account read, model selection/list, thread, turn, tool, Home Assistant request, or household data.",
+  "shutdown_method": "stdin_eof",
+  "startup_pid_observed": true,
+  "thread_started": false,
+  "tool_calls": 0,
+  "turn_started": false,
+  "user_agent_present": true,
+  "version_command_exit_code": 0
+}

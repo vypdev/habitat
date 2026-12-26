@@ -37,6 +37,26 @@ docker run --rm --pull=never --platform linux/arm64 --network=none \
 The recorded run passed 85 tests and skipped only the `sips` raster test; see
 [`f0-unit-suite-arm64.json`](artifacts/f0-unit-suite-arm64.json).
 
+## Protocol-only App Server startup on OrbStack ARM64
+
+To start the pinned App Server with a fresh temporary Codex home, send only
+stdio `initialize` and `initialized`, and stop it without authentication,
+model selection, thread creation, inference, or Home Assistant access, run
+from the repository root:
+
+```sh
+sh spikes/f0/run_app_server_protocol_startup_arm64.sh
+```
+
+The runner uses the existing image only (`--pull=never`), `network=none`, a
+read-only root and source mount, UID 1000, dropped capabilities, and bounded
+CPU, memory, PID, and tmpfs resources. The current sanitized result is
+[`app-server-protocol-startup-arm64.json`](artifacts/app-server-protocol-startup-arm64.json).
+It checks the response against the checked-in App Server initialize schema and
+records only protocol, lifecycle, version, and container-control metadata.
+This verifies local protocol startup, not the worker channel, model-originated
+calls, child isolation, or a Habitat deployment.
+
 From `spikes/f0/`:
 
 ```sh

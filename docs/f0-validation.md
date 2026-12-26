@@ -691,6 +691,32 @@ package; only isolated security and packaging spikes exist. HAOS packaging
 contract evidence is now available, but neither a Habitat deployment nor the
 agent has been qualified.
 
+## Linux ARM64 App Server protocol-only startup
+
+On 2026-12-26, the pinned `0.180.0-alpha.5.1` App Server completed stdio
+`initialize` and `initialized` in the local OrbStack Linux ARM64 container.
+The response matched the checked-in
+[`InitializeResponse` schema](../spikes/f0/schemas/v1/InitializeResponse.json),
+the auth file was absent before and after the process, and closing stdin let
+App Server exit with status 0. The latest one-run initialization round trip
+took 70.559 ms; this is not a workload budget.
+The container used `network=none`, UID 1000, read-only root and source mount,
+all capabilities dropped, `no-new-privileges`, 32 PIDs, 512 MiB and one CPU;
+it had no host ports or Docker socket and was removed afterward.
+
+Only `initialize` and `initialized` were sent. No account read, model
+selection/catalog, thread, turn, tool, auth, Home Assistant request, or
+household data was used. Reproduce from the repository root with:
+
+```sh
+sh spikes/f0/run_app_server_protocol_startup_arm64.sh
+```
+
+The [sanitized result](../spikes/f0/artifacts/app-server-protocol-startup-arm64.json)
+qualifies this exact runtime's local stdio startup only. It does not qualify
+the SSH transport, an authenticated worker, model-originated calls, child
+isolation, or an integrated Habitat deployment.
+
 ## Linux App Server dynamic-only smoke
 
 On 2026-12-25, the pinned Linux ARM64 App Server image ran under the local
@@ -1204,6 +1230,7 @@ remains untouched pending restoration or documentation of that tooling.
 - [x] Exercise the maintainer-approved three-attempt and cancellation contract in a synthetic SQLite ledger. Nine tests cover revocation before retry, `interrupted` versus `recovery_required`, fail-closed restart recovery, explicit reconciliation, the two-retry maximum, concurrent starts, and revocation of a persisted broker grant after child-process restart. All nine pass on the developer host and in the pinned OrbStack ARM64 image with no network; the runner confirms zero leftover containers and networks. The [sanitized target artifact](../spikes/f0/artifacts/job-lifecycle-arm64.json) records the exact container limits. The lifecycle ledger is still not integrated with App Server or the product job store.
 - [x] Exercise the opt-in SQLite-backed synthetic broker over MCP HTTP on OrbStack ARM64 with no network. The 41/41 broker, HTTP, and lifecycle tests prove per-turn grant/source/expiry scope, consent expiry/revocation, durable draft CAS/idempotency, actual grant persistence and revocation after server restart, mode-0600 state with no bearer values, and fail-closed missing-state handling. No model or HA access occurred; this F0 adapter is not used by the authenticated App Server composition or a Habitat deployment. See the [sanitized target artifact](../spikes/f0/artifacts/durable-broker-arm64.json).
 - [x] On OrbStack ARM64, wrap the App Server-launched MCP stdio child in the test-only Landlock/seccomp probe. Positive-control synthetic auth, parent `/proc`, process signal, loopback HTTP, and pathname Unix-socket accesses were denied after setup; `fork` and `exec` were denied too. The exact five synthetic tools and typed draft, validation, clarification, and source-scope checks passed. No model, auth, or HA was used. This closes only the selected wrapped-child subpath; it does not qualify every built-in, the general App Server boundary, or a Habitat deployment. See the [artifact](../spikes/f0/artifacts/app-server-mcp-landlock-child-arm64.json).
+- [x] Start pinned App Server `0.180.0-alpha.5.1` in a Linux ARM64 no-network container and complete only stdio `initialize`/`initialized`. The response matched the checked-in initialize schema, no auth file existed before or after, stdin EOF produced exit 0, and the container was removed. No model, account, thread, turn, tool, or HA RPC was sent. See the [sanitized result](../spikes/f0/artifacts/app-server-protocol-startup-arm64.json); this is protocol-startup evidence only.
 - [ ] Pass effective environment, filesystem, process, network, IPC, auth-storage, and built-in-tool isolation for Codex App Server and all tool children on each actual target. The unwrapped stdio MCP child opened a synthetic auth file; the test-only wrapper denied selected child paths but is not the standard App Server policy and does not cover every built-in. The HTTP dynamic-only turn ran with App Server, bridge, and broker on one host identity; it does not prove their process or filesystem separation. The remote HTTP probe with an env bearer showed its synthetic bearer name in a direct `command/exec` child's environment. A static header in temporary private `CODEX_HOME/config.toml` was denied to that child, but App Server and broker still shared one host account. The experimental dynamic-only policy response says the model thread had no inherited built-in capabilities, but no synthetic marker, process, network, IPC, or App Server auth-storage denial was tested in that same live turn. The older `workspaceWrite` and `readOnly` policies failed filesystem isolation. The native ARM64 Compose sandbox failed before child checks; the `externalSandbox` Compose follow-up removed synthetic token names and had no Docker socket, but its child read the synthetic marker/auth file, saw the App Server PID, and reached same-container loopback and Unix IPC. The later broker-container attempt stopped because the actual runtime loopback/internal network controls were not confirmed. HAOS sample-app evidence shows parent token names and their absence from an allowlisted server child, plus direct-peer denial, but contains no App Server or agent. One local HA root was denied by comparison with a reachable host control under each legacy macOS policy; the named-profile synthetic mock was denied.
 - [ ] Select and approve the concrete worker transport, pairing wire format, crypto/key-management dependency, worker OS/runtime, exact inference/auth egress, and resource budget; then implement typed channel, revocation/reconnect, offline UX, and backup/recovery. ADR-027 selects the trust topology but does not approve these technologies or prove isolation.
 - [ ] Qualify a real integrated Habitat runtime on genuine HAOS Core plus an external Linux Agent Worker and on the maintainer-confirmed standalone Compose host, including native ARM64 and native AMD64 where support is claimed, with packaging, identity, persistence, lifecycle, channel, and full agent isolation evidence. Sample harness 0.1.4 passed fourteen synthetic contract checks on native ARM64 and emulated AMD64 and passed selected package-contract checks with lifecycle persistence on actual HAOS. Those results do not qualify Habitat or the Agent Worker.
