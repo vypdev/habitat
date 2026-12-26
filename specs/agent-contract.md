@@ -114,8 +114,9 @@ An authorized user creates a one-time, short-lived pairing authorization in
 Core for one worker and one installation/home. Pairing binds a worker
 identity to that home. Re-pairing, replacing a worker, or revoking it requires
 an authorized Core operation. Core initiates an authenticated encrypted
-private channel; the wire protocol, cryptographic dependency, key rotation,
-and exact authentication mechanism are not yet selected. Do not expose a
+private channel; the wire protocol, cryptographic dependency, durable key
+storage/recovery, and exact authentication mechanism are not yet selected.
+Do not expose a
 public App Server endpoint or permit worker-initiated arbitrary connections.
 
 RPC messages use versioned explicit DTO allowlists. They carry no Home
@@ -168,11 +169,13 @@ A later no-auth OpenSSH prototype on OrbStack ARM64 pinned the synthetic
 worker host key, authenticated a synthetic Core client key, enforced a forced
 App Server stdio command, and sent only `initialize`/`initialized` to the
 pinned App Server runtime. It denied mismatched host and client keys, PTY,
-direct TCP forwarding, and a requested remote command. A synthetic client-key
-rotation rejected the old key, accepted the replacement, and denied new
-sessions when the replacement was removed. An active session survived key
-removal and exited cleanly when Core closed SSH stdin, but this was not
-connected to Core's grant-revocation handler. A separate test-only egress guard installed
+direct TCP forwarding, and a requested remote command. After synthetic Worker
+host-key rotation, Core rejected the old pin and connected after updating its
+known-host entry. A synthetic client-key rotation rejected the old key,
+accepted the replacement, and denied new sessions when the replacement was
+removed. An active session survived key removal and exited cleanly when Core
+closed SSH stdin, but this was not connected to Core's grant-revocation
+handler or a durable pairing/recovery flow. A separate test-only egress guard installed
 IPv4/IPv6 input, output, and forward default-drop rules before Worker startup
 and after restart; it blocked direct and DNS-resolved SSRF to reachable
 synthetic Core, HA, and LAN controls, plus link-local metadata. The Worker

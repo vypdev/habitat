@@ -350,10 +350,12 @@ reachable-control denials pass on their actual integrated deployments. See
 A no-auth OpenSSH prototype later passed selected channel checks on OrbStack
 ARM64: host-key pinning, public-key authentication, forced App Server stdio,
 and denial of mismatched keys, PTY, a remote command, and direct TCP
-forwarding. A synthetic client-key rotation rejected the old key, accepted
-the replacement, and denied new sessions after removal. Active-session closure
-after grant revocation was not integrated. An active session survived key
-removal and exited cleanly when Core closed SSH stdin. A shared bridge allowed
+forwarding. Synthetic host-key rotation made Core reject the old pin and
+connect after updating its known-host entry. A synthetic client-key rotation
+rejected the old key, accepted the replacement, and denied new sessions after
+removal. An active session survived key removal and exited cleanly when Core
+closed SSH stdin, but active-session closure after grant revocation was not
+integrated. A shared bridge allowed
 Worker-originated connections, so a separate test-only network-guard
 container was added. It shared the Worker network namespace and held
 `NET_ADMIN`; the Worker UID did not. The guard installed IPv4/IPv6 input,

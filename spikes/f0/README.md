@@ -131,9 +131,9 @@ it is not a sustained workload or inference budget. Bubblewrap still reports
 unavailable, and no tool or child isolation is tested.
 
 The result is a no-auth, no-model, no-tool, no-HA transport feasibility check.
-It does not qualify one-time pairing, host-key rotation/recovery, closure of
-an active session on grant revocation, provider egress, built-in tool
-isolation, any complete deployment, native AMD64, or HAOS. The selected
+It does not qualify one-time pairing, durable key storage/recovery, closure of
+an active session through Core's grant-revocation handler, provider egress,
+built-in tool isolation, any complete deployment, native AMD64, or HAOS. The
 OpenSSH protocol checks support keeping it as the leading F0 transport
 candidate; the product transport is not selected until lifecycle and
 deployment gates pass. See the

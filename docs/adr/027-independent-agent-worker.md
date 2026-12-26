@@ -98,10 +98,11 @@ bypass ([advisory](https://www.alpinelinux.org/posts/2026-11-05-openssh-password
 disabling password authentication remains required for this prototype.
 
 This candidate reuses the already exercised App Server stdio protocol and
-avoids exposing an App Server TCP listener. It still needs an authenticated
-pairing and key-rotation flow, package and license review for the client and
-server on each target, exact worker image support, graceful lifecycle tests,
-and proof that SSH cannot expose any other worker command or forwarding path.
+avoids exposing an App Server TCP listener. It still needs one-time home
+pairing, durable key rotation and recovery, package and license review for the
+client and server on each target, exact worker image support, integrated
+grant-revocation lifecycle tests, and proof that SSH cannot expose any other
+worker command or forwarding path.
 It also does not replace filesystem, process, network, IPC, auth-storage, or
 tool-child isolation. The existing synthetic WebSocket bridge remains useful
 for protocol evidence but is not the transport proposal.
@@ -141,11 +142,13 @@ policy and required Worker restart into the guarded namespace. Core's pinned
 SSH stdio session still initialized the pinned App Server. Neither the Worker
 UID nor its container root context could change the rules.
 
-The latest no-model rerun also rotated a synthetic installation client key:
-the old key failed, the replacement authenticated, and removing it denied new
-sessions. An active session survived key removal and exited cleanly when Core
-closed SSH stdin, but this was not connected to a durable Core grant
-revocation. This remains a test-only policy candidate on OrbStack ARM64. It
+The latest no-model rerun rotated both synthetic keys. After the Worker host
+key changed, Core rejected the old host-key pin and connected only after its
+known-host entry was updated. Replacing the synthetic installation client key
+rejected the old key, accepted the replacement, and denied new sessions after
+removal. An active session survived key removal and exited cleanly when Core
+closed SSH stdin, but this was not connected to durable pairing, recovery, or
+Core grant revocation. This remains a test-only policy candidate on OrbStack ARM64. It
 does not qualify external provider DNS, provider egress, pairing, active
 revocation, recovery, either integrated deployment, or all App Server tools.
 See the [sanitized F0 result](../../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).

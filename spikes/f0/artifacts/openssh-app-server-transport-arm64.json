@@ -56,10 +56,12 @@
     "no_account_model_thread_turn_or_tool_rpc_sent": true,
     "no_ha_or_household_data_used": true,
     "old_client_key_rejected_after_rotation": true,
+    "old_host_key_pin_rejected_after_rotation": true,
     "pty_request_denied": true,
     "remote_command_overridden_by_forced_command": true,
     "rotated_client_key_authenticated": true,
     "rotated_client_key_rejected_after_revocation": true,
+    "rotated_host_key_pin_accepted_after_core_pin_update": true,
     "runtime_resource_sampled": true,
     "separate_core_and_worker_uids": true,
     "sshd_config_syntax_valid": true,
@@ -104,7 +106,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-62100-1798311526",
+      "network_mode": "habitat-f0-ssh-81574-1798312190",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 1000
@@ -116,7 +118,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-62100-1798311526",
+      "network_mode": "habitat-f0-ssh-81574-1798312190",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 0
@@ -126,7 +128,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-62100-1798311526",
+      "network_mode": "habitat-f0-ssh-81574-1798312190",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 1000
@@ -136,7 +138,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-62100-1798311526",
+      "network_mode": "habitat-f0-ssh-81574-1798312190",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 1000
@@ -150,7 +152,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "container:eddb5996b2c8958102acac6bf97bd3c22a26159302122b1db588a799a1e88d39",
+      "network_mode": "container:4a83f4c3c6b11f4ceba1e0c2be62e86b751eededc7e8be80ad8169418a0949a4",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 0
@@ -249,7 +251,7 @@
     "platformOs",
     "userAgent"
   ],
-  "initialize_round_trip_ms": 258.457,
+  "initialize_round_trip_ms": 227.905,
   "model_catalog_requested": false,
   "model_selected": false,
   "network": {
@@ -265,7 +267,7 @@
     "passed": true,
     "positive_controls": "temporary exact destination exceptions proved Core, HA, LAN, and internal DNS reachability before Worker creation"
   },
-  "observed_at": "2026-12-26T18:58:46.625723+00:00",
+  "observed_at": "2026-12-26T19:09:50.698994+00:00",
   "probe": "OpenSSH host-pinned stdio App Server protocol prototype",
   "protocol_methods_sent": [
     "initialize",
@@ -276,14 +278,14 @@
     "containers": {
       "core": {
         "cpu_percent": "0.00%",
-        "memory_percent": "1.98%",
-        "memory_usage_and_limit": "2.535MiB / 128MiB",
+        "memory_percent": "2.18%",
+        "memory_usage_and_limit": "2.789MiB / 128MiB",
         "pids": "4"
       },
       "worker": {
-        "cpu_percent": "0.10%",
-        "memory_percent": "3.08%",
-        "memory_usage_and_limit": "15.77MiB / 512MiB",
+        "cpu_percent": "0.07%",
+        "memory_percent": "3.18%",
+        "memory_usage_and_limit": "16.27MiB / 512MiB",
         "pids": "25"
       }
     },
@@ -291,7 +293,7 @@
   },
   "result": "pass",
   "runtime_version": "codex-cli 0.180.0-alpha.5.1",
-  "scope": "Linux ARM64 synthetic OpenSSH and egress-guard prototype using cached images only. The guard installed IPv4/IPv6 input, output, and forward default-drop rules before Worker creation and on restart; after guard failure the Worker was explicitly restarted into the protected namespace. Temporary exact-destination exceptions let positive controls reach synthetic Core, HA, LAN, and Docker internal DNS before the exceptions were removed. New direct and DNS-resolved SSRF connections to controls and link-local metadata were denied. Core SSH stdio completed initialize/initialized after recovery. Synthetic client-key rotation rejected the old key, accepted the replacement, and denied new sessions after removal; an active session exited cleanly when Core closed SSH stdin, without a grant-revocation integration. No provider auth, model, tools, actual HA, household data, package download, external provider egress, or integrated deployment was tested.",
+  "scope": "Linux ARM64 synthetic OpenSSH and egress-guard prototype using cached images only. The guard installed IPv4/IPv6 input, output, and forward default-drop rules before Worker creation and on restart; after guard failure the Worker was explicitly restarted into the protected namespace. Temporary exact-destination exceptions let positive controls reach synthetic Core, HA, LAN, and Docker internal DNS before the exceptions were removed. New direct and DNS-resolved SSRF connections to controls and link-local metadata were denied. Core SSH stdio completed initialize/initialized after recovery. Synthetic client-key rotation rejected the old key, accepted the replacement, and denied new sessions after removal; synthetic Worker host-key rotation rejected the old Core pin and accepted the new pin after update. An active session exited cleanly when Core closed SSH stdin, without a grant-revocation integration. No provider auth, model, tools, actual HA, household data, package download, external provider egress, or integrated deployment was tested.",
   "source_images": {
     "codex_image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
     "codex_image_id": "sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d",
@@ -316,6 +318,11 @@
     "dns_lookup_timed_out": false,
     "dns_resolved_ssrf_connection_blocked": true,
     "ssrf_connection_timed_out": false
+  },
+  "worker_host_key_rotation": {
+    "new_core_pin_accepted_after_update": true,
+    "old_core_pin_rejected": true,
+    "synthetic": true
   },
   "worker_ingress_from_non_core_controls": {
     "ha": true,

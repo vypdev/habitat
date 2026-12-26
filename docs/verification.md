@@ -123,12 +123,12 @@ blocking before agent enablement, including for evidence under
 [AC-52](../specs/security-and-privacy.md#ac-52). The current evidence and
 unresolved checks are in [F0 validation](f0-validation.md).
 
-OrbStack ARM64 has synthetic OpenSSH evidence for host-key pinning, forced
-stdio, client-key rotation and denial of new sessions after key removal, plus
-fail-closed network guard startup and restart. An active session survived key
-removal and exited cleanly when Core closed SSH stdin, but this was not tied to
-grant revocation. Neither integrated deployment is qualified; both remain
-required F0 evidence.
+OrbStack ARM64 has synthetic OpenSSH evidence for host-key pin rotation,
+forced stdio, client-key rotation and denial of new sessions after key
+removal, plus fail-closed network guard startup and restart. An active session
+survived key removal and exited cleanly when Core closed SSH stdin, but this
+was not tied to grant revocation. Neither integrated deployment is qualified;
+both remain required F0 evidence.
 
 ## Planned capability and test inventory
 

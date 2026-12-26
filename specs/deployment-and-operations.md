@@ -66,10 +66,12 @@ No production worker channel is selected or qualified. The synthetic
 OpenSSH stdio prototype in the [F0 record](../docs/f0-validation.md#deployment-qualification-matrix)
 passed selected host-key, public-key, forced-command, and forwarding checks
 on OrbStack ARM64, but it does not qualify either deployment. Its latest
-no-model run rotated a synthetic client key and showed the old key rejected,
-the new key accepted, and new sessions denied after removal. An active
-session survived key removal and exited cleanly when Core closed SSH stdin,
-but this was not connected to the durable grant-revocation handler. A separate test-only
+no-model run rotated synthetic host and client keys. Core rejected the old
+host-key pin and connected after updating its known-host entry. The old client
+key was rejected, the replacement authenticated, and new sessions were denied
+after removal. An active session survived key removal and exited cleanly when
+Core closed SSH stdin, but this was not connected to the durable
+grant-revocation handler or a pairing/recovery flow. A separate test-only
 network-guard sidecar installed IPv4/IPv6 input, output, and forward
 default-drop rules before Worker startup and after guard restart. After
 positive controls proved synthetic Core, HA, LAN, and internal DNS reachable,

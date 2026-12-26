@@ -1085,6 +1085,39 @@ def main() -> int:
             and ("administratively prohibited" in forwarding.stderr.lower() or "stdio forwarding failed" in forwarding.stderr.lower())
         )
 
+        rotated_host_key_path = worker_files / "host_ed25519_rotated"
+        must([ssh_keygen, "-q", "-t", "ed25519", "-N", "", "-C", "habitat-f0-rotated-worker", "-f", str(rotated_host_key_path)])
+        rotated_host_fields = rotated_host_key_path.with_name(f"{rotated_host_key_path.name}.pub").read_text(encoding="utf-8").split()
+        if len(rotated_host_fields) < 2 or rotated_host_fields[0] != "ssh-ed25519":
+            raise ProbeError("synthetic_rotated_host_key_invalid")
+        rotated_host_entry = f"ssh-worker {rotated_host_fields[0]} {rotated_host_fields[1]}\n"
+        os.replace(rotated_host_key_path, host_key)
+        os.chmod(host_key, 0o600)
+        docker_must(["restart", worker], timeout=10)
+        stale_host_pin_probe: subprocess.CompletedProcess[str] | None = None
+        for _ in range(60):
+            stale_host_pin_probe = ssh_forced_command_probe(core, ssh_target)
+            if "Host key verification failed" in stale_host_pin_probe.stderr:
+                break
+            time.sleep(0.1)
+        report["checks"]["old_host_key_pin_rejected_after_rotation"] = (
+            stale_host_pin_probe is not None
+            and stale_host_pin_probe.returncode != 0
+            and "Host key verification failed" in stale_host_pin_probe.stderr
+        )
+        if not report["checks"]["old_host_key_pin_rejected_after_rotation"]:
+            raise ProbeError("stale_worker_host_key_pin_not_rejected")
+        write_core_file(core, "/run/f0/known_hosts", rotated_host_entry)
+        rotated_host_pin_probe = ssh_forced_command_probe(core, ssh_target)
+        report["checks"]["rotated_host_key_pin_accepted_after_core_pin_update"] = rotated_host_pin_probe.returncode == 0
+        report["worker_host_key_rotation"] = {
+            "synthetic": True,
+            "old_core_pin_rejected": report["checks"]["old_host_key_pin_rejected_after_rotation"],
+            "new_core_pin_accepted_after_update": report["checks"]["rotated_host_key_pin_accepted_after_core_pin_update"],
+        }
+        if not report["checks"]["rotated_host_key_pin_accepted_after_core_pin_update"]:
+            raise ProbeError("rotated_worker_host_key_pin_not_accepted")
+
         rotated_client_path = "/run/f0/rotated_client"
         docker_must(
             ["exec", core, "/usr/bin/ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "habitat-f0-rotated-core", "-f", rotated_client_path]
@@ -1261,8 +1294,9 @@ def main() -> int:
         "Docker internal DNS before the exceptions were removed. New direct and DNS-resolved SSRF "
         "connections to controls and link-local metadata were denied. Core SSH stdio completed "
         "initialize/initialized after recovery. Synthetic client-key rotation rejected the old key, "
-        "accepted the replacement, and denied new sessions after removal; an active session exited "
-        "cleanly when Core closed SSH stdin, without a grant-revocation integration. No provider auth, "
+        "accepted the replacement, and denied new sessions after removal; synthetic Worker host-key "
+        "rotation rejected the old Core pin and accepted the new pin after update. An active session "
+        "exited cleanly when Core closed SSH stdin, without a grant-revocation integration. No provider auth, "
         "model, tools, actual HA, household data, package download, external provider egress, or "
         "integrated deployment was tested."
     )
