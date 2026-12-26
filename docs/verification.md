@@ -138,11 +138,12 @@ when only its authorized key was removed. The latest test-only pairing
 coordinator removed new-session authorization, persisted revocation, and closed
 registered active channels; product Core integration and streamed-turn
 cancellation remain open. The current 104-test revision ran on native Linux
-x64 through manual dispatch: 102 passed, zero failed, and two skipped in 1.654
-seconds on Python 3.14.4. The skips were macOS raster rendering and Landlock
-child enforcement (runner ABI 8; pathname Unix-socket controls require ABI 9).
-See the [sanitized x64 suite record](../spikes/f0/artifacts/f0-unit-suite-linux-x64.json).
-This does not qualify kernel isolation, App Server startup, or deployment.
+x64 through manual dispatch: 103 passed, zero failed, and one macOS raster
+test skipped in 2.068 seconds on Python 3.14.4. The selected synthetic
+child-boundary test also passed with Landlock ABI 8 by denying all socket
+syscalls through seccomp. See the [sanitized x64 suite record]
+(../spikes/f0/artifacts/f0-unit-suite-linux-x64.json). This does not qualify
+all App Server tool children, startup, or deployment.
 Neither
 integrated deployment is qualified; both remain required F0 evidence.
 

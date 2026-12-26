@@ -137,7 +137,11 @@ storage failed, the channel still closed and the ledger kept a
 `cancel_requested` barrier that rejected retry. Product Core integration and
 cancellation during a streaming turn remain unqualified. The spike did not
 test durable key recovery, external provider egress, complete tool-child
-isolation, or an integrated deployment. OpenSSH remains the leading F0
+isolation, or an integrated deployment. The current 104-test synthetic suite
+also passed on native Linux x64 (103 passed, zero failed, one macOS raster
+skip); the test-only child wrapper passed on Landlock ABI 8 by denying all
+socket syscalls through seccomp. This covers one wrapped child path and does
+not qualify every App Server tool child. OpenSSH remains the leading F0
 candidate; do not treat it as the selected product transport or enable the
 Agent Worker until the remaining F0 gates pass on each target.
 See [F0 validation](docs/f0-validation.md) and

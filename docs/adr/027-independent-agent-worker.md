@@ -166,6 +166,14 @@ coordination, durable recovery, external provider DNS and egress, either
 integrated deployment, and isolation of all App Server tools remain open.
 See the [sanitized F0 result](../../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
 
+The current 104-test synthetic suite also passed on native Linux x64: 103
+passed, zero failed, and one macOS raster test skipped. The test-only child
+boundary wrapper passed on that runner's Landlock ABI 8 by denying all socket
+syscalls through seccomp while retaining Landlock filesystem restrictions.
+This verifies one wrapper path only. It does not resolve the App Server's
+bubblewrap startup issue, qualify every built-in/MCP child, or qualify a
+deployment. See the [sanitized x64 suite record](../../spikes/f0/artifacts/f0-unit-suite-linux-x64.json).
+
 OpenSSH is the leading F0 transport candidate, not yet the product transport
 selection. If SSH packaging or host-key management cannot pass the two
 deployment topologies, compare a

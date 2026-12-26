@@ -112,11 +112,12 @@ remain follow-up decisions.
   `vypdev` runners. A Habitat PR-only workflow now runs the standard-library
   synthetic suite on the `vypdev` Linux runner group and asserts native
   `x86_64` plus Python 3.11 or newer. This provides unit-test evidence only;
-  a manual dispatch of the current 104-test revision passed 102 tests with no
-  failures in 1.654 seconds and skipped macOS raster rendering plus the
-  Landlock check because the runner kernel reports ABI 8 and needs ABI 9 for
-  pathname Unix-socket controls. App Server startup, CPU flags, kernel
-  isolation, and deployment remain open. See
+  a manual dispatch of the current 104-test revision passed 103 tests with no
+  failures in 2.068 seconds and skipped only macOS raster rendering. The
+  selected synthetic child-boundary test also passed on Landlock ABI 8 by
+  using seccomp to deny socket syscalls while retaining filesystem
+  restrictions. App Server startup, complete built-in isolation, CPU flags,
+  and deployment remain open. See
   the [F0 runtime record](f0-validation.md#technology-licensing-and-open-decisions).
 - **Agent Worker channel and pairing (F0).** ADR-027 selects the trust
   topology and Core-initiated private authenticated encrypted typed RPC, but

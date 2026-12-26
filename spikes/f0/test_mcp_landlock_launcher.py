@@ -82,9 +82,7 @@ class McpLandlockLauncherTests(unittest.TestCase):
         self.assertIn(104, arm_denied)  # kexec_load
         self.assertIn(189, arm_denied)  # System V message queue send
         self.assertIn(424, x86_denied)  # pidfd_send_signal
-        self.assertIn(41, x86_denied)  # socket
-        self.assertIn(42, x86_denied)  # connect
-        self.assertIn(53, x86_denied)  # socketpair
+        self.assertTrue(set(range(41, 56)).issubset(x86_denied))  # complete socket syscall family
         self.assertIn(69, x86_denied)  # System V message queue send
         self.assertIn(308, x86_denied)  # setns
         self.assertNotIn(309, x86_denied)  # getcpu is not process control

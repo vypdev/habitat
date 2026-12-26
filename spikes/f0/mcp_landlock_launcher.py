@@ -145,9 +145,9 @@ def seccomp_syscall_numbers(machine: str | None = None) -> tuple[int, set[int]]:
     elif architecture in {"x86_64", "amd64"}:
         audit_arch = AUDIT_ARCH_X86_64
         denied = {
-            41, 42, 43, 44, 45, 46, 47, 48, 49, 50,  # socket and network I/O
-            53,  # socketpair
-            54, 55, 56, 57, 58, 59,  # socket options, clone, fork, vfork, execve
+            41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
+            51, 52, 53, 54, 55,  # complete x86_64 socket syscall family
+            56, 57, 58, 59,  # clone, fork, vfork, execve
             101,  # ptrace
             155, 165, 166,  # pivot_root, mount, umount2
             175, 176,  # init_module, delete_module

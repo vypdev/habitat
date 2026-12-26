@@ -65,13 +65,16 @@ the group’s Linux runners and fails unless the process reports native Linux
 `x86_64` and Python 3.11 or newer. It declares `workflow_dispatch` and has no
 `push` event. Although the workflow is still absent from the default branch,
 GitHub accepted a manual dispatch on the current PR head. The 2026-12-26
-[native run](https://github.com/vypdev/habitat/actions/runs/52019122614) used
-Python 3.14.4 and passed 102 of 104 tests in 1.654 seconds with zero failures.
-The two skips were macOS-only raster rendering and a child-isolation check
-requiring Landlock ABI 9; the runner reported ABI 8. The sanitized record is
+[native run](https://github.com/vypdev/habitat/actions/runs/52020596488) used
+Python 3.14.4 and passed 103 of 104 tests in 2.068 seconds with zero failures.
+Only macOS raster rendering was skipped. The selected child-boundary test also
+passed on the runner's Landlock ABI 8: the wrapper denied all socket syscalls
+with seccomp and retained Landlock filesystem restrictions. The sanitized
+record is
 [`f0-unit-suite-linux-x64.json`](artifacts/f0-unit-suite-linux-x64.json).
-This establishes current-head unit-suite evidence only; it does not qualify
-kernel isolation, App Server startup, Agent Worker isolation, or a deployment.
+This establishes current-head unit-suite and selected wrapper evidence; it
+does not qualify all child isolation, App Server startup, Agent Worker
+isolation, or a deployment.
 
 ## Protocol-only App Server startup on OrbStack ARM64
 

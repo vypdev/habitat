@@ -236,11 +236,12 @@ transport DTO and authorization boundary only. No model was invoked, so it
 does not prove what a live inference request receives. The current offline
 OrbStack ARM64 suite ran 104 tests: 103 passed, zero failed, and the one macOS
 `sips` raster test was skipped. The same 104-test revision ran on native Linux
-x64: 102 passed, zero failed, and two tests were skipped for `sips` and the
-runner's Landlock ABI 8 (the child check requires ABI 9). Twelve tests cover
-the synthetic worker pairing registry; they do not qualify a product pairing
-flow. These standard-library suite results do not qualify kernel isolation or
-a deployment. See the [ARM64 record](../spikes/f0/artifacts/f0-unit-suite-arm64.json)
+x64: 103 passed, zero failed, and one macOS `sips` test was skipped. The
+selected synthetic child-boundary test passed on Landlock ABI 8 by denying all
+socket syscalls through seccomp, with filesystem restrictions still enforced
+by Landlock. Twelve tests cover the synthetic worker pairing registry; they do
+not qualify a product pairing flow or all App Server tool children. These
+standard-library results do not qualify a deployment. See the [ARM64 record](../spikes/f0/artifacts/f0-unit-suite-arm64.json)
 and [x64 record](../spikes/f0/artifacts/f0-unit-suite-linux-x64.json).
 
 A later source-scope audit found that the in-memory broker exposed the full

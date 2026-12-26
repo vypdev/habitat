@@ -1,40 +1,56 @@
 {
-  "schema_version": 1,
-  "observed_at": "2026-12-26T22:36:32Z",
-  "completed_at": "2026-12-26T22:38:17Z",
+  "schema_version": 2,
   "result": "pass",
   "scope": "standard-library synthetic F0 unit suite only",
-  "git": {
-    "branch": "f0/openssh-pairing-pr-tests",
-    "head_sha": "2bf25496cb9c6f56d40d53f53c98e1e929ac7337"
+  "runner": {
+    "group": "vypdev",
+    "os": "Linux",
+    "architecture": "x86_64",
+    "name": "ubuntu-runner-2",
+    "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]"
   },
-  "workflow": {
-    "name": "Habitat F0 PR tests",
-    "event": "workflow_dispatch",
-    "run_id": 52019122614,
-    "run_url": "https://github.com/vypdev/habitat/actions/runs/52019122614",
-    "job_id": 160839066698,
-    "job_url": "https://github.com/vypdev/habitat/actions/runs/52019122614/job/160839066698",
-    "runner_group": "vypdev",
-    "runner_os": "Linux",
-    "runner_architecture": "x86_64"
-  },
-  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
   "command": "cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
-  "test_run_duration_seconds": 1.654,
-  "tests": {
-    "total": 104,
-    "passed": 102,
-    "failed": 0,
-    "skipped": 2,
-    "skip_reasons": [
-      "Raster rendering requires macOS sips.",
-      "Landlock ABI 8; ABI 9 is required for pathname Unix-socket controls."
+  "latest_run": {
+    "observed_at": "2026-12-26T22:49:51Z",
+    "completed_at": "2026-12-26T22:50:04Z",
+    "git_head_sha": "9d7d5e4e8acecab00a4d23a21211f23157fbc9bb",
+    "event": "workflow_dispatch",
+    "run_id": 52020596488,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52020596488",
+    "job_id": 160843822294,
+    "job_url": "https://github.com/vypdev/habitat/actions/runs/52020596488/job/160843822294",
+    "test_run_duration_seconds": 2.068,
+    "tests": {
+      "total": 104,
+      "passed": 103,
+      "failed": 0,
+      "skipped": 1,
+      "skip_reasons": [
+        "Raster rendering requires macOS sips."
+      ]
+    },
+    "landlock_abi": 8,
+    "child_boundary_test": "passed; Landlock filesystem restrictions stacked with seccomp denial of socket, connect, socketpair, and all other socket syscalls",
+    "limitations": [
+      "No Docker, Home Assistant, secrets, provider authentication, model listing, or inference was used.",
+      "The passing child-boundary result is from the test-only Landlock/seccomp wrapper, not the Codex App Server's complete built-in or MCP child boundary.",
+      "This unit suite does not qualify App Server startup or either integrated deployment topology."
     ]
   },
-  "limitations": [
-    "No Docker, Home Assistant, secrets, provider authentication, model listing, or inference was used.",
-    "The Landlock child-enforcement test was skipped on this runner; this run does not qualify kernel isolation.",
-    "This unit suite does not qualify App Server startup or either integrated deployment topology."
-  ]
+  "previous_run": {
+    "git_head_sha": "2bf25496cb9c6f56d40d53f53c98e1e929ac7337",
+    "event": "workflow_dispatch",
+    "run_id": 52019122614,
+    "test_run_duration_seconds": 1.654,
+    "tests": {
+      "total": 104,
+      "passed": 102,
+      "failed": 0,
+      "skipped": 2,
+      "skip_reasons": [
+        "Raster rendering requires macOS sips.",
+        "Landlock ABI 8; ABI 9 was required for pathname Unix-socket resolution in the prior wrapper."
+      ]
+    }
+  }
 }

@@ -36,12 +36,13 @@ packaging, or a supported deployment. Any additional workflow capability must
 stay within the maintainer's PR-only runner authorization.
 
 On 2026-12-26, a manual dispatch on the current F0 branch ran the standard
-library suite on native Linux `x86_64` with Python 3.14.4: 104 tests, 102
-passed, zero failed, and two skipped in 1.654 seconds. The skips were
-macOS-only raster rendering and a Landlock child check that requires ABI 9;
-the runner reports ABI 8. The [sanitized run record](../spikes/f0/artifacts/f0-unit-suite-linux-x64.json)
-is unit-suite evidence only. Automatic PR events remain inactive until the
-workflow is merged into `master`.
+library suite on native Linux `x86_64` with Python 3.14.4: 104 tests, 103
+passed, zero failed, and one macOS-only raster skip in 2.068 seconds. The
+selected synthetic child-boundary test also passed with runner Landlock ABI 8
+using seccomp socket-syscall denial plus Landlock filesystem restrictions.
+The [sanitized run record](../spikes/f0/artifacts/f0-unit-suite-linux-x64.json)
+is unit-suite and selected wrapper evidence only. Automatic PR events remain
+inactive until the workflow is merged into `master`.
 
 Future packaging and publishing may require locked dependencies, SBOM,
 provenance, an image published by digest, verified smoke checks, and rollback
