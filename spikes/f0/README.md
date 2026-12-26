@@ -100,6 +100,28 @@ records only protocol, lifecycle, version, and container-control metadata.
 This verifies local protocol startup, not the worker channel, model-originated
 calls, child isolation, or a Habitat deployment.
 
+## Protocol-only App Server startup on native Linux x64
+
+The PR workflow has an opt-in `workflow_dispatch` input for this check. It
+sets up Node 24.20.0, installs the exact `@openai/codex@0.180.0-alpha.5.1`
+package under runner temp, and runs the existing protocol probe with a fresh
+temporary Codex home. The probe sends only `initialize` and `initialized`,
+checks the documented response fields, and stops on stdin EOF. It sends no
+account, model, thread, turn, or tool RPC and makes no Home Assistant request.
+
+The native x64 run on `ubuntu-runner-3` passed the handshake in 261.389 ms
+and exited 0. Node was 24.20.0, npm 11.19.0, and Python 3.14.4. The complete
+104-test suite also ran in that workflow and passed 103 tests; only macOS
+`sips` raster rendering was skipped. See the [sanitized x64 protocol result]
+(artifacts/app-server-protocol-startup-linux-x64.json).
+
+The job prepares Node with `setup-node` and fetches the exact npm package, so
+it is not a no-network test. It does not enforce process-level egress
+isolation, does not commit the resolved transitive package lock, and does not
+qualify CPU instruction flags, all App Server children, or a deployment. The
+runtime remains the existing F0 alpha pin; this protocol check does not
+approve it for production.
+
 ## OpenSSH App Server protocol prototype on OrbStack ARM64
 
 The OpenSSH transport prototype uses only locally cached images. It builds a

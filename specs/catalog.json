@@ -93,11 +93,13 @@
       "status": "proposed",
       "scope": "Independent Agent Worker, App Server, authorized source access, typed tools, pairing, session lifecycle, and recovery.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-26",
+      "lastVerified": "2026-12-27",
       "specs": [
         "specs/agent-contract.md"
       ],
-      "workflows": [],
+      "workflows": [
+        ".github/workflows/f0-pr-tests.yml"
+      ],
       "entrypoints": [],
       "code": [],
       "tests": [
@@ -157,6 +159,7 @@
         "spikes/f0/artifacts/openssh-network-directionality-arm64.json",
         "spikes/f0/run_app_server_protocol_startup_arm64.sh",
         "spikes/f0/artifacts/app-server-protocol-startup-arm64.json",
+        "spikes/f0/artifacts/app-server-protocol-startup-linux-x64.json",
         "docs/adr/027-independent-agent-worker.md",
         "specs/agent-contract.md"
       ]
@@ -318,9 +321,9 @@
       "id": "habitat-repository-automation",
       "title": "Repository automation",
       "status": "proposed",
-      "scope": "PR-only synthetic F0 tests on the vypdev runner group; packaging, release, and repository documentation.",
+      "scope": "PR-only synthetic F0 tests and opt-in native x64 App Server protocol startup on the vypdev runner group; packaging, release, and repository documentation.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-26",
+      "lastVerified": "2026-12-27",
       "specs": [
         "specs/repository-automation.md"
       ],
@@ -334,7 +337,8 @@
         "specs/README.md",
         "AGENTS.md",
         ".github/workflows/f0-pr-tests.yml",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64.json",
+        "spikes/f0/artifacts/app-server-protocol-startup-linux-x64.json"
       ]
     }
   ]

@@ -28,12 +28,21 @@ do not execute source on the persistent self-hosted runner. Do not configure
 workflows or issue forms. Existing references to Copilot's specification
 layout describe documentation format only.
 
-The test suite uses synthetic fixtures, requires no secrets, Home Assistant,
-or provider authentication, and makes no external network requests. The
-workflow retrieves the PR source through GitHub Actions. It does not qualify
-App Server startup, the Agent Worker security boundary, container isolation,
-packaging, or a supported deployment. Any additional workflow capability must
-stay within the maintainer's PR-only runner authorization.
+The PR-triggered test suite uses synthetic fixtures, requires no secrets, Home
+Assistant, or provider authentication, and makes no external network requests.
+The workflow retrieves the PR source through GitHub Actions. The suite does
+not qualify the Agent Worker security boundary, container isolation, packaging,
+or a supported deployment. Any additional workflow capability must stay
+within the maintainer's PR-only runner authorization.
+
+For `workflow_dispatch`, an opt-in boolean input can also set up Node 24.20.0,
+install exact package `@openai/codex@0.180.0-alpha.5.1` in runner temp, and
+run the protocol probe. This optional step is not available on PR events. The
+probe sends only `initialize` and `initialized`, uses a fresh temporary Codex
+home, and cleans its package tree and state. It does not use authentication,
+account/model/thread/turn/tool RPCs, or Home Assistant. The standard-library
+suite still makes no external requests; the optional startup path uses
+`setup-node` and npm package retrieval and does not enforce process egress.
 
 On 2026-12-27, a manual dispatch on the current F0 branch ran the standard
 library suite on native Linux `x86_64` with Python 3.14.4: 104 tests, 103
@@ -47,6 +56,14 @@ and asserts the exact `HEAD` before tests. The
 [sanitized run record](../spikes/f0/artifacts/f0-unit-suite-linux-x64.json)
 is unit-suite and selected wrapper evidence only. Automatic PR events remain
 inactive until the workflow is merged into `master`.
+
+Run [52024326169](https://github.com/vypdev/habitat/actions/runs/52024326169)
+also enabled the manual startup input. On `ubuntu-runner-3`, Codex
+`0.180.0-alpha.5.1` completed `initialize`/`initialized` in 261.389 ms and
+exited 0 on stdin EOF. Node 24.20.0, npm 11.19.0, and Python 3.14.4 were
+recorded. This single protocol result does not qualify egress, transitive
+dependency reproducibility, or deployment. See the [sanitized result]
+(../spikes/f0/artifacts/app-server-protocol-startup-linux-x64.json).
 
 Future packaging and publishing may require locked dependencies, SBOM,
 provenance, an image published by digest, verified smoke checks, and rollback

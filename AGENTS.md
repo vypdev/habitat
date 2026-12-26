@@ -11,8 +11,8 @@ Habitat is in documentation and F0 discovery. The design and roadmap describe
 proposed behavior. They do not establish implementation or runtime verification.
 Keep Copilot integration deferred. Do not install or configure `vypdev/copilot`,
 add it as a dependency, or generate its workflows. Habitat CI is allowed only
-for `pull_request` checks on the `vypdev` runner group. Do not add `push`,
-schedule, release, or issue automation.
+for `pull_request` checks and manually dispatched F0 probes on the `vypdev`
+runner group. Do not add `push`, schedule, release, or issue automation.
 
 ## Documentation and conflicts
 
@@ -146,5 +146,10 @@ covers one wrapped child path and does not qualify every App Server tool
 child. OpenSSH remains the leading F0
 candidate; do not treat it as the selected product transport or enable the
 Agent Worker until the remaining F0 gates pass on each target.
+The PR workflow may run the standard synthetic suite and, only when manually
+requested, set up Node 24.20.0, install the exact existing F0 alpha package in
+runner temp, and send only App Server `initialize`/`initialized`. That manual
+probe uses no auth, account, model, turn, tool, or Home Assistant RPC and does
+not establish egress isolation. It must clean temporary runtime and state.
 See [F0 validation](docs/f0-validation.md) and
 [ADR-027](docs/adr/027-independent-agent-worker.md).

@@ -146,7 +146,14 @@ prior x64 run recorded ABI 8 before the final two socket-syscall denial
 entries were added. An intervening successful run checked out a stale SHA and
 is excluded. See the [sanitized x64 suite record]
 (../spikes/f0/artifacts/f0-unit-suite-linux-x64.json). This does not qualify
-all App Server tool children, startup, or deployment.
+all App Server tool children or deployment.
+An opt-in dispatch of the same workflow installed the exact pinned alpha on
+native x64 and completed `initialize`/`initialized`; it used a fresh synthetic
+Codex home and no auth or model calls. The process egress boundary was not
+enforced. See the [sanitized protocol record]
+(../spikes/f0/artifacts/app-server-protocol-startup-linux-x64.json). This is
+protocol-startup evidence only, not worker isolation or deployment
+qualification.
 Neither
 integrated deployment is qualified; both remain required F0 evidence.
 

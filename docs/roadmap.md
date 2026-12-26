@@ -117,8 +117,10 @@ remain follow-up decisions.
   skipped only macOS raster rendering. The selected synthetic child-boundary
   test passed through the Landlock/seccomp wrapper with the complete socket
   syscall deny range; ABI was not captured on that runner. A prior x64 run
-  recorded ABI 8 before the final two deny entries were added. App Server
-  startup, complete built-in isolation, CPU flags, and deployment remain open.
+  recorded ABI 8 before the final two deny entries were added. A separate
+  manual input installed the exact alpha and passed stdio `initialize` on the
+  native x64 runner. CPU flags, egress isolation, complete built-in isolation,
+  and deployment remain open. See
   See the [F0 runtime record](f0-validation.md#technology-licensing-and-open-decisions).
 - **Agent Worker channel and pairing (F0).** ADR-027 selects the trust
   topology and Core-initiated private authenticated encrypted typed RPC, but

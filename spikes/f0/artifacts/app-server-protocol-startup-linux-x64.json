@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "result": "pass",
+  "scope": "Native Linux x86_64 stdio protocol initialize only",
+  "run": {
+    "event": "workflow_dispatch",
+    "run_id": 52024326169,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52024326169",
+    "job_id": 160855676708,
+    "job_url": "https://github.com/vypdev/habitat/actions/runs/52024326169/job/160855676708",
+    "observed_at": "2026-12-26T23:22:40Z",
+    "completed_at": "2026-12-26T23:23:02Z",
+    "git_head_sha": "7884121ac4f80f364add9ca12216ea6095de2220"
+  },
+  "target": {
+    "runner_group": "vypdev",
+    "runner_name": "ubuntu-runner-3",
+    "os": "Linux",
+    "architecture": "x86_64",
+    "python": "3.14.4",
+    "node": "24.20.0",
+    "npm": "11.19.0"
+  },
+  "runtime": {
+    "package": "@openai/codex",
+    "version": "0.180.0-alpha.5.1",
+    "install": "temporary npm prefix; exact direct package version; temporary package-lock and install tree removed after the job",
+    "transitive_lock_committed": false
+  },
+  "protocol": {
+    "methods_sent": [
+      "initialize",
+      "initialized"
+    ],
+    "initialize_round_trip_ms": 261.389,
+    "shutdown": "stdin_eof",
+    "app_server_exit_code": 0,
+    "authenticated": false,
+    "auth_file_present_before": false,
+    "auth_file_present_after": false,
+    "model_catalog_requested": false,
+    "thread_started": false,
+    "turn_started": false,
+    "tool_calls": 0,
+    "home_assistant_access": false,
+    "home_assistant_token_names_in_child_environment": [],
+    "schema_check": "pass"
+  },
+  "network": {
+    "process_isolation": "not_enforced",
+    "provider_rpc_issued": false,
+    "package_install_registry": "registry.npmjs.org",
+    "note": "The workflow installs Node through setup-node and the pinned npm package. This result is not egress-isolation evidence."
+  },
+  "unit_suite": {
+    "command": "cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+    "duration_seconds": 2.032,
+    "total": 104,
+    "passed": 103,
+    "failed": 0,
+    "skipped": 1,
+    "skip_reason": "Raster rendering requires macOS sips."
+  },
+  "cleanup": {
+    "temporary_runtime_removed": true,
+    "synthetic_codex_home_removed": true,
+    "protocol_logs_removed": true
+  },
+  "limitations": [
+    "One x64 runner completed one initialize-only sample; CPU model and instruction flags were not recorded.",
+    "The alpha package's full transitive dependency lock and licenses were not captured by this run.",
+    "The process-level egress boundary was not enforced; this run makes no network-isolation claim.",
+    "This does not qualify every App Server built-in or MCP child, integrated Worker isolation, cancellation, provider authentication, inference, or a Habitat deployment."
+  ]
+}
