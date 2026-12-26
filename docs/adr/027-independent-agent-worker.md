@@ -175,6 +175,11 @@ one wrapper path only. It does not resolve the App Server's
 bubblewrap startup issue, qualify every built-in/MCP child, or qualify a
 deployment. See the [sanitized x64 suite record](../../spikes/f0/artifacts/f0-unit-suite-linux-x64.json).
 
+A separate native x64 probe installed the exact pinned alpha in runner temp
+and passed stdio `initialize`/`initialized` without auth, model, or HA RPCs.
+It did not enforce process-level egress or establish CPU-baseline support.
+See the [sanitized x64 protocol result](../../spikes/f0/artifacts/app-server-protocol-startup-linux-x64.json).
+
 OpenSSH is the leading F0 transport candidate, not yet the product transport
 selection. If SSH packaging or host-key management cannot pass the two
 deployment topologies, compare a
