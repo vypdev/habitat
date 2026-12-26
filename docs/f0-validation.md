@@ -247,8 +247,8 @@ bytes; both were denied with EACCES or EPERM on each run. Native ARM64 measured
 and one 0.05% CPU / 26.55 MiB stats sample. Emulated AMD64 measured 3.462 s,
 1.921 s, 2.087 s, and 0.00% CPU / 103.8 MiB. These are single synthetic-server
 observations. They do not prove the real HAOS boundary or App Server/MCP child
-isolation. The actual HAOS installation remains version 0.1.2 and was not
-changed by this Compose run.
+isolation. At the time of this Compose run, the HAOS installation was still
+version 0.1.2; this Compose run did not change it.
 The macOS outer Seatbelt probe exited 2 before its child commands could run.
 The ARM64 external-sandbox Compose probe exited 2 with the recorded child
 boundary failures described above. The no-auth named permission-profile probe
@@ -863,11 +863,11 @@ runtime was installed on HAOS.
 
 The [synthetic app contract harness](../spikes/f0/supervisor-harness/README.md)
 version 0.1.4 passed fourteen checks for both native ARM64 and emulated AMD64
-on the OrbStack daemon. Version 0.1.2 was also run as a local app on genuine
-HAOS. On HAOS it verified
-real Ingress routing and header presence, a 403 direct request, a stable
-`/data` marker, and environment allowlisting for its sample web server child.
-It does not run App Server, test a broker-only model turn, or qualify any
+on the OrbStack daemon and was later installed and revalidated on genuine
+HAOS. There it verified real Ingress routing and header presence, a 403 direct
+request, a stable `/data` marker across initial start, Supervisor restart, and
+stop/start, and environment allowlisting for its sample web server child. It
+does not run App Server, test a broker-only model turn, or qualify any
 agent/tool isolation. Its HAOS result is packaging-contract evidence only.
 
 An initial version of that sample harness dropped every Linux capability and
@@ -945,7 +945,7 @@ documents a verified generator.
 - [x] Exercise the maintainer-approved three-attempt and cancellation contract in a synthetic SQLite ledger. Nine tests cover revocation before retry, `interrupted` versus `recovery_required`, fail-closed restart recovery, explicit reconciliation, the two-retry maximum, concurrent starts, and revocation of a persisted broker grant after child-process restart. All nine pass on the developer host and in the pinned OrbStack ARM64 image with no network; the runner confirms zero leftover containers and networks. The [sanitized target artifact](../spikes/f0/artifacts/job-lifecycle-arm64.json) records the exact container limits. The lifecycle ledger is still not integrated with App Server or the product job store.
 - [x] Exercise the opt-in SQLite-backed synthetic broker over MCP HTTP on OrbStack ARM64 with no network. The 37/37 broker, HTTP, and lifecycle tests prove per-turn grant/source/expiry scope, consent expiry/revocation, durable draft CAS/idempotency, actual grant persistence and revocation after server restart, mode-0600 state with no bearer values, and fail-closed missing-state handling. No model or HA access occurred; this F0 adapter is not used by the authenticated App Server composition or a Habitat deployment. See the [sanitized target artifact](../spikes/f0/artifacts/durable-broker-arm64.json).
 - [ ] Pass effective environment, filesystem, process, network, IPC, auth-storage, and built-in-tool isolation for Codex App Server and all tool children on each actual target. The stdio MCP child opened a synthetic auth file. The HTTP dynamic-only turn ran with App Server, bridge, and broker on one host identity; it does not prove their process or filesystem separation. The remote HTTP probe with an env bearer showed its synthetic bearer name in a direct `command/exec` child's environment. A static header in temporary private `CODEX_HOME/config.toml` was denied to that child, but App Server and broker still shared one host account. The experimental dynamic-only policy response says the model thread had no inherited built-in capabilities, but no synthetic marker, process, network, IPC, or App Server auth-storage denial was tested in that same live turn. The older `workspaceWrite` and `readOnly` policies failed filesystem isolation. The native ARM64 Compose sandbox failed before child checks; the `externalSandbox` Compose follow-up removed synthetic token names and had no Docker socket, but its child read the synthetic marker/auth file, saw the App Server PID, and reached same-container loopback and Unix IPC. The later broker-container attempt stopped because the actual runtime loopback/internal network controls were not confirmed. HAOS sample-app evidence shows parent token names and their absence from an allowlisted server child, plus direct-peer denial, but contains no App Server or agent. One local HA root was denied by comparison with a reachable host control under each legacy macOS policy; the named-profile synthetic mock was denied.
-- [ ] Qualify a real Habitat runtime on genuine Supervisor/HAOS and the maintainer-confirmed OrbStack standalone Compose target, including native ARM64 and native AMD64 where supported, with packaging, ingress identity, storage, lifecycle, and full agent isolation evidence. Sample harness 0.1.4 passed fourteen synthetic contract checks on native ARM64 and emulated AMD64; version 0.1.2 passed selected package-contract checks on actual HAOS. Those results do not qualify Habitat or the agent.
+- [ ] Qualify a real Habitat runtime on genuine Supervisor/HAOS and the maintainer-confirmed OrbStack standalone Compose target, including native ARM64 and native AMD64 where supported, with packaging, ingress identity, storage, lifecycle, and full agent isolation evidence. Sample harness 0.1.4 passed fourteen synthetic contract checks on native ARM64 and emulated AMD64 and passed selected package-contract checks with lifecycle persistence on actual HAOS. Those results do not qualify Habitat or the agent.
 - [x] Create and execute the bounded synthetic two-floor PDF-to-semantic-model-to-GLB spike; baseline and modified plans match independent synthetic truth, both reconstructed models compile deterministically, preserve room polygons, floors, openings and shared meshes with independent IDs, pass internal GLB validation with checksums, and pass browser-local Khronos validation. Concave room polygons are rejected. This remains bounded synthetic evidence and does not satisfy the broader F3 geometry contract.
 - [ ] Measure and qualify deployment startup, authenticated turn latency, memory, CPU, recovery, cancellation, and lifecycle on both actual deployment targets. A single offline geometry run was measured on OrbStack ARM64; App Server thread-start was measured without auth or inference. These are spike measurements, not workload qualification.
 - [ ] Resolve maintainer decisions for license, dependencies, redistribution, target support, App Server shutdown semantics, and open F0 contracts.
