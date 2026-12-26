@@ -37,6 +37,28 @@ docker run --rm --pull=never --platform linux/arm64 --network=none \
 The recorded run passed 85 tests and skipped only the `sips` raster test; see
 [`f0-unit-suite-arm64.json`](artifacts/f0-unit-suite-arm64.json).
 
+## Native Linux AMD64 standard-library suite
+
+To run the same suite directly on the Linux x86_64 runner, use the repository
+checkout on the runner itself, outside Docker or QEMU. The first two commands
+confirm the operating system and architecture reported by that process:
+
+```sh
+set -eu
+test "$(uname -s)" = Linux
+test "$(uname -m)" = x86_64
+python3 -c 'import sys; print(sys.version); assert sys.version_info >= (3, 11)'
+(cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v)
+```
+
+The suite uses synthetic fixtures and the Python standard library. Its HTTP
+tests use loopback listeners, so localhost must remain available. The tests
+do not make external network requests and require no Docker, provider
+authentication, or Home Assistant; this command does not enforce the runner's
+egress policy. It has not yet been run on the `vypdev` Ubuntu runner. A
+passing run would establish x86_64 unit-suite evidence only, not Agent Worker
+isolation or deployment qualification.
+
 ## Protocol-only App Server startup on OrbStack ARM64
 
 To start the pinned App Server with a fresh temporary Codex home, send only
