@@ -350,15 +350,22 @@ reachable-control denials pass on their actual integrated deployments. See
 A no-auth OpenSSH prototype later passed selected channel checks on OrbStack
 ARM64: host-key pinning, public-key authentication, forced App Server stdio,
 and denial of mismatched keys, PTY, a remote command, and direct TCP
-forwarding. A shared bridge allowed Worker-originated connections, so a
-separate test-only network-guard container was added. It shared the Worker
-network namespace and held `NET_ADMIN`; the Worker UID did not. The guard's
-IPv4/IPv6 default-drop rules denied new connections to reachable synthetic
-Core, HA, and LAN controls while the Core-initiated SSH stdio session
-completed initialization. Neither the Worker UID nor its container root
-context could change the rules. No model or tool RPC ran, and provider egress
-was not tested. This does not select SSH for production or close any deployment
-isolation gate; see the [sanitized F0
+forwarding. A synthetic client-key rotation rejected the old key, accepted
+the replacement, and denied new sessions after removal. Active-session closure
+after grant revocation was not integrated. An active session survived key
+removal and exited cleanly when Core closed SSH stdin. A shared bridge allowed
+Worker-originated connections, so a separate test-only network-guard
+container was added. It shared the Worker network namespace and held
+`NET_ADMIN`; the Worker UID did not. The guard installed IPv4/IPv6 input,
+output, and forward default-drop policies before Worker start and after
+restart. Temporary exact-destination exceptions proved that synthetic
+Core/HA/LAN and internal DNS controls were reachable; they were removed before
+the direct and DNS-resolved Worker-to-Core/HA/LAN and link-local metadata
+denials. Neither the Worker UID nor its container root context could
+change the rules. No model or tool RPC ran, and external DNS forwarding and
+provider egress were not tested. OpenSSH is the leading F0 candidate, but this
+does not select a product transport or close any deployment isolation gate;
+see the [sanitized F0
 result](../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
 
 ## Requirements

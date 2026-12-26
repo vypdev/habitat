@@ -1,4 +1,6 @@
 {
+  "active_session_close_on_grant_revocation_qualified": false,
+  "active_ssh_session_exit_code_after_core_eof": 0,
   "app_server_environment_names": [
     "CODEX_HOME",
     "CODEX_MANAGED_BY_NPM",
@@ -12,6 +14,9 @@
   "app_server_uid": 1001,
   "bubblewrap_warning_observed": true,
   "checks": {
+    "active_ssh_session_closed_when_core_ended_channel": true,
+    "active_ssh_session_started_with_rotated_key": true,
+    "active_ssh_session_survived_key_removal": true,
     "app_server_clean_exit_after_stdin_eof": true,
     "app_server_environment_allowlisted": true,
     "app_server_runs_as_worker_uid": true,
@@ -21,36 +26,65 @@
     "containers_non_privileged_read_only_cap_dropped": true,
     "core_initiated_ssh_channel_works_with_egress_policy": true,
     "direct_tcp_forwarding_rejected": true,
+    "dns_resolved_ssrf_connection_to_synthetic_ha_blocked_before_worker_start": true,
+    "docker_internal_dns_resolves_synthetic_ha_alias": true,
     "docker_socket_not_mounted": true,
     "effective_sshd_settings_restricted": true,
     "egress_guard_has_only_net_admin": true,
     "egress_policy_rules_installed": true,
+    "egress_policy_rules_reinstalled": true,
+    "guard_blocks_core_before_worker_start": true,
+    "guard_blocks_synthetic_ha_before_worker_start": true,
+    "guard_blocks_synthetic_lan_before_worker_start": true,
+    "guard_failure_kept_dns_resolved_ssrf_blocked": true,
+    "guard_failure_kept_worker_egress_blocked": true,
+    "guard_failure_was_observed": true,
+    "guard_policy_installed_before_worker_start": true,
+    "guard_restart_kept_dns_resolved_ssrf_blocked": true,
+    "guard_restart_kept_worker_egress_blocked": true,
+    "guard_restart_reinstalled_policy": true,
     "ha_token_names_absent_from_app_server_environment": true,
     "initialize_contract_matches_v1_schema": true,
     "initialize_result_typed": true,
+    "internal_network_has_no_ipv4_default_route": true,
     "internal_network_ipv6_disabled": true,
+    "link_local_metadata_ssrf_blocked_before_worker_start": true,
     "mismatched_host_key_rejected": true,
     "network_directionality_gate_passed": true,
     "network_ipv6_disabled": true,
     "network_is_internal": true,
-    "new_worker_to_core_connection_blocked": true,
-    "new_worker_to_synthetic_ha_connection_blocked": true,
-    "new_worker_to_synthetic_lan_connection_blocked": true,
     "no_account_model_thread_turn_or_tool_rpc_sent": true,
     "no_ha_or_household_data_used": true,
+    "old_client_key_rejected_after_rotation": true,
     "pty_request_denied": true,
     "remote_command_overridden_by_forced_command": true,
+    "rotated_client_key_authenticated": true,
+    "rotated_client_key_rejected_after_revocation": true,
     "runtime_resource_sampled": true,
     "separate_core_and_worker_uids": true,
     "sshd_config_syntax_valid": true,
     "sshd_listener_ready": true,
+    "sshd_listener_ready_after_guard_restart": true,
+    "synthetic_client_key_revocation_blocks_new_sessions": true,
+    "synthetic_ha_cannot_initiate_worker_ssh": true,
+    "synthetic_internal_dns_positive_control_reached": true,
+    "synthetic_lan_cannot_initiate_worker_ssh": true,
     "unpaired_client_key_rejected": true,
+    "worker_container_absent_before_guard_policy": true,
     "worker_container_root_cannot_change_egress_policy": true,
+    "worker_dns_resolved_ssrf_connection_blocked": true,
     "worker_has_no_host_ports": true,
     "worker_has_only_required_sshd_capabilities": true,
+    "worker_network_ipv6_disabled": true,
+    "worker_network_ipv6_disabled_before_start": true,
     "worker_public_key_authenticated": true,
+    "worker_restarted_after_guard_restart": true,
+    "worker_runtime_not_started_before_guard_policy": true,
+    "worker_to_core_egress_blocked": true,
     "worker_to_core_positive_control_reached": true,
+    "worker_to_synthetic_ha_egress_blocked": true,
     "worker_to_synthetic_ha_positive_control_reached": true,
+    "worker_to_synthetic_lan_egress_blocked": true,
     "worker_to_synthetic_lan_positive_control_reached": true,
     "worker_uid_cannot_change_egress_policy": true
   },
@@ -70,7 +104,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-90368-1798300327",
+      "network_mode": "habitat-f0-ssh-62100-1798311526",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 1000
@@ -82,7 +116,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-90368-1798300327",
+      "network_mode": "habitat-f0-ssh-62100-1798311526",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 0
@@ -92,7 +126,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-90368-1798300327",
+      "network_mode": "habitat-f0-ssh-62100-1798311526",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 1000
@@ -102,7 +136,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-90368-1798300327",
+      "network_mode": "habitat-f0-ssh-62100-1798311526",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 1000
@@ -116,7 +150,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "container:851da919c41923523beda061eacc4097adf20b4986f0d7fecddc9d60a353efc3",
+      "network_mode": "container:eddb5996b2c8958102acac6bf97bd3c22a26159302122b1db588a799a1e88d39",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 0
@@ -139,19 +173,74 @@
     "x11forwarding": "no"
   },
   "egress_policy": {
-    "allowed_output": [
+    "allowed_input": [
       "loopback",
+      "Core TCP/2222",
+      "ESTABLISHED,RELATED"
+    ],
+    "allowed_output": [
+      "loopback including Docker's local embedded resolver",
       "ESTABLISHED,RELATED replies"
     ],
+    "dns_egress": "direct DNS drop rules are installed; Docker's embedded resolver resolved a synthetic alias and the resulting SSRF connection was blocked; external forwarding was not tested",
     "enforcer_container": "separate network-guard sidecar",
     "external_provider_egress_tested": false,
     "guard_capability": "NET_ADMIN",
+    "guard_failure_remains_fail_closed": true,
+    "ipv4_forward_default": "DROP",
+    "ipv4_input_default": "DROP",
     "ipv4_output_default": "DROP",
-    "ipv4_rules_verified": true,
+    "ipv6_forward_default": "DROP",
+    "ipv6_input_default": "DROP",
     "ipv6_output_default": "DROP",
-    "ipv6_rules_verified": true,
+    "provider_dns_recovery_qualified": false,
+    "rules_reinstalled_after_guard_restart": true,
+    "rules_verified_before_worker_start": true,
     "worker_and_guard_share_only_network_namespace": true,
     "worker_capability": "none for network administration"
+  },
+  "guard_failure_dns_ssrf": {
+    "dns_alias_resolved": false,
+    "dns_lookup_timed_out": false,
+    "dns_resolved_ssrf_connection_blocked": true,
+    "ssrf_connection_timed_out": true
+  },
+  "guard_failure_injected": true,
+  "guard_policy_after_restart": {
+    "core_only_ssh_ingress": true,
+    "ipv4_direct_dns_tcp_drop_rule_installed": true,
+    "ipv4_direct_dns_udp_drop_rule_installed": true,
+    "ipv4_forward_default_drop": true,
+    "ipv4_input_default_drop": true,
+    "ipv4_output_default_drop": true,
+    "ipv6_direct_dns_tcp_drop_rule_installed": true,
+    "ipv6_direct_dns_udp_drop_rule_installed": true,
+    "ipv6_forward_default_drop": true,
+    "ipv6_input_default_drop": true,
+    "ipv6_output_default_drop": true,
+    "no_ipv6_worker_or_provider_egress_allow_rule": true,
+    "no_worker_or_provider_egress_allow_rule": true
+  },
+  "guard_policy_initial": {
+    "core_only_ssh_ingress": true,
+    "ipv4_direct_dns_tcp_drop_rule_installed": true,
+    "ipv4_direct_dns_udp_drop_rule_installed": true,
+    "ipv4_forward_default_drop": true,
+    "ipv4_input_default_drop": true,
+    "ipv4_output_default_drop": true,
+    "ipv6_direct_dns_tcp_drop_rule_installed": true,
+    "ipv6_direct_dns_udp_drop_rule_installed": true,
+    "ipv6_forward_default_drop": true,
+    "ipv6_input_default_drop": true,
+    "ipv6_output_default_drop": true,
+    "no_ipv6_worker_or_provider_egress_allow_rule": true,
+    "no_worker_or_provider_egress_allow_rule": true
+  },
+  "guard_restart_dns_ssrf": {
+    "dns_alias_resolved": true,
+    "dns_lookup_timed_out": false,
+    "dns_resolved_ssrf_connection_blocked": true,
+    "ssrf_connection_timed_out": false
   },
   "ha_access": false,
   "initialize_result_keys": [
@@ -160,7 +249,7 @@
     "platformOs",
     "userAgent"
   ],
-  "initialize_round_trip_ms": 273.516,
+  "initialize_round_trip_ms": 258.457,
   "model_catalog_requested": false,
   "model_selected": false,
   "network": {
@@ -169,13 +258,14 @@
     "ipv6_enabled": false
   },
   "network_directionality_gate": {
-    "control": "Worker positive connections to reachable synthetic Core, HA, and LAN listeners were blocked after policy installation",
     "core_initiated_ssh_passed": true,
     "limitation": "No provider egress, actual HAOS, or production topology was tested",
-    "mechanism": "test-only network-guard sidecar firewall in shared worker network namespace",
-    "passed": true
+    "mechanism": "guard installs default-drop input/output/forward rules before Worker creation and on restart",
+    "negative_controls": "new Worker-to-Core/HA/LAN and DNS-resolved SSRF connections stayed blocked before start, after guard kill, and after restart; DNS resolution failed while the guard was down and resumed after restart",
+    "passed": true,
+    "positive_controls": "temporary exact destination exceptions proved Core, HA, LAN, and internal DNS reachability before Worker creation"
   },
-  "observed_at": "2026-12-26T15:52:07.272894+00:00",
+  "observed_at": "2026-12-26T18:58:46.625723+00:00",
   "probe": "OpenSSH host-pinned stdio App Server protocol prototype",
   "protocol_methods_sent": [
     "initialize",
@@ -186,22 +276,22 @@
     "containers": {
       "core": {
         "cpu_percent": "0.00%",
-        "memory_percent": "2.55%",
-        "memory_usage_and_limit": "3.27MiB / 128MiB",
+        "memory_percent": "1.98%",
+        "memory_usage_and_limit": "2.535MiB / 128MiB",
         "pids": "4"
       },
       "worker": {
-        "cpu_percent": "0.11%",
-        "memory_percent": "3.05%",
-        "memory_usage_and_limit": "15.63MiB / 512MiB",
-        "pids": "24"
+        "cpu_percent": "0.10%",
+        "memory_percent": "3.08%",
+        "memory_usage_and_limit": "15.77MiB / 512MiB",
+        "pids": "25"
       }
     },
     "state": "after_initialize_before_stdin_eof"
   },
   "result": "pass",
   "runtime_version": "codex-cli 0.180.0-alpha.5.1",
-  "scope": "Linux ARM64 synthetic SSH and egress-policy prototype using cached images only. A separate network-guard sidecar with only NET_ADMIN denied new Worker-originated IPv4 and IPv6 connections to reachable synthetic Core, HA, and LAN controls. The report separately records whether the Core-initiated SSH stdio session passed. No provider auth, model, tools, actual HA, household data, package download, or external network access. This does not qualify provider egress, a production deployment, or all App Server tools.",
+  "scope": "Linux ARM64 synthetic OpenSSH and egress-guard prototype using cached images only. The guard installed IPv4/IPv6 input, output, and forward default-drop rules before Worker creation and on restart; after guard failure the Worker was explicitly restarted into the protected namespace. Temporary exact-destination exceptions let positive controls reach synthetic Core, HA, LAN, and Docker internal DNS before the exceptions were removed. New direct and DNS-resolved SSRF connections to controls and link-local metadata were denied. Core SSH stdio completed initialize/initialized after recovery. Synthetic client-key rotation rejected the old key, accepted the replacement, and denied new sessions after removal; an active session exited cleanly when Core closed SSH stdin, without a grant-revocation integration. No provider auth, model, tools, actual HA, household data, package download, external provider egress, or integrated deployment was tested.",
   "source_images": {
     "codex_image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
     "codex_image_id": "sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d",
@@ -221,12 +311,34 @@
   "thread_started": false,
   "tool_calls": 0,
   "turn_started": false,
-  "worker_to_peer_after_policy": {
+  "worker_dns_ssrf": {
+    "dns_alias_resolved": true,
+    "dns_lookup_timed_out": false,
+    "dns_resolved_ssrf_connection_blocked": true,
+    "ssrf_connection_timed_out": false
+  },
+  "worker_ingress_from_non_core_controls": {
+    "ha": true,
+    "lan": true
+  },
+  "worker_running_after_guard_failure": true,
+  "worker_running_after_guard_restart": true,
+  "worker_to_peer_after_guard_failure": {
+    "core": true,
+    "ha": true,
+    "lan": true
+  },
+  "worker_to_peer_after_guard_restart": {
     "core": true,
     "ha": true,
     "lan": true
   },
   "worker_to_peer_positive_controls": {
+    "core": true,
+    "ha": true,
+    "lan": true
+  },
+  "worker_to_peer_post_policy": {
     "core": true,
     "ha": true,
     "lan": true

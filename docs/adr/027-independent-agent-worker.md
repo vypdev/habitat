@@ -131,18 +131,28 @@ port. OrbStack did not report the requested ICC setting in
 
 A later no-model ARM64 prototype added a separate network-guard sidecar with
 only `NET_ADMIN`; the Worker shared its network namespace without that
-capability. Reachable synthetic Core, HA, and LAN controls first confirmed
-Worker connectivity. IPv4 and IPv6 `OUTPUT` default-drop rules then denied
-new Worker-originated connections while allowing loopback and established
-replies. Core's pinned SSH stdio session still initialized the pinned App
-Server and exited cleanly. Neither the Worker UID nor its container root
-context could change the rules.
-This is a test-only policy candidate on OrbStack ARM64. It does not qualify
-provider egress, either integrated deployment, all App Server tools, or SSH
-for production. See the [sanitized F0 result](../../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
+capability. IPv4 and IPv6 input, output, and forward policies were
+default-drop before Worker creation and after guard restart. Temporary
+exact-destination exceptions confirmed reachability of synthetic Core, HA,
+LAN, and internal DNS controls, then were removed before denial checks. Direct and
+DNS-resolved connections to the synthetic controls and link-local metadata
+were denied. Guard failure kept Worker egress blocked; restart reinstalled
+policy and required Worker restart into the guarded namespace. Core's pinned
+SSH stdio session still initialized the pinned App Server. Neither the Worker
+UID nor its container root context could change the rules.
 
-No transport is selected by this proposal. If SSH packaging or host-key
-management cannot pass the two deployment topologies, compare a
+The latest no-model rerun also rotated a synthetic installation client key:
+the old key failed, the replacement authenticated, and removing it denied new
+sessions. An active session survived key removal and exited cleanly when Core
+closed SSH stdin, but this was not connected to a durable Core grant
+revocation. This remains a test-only policy candidate on OrbStack ARM64. It
+does not qualify external provider DNS, provider egress, pairing, active
+revocation, recovery, either integrated deployment, or all App Server tools.
+See the [sanitized F0 result](../../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
+
+OpenSSH is the leading F0 transport candidate, not yet the product transport
+selection. If SSH packaging or host-key management cannot pass the two
+deployment topologies, compare a
 Core-initiated mutually authenticated TLS WebSocket endpoint next; the current
 App Server listener and spike do not establish native TLS support, so that
 option would need a reviewed TLS termination design and certificate lifecycle.

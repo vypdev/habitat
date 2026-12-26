@@ -302,6 +302,7 @@
         "docs/f0-validation.md",
         "spikes/f0/artifacts/codex-stable-0.180.0-arm64.json",
         "spikes/f0/artifacts/openssh-network-directionality-arm64.json",
+        "spikes/f0/artifacts/openssh-app-server-transport-arm64.json",
         "docs/adr/027-independent-agent-worker.md",
         "specs/deployment-and-operations.md"
       ]
