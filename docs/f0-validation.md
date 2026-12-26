@@ -46,7 +46,10 @@ switches were all off. This confirms the sample harness is currently stopped,
 but it remains a synthetic app contract harness rather than the Habitat
 runtime. The [sanitized HAOS result](../spikes/f0/artifacts/haos-harness-result.json)
 records the earlier lifecycle sequence; the current UI state is a read-only
-recheck, not a new lifecycle run.
+recheck, not a new lifecycle run. A separate Home Assistant Hardware overview
+sample showed 18% CPU and 2.6 GB of 4 GB memory while the harness was stopped.
+These are instantaneous host values, not app/process usage or a Habitat
+workload measurement; no entity state or service was accessed.
 
 On 2026-12-26, two no-model OrbStack ARM64 WebSocket worker variants used
 worker UID 1002, broker UID 1001, and bridge UID 1000 with internal networks

@@ -218,10 +218,13 @@ remain follow-up decisions.
    `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names. The marker digest matched the
    previous observation across initial start, Supervisor restart, and an
    explicit stop/start; the harness was left stopped. No settings changed and
-   no Home Assistant APIs or household data were accessed. Synthetic harness 0.1.4
-   separately passed fourteen Compose assertions on native ARM64 and emulated
-   AMD64. These are sample package-contract checks only and do not qualify App
-   Server or agent isolation or a Habitat deployment.
+   no Home Assistant APIs or household data were accessed. A separate
+   Home Assistant Hardware page snapshot showed 18% host CPU and 2.6/4 GB
+   memory while the harness was stopped; this is not app workload evidence.
+   Synthetic harness 0.1.4 separately passed fourteen Compose assertions on
+   native ARM64 and emulated AMD64. These are sample package-contract checks
+   only and do not qualify App Server or agent isolation or a Habitat
+   deployment.
 4. Measure startup, turn latency, memory, CPU, recovery, extraction, and
    compilation on actual target hardware. The runtime pin under test remains
    `0.180.0-alpha.5.1`; an official registry review found stable `0.180.0`,

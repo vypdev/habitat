@@ -140,6 +140,16 @@
     "source": "Authenticated Home Assistant app information page",
     "scope_limit": "Read-only UI recheck; no new start/stop operation or Home Assistant API request."
   },
+  "host_resource_snapshot_2026_12_26": {
+    "cpu_percent": 18,
+    "memory_used_gb": 2.6,
+    "memory_total_gb": 4,
+    "harness_state": "stopped",
+    "source": "Home Assistant System > Hardware overview",
+    "settings_changed": false,
+    "entity_state_or_service_data_accessed": false,
+    "scope_limit": "Single host-level UI sample; not an app/process measurement or Habitat workload qualification."
+  },
   "storage_and_lifecycle": {
     "version_scope": "Historical 0.1.2 observation",
     "distinct_process_instance_ids_observed": 3,
