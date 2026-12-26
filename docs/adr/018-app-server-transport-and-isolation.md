@@ -288,10 +288,10 @@ official auth, real auth file, or HA data. This supports remote transport and
 grant feasibility only; it does not change the proposed ADR or enable the
 agent. The remote-MCP variant uses an explicit Compose override that attaches
 the worker to the broker network; its health probe observed HTTP 200. The
-latest 2026-12-26 no-model run measured 5,035.706 ms to thread creation,
-9.535 ms across five synthetic broker calls, and 160 ms App Server CPU for
-those calls. RSS was sampled at 93,388 KiB before and 142,540 KiB after. The
-runner now fails closed if post-tool worker status cannot be
+latest 2026-12-26 no-model worker rerun measured 5,037.768 ms to thread
+creation, 8.907 ms across five synthetic broker calls, and 170 ms App Server
+CPU for those calls. RSS was sampled at 93,384 KiB before and 143,320 KiB
+after. The runner now fails closed if post-tool worker status cannot be
 collected; this rerun collected it and the worker exited cleanly. The
 worker confirmed its mode-0400 synthetic auth marker existed in private tmpfs;
 the distinct UID-1001 broker tried opening that exact worker path and received

@@ -91,11 +91,13 @@ variants exercised scoped synthetic calls and revocation checks. The worker
 confirmed its private mode-0400 marker while the broker's open attempt returned
 `ENOENT`; App Server had zero child processes. The runner records post-tool
 worker status and fails closed if it cannot be collected. Both runs reported
-clean App Server exit and zero leftover containers or networks. The 2026-12-26
-rerun measured 5,021.819 ms to thread creation, 8.534 ms across five broker
-calls, 70 ms App Server CPU, and RSS of 92,808 KiB before / 121,584 KiB after
-in dynamic-only mode. Remote MCP measured 5,021.144 ms, 10.542 ms, 120 ms, and
-RSS of 93,536 / 143,052 KiB respectively. These one-run results do not qualify
+clean App Server exit; a post-run Docker query found zero leftover containers
+or networks. The 2026-12-26
+rerun measured 5,043.091 ms to thread creation, 7.723 ms across five broker
+calls, 80 ms App Server CPU, and RSS of 93,260 KiB before / 122,300 KiB after
+in dynamic-only mode. Remote MCP measured 5,037.768 ms, 8.907 ms, 170 ms, and
+RSS of 93,384 / 143,320 KiB respectively. A post-run Docker query found no
+remaining containers or networks. These one-run results do not qualify
 a model turn, child-to-auth storage, or every built-in capability. The
 WebSocket client now dispatches `item/tool/call` through a fail-closed handler
 bound to one thread and turn grant. Socket-pair tests cover callback correlation; the no-model
@@ -803,11 +805,12 @@ existed with mode 0400. No bytes were read. A post-scope-fix rerun also verified
 that the model projection and validation output contained only `floor-ground`,
 and the dynamic-tool callback denied an attempted edit to `wall-upper-01`.
 Out-of-scope source evidence remained denied. The latest 2026-12-26 rerun
-measured 5,021.819 ms to thread creation, 8.534 ms across five synthetic
-broker calls, and 70 ms App Server CPU; RSS was sampled at 92,808 KiB before
-and 121,584 KiB after. Runner cleanup verified zero remaining containers and
-networks. These are single-run feasibility measurements, not budgets or
-model-originated calls. No real auth file, OpenAI auth, inference, HA endpoint,
+measured 5,043.091 ms to thread creation, 7.723 ms across five synthetic
+broker calls, and 80 ms App Server CPU; RSS was sampled at 93,260 KiB before
+and 122,300 KiB after. Runner cleanup and a post-run Docker query found zero
+remaining containers and networks. These are single-run feasibility
+measurements, not budgets or model-originated calls. No real auth file,
+OpenAI auth, inference, HA endpoint,
 household data, or devices were used. This does not test an App Server-launched
 child against the auth marker and does not resolve the Linux bubblewrap
 failure. See the
@@ -845,11 +848,12 @@ that `get_home_model` exposed only `floor-ground`, `validate_model` reported
 only that floor, and an attempted edit to `wall-upper-01` returned
 `object_scope_denied`; out-of-scope source evidence was also denied. All five
 architectural tools passed through App Server's remote MCP route under the
-synthetic thread grant. The latest 2026-12-26 rerun measured 5,021.144 ms from
-WebSocket connection to thread creation and 10.542 ms total across five broker
-calls. App Server used 120 ms CPU during the probe; sampled RSS was 93,536 KiB
-before the calls and 143,052 KiB after. These are one-run no-model
-observations, not workload budgets. The runner records whether post-call
+synthetic thread grant. The latest 2026-12-26 rerun measured 5,037.768 ms from
+WebSocket connection to thread creation and 8.907 ms total across five broker
+calls. App Server used 170 ms CPU during the probe; sampled RSS was 93,384 KiB
+before the calls and 143,320 KiB after. A post-run Docker query found no
+remaining containers or networks. These are one-run no-model observations,
+not workload budgets. The runner records whether post-call
 runtime status was available and fails closed if it was not; the rerun
 captured it and exited cleanly.
 

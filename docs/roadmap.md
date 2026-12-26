@@ -175,13 +175,13 @@ remain follow-up decisions.
    reports denial, while the dual-homed bridge completes grant-bound calls.
    The remote-MCP variant uses an explicit Compose override to attach the
    worker to the broker network and reports HTTP 200 by design. The latest
-   2026-12-26 one-run samples were 5,021.819 ms to thread creation, 8.534 ms
-   across five dynamic bridge broker calls, 70 ms App Server CPU, and RSS of
-   92,808 / 121,584 KiB; the remote-MCP run measured 5,021.144 ms, 10.542 ms,
-   120 ms, and RSS of 93,536 / 143,052 KiB. The runner now fails closed when it
+   2026-12-26 one-run samples were 5,043.091 ms to thread creation, 7.723 ms
+   across five dynamic bridge broker calls, 80 ms App Server CPU, and RSS of
+   93,260 / 122,300 KiB; the remote-MCP run measured 5,037.768 ms, 8.907 ms,
+   170 ms, and RSS of 93,384 / 143,320 KiB. The runner now fails closed when it
    cannot collect post-tool status; both reruns collected status, exited
-   cleanly, and removed their containers and networks. These no-model observations are not
-   workload budgets. The one explicitly approved
+   cleanly, and removed their containers and networks. These no-model
+   observations are not workload budgets. The one explicitly approved
    authenticated synthetic turn completed with a delta and zero tool calls,
    but the exact three-host proxy denied 16 attempts to nine other hosts. A
    later one-call `model/list` approval used only the strict two-host proxy;
