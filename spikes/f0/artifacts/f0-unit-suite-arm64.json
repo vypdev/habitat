@@ -2,28 +2,30 @@
   "observed_on": "2026-12-26",
   "result": "pass",
   "runner": {
-    "image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
-    "platform": "linux/arm64",
-    "network": "none",
-    "root_filesystem": "read-only",
     "capabilities": "all dropped",
+    "cpu_limit": 2,
+    "docker_socket_mounted": false,
+    "image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+    "memory_limit_mib": 768,
+    "network": "none",
     "no_new_privileges": true,
     "pids_limit": 96,
-    "memory_limit_mib": 768,
-    "cpu_limit": 2,
-    "source_mount": "spikes/f0 read-only",
-    "docker_socket_mounted": false
+    "platform": "linux/arm64",
+    "root_filesystem": "read-only",
+    "source_mount": "spikes/f0 read-only"
   },
+  "scope": "Synthetic F0 tests only. No authentication, model turn, Home Assistant request, or household data was used. Linux Landlock/seccomp enforcement tests ran in this container.",
   "suite": {
     "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
     "container_command": "docker run --rm --pull=never --platform linux/arm64 --network=none --read-only --cap-drop=ALL --security-opt no-new-privileges:true --pids-limit 96 --memory 768m --cpus 2.0 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=1770 --mount type=bind,src=<repository>/spikes/f0,dst=/workspace,readonly --workdir /workspace --env PYTHONDONTWRITEBYTECODE=1 --entrypoint /usr/bin/python3 habitat-f0-codex-security:0.180.0-alpha.5.1-arm64 -m unittest -v",
-    "tests_run": 95,
-    "passed": 94,
-    "failed": 0,
+    "duration_seconds": 1.951,
     "errors": 0,
-    "skipped": 1,
+    "failed": 0,
+    "passed": 100,
     "skip_reason": "test_raster_calibration_and_result_artifacts requires macOS sips",
-    "stability_note": "The synthetic HTTP control probe reads until EOF to handle split headers and body. Nine test-only worker pairing regressions also passed for single-use scope, rotation CAS, and revocation."
+    "skipped": 1,
+    "stability_note": "Native OrbStack ARM64 run with no network. The four stable Codex runtime diagnostic tests and the exact-host opt-in proxy policy regressions passed. The raster test requires macOS sips; active-session close remains a separate pairing gate.",
+    "tests_run": 101
   },
-  "scope": "Synthetic F0 tests only. No authentication, model turn, Home Assistant request, or household data was used. Linux Landlock/seccomp enforcement tests ran in this container."
+  "tested_commit": "aeda804276fbc922984d6504ddc0e36ead31e08c"
 }
