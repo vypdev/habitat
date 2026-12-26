@@ -1,0 +1,46 @@
+{
+  "probe": "OpenSSH presence check in selected cached Linux images",
+  "tested_at": "2026-12-26",
+  "docker_server": {
+    "os": "linux",
+    "architecture": "arm64",
+    "version": "29.8.2"
+  },
+  "command_template": "docker run --rm --pull=never --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges --entrypoint /bin/sh IMAGE -c 'for x in ssh sshd ssh-keygen; do command -v \"$x\" || true; done'",
+  "images": [
+    {
+      "reference": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+      "platform": "linux/arm64",
+      "binaries_present": {
+        "ssh": false,
+        "sshd": false,
+        "ssh-keygen": false
+      },
+      "exit_code": 0
+    },
+    {
+      "reference": "habitat-f0-http-mcp-broker:synthetic-arm64",
+      "platform": "linux/arm64",
+      "binaries_present": {
+        "ssh": false,
+        "sshd": false,
+        "ssh-keygen": false
+      },
+      "exit_code": 0
+    },
+    {
+      "reference": "node:24.21.0-bookworm-slim",
+      "platform": "linux/amd64",
+      "execution": "emulated on the linux/arm64 Docker daemon",
+      "binaries_present": {
+        "ssh": false,
+        "sshd": false,
+        "ssh-keygen": false
+      },
+      "exit_code": 0
+    }
+  ],
+  "pull_attempted": false,
+  "package_install_attempted": false,
+  "scope": "Presence-only inspection of three already-cached images. Containers were disposable, network-disabled, read-only, unprivileged, and had all capabilities dropped. No listener or SSH session was started. This is not a complete Docker image-cache inventory or transport qualification."
+}

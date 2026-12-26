@@ -913,6 +913,12 @@ configured repositories use `dl-cdn.alpinelinux.org` for the v3.24 `main` and
 future fetch requires separate approval for that exact host and must stop on
 any additional destination. The read-only, no-network inventory is recorded
 in the [sanitized availability result](../spikes/f0/artifacts/openssh-package-availability-arm64.json).
+An additional offline presence check found none of `ssh`, `sshd`, or
+`ssh-keygen` in the cached F0 Codex image, the cached broker image, or the
+cached `node:24.21.0-bookworm-slim` image. The Node image is AMD64 and ran
+under emulation on the ARM64 Docker daemon; it is not native x64 evidence. No
+images were pulled or modified. See the
+[sanitized cached-image result](../spikes/f0/artifacts/openssh-cached-image-probe-arm64.json).
 The Alpine package index labels `openssh-client-default` as `SSH-OpenSSH`; this
 is package metadata, not a Habitat dependency or license approval
 ([official package record](https://pkgs.alpinelinux.org/package/v3.24/main/aarch64/openssh-client-default)).
