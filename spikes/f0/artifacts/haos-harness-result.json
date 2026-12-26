@@ -113,7 +113,21 @@
     "synthetic_marker_sha256": "b5ef7770f7c18755b21a173e1cde5a85ec0ff0c7ac26d531e42d202290c98216",
     "version_reported_by_ingress": "0.1.4"
   },
+  "lifecycle_revalidation_2026_12_26": {
+    "app_version": "0.1.4",
+    "distinct_instance_ids_observed": 3,
+    "final_ui_state": "stopped",
+    "marker_stable_across_initial_start_restart_and_stop_start": true,
+    "synthetic_marker_sha256": "b5ef7770f7c18755b21a173e1cde5a85ec0ff0c7ac26d531e42d202290c98216",
+    "transitions": [
+      "initial_start",
+      "supervisor_restart",
+      "stop_start"
+    ],
+    "scope_limit": "Synthetic sample app lifecycle evidence only; no Codex App Server, agent, Home Assistant data, API, entity, device, state, or service was accessed."
+  },
   "storage_and_lifecycle": {
+    "version_scope": "Historical 0.1.2 observation",
     "distinct_process_instance_ids_observed": 3,
     "explicit_stop_start_observation": "The app returned to running state; Ingress returned HTTP 200 with a new instance ID and the same marker digest.",
     "marker_stable_across_initial_start_restart_and_stop_start": true,

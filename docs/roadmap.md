@@ -208,9 +208,9 @@ remain follow-up decisions.
    environment files returned `EACCES` without reading bytes. The allowlisted
    child omitted the tested HA-token names; the launcher parent contained the
    `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names. The marker digest matched the
-   previous observation. The earlier 0.1.2 restart and stop/start persistence
-   checks were not repeated at 0.1.4. No settings changed and no Home
-   Assistant APIs or household data were accessed. Synthetic harness 0.1.4
+   previous observation across initial start, Supervisor restart, and an
+   explicit stop/start; the harness was left stopped. No settings changed and
+   no Home Assistant APIs or household data were accessed. Synthetic harness 0.1.4
    separately passed fourteen Compose assertions on native ARM64 and emulated
    AMD64. These are sample package-contract checks only and do not qualify App
    Server or agent isolation or a Habitat deployment.

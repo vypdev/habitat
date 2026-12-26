@@ -94,9 +94,10 @@ environment-name, fixed-peer/header-presence, non-root-child, parent and
 container-init environment-file open-denial, `/data` persistence, and process
 lifecycle checks in native ARM64 and emulated AMD64 containers on the OrbStack
 daemon. The environment-file probe closes successful opens without reading
-bytes. Version 0.1.2 was also installed on actual HAOS, where authenticated UI
-Ingress, direct-peer denial, marker persistence, and an allowlisted sample
-server child were observed. It runs no App Server or agent and does not qualify standalone
+bytes. Version 0.1.2 was also installed on actual HAOS. The later 0.1.4
+revalidation observed authenticated UI Ingress, direct-peer denial, marker
+persistence across initial start, Supervisor restart, and stop/start, and an
+allowlisted sample server child. It runs no App Server or agent and does not qualify standalone
 Compose or the Habitat agent. See the [F0 record](../f0-validation.md#supervisor-contract-checks-and-remaining-target-work).
 
 The synthetic broker DTO projection now uses explicit nested allowlists for

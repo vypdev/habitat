@@ -144,8 +144,8 @@ returned 403, `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names were present in its
 launcher environment, and all ten tested token names were absent from its
 allowlisted server child. Read-only opens of the launcher-parent and
 container-init environment files returned `EACCES` without reading bytes. The
-revalidation returned the same synthetic marker digest as the earlier run;
-the 0.1.2 restart and stop/start persistence checks were not repeated at 0.1.4.
+revalidation returned the same synthetic marker digest across initial start,
+Supervisor restart, and an explicit stop/start; the harness was left stopped.
 Token values and the remote user ID were not read or retained. This demonstrates
 package-contract behavior for a sample server only; the app did not contain
 App Server or an agent, and the standalone Habitat target remains unconfirmed.
