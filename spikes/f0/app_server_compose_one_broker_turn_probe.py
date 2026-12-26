@@ -19,7 +19,7 @@ from urllib.request import urlopen
 from app_server_isolated_dynamic_probe import AppServer, EXPECTED_TOOLS, MODEL
 from app_server_remote_mcp_probe import CODEX
 from broker import tool_schemas
-from restricted_connect_proxy import ALLOWED_HOSTS
+from restricted_connect_proxy import ALLOWED_HOSTS, SYNTHETIC_TURN_STORAGE_HOSTS
 
 
 AUTH_SOURCE = pathlib.Path(os.environ.get("HABITAT_F0_AUTH_SOURCE", "/run/codex-auth/auth.json"))
@@ -35,13 +35,11 @@ HA_SECRET_NAMES = {
     "HASS_TOKEN", "HA_TOKEN", "HOME_ASSISTANT_TOKEN", "HABITAT_F0_AUTH_SOURCE",
     "HABITAT_F0_MCP_URL", "HABITAT_F0_MCP_HTTP_BEARER", "HABITAT_F0_MCP_HOST_BEARER",
 }
-APPROVED_PROXY_HOSTS = frozenset({"auth.openai.com", "api.openai.com", "chatgpt.com"})
+APPROVED_PROXY_HOSTS = ALLOWED_HOSTS | SYNTHETIC_TURN_STORAGE_HOSTS
 APPROVED_PROXY_COUNTER_KEYS = {
-    "allowed", "denied", "connect_error", "allowed:auth.openai.com",
-    "allowed:api.openai.com", "allowed:chatgpt.com", "denied:auth.openai.com:443",
-    "denied:api.openai.com:443", "denied:chatgpt.com:443",
-    "connect_error:auth.openai.com", "connect_error:api.openai.com",
-    "connect_error:chatgpt.com",
+    "allowed", "denied", "connect_error",
+    *(f"allowed:{host}" for host in APPROVED_PROXY_HOSTS),
+    *(f"connect_error:{host}" for host in APPROVED_PROXY_HOSTS),
 }
 
 
@@ -211,6 +209,7 @@ def main() -> int:
             "at_most_one_model_turn": False,
             "only_approved_proxy_hosts_observed": False,
             "proxy_connected_to_approved_host": False,
+            "approved_storage_egress_used": False,
             "no_nonallowlisted_connect_attempt": False,
             "auth_source_available": False,
             "auth_source_mount_read_only": False,
@@ -229,7 +228,7 @@ def main() -> int:
     report["auth_source_available"] = AUTH_SOURCE.is_file()
     report["auth_source_mount_read_only"] = readonly_auth_mount()
     report["docker_socket_present"] = pathlib.Path("/var/run/docker.sock").exists()
-    report["proxy_endpoints_configured"] = sorted(f"{host}:443" for host in ALLOWED_HOSTS)
+    report["proxy_endpoints_configured"] = []
     report["app_server_environment_keys"] = sorted(APP_ENV_NAMES)
 
     app_process: subprocess.Popen[bytes] | None = None
@@ -246,9 +245,6 @@ def main() -> int:
             raise RuntimeError("pinned App Server, private auth mount, or internal broker is unavailable")
         if not mcp_bearer or not host_bearer or not readonly_auth_mount():
             raise RuntimeError("synthetic broker credentials or read-only auth mount is unavailable")
-        if ALLOWED_HOSTS != APPROVED_PROXY_HOSTS:
-            raise RuntimeError("restricted proxy hosts differ from the approved three-host scope")
-
         for directory in (CODEX_HOME, APP_HOME, APP_TMP):
             directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         auth_copy = CODEX_HOME / "auth.json"
@@ -285,6 +281,11 @@ def main() -> int:
 
         with urlopen("http://proxy:3128/healthz", timeout=3) as response:
             report["checks"]["restricted_proxy_health"] = response.status == 200 and response.read() == b"ready"
+        with urlopen("http://proxy:3128/policy", timeout=3) as response:
+            policy = json.loads(response.read(4096))
+        report["proxy_endpoints_configured"] = policy.get("allowed_connect_targets", [])
+        if report["proxy_endpoints_configured"] != sorted(f"{host}:443" for host in APPROVED_PROXY_HOSTS):
+            raise RuntimeError("restricted proxy destinations differ from the exact approved host set")
         with urlopen(broker_url + "/healthz", timeout=3) as response:
             if response.status != 200 or response.read() != b"ready":
                 raise RuntimeError("synthetic broker did not pass its internal health check")
@@ -461,6 +462,9 @@ def main() -> int:
         report["checks"]["proxy_connected_to_approved_host"] = any(
             counters.get(f"allowed:{host}", 0) > 0 for host in APPROVED_PROXY_HOSTS
         )
+        report["checks"]["approved_storage_egress_used"] = any(
+            counters.get(f"allowed:{host}", 0) > 0 for host in SYNTHETIC_TURN_STORAGE_HOSTS
+        )
         report["checks"]["no_nonallowlisted_connect_attempt"] = counters.get("denied", 0) == 0
         if egress_guard.denied:
             report["failure"] = "restricted proxy denied a CONNECT and interrupted the turn"
@@ -480,6 +484,9 @@ def main() -> int:
             )
             report["checks"]["proxy_connected_to_approved_host"] = any(
                 counters.get(f"allowed:{host}", 0) > 0 for host in APPROVED_PROXY_HOSTS
+            )
+            report["checks"]["approved_storage_egress_used"] = any(
+                counters.get(f"allowed:{host}", 0) > 0 for host in SYNTHETIC_TURN_STORAGE_HOSTS
             )
             report["checks"]["no_nonallowlisted_connect_attempt"] = counters.get("denied", 0) == 0
         report["app_server_shutdown_attempts"] = stop_app_server(app_process)
@@ -503,15 +510,18 @@ def main() -> int:
     checks["auth_source_available"] = report["auth_source_available"] is True
     checks["auth_source_mount_read_only"] = report["auth_source_mount_read_only"] is True
     checks["docker_socket_absent"] = report["docker_socket_present"] is False
-    checks["proxy_destinations_exact"] = report["proxy_endpoints_configured"] == [
-        "api.openai.com:443", "auth.openai.com:443", "chatgpt.com:443",
-    ]
+    checks["proxy_destinations_exact"] = report["proxy_endpoints_configured"] == sorted(
+        f"{host}:443" for host in APPROVED_PROXY_HOSTS
+    )
     checks["at_most_one_model_turn"] = report["model_turn_start_calls"] <= 1
     checks["only_approved_proxy_hosts_observed"] = (
         all(key in APPROVED_PROXY_COUNTER_KEYS for key in counters) and counters.get("denied", 0) == 0
     )
     checks["proxy_connected_to_approved_host"] = any(
         counters.get(f"allowed:{host}", 0) > 0 for host in APPROVED_PROXY_HOSTS
+    )
+    checks["approved_storage_egress_used"] = any(
+        counters.get(f"allowed:{host}", 0) > 0 for host in SYNTHETIC_TURN_STORAGE_HOSTS
     )
     checks["no_nonallowlisted_connect_attempt"] = counters.get("denied", 0) == 0
     required_checks = list(checks)

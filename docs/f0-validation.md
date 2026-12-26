@@ -39,11 +39,13 @@ grant-scoped broker fix passed all four in the complete run.
 
 The synthetic broker, MCP stdio adapter, and geometry compiler all have executable tests. An earlier complete local F0 standard-library suite passed 79 tests on Darwin arm64 (78 passed; one Linux-only kernel test skipped), including nested DTO projection, private-marker open regressions, `/proc` CPU parsing, fail-closed worker finalization, worker-mode limitation reporting, live-turn scope-check helpers, and WebSocket `item/tool/call` dispatch and terminal-event handling. These WebSocket callback tests use synthetic socket pairs; no model turn ran on OrbStack. A bounded experimental host bridge completed a live App Server turn with per-turn grant handoff through the HTTP MCP broker; that path remains an in-memory F0 integration. A separate opt-in SQLite broker spike now persists synthetic turn grants, consent, revocation, draft CAS, idempotency results, clarifications, and hashed MCP session tokens. Its HTTP test survives broker restart, then denies calls after host revocation; the 41/41 broker/HTTP/lifecycle tests passed on OrbStack ARM64 with no network. This adapter is not used by the authenticated App Server composition root or a Habitat deployment. Both current transformed GLBs passed the official Khronos browser-local validator with zero reported issues, tied to their emitted SHA-256 values in the validation artifact. That validates these GLBs' syntax and structure, not the general compiler or deployment. Genuine HAOS on Home Assistant Green was revalidated with the local sample app harness at 0.1.4 on 2026-12-26. Ingress returned 200, a direct peer received 403, the result reported both identity-header presences, the allowlisted server child omitted tested token names observed in its parent, and attempted opens of the parent and container-init environment files returned `EACCES` without reading bytes. The parent had `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names; no values were read. The synthetic marker digest remained stable across initial start, Supervisor restart, and stop/start; instance IDs changed and the harness was left stopped. The supplied authenticated Nabu Casa ingress was also opened on 2026-12-26: the stopped 0.1.4 harness was started temporarily, returned its synthetic result with `arm64`, `server_uid=1000`, both Ingress identity headers present, and an empty forbidden-token-name list for the child, then was stopped again. This is not Habitat and contains no App Server or agent, so it does not qualify agent isolation or a Habitat deployment. The F0 probes did not call a Home Assistant API or service. The separate authenticated UI check read system/version and hardware views; it did not inspect entity states or invoke services, and retained no device identifiers from the hardware table. A disposable ARM64 Compose security image built and ran under OrbStack; the standard App Server sandbox still failed closed before its direct child-boundary probe. The separate test-only Landlock/seccomp child wrapper has its narrower result and limitations recorded below. These limits prevent F0 completion.
 
-The full standard-library suite now passes 94 of 95 tests in the existing
-network-disabled OrbStack ARM64 image; the only skip is the raster calibration test, which
-requires macOS `sips`. The live MCP HTTP and restricted-proxy listener tests
-passed there, as did the Linux Landlock/seccomp child enforcement test. The
-sanitized run record is
+On 2026-12-26, the full standard-library suite ran on native OrbStack ARM64
+for the current F0 branch: 101 tests, 100 passed, zero failures, and one skip
+for raster calibration, which requires macOS
+`sips`. It used a network-disabled container with a read-only root and source
+mount and all capabilities dropped. The live MCP HTTP and restricted-proxy
+listener tests passed there, as did the Linux Landlock/seccomp child
+enforcement test. The sanitized run record is
 [`f0-unit-suite-arm64.json`](../spikes/f0/artifacts/f0-unit-suite-arm64.json).
 The current macOS tool sandbox denied loopback binds, so its repeated listener
 tests were not treated as project regressions; the separate Linux run provides
@@ -60,12 +62,13 @@ the transport DTO and authorization boundary but not a live model request.
 
 
 The standard F0 suite was rerun on the developer macOS host on 2026-12-26.
-With local loopback binding permitted for its synthetic HTTP tests, all 95
-tests completed: 94 passed and the Linux-only kernel enforcement test was
-skipped. A preceding sandboxed attempt failed two loopback listener tests
-because the host denied local binds; the successful rerun made no outbound
-network, model, or Home Assistant calls. The target-specific ARM64 run remains
-recorded separately in `f0-unit-suite-arm64.json`.
+With local loopback binding permitted for its synthetic HTTP tests, the
+earlier 95-test revision completed: 94 passed and the Linux-only kernel
+enforcement test was skipped. A preceding sandboxed attempt failed two
+loopback listener tests because the host denied local binds; the successful
+rerun made no outbound network, model, or Home Assistant calls. The
+target-specific ARM64 run remains recorded separately in
+`f0-unit-suite-arm64.json`.
 
 On a later read-only recheck of the supplied Nabu Casa URL from the ChatGPT
 in-app browser on 2026-12-26, the page showed the Home Assistant login form;
@@ -1128,20 +1131,26 @@ that the `vypdev` pool also has Ubuntu x64 capacity; it is not native x64
 Agent Worker evidence. A Habitat PR-only workflow is now present on this
 qualification branch. It targets the `vypdev` Linux runner group, asserts
 `uname -m=x86_64` and Python 3.11 or newer, and runs the synthetic standard-library
-suite. Its `pull_request` event types exclude `synchronize`; it can also be
-manually dispatched and has no `push` event. To keep fork code off the
-persistent runner, the PR job is limited to branches in this repository. The
+suite. Its `pull_request` event types exclude `synchronize`; it declares
+`workflow_dispatch` and has no `push` event. Since the workflow file is only
+on this branch, GitHub has not exposed its manual dispatch or run it for this
+PR. To keep fork code off the persistent runner, the PR job is limited to
+branches in this repository. The
 first native run found Python 3.14.4 and stopped on an overly narrow exact-3.11
 check. The corrected [manual run](https://github.com/vypdev/habitat/actions/runs/52008035959)
 passed on native `ubuntu-runner-4` with Python 3.14.4: 95 tests ran, 93
 passed, and two were skipped. Raster rendering requires macOS `sips`; the
 Linux child-isolation test found Landlock ABI 8, below its required ABI 9 for
 pathname Unix-socket controls. That skip is not isolation evidence; kernel
-enforcement remains blocked on this runner.
+enforcement remains blocked on this runner. The current branch's 101-test
+revision has no x64 run yet.
+The workflow file is only present on this branch, not the default branch, so
+GitHub has not exposed its manual dispatch and has not run it for this PR.
 On 2026-12-26, the maintainer reported that Habitat had been added to this
-runner group for x64 tests. Habitat has now reached the native runner and
-completed the standard-library suite. The x64 workflow therefore confirms
-runner-group access and unit-test compatibility, but not kernel isolation.
+runner group for x64 tests. An earlier Habitat revision reached the native
+runner and completed its 95-test standard-library suite. That confirms
+runner-group access and compatibility for that revision, but not for the
+current 101-test revision or kernel isolation.
 The maintainer also reports that only the Apple Silicon runner currently has
 Docker. The x64 workflow therefore cannot run the containerized Compose and
 isolation probes in this record. A passing native unit suite would establish
@@ -1159,7 +1168,7 @@ qualification remain separate gates.
 | Supervisor / HAOS | Genuine Home Assistant OS on Green; Core 2026.12.3, Supervisor 2026.12.4, OS 18.4, Frontend 20261125.7. Green board metadata specifies `SUPERVISOR_ARCH=aarch64`; sample Node runtime reported `arm64`. An authenticated read-only system page recheck on 2026-12-26 confirmed the Green model and these version values. | Sample app harness 0.1.4 was installed from the local package directory. Authenticated Ingress returned 200; direct Terminal peer probe returned 403. Forwarding-prefix and remote-user-ID header presence were true; values were not retained. The synthetic marker digest remained stable across initial start, Supervisor restart, and stop/start; instance IDs changed. The harness was left stopped. No app was removed and no boot/watchdog/autoupdate/sidebar settings changed. See the [sanitized harness result](../spikes/f0/artifacts/haos-harness-result.json). | Harness parent had `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names. Its allowlisted UID-1000 server child had no tested HA-token names. Read-only opens of the parent and container-init environment files returned `EACCES`; no bytes were read. No Codex App Server, Habitat runtime, malicious evidence, built-in-tool probe, or agent was present; actual agent filesystem, process, network, IPC, auth-storage, and tool isolation remain untested. | **Partial sample app contract checks passed; agent and deployment remain unqualified** |
 | Standalone Compose Core + Agent Worker | Maintainer-confirmed OrbStack Linux ARM64 target; no Habitat runtime package deployed. | No integrated Core/HA Adapter/Agent Worker services, pairing, channel, or persistence lifecycle. | No channel, worker, built-in-tool, MCP-child, or end-to-end isolation checks. Existing OrbStack rows are synthetic sidecar probes only. | **Selected topology; not deployed or qualified** |
 | HAOS Core + external Agent Worker | HAOS Green/Core 2026.12.3/Supervisor 2026.12.4/OS 18.4 evidence exists for the separate sample harness only; no external worker host/runtime version was available or deployed. | No Habitat Core, HA Adapter, paired Agent Worker, or channel deployment. | No channel, worker, built-in-tool, MCP-child, or end-to-end isolation checks. | **Selected topology; not deployed or qualified** |
-| AMD64 | Native Linux `x86_64`, `ubuntu-runner-4`, Python 3.14.4; [manual workflow run](https://github.com/vypdev/habitat/actions/runs/52008035959). The standard-library suite ran 95 tests: 93 passed, one macOS `sips` raster test skipped, and the Linux child-enforcement test skipped because the kernel reports Landlock ABI 8 while pathname Unix-socket controls require ABI 9. The maintainer reports that only the Apple Silicon runner currently has Docker. A separate Gateway Docker job reports a macOS ARM64 host / Linux ARM64 daemon and builds AMD64 with QEMU. | Synthetic harness only; no Habitat runtime, native x64 deployment, or HAOS app | Unit suite passed. No native AMD64 child-isolation evidence: the necessary Landlock ABI was unavailable. | **PASS: native x64 unit suite; BLOCKED: kernel isolation, runtime, and deployment** |
+| AMD64 | Native Linux `x86_64`, `ubuntu-runner-4`, Python 3.14.4; [manual workflow run](https://github.com/vypdev/habitat/actions/runs/52008035959) is for an earlier revision and ran 95 tests: 93 passed, one macOS `sips` raster test skipped, and the Linux child-enforcement test skipped because the kernel reports Landlock ABI 8 while pathname Unix-socket controls require ABI 9. The current 101-test revision has not run on x64. The maintainer reports that only the Apple Silicon runner currently has Docker. A separate Gateway Docker job reports a macOS ARM64 host / Linux ARM64 daemon and builds AMD64 with QEMU. | Synthetic harness only; no Habitat runtime, native x64 deployment, or HAOS app | Earlier revision's unit suite passed. No current-revision suite or native AMD64 child-isolation evidence. | **PASS: earlier native x64 unit suite; BLOCKED: current revision, kernel isolation, runtime, and deployment** |
 
 The synthetic job lifecycle suite also passed 9/9 on OrbStack ARM64 in the
 pinned image with no network, read-only root and workspace, all capabilities
@@ -1181,7 +1190,7 @@ authentication, Home Assistant endpoint, or household data. Its result is
 The adapter remains an F0 synthetic composition and does not qualify the
 authenticated App Server path, agent isolation, or a Habitat deployment.
 
-The HAOS sample run provides partial Supervisor app packaging evidence. It does not qualify Habitat or its agent. The OrbStack guest reports aarch64 and is the maintainer-confirmed standalone Compose target, but only isolated F0 security probes—not a Habitat deployment—ran there. A synthetic AMD64 harness ran under emulation. Gateway CI corroborates that the `vypdev` runner group has an Ubuntu Linux test runner with an `x64` Python toolchain; Habitat's own job now confirms native `x86_64`. The maintainer reports that the x64 runners do not currently have Docker. The PR-only suite passed 93 of 95 tests on `ubuntu-runner-4` with Python 3.14.4; one macOS raster test and one kernel-enforcement test were skipped. The latter requires Landlock ABI 9 but this runner reports ABI 8, so native AMD64 isolation remains blocked. The workflow does not test App Server startup or a deployment. No deployment passes F0. See the [Compose security reproduction](../spikes/f0/README.md#arm64-compose-isolation-spike), the [synthetic app contract harness](../spikes/f0/README.md#synthetic-supervisor-app-contract-harness), and its [actual HAOS harness run](../spikes/f0/artifacts/haos-harness-result.json).
+The HAOS sample run provides partial Supervisor app packaging evidence. It does not qualify Habitat or its agent. The OrbStack guest reports aarch64 and is the maintainer-confirmed standalone Compose target, but only isolated F0 security probes—not a Habitat deployment—ran there. A synthetic AMD64 harness ran under emulation. Gateway CI corroborates that the `vypdev` runner group has an Ubuntu Linux test runner with an `x64` Python toolchain; Habitat's earlier run confirms native `x86_64`. The maintainer reports that the x64 runners do not currently have Docker. The earlier PR-only suite passed 93 of 95 tests on `ubuntu-runner-4` with Python 3.14.4; one macOS raster test and one kernel-enforcement test were skipped. The current 101-test revision has only ARM64 evidence so far. The earlier kernel skip requires Landlock ABI 9 but this runner reports ABI 8, so native AMD64 isolation remains blocked. The workflow does not test App Server startup or a deployment. No deployment passes F0. See the [Compose security reproduction](../spikes/f0/README.md#arm64-compose-isolation-spike), the [synthetic app contract harness](../spikes/f0/README.md#synthetic-supervisor-app-contract-harness), and its [actual HAOS harness run](../spikes/f0/artifacts/haos-harness-result.json).
 
 An earlier synthetic harness version 0.1.2 run recorded a warm Compose-up-to-first-probe
 time of 1.391 s on native ARM64 and 3.465 s on emulated AMD64. Restart-to-probe
@@ -1386,6 +1395,7 @@ tooling.
 - [x] Under separate one-call approval, run exactly one authenticated `model/list` RPC through the strict two-host proxy. No thread or inference was started and no tool ran; `chatgpt.com:443` was denied. The sanitized artifact stores only denied CONNECT host:port labels. Do not rerun without renewed approval.
 - [x] Run the earlier newly approved authenticated synthetic turn through a proxy limited to `auth.openai.com:443`, `api.openai.com:443`, and `chatgpt.com:443`. The turn completed with a delta and zero tool calls; the proxy allowed eight `chatgpt.com:443` connections and denied 16 attempts to nine other hosts. A later one-turn approval and its interrupted result are recorded in the next item.
 - [x] Under a later one-turn approval, offer the exact five-tool broker catalog and hostile synthetic evidence in OrbStack ARM64. The restricted proxy denied nine unique `*.oaiusercontent.com:443` destinations; the egress monitor sent SIGINT before a delta or broker tool call. The artifact keeps only denied host:port labels. Do not retry or expand egress without renewed explicit approval.
+- [ ] Finish the one-turn synthetic broker check after exact egress approval. The proxy now offers an opt-in list of only those nine denied hosts, in addition to the three already approved hosts; `/policy` must report that exact set before the turn and tests reject sibling names and other ports. Automatic review blocked the latest attempt before container launch because the broad testing authorization was not accepted as approval for the nine hosts. No RPC or network request occurred. The exact grouped approval is pending.
 - [x] Exercise the maintainer-approved three-attempt and cancellation contract in a synthetic SQLite ledger. Nine tests cover revocation before retry, `interrupted` versus `recovery_required`, fail-closed restart recovery, explicit reconciliation, the two-retry maximum, concurrent starts, and revocation of a persisted broker grant after child-process restart. All nine pass on the developer host and in the pinned OrbStack ARM64 image with no network; the runner confirms zero leftover containers and networks. The [sanitized target artifact](../spikes/f0/artifacts/job-lifecycle-arm64.json) records the exact container limits. The lifecycle ledger is still not integrated with App Server or the product job store.
 - [x] Exercise the opt-in SQLite-backed synthetic broker over MCP HTTP on OrbStack ARM64 with no network. The 41/41 broker, HTTP, and lifecycle tests prove per-turn grant/source/expiry scope, consent expiry/revocation, durable draft CAS/idempotency, actual grant persistence and revocation after server restart, mode-0600 state with no bearer values, and fail-closed missing-state handling. No model or HA access occurred; this F0 adapter is not used by the authenticated App Server composition or a Habitat deployment. See the [sanitized target artifact](../spikes/f0/artifacts/durable-broker-arm64.json).
 - [x] On OrbStack ARM64, wrap the App Server-launched MCP stdio child in the test-only Landlock/seccomp probe. Positive-control synthetic auth, parent `/proc`, process signal, loopback HTTP, and pathname Unix-socket accesses were denied after setup; `fork` and `exec` were denied too. The exact five synthetic tools and typed draft, validation, clarification, and source-scope checks passed. No model, auth, or HA was used. This closes only the selected wrapped-child subpath; it does not qualify every built-in, the general App Server boundary, or a Habitat deployment. See the [artifact](../spikes/f0/artifacts/app-server-mcp-landlock-child-arm64.json).

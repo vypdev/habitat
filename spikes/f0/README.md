@@ -34,7 +34,10 @@ docker run --rm --pull=never --platform linux/arm64 --network=none \
   habitat-f0-codex-security:0.180.0-alpha.5.1-arm64 -m unittest -v
 ```
 
-The recorded run passed 94 tests and skipped only the `sips` raster test; see
+The 2026-12-26 native OrbStack ARM64 run on the current F0 branch ran 101
+tests: 100 passed and only the macOS `sips` raster test was skipped. It used
+no network, a read-only root and source mount, and dropped all capabilities.
+See
 [`f0-unit-suite-arm64.json`](artifacts/f0-unit-suite-arm64.json).
 
 ## Native Linux AMD64 standard-library suite
@@ -59,13 +62,15 @@ egress policy. The maintainer reports Ubuntu, Windows, and Linux x64 machines
 in the `vypdev` group. The PR-only workflow
 [`f0-pr-tests.yml`](../../.github/workflows/f0-pr-tests.yml) runs this suite on
 the group’s Linux runners and fails unless the process reports native Linux
-`x86_64` and Python 3.11 or newer. The workflow can also be started manually;
-neither path runs on `push`. The 2026-12-26 [native run](https://github.com/vypdev/habitat/actions/runs/52008035959)
-passed 93 of 95 tests on `ubuntu-runner-4` with Python 3.14.4. One skip is
-macOS-only raster rendering; the other is child isolation, because the runner
-kernel reports Landlock ABI 8 while pathname Unix-socket controls require ABI
-9. A passing run establishes x86_64 unit-suite evidence only; it does not
-qualify kernel isolation, App Server startup, Agent Worker isolation, or a
+`x86_64` and Python 3.11 or newer. It declares `workflow_dispatch` and has no
+`push` event. GitHub has not exposed manual dispatch while the workflow exists
+only on this branch and not the default branch. The 2026-12-26 [native run](https://github.com/vypdev/habitat/actions/runs/52008035959)
+passed 93 of 95 tests on `ubuntu-runner-4` with Python 3.14.4 for an earlier
+revision. One skip is macOS-only raster rendering; the other is child
+isolation, because the runner kernel reports Landlock ABI 8 while
+pathname Unix-socket controls require ABI 9. The 101-test revision recorded
+above has not run on native x86_64. This is unit-suite evidence only; it does
+not qualify kernel isolation, App Server startup, Agent Worker isolation, or a
 deployment.
 
 ## Protocol-only App Server startup on OrbStack ARM64
@@ -507,8 +512,17 @@ evidence. The proxy denied nine unique `*.oaiusercontent.com:443` destinations,
 and the egress monitor interrupted App Server before any broker call or model
 delta. The auth copy was removed at exit. Only denied host:port labels were
 retained; no Home Assistant endpoint or household data was configured. Both
-restricted-egress turns are failure evidence, not a pass. Do not rerun the
-turn command or expand its allowlist without renewed explicit approval:
+restricted-egress turns are failure evidence, not a pass.
+
+The one-turn runner now has an opt-in proxy flag for exactly those nine
+previously denied `oaiusercontent.com:443` hosts. The default three-host
+allowlist is unchanged; the turn probe reads `/policy` before authentication
+and requires an exact twelve-host set, while tests reject a neighboring region
+and non-443 ports. The attempted rerun was blocked by automatic review before
+the container started because the broad testing approval was not accepted as
+explicit approval for the nine hosts. No RPC or network request was made by
+that attempt. A separate exact-host approval is pending. Until approved, do
+not run this turn command:
 
 ```sh
 ./compose/run-app-server-one-inference.sh

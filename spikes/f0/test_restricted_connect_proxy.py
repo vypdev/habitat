@@ -4,10 +4,12 @@ import threading
 from urllib.request import urlopen
 
 from restricted_connect_proxy import (
+    ALLOWED_HOSTS,
     COUNTER_LOCK,
     COUNTERS,
     Handler,
     Server,
+    SYNTHETIC_TURN_STORAGE_HOSTS,
     denied_target_label,
     parse_connect_target,
 )
@@ -31,6 +33,16 @@ class RestrictedConnectProxyTests(unittest.TestCase):
         ):
             with self.subTest(target=target):
                 self.assertIsNone(parse_connect_target(target))
+
+    def test_synthetic_turn_storage_allowlist_is_exact_and_opt_in(self):
+        extended_hosts = ALLOWED_HOSTS | SYNTHETIC_TURN_STORAGE_HOSTS
+        self.assertEqual(len(SYNTHETIC_TURN_STORAGE_HOSTS), 9)
+        for host in SYNTHETIC_TURN_STORAGE_HOSTS:
+            with self.subTest(host=host):
+                self.assertIsNone(parse_connect_target(f"{host}:443"))
+                self.assertEqual(parse_connect_target(f"{host}:443", extended_hosts), (host, 443))
+        self.assertIsNone(parse_connect_target("sdmntprwestus4.oaiusercontent.com:443", extended_hosts))
+        self.assertIsNone(parse_connect_target("sdmntprwestus.oaiusercontent.com:8443", extended_hosts))
 
     def test_strict_catalog_allowlist_excludes_chatgpt(self):
         strict_hosts = frozenset({"auth.openai.com", "api.openai.com"})
@@ -71,6 +83,24 @@ class RestrictedConnectProxyTests(unittest.TestCase):
                 self.assertIn('"denied":1', metrics)
                 self.assertIn('"denied:not-approved.example:443":1', metrics)
                 self.assertNotIn("HTTP/1.1", metrics)
+            finally:
+                server.shutdown()
+                worker.join(timeout=2)
+
+    def test_live_policy_reports_only_the_configured_exact_hosts(self):
+        import json
+
+        with Server(("127.0.0.1", 0), Handler) as server:
+            server.allowed_hosts = ALLOWED_HOSTS | SYNTHETIC_TURN_STORAGE_HOSTS
+            worker = threading.Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+            try:
+                with urlopen(f"http://127.0.0.1:{server.server_address[1]}/policy", timeout=2) as response:
+                    policy = json.loads(response.read())
+                self.assertEqual(
+                    policy["allowed_connect_targets"],
+                    sorted(f"{host}:443" for host in server.allowed_hosts),
+                )
             finally:
                 server.shutdown()
                 worker.join(timeout=2)
