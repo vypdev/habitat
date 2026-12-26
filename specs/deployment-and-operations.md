@@ -63,6 +63,12 @@ synthetic Core TCP control accepted a Worker-originated marker on the shared
 internal Docker bridge, so the one-way network requirement failed. Pairing,
 durable grant revocation, key recovery, and channel reconnect remain
 unqualified.
+Do not treat an internal shared Docker network as directional isolation; a
+topology-specific firewall or network policy must block new Worker-originated
+connections while preserving the established Core channel and approved
+provider egress. The two built-in OrbStack bridge variants tested afterward
+did not provide that directionality; see the
+[F0 comparison](../spikes/f0/artifacts/openssh-network-directionality-arm64.json).
 
 Before enabling the Agent Worker on either target, run the blocking
 [F0 isolation gate](security-and-privacy.md#f0-deployment-topology-and-isolation-gate).

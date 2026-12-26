@@ -95,6 +95,28 @@ tool isolation, any complete deployment, native AMD64, or HAOS. See the
 [sanitized result](artifacts/openssh-app-server-transport-arm64.json) and
 [F0 validation](../../docs/f0-validation.md#deployment-qualification-matrix).
 
+## Docker bridge directionality options on OrbStack ARM64
+
+The OpenSSH sidecar proved that a plain shared bridge lets Worker connect to
+a reachable Core control. This follow-up compares two no-egress Docker bridge
+configurations with `com.docker.network.bridge.enable_icc=false` requested:
+separate internal bridges, and one shared internal bridge. OrbStack did not
+report the requested option in `docker network inspect`. It uses only synthetic
+BusyBox listeners from the locally cached ARM64 BuildKit image. Each scenario
+checks a reachable Core-local positive control, Core-to-Worker TCP, and
+Worker-to-Core TCP. Docker's published SSH port is bound only to the private
+Worker bridge gateway. No Docker host firewall or host network is modified.
+
+Reproduce the probe from the repository root with:
+
+```sh
+sh spikes/f0/run_openssh_network_directionality_arm64.sh
+```
+
+The result is a mechanics comparison, not a production policy. It records
+which direction each candidate permits and whether cleanup completed. It
+does not qualify provider egress, HAOS, native AMD64, or either deployment.
+
 From `spikes/f0/`:
 
 ```sh

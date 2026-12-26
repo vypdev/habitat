@@ -147,6 +147,9 @@
         "spikes/f0/openssh_app_server_launcher.sh",
         "spikes/f0/run_openssh_app_server_protocol_arm64.sh",
         "spikes/f0/artifacts/openssh-app-server-transport-arm64.json",
+        "spikes/f0/openssh_network_directionality_probe.py",
+        "spikes/f0/run_openssh_network_directionality_arm64.sh",
+        "spikes/f0/artifacts/openssh-network-directionality-arm64.json",
         "spikes/f0/run_app_server_protocol_startup_arm64.sh",
         "spikes/f0/artifacts/app-server-protocol-startup-arm64.json",
         "docs/adr/027-independent-agent-worker.md",
@@ -298,6 +301,7 @@
         "docs/configuration.md",
         "docs/f0-validation.md",
         "spikes/f0/artifacts/codex-stable-0.180.0-arm64.json",
+        "spikes/f0/artifacts/openssh-network-directionality-arm64.json",
         "docs/adr/027-independent-agent-worker.md",
         "specs/deployment-and-operations.md"
       ]

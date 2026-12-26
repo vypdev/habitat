@@ -1,0 +1,46 @@
+{
+  "cleanup_complete": true,
+  "core_initiated_worker_channel_qualified": false,
+  "ha_access": false,
+  "image_digest": "sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c",
+  "model_selected": false,
+  "networking": "internal only; no external route; no host networking",
+  "observed_at": "2026-12-26T14:50:45.476024+00:00",
+  "probe": "internal Docker bridge directionality options",
+  "provider_authenticated": false,
+  "result": "pass",
+  "scenarios": [
+    {
+      "cleanup_complete": true,
+      "core_control_received_worker_marker": false,
+      "core_positive_control_ready": true,
+      "core_to_worker_channel_reachable": false,
+      "core_to_worker_returncode": 1,
+      "icc_option_recorded": false,
+      "network_internal": true,
+      "scenario": "separate_internal_bridges",
+      "worker_host_port_binding_present": true,
+      "worker_host_port_binding_private_gateway_only": true,
+      "worker_to_core_blocked": true,
+      "worker_to_core_returncode": 1
+    },
+    {
+      "cleanup_complete": true,
+      "core_control_received_worker_marker": true,
+      "core_positive_control_ready": true,
+      "core_to_worker_channel_reachable": false,
+      "core_to_worker_returncode": 1,
+      "icc_option_recorded": false,
+      "network_internal": true,
+      "scenario": "shared_internal_bridge_icc_disabled",
+      "worker_host_port_binding_present": true,
+      "worker_host_port_binding_private_gateway_only": true,
+      "worker_to_core_blocked": false,
+      "worker_to_core_returncode": 0
+    }
+  ],
+  "target": {
+    "docker_server": "linux/arm64",
+    "docker_version": "29.8.2"
+  }
+}

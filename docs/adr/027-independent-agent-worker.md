@@ -116,6 +116,18 @@ marker on the shared internal Docker bridge, so the prototype failed the
 Core-only network initiation requirement. See the [F0 validation
 record](../f0-validation.md#deployment-qualification-matrix).
 
+A plain shared Docker bridge is not a directionality control. Before choosing
+SSH, select a topology-specific network policy that blocks new Worker-originated
+connections to Core, HA, and the LAN while preserving the Core-initiated SSH
+session and separately approved auth/inference egress. Verify the denials
+against reachable synthetic controls on each deployment target. The current
+prototype does not provide that policy. Two built-in OrbStack bridge variants
+were also tested: separate internal bridges blocked Core-to-Worker as well,
+and a shared bridge with inter-container communication disabled still allowed
+Worker-to-Core while Core could not reach the Worker port. OrbStack did not
+report the requested ICC setting in `docker network inspect`. See the
+[directionality artifact](../../spikes/f0/artifacts/openssh-network-directionality-arm64.json).
+
 No transport is selected by this proposal. If SSH packaging or host-key
 management cannot pass the two deployment topologies, compare a
 Core-initiated mutually authenticated TLS WebSocket endpoint next; the current
