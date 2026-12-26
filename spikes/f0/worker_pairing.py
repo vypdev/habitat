@@ -18,7 +18,8 @@ import time
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterator
+from threading import RLock
+from typing import Callable, Iterator
 
 
 _IDENTIFIER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
@@ -460,3 +461,87 @@ class DurableWorkerPairingRegistry:
             raise PairingError("forced_command_invalid")
         key, _ = _public_key_blob(identity.core_public_key)
         return f'restrict,command="{forced_command}" {key}\n'
+
+
+class PairedWorkerSessionCoordinator:
+    """Test adapter that couples durable pairing revocation to open channels."""
+
+    def __init__(self, registry: DurableWorkerPairingRegistry):
+        self.registry = registry
+        self._lock = RLock()
+        self._sessions: dict[tuple[str, str], dict[str, Callable[[], None]]] = {}
+
+    def register_session(self, identity: WorkerIdentity, close: Callable[[], None]) -> str:
+        if not callable(close):
+            raise PairingError("worker_session_close_invalid")
+        with self._lock:
+            current = self.registry.get_identity(home_id=identity.home_id, worker_id=identity.worker_id)
+            if current.generation != identity.generation:
+                raise PairingError("key_generation_conflict")
+            session_id = secrets.token_urlsafe(18)
+            key = (identity.home_id, identity.worker_id)
+            self._sessions.setdefault(key, {})[session_id] = close
+            return session_id
+
+    def active_session_count(self, *, home_id: str, worker_id: str) -> int:
+        with self._lock:
+            return len(self._sessions.get((home_id, worker_id), {}))
+
+    def revoke_worker(
+        self,
+        *,
+        home_id: str,
+        worker_id: str,
+        expected_generation: int,
+        disable_new_sessions: Callable[[], None],
+    ) -> WorkerIdentity:
+        if not callable(disable_new_sessions):
+            raise PairingError("worker_session_disable_invalid")
+        key = (home_id, worker_id)
+        with self._lock:
+            current = self.registry.get_identity(home_id=home_id, worker_id=worker_id)
+            if current.generation != expected_generation:
+                raise PairingError("key_generation_conflict")
+            callbacks = list(self._sessions.get(key, {}).items())
+            disable_failed = False
+            try:
+                disable_new_sessions()
+            except Exception:
+                disable_failed = True
+            identity: WorkerIdentity | None = None
+            storage_error: PairingError | None = None
+            try:
+                identity = self.registry.revoke_worker(
+                    home_id=home_id, worker_id=worker_id, expected_generation=expected_generation,
+                )
+            except PairingError as error:
+                if error.code != "pairing_store_unavailable":
+                    raise
+                storage_error = error
+
+        closed_ids: set[str] = set()
+        close_failed = False
+        for session_id, close in callbacks:
+            try:
+                close()
+            except Exception:
+                close_failed = True
+            else:
+                closed_ids.add(session_id)
+
+        with self._lock:
+            sessions = self._sessions.get(key, {})
+            for session_id in closed_ids:
+                sessions.pop(session_id, None)
+            if not sessions:
+                self._sessions.pop(key, None)
+
+        if close_failed:
+            raise PairingError("worker_session_close_failed")
+        if disable_failed:
+            raise PairingError("worker_session_disable_failed")
+        if storage_error is not None:
+            raise storage_error
+        if identity is None:
+            raise PairingError("pairing_state_invalid")
+        return identity

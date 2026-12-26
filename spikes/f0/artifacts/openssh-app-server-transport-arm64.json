@@ -69,7 +69,7 @@
     "pairing_code_scoped_to_one_home_and_worker": true,
     "pairing_code_single_use": true,
     "pairing_revocation_blocks_reconnect": true,
-    "pairing_revocation_closed_active_ssh_channel": true,
+    "pairing_revocation_closed_active_session": true,
     "pairing_revocation_persisted_in_core_registry": true,
     "pty_request_denied": true,
     "remote_command_overridden_by_forced_command": true,
@@ -124,7 +124,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-43554-1798316720",
+      "network_mode": "habitat-f0-ssh-20208-1798323280",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 1000
@@ -136,7 +136,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-43554-1798316720",
+      "network_mode": "habitat-f0-ssh-20208-1798323280",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 0
@@ -146,7 +146,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-43554-1798316720",
+      "network_mode": "habitat-f0-ssh-20208-1798323280",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 1000
@@ -156,7 +156,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-43554-1798316720",
+      "network_mode": "habitat-f0-ssh-20208-1798323280",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 1000
@@ -170,7 +170,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "container:effdc195d14f0701b38114d6974f247b85aefca92b318ccb82372a2de40d8aeb",
+      "network_mode": "container:fda36a12febc31ee822bd52f12e866e9b99da726b7378da20c46795b66c3dd61",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 0
@@ -269,7 +269,7 @@
     "platformOs",
     "userAgent"
   ],
-  "initialize_round_trip_ms": 240.31,
+  "initialize_round_trip_ms": 233.395,
   "model_catalog_requested": false,
   "model_selected": false,
   "network": {
@@ -285,11 +285,13 @@
     "passed": true,
     "positive_controls": "temporary exact destination exceptions proved Core, HA, LAN, and internal DNS reachability before Worker creation"
   },
-  "observed_at": "2026-12-26T20:25:20.482982+00:00",
+  "observed_at": "2026-12-26T22:14:40.244710+00:00",
   "pairing_revocation": {
-    "active_session_close": "not_integrated; probe closed session during cleanup",
-    "active_session_survived_registry_revoke": true,
+    "active_session_close_exit_code": 0,
+    "active_session_closed_by_coordinator": true,
+    "active_session_survived_registry_revoke": false,
     "new_sessions_denied": true,
+    "registered_sessions_after_revoke": 0,
     "state_persisted": true
   },
   "probe": "OpenSSH host-pinned stdio App Server protocol prototype",
@@ -302,14 +304,14 @@
     "containers": {
       "core": {
         "cpu_percent": "0.00%",
-        "memory_percent": "2.15%",
-        "memory_usage_and_limit": "2.758MiB / 128MiB",
+        "memory_percent": "2.42%",
+        "memory_usage_and_limit": "3.098MiB / 128MiB",
         "pids": "4"
       },
       "worker": {
-        "cpu_percent": "0.08%",
-        "memory_percent": "3.29%",
-        "memory_usage_and_limit": "16.85MiB / 512MiB",
+        "cpu_percent": "0.15%",
+        "memory_percent": "3.01%",
+        "memory_usage_and_limit": "15.41MiB / 512MiB",
         "pids": "25"
       }
     },
@@ -354,7 +356,7 @@
     "lan": true
   },
   "worker_pairing": {
-    "core_key_fingerprint": "SHA256:/FMNRH1X0dedoY3qIWpxLrUoDp4e+WB15tj5D773NME",
+    "core_key_fingerprint": "SHA256:Vm1+jugJky6eiNgDul+KqXmU/N1uzLvW2MJ/ms/l7DM",
     "generation": 1,
     "generation_after_revocation": 4,
     "home_id": "home-synth-01",
@@ -362,8 +364,8 @@
     "state_after_revocation": "revoked",
     "state_file_mode": "0o600",
     "synthetic": true,
-    "worker_host_key_fingerprint": "SHA256:9dBoCTXyxMFoaGrRX2DFMDBgz87cj4CA+dZ/obo93EY",
-    "worker_id": "worker-43554-1798316720"
+    "worker_host_key_fingerprint": "SHA256:XO2Sp7yGqaMAWDByV7E0ShvAhDwNd3uCcIpqQzWpBvs",
+    "worker_id": "worker-20208-1798323280"
   },
   "worker_running_after_guard_failure": true,
   "worker_running_after_guard_restart": true,

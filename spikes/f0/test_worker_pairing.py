@@ -9,7 +9,11 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
-from worker_pairing import DurableWorkerPairingRegistry, PairingError
+from worker_pairing import (
+    DurableWorkerPairingRegistry,
+    PairedWorkerSessionCoordinator,
+    PairingError,
+)
 
 
 def public_key(seed: int) -> str:
@@ -176,6 +180,56 @@ class WorkerPairingTests(unittest.TestCase):
                 home_id=identity.home_id, worker_id=identity.worker_id,
                 expected_generation=revoked.generation, public_key=public_key(7),
             )
+
+    def test_pairing_revocation_closes_every_registered_active_session(self):
+        _, identity = self.pair()
+        sessions = PairedWorkerSessionCoordinator(self.registry)
+        events = []
+        sessions.register_session(identity, lambda: events.append("close-first"))
+        sessions.register_session(identity, lambda: events.append("close-second"))
+
+        revoked = sessions.revoke_worker(
+            home_id=identity.home_id, worker_id=identity.worker_id,
+            expected_generation=identity.generation,
+            disable_new_sessions=lambda: events.append("disable-new-sessions"),
+        )
+
+        self.assertEqual(revoked.state, "revoked")
+        self.assertEqual(events, ["disable-new-sessions", "close-first", "close-second"])
+        self.assertEqual(sessions.active_session_count(home_id=identity.home_id, worker_id=identity.worker_id), 0)
+        with self.assertRaisesRegex(PairingError, "worker_not_paired"):
+            self.registry.get_identity(home_id=identity.home_id, worker_id=identity.worker_id)
+
+    def test_storage_failure_still_closes_active_sessions_and_keeps_state_error(self):
+        _, identity = self.pair()
+        sessions = PairedWorkerSessionCoordinator(self.registry)
+        closed = []
+        sessions.register_session(identity, lambda: closed.append("closed"))
+
+        def fail_revoke(**_kwargs):
+            raise PairingError("pairing_store_unavailable")
+
+        self.registry.revoke_worker = fail_revoke
+        with self.assertRaisesRegex(PairingError, "pairing_store_unavailable"):
+            sessions.revoke_worker(
+                home_id=identity.home_id, worker_id=identity.worker_id,
+                expected_generation=identity.generation,
+                disable_new_sessions=lambda: None,
+            )
+
+        self.assertEqual(closed, ["closed"])
+        self.assertEqual(sessions.active_session_count(home_id=identity.home_id, worker_id=identity.worker_id), 0)
+
+    def test_session_registration_rejects_stale_key_generation(self):
+        _, identity = self.pair()
+        rotated = self.registry.rotate_core_key(
+            home_id=identity.home_id, worker_id=identity.worker_id,
+            expected_generation=identity.generation, public_key=public_key(5),
+        )
+        sessions = PairedWorkerSessionCoordinator(self.registry)
+        with self.assertRaisesRegex(PairingError, "key_generation_conflict"):
+            sessions.register_session(identity, lambda: None)
+        sessions.register_session(rotated, lambda: None)
 
     def test_simultaneous_redeem_consumes_code_once(self):
         authorization = self.registry.issue_pairing_code(

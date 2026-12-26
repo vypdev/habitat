@@ -127,17 +127,18 @@ and release evidence.
 The 2026-12-26 OrbStack ARM64 OpenSSH spike passed synthetic host-key pin
 rotation, client-key rotation, forced-command, forwarding-denial, remote-root
 denial, new-session revocation, and fail-closed network-guard checks. A
-test-only SQLite pairing registry passed nine unit tests for single-use,
-one-home scope, rotation CAS, and revocation. Registry revocation denied new
-sessions, but an active SSH session remained open and the probe closed it only
-for cleanup. A synthetic durable broker/job-ledger grant revocation separately
-denied broker calls, closed the active SSH channel, and marked the job
-`interrupted`. When grant persistence failed, the channel still closed and the
-ledger kept a `cancel_requested` barrier that rejected retry. Product Core
-integration and cancellation during a streaming turn remain unqualified. The
-spike did not test durable key recovery, external provider egress, complete
-tool-child isolation, or an integrated deployment. OpenSSH remains the leading
-F0 candidate; do not treat it as the selected product transport or enable the
+test-only SQLite pairing registry passed twelve unit tests for single-use,
+one-home scope, rotation CAS, active-channel closure, and fail-closed storage
+handling. Its test-only coordinator removes new-session authorization,
+persists pairing revocation, and closes all registered channels. A synthetic
+durable broker/job-ledger grant revocation separately denied broker calls,
+closed the active SSH channel, and marked the job `interrupted`. When grant
+storage failed, the channel still closed and the ledger kept a
+`cancel_requested` barrier that rejected retry. Product Core integration and
+cancellation during a streaming turn remain unqualified. The spike did not
+test durable key recovery, external provider egress, complete tool-child
+isolation, or an integrated deployment. OpenSSH remains the leading F0
+candidate; do not treat it as the selected product transport or enable the
 Agent Worker until the remaining F0 gates pass on each target.
 See [F0 validation](docs/f0-validation.md) and
 [ADR-027](docs/adr/027-independent-agent-worker.md).

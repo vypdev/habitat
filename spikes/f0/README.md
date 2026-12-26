@@ -119,13 +119,16 @@ remote `root` login is rejected. Synthetic host-key rotation rejects the old
 pin until Core updates its known-host entry. A synthetic client-key rotation
 rejects the old key, accepts the replacement,
 and rejects the replacement after revocation. An active session survives key
-removal; the synthetic durable broker/job-ledger revocation callback then
-denies subsequent broker calls, closes the SSH channel, and marks the job
-`interrupted`. This is not product Core integration and did not cancel a
-streaming model turn. When synthetic grant persistence was made unwritable,
-the callback still closed a second active channel and the ledger retained a
-`cancel_requested` barrier that rejected retry; after storage access returned,
-Core revoked the grant.
+removal by itself. A test-only paired-session coordinator first removes
+new-session authorization, persists pairing revocation, then closes every
+registered channel. Twelve pairing tests cover active-session closure, stale
+generations, and closure when pairing storage fails. Separately, the synthetic
+durable broker/job-ledger revocation callback denies subsequent broker calls,
+closes an SSH channel, and marks the job `interrupted`. These are not product
+Core integration and did not cancel a streaming model turn. When synthetic
+grant persistence was made unwritable, the callback still closed a second
+active channel and the ledger retained a `cancel_requested` barrier that
+rejected retry; after storage access returned, Core revoked the grant.
 
 The guard installs IPv4 and IPv6 input, output, and forward `DROP` policies
 before Worker creation. Temporary exact-destination exceptions let positive
@@ -153,14 +156,13 @@ tests child isolation.
 
 The result is a no-auth, no-model transport feasibility check with a synthetic
 durable grant-revocation callback, storage-failure path, and one direct
-Core-broker control call. A test-only SQLite pairing registry adds nine unit
-checks and the probe verifies wrong-home/replayed code denial, code-digest-only
-persistence, key rotation, revoked-key reconnect denial, and private state
-modes. Registry revocation does not close an existing SSH session; the probe
-closes that session only during cleanup. This does not qualify product Core
-pairing, active-channel revocation, durable key recovery, streaming-turn
-cancellation, provider egress, built-in tool isolation, any complete
-deployment, native AMD64 App Server, or HAOS. The
+Core-broker control call. A test-only SQLite pairing registry and active-session
+coordinator pass twelve unit checks. The probe verifies wrong-home/replayed
+code denial, code-digest-only persistence, key rotation, revoked-key reconnect
+denial, private state modes, removal of new-session authorization, and closure
+of an already-open SSH channel. This does not qualify product Core pairing,
+durable key recovery, streaming-turn cancellation, provider egress, built-in
+tool isolation, any complete deployment, native AMD64 App Server, or HAOS. The
 OpenSSH protocol checks support keeping it as the leading F0 transport
 candidate; the product transport is not selected until lifecycle and
 deployment gates pass. See the

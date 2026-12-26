@@ -23,7 +23,11 @@ import time
 from broker import BrokerError
 from durable_broker import DurableScopedBroker
 from job_lifecycle import F0JobLedger, LifecycleError
-from worker_pairing import DurableWorkerPairingRegistry, PairingError
+from worker_pairing import (
+    DurableWorkerPairingRegistry,
+    PairedWorkerSessionCoordinator,
+    PairingError,
+)
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -680,6 +684,7 @@ def main() -> int:
         pairing_dir = temp / "synthetic-worker-pairing"
         pairing_dir.mkdir(mode=0o700)
         pairing_registry = DurableWorkerPairingRegistry(pairing_dir / "state.sqlite")
+        pairing_sessions = PairedWorkerSessionCoordinator(pairing_registry)
         worker_id = f"worker-{nonce}"
         pairing_authorization = pairing_registry.issue_pairing_code(
             home_id=fixture["home_id"], worker_id=worker_id, ttl_seconds=120,
@@ -1431,17 +1436,29 @@ def main() -> int:
         pairing_revocation_session_process = open_stdio_session(
             core, ssh_target, identity=rotated_client_path,
         )
-        revoked_identity = pairing_registry.revoke_worker(
+
+        pairing_revocation_exit_code: int | None = None
+
+        def disable_pairing_sessions() -> None:
+            worker_authorized_keys.write_text("", encoding="utf-8")
+            os.chmod(worker_authorized_keys, 0o600)
+
+        def close_pairing_session() -> None:
+            nonlocal pairing_revocation_exit_code
+            pairing_revocation_exit_code = close_stdio_session(pairing_revocation_session_process)
+            if pairing_revocation_exit_code != 0:
+                raise PairingError("worker_session_close_failed")
+
+        pairing_sessions.register_session(pairing_identity, close_pairing_session)
+        revoked_identity = pairing_sessions.revoke_worker(
             home_id=pairing_identity.home_id,
             worker_id=pairing_identity.worker_id,
             expected_generation=pairing_identity.generation,
+            disable_new_sessions=disable_pairing_sessions,
         )
-        worker_authorized_keys.write_text("", encoding="utf-8")
-        os.chmod(worker_authorized_keys, 0o600)
         pairing_active_session_survived_registry_revoke = (
             pairing_revocation_session_process.poll() is None
         )
-        pairing_revocation_exit_code = close_stdio_session(pairing_revocation_session_process)
         pairing_reconnect_probe = ssh_forced_command_probe(
             core, ssh_target, identity=rotated_client_path,
         )
@@ -1460,13 +1477,23 @@ def main() -> int:
         report["checks"]["pairing_revocation_persisted_in_core_registry"] = (
             revoked_identity.state == "revoked" and pairing_registry_state_revoked
         )
+        report["checks"]["pairing_revocation_closed_active_session"] = (
+            not pairing_active_session_survived_registry_revoke
+            and pairing_revocation_exit_code == 0
+            and pairing_sessions.active_session_count(
+                home_id=pairing_identity.home_id, worker_id=pairing_identity.worker_id,
+            ) == 0
+        )
         report["pairing_revocation"] = {
             "state_persisted": revoked_identity.state == "revoked" and pairing_registry_state_revoked,
             "new_sessions_denied": pairing_reconnect_probe.returncode != 0
             and "Permission denied" in pairing_reconnect_probe.stderr,
             "active_session_survived_registry_revoke": pairing_active_session_survived_registry_revoke,
-            "active_session_close": "not_integrated; probe closed session during cleanup",
-            "probe_cleanup_exit_code": pairing_revocation_exit_code,
+            "active_session_closed_by_coordinator": report["checks"]["pairing_revocation_closed_active_session"],
+            "active_session_close_exit_code": pairing_revocation_exit_code,
+            "registered_sessions_after_revoke": pairing_sessions.active_session_count(
+                home_id=pairing_identity.home_id, worker_id=pairing_identity.worker_id,
+            ),
         }
         report["worker_pairing"]["state_after_revocation"] = revoked_identity.state
         report["worker_pairing"]["generation_after_revocation"] = revoked_identity.generation
@@ -1486,6 +1513,7 @@ def main() -> int:
             or not report["checks"]["grant_revocation_recovered_after_storage_failure"]
             or not report["checks"]["pairing_revocation_blocks_reconnect"]
             or not report["checks"]["pairing_revocation_persisted_in_core_registry"]
+            or not report["checks"]["pairing_revocation_closed_active_session"]
         ):
             raise ProbeError("synthetic_client_key_revocation_failed")
 
@@ -1622,9 +1650,12 @@ def main() -> int:
         "connections to controls and link-local metadata were denied. Core SSH stdio completed "
         "initialize/initialized after recovery. Synthetic client-key rotation rejected the old key, "
         "accepted the replacement, and denied new sessions after removal; synthetic Worker host-key "
-        "rotation rejected the old Core pin and accepted the new pin after update. An active session "
-        "survived key removal, then a synthetic durable Core grant revocation denied further broker "
-        "calls and closed the session cleanly, classifying the job as interrupted. When durable grant "
+        "rotation rejected the old Core pin and accepted the new pin after update. The test-only pairing "
+        "coordinator removed new-session authorization before persisting revocation, then closed every "
+        "registered active channel; pairing-storage failure also closed registered channels. This is not "
+        "product Core integration. Separately, an active session survived authorized_keys removal until "
+        "synthetic durable Core grant revocation denied further broker calls and closed that channel, "
+        "classifying the job as interrupted. When durable grant "
         "revocation storage failed, the SSH session still closed and the ledger kept a cancel_requested "
         "barrier that rejected retry; after storage recovered, the grant was revoked. Remote root login "
         "was rejected. This is not product Core integration or a streaming-turn cancellation test. "

@@ -99,12 +99,15 @@ disabling password authentication remains required for this prototype.
 
 This candidate reuses the already exercised App Server stdio protocol and
 avoids exposing an App Server TCP listener. A test-only SQLite pairing
-registry now exercises one-time code scope, key-generation CAS, and revocation,
-but it is not integrated with product Core or Worker updates. Durable key
-recovery, package and license review for the client and server on each target,
-exact worker image support, integrated grant-revocation lifecycle tests, and
-proof that SSH cannot expose any other worker command or forwarding path
-remain open.
+registry exercises one-time code scope, key-generation CAS, and revocation.
+A test-only session coordinator removes new-session authorization, persists
+pairing revocation, and closes every registered channel; it also closes
+channels when pairing storage is unavailable. Twelve unit tests cover those
+transitions. Neither component is integrated with product Core or Worker
+updates. Durable key recovery, package and license review for the client and
+server on each target, exact worker image support, integrated grant-revocation
+lifecycle tests, and proof that SSH cannot expose any other worker command or
+forwarding path remain open.
 It also does not replace filesystem, process, network, IPC, auth-storage, or
 tool-child isolation. The existing synthetic WebSocket bridge remains useful
 for protocol evidence but is not the transport proposal.
@@ -148,21 +151,19 @@ The latest no-model rerun rotated both synthetic keys. After the Worker host
 key changed, Core rejected the old host-key pin and connected only after its
 known-host entry was updated. Replacing the synthetic installation client key
 rejected the old key, accepted the replacement, and denied new sessions after
-removal. An active session survived key removal; a synthetic durable broker
-grant revocation then denied broker calls, closed the SSH channel, and marked
-the job `interrupted`. A storage-failure case still closed the channel and left
-a `cancel_requested` ledger barrier that rejected retry. This did not use
-product Core or cancel a streaming turn, and it did not test durable home
-pairing or key recovery. This remains a
-test-only policy candidate on OrbStack ARM64. A separate pairing registry
-spike passed nine unit tests and the probe denied wrong-home/replayed codes,
-persisted only a code digest, denied a revoked-key reconnect, and recorded
-private state-file modes. The registry did not close an existing SSH session;
-the probe closed it during cleanup, so immediate pairing revocation of active
-channels remains unimplemented. This
-does not qualify external provider DNS, provider egress, pairing, product
-active-session revocation, recovery, either integrated deployment, or all App
-Server tools.
+removal. Key removal by itself did not close an established session. A
+test-only pairing coordinator then removed new-session authorization, persisted
+pairing revocation, and closed its registered active channel; the reconnect
+was denied. Unit tests cover stale generations and closure during a pairing
+storage failure. A separate synthetic durable broker grant revocation denied
+broker calls, closed the SSH channel, and marked the job `interrupted`. A
+storage-failure case still closed the channel and left a `cancel_requested`
+ledger barrier that rejected retry. This did not use product Core or cancel a
+streaming turn, and it did not test durable key recovery. This remains a
+test-only policy candidate on OrbStack ARM64. The pairing registry persisted
+only a code digest and recorded private state-file modes. Product pairing
+coordination, durable recovery, external provider DNS and egress, either
+integrated deployment, and isolation of all App Server tools remain open.
 See the [sanitized F0 result](../../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
 
 OpenSSH is the leading F0 transport candidate, not yet the product transport
