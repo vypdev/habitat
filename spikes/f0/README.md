@@ -60,7 +60,7 @@ in the `vypdev` group. The PR-only workflow
 [`f0-pr-tests.yml`](../../.github/workflows/f0-pr-tests.yml) runs this suite on
 the group’s Linux runners and fails unless the process reports native Linux
 `x86_64` and Python 3.11 or newer. The workflow can also be started manually;
-neither path runs on `push`. The 2026-12-26 [native run](https://github.com/vypdev/habitat/actions/runs/52007418734)
+neither path runs on `push`. The 2026-12-26 [native run](https://github.com/vypdev/habitat/actions/runs/52008035959)
 passed 93 of 95 tests on `ubuntu-runner-4` with Python 3.14.4. One skip is
 macOS-only raster rendering; the other is child isolation, because the runner
 kernel reports Landlock ABI 8 while pathname Unix-socket controls require ABI
