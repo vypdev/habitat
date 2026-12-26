@@ -30,12 +30,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Verify native Linux x64 and Python 3.11+
         shell: bash
         run: |
           set -eu
+          actual_head="$(git rev-parse HEAD)"
+          printf 'Checked out %s\n' "$actual_head"
+          test "$actual_head" = "$GITHUB_SHA"
           test "$(uname -s)" = Linux
           test "$(uname -m)" = x86_64
           python3 - <<'PY'
