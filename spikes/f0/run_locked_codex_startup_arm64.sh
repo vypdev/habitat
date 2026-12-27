@@ -106,7 +106,7 @@ inventory_match = (
 record["package_lock"] = {
     "lockfile_version": lock["lockfileVersion"],
     "sha256": hashlib.sha256(lock_path.read_bytes()).hexdigest(),
-    "generated_with_npm": npm_version,
+    "npm_ci_version": npm_version,
     "install_command": "npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org --fetch-retries=0 --fetch-timeout=20000 --os=linux --cpu=arm64",
     "network_registry": "registry.npmjs.org:443",
     "package_tarballs": lock_packages,

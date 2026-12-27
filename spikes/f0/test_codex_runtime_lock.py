@@ -40,9 +40,14 @@ class CodexRuntimeLockTests(unittest.TestCase):
         self.assertEqual(set(wrapper["optionalDependencies"]), set(PLATFORM_PACKAGES))
         for package_name, (operating_system, cpu) in PLATFORM_PACKAGES.items():
             record = self.packages[f"node_modules/{package_name}"]
+            expected_version = f"{EXPECTED_VERSION}-{operating_system}-{cpu}"
             self.assertTrue(record["optional"])
             self.assertEqual(record["name"], "@openai/codex")
-            self.assertEqual(record["version"], f"{EXPECTED_VERSION}-{operating_system}-{cpu}")
+            self.assertEqual(record["version"], expected_version)
+            self.assertEqual(
+                wrapper["optionalDependencies"][package_name],
+                f"npm:@openai/codex@{expected_version}",
+            )
             self.assertEqual(record["os"], [operating_system])
             self.assertEqual(record["cpu"], [cpu])
             self.assertTrue(record["integrity"].startswith("sha512-"))
