@@ -381,6 +381,7 @@ jobs:
               }, sort_keys=True))
               raise SystemExit("synthetic MCP probe failed before writing its sanitized report")
           checks = result.get("checks", {})
+          boundary = result.get("mcp_child_boundary", {})
           print(json.dumps({
               "result": result.get("result"),
               "failure_stage": result.get("failure_stage"),
@@ -391,7 +392,6 @@ jobs:
               "failure_os_errno": result.get("failure_os_errno"),
               "app_server_process_returncode": result.get("app_server_process_returncode"),
               "runtime_version": result.get("codex_runtime"),
-              "bubblewrap_version": boundary.get("bubblewrap_version"),
               "authenticated": result.get("authenticated", False),
               "model_turn_started": result.get("model_turn_started", False),
               "mcp_runtime_status": result.get("mcp_runtime_status"),
