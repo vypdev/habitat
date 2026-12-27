@@ -506,6 +506,7 @@ jobs:
               "mcp_tools_error_category": result.get("mcp_tools_error_category"),
               "mcp_tools_error_shape": result.get("mcp_tools_error_shape"),
               "mcp_tools_error_summary": result.get("mcp_tools_error_summary"),
+              "app_server_log_diagnostics": result.get("app_server_log_diagnostics"),
               "mcp_child_report_error_category": result.get("mcp_child_report_error_category"),
               "tool_names": result.get("tool_names"),
               "mcp_child_report_observed": result.get("mcp_child_report_observed", False),

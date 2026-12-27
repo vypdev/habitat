@@ -217,6 +217,86 @@ def _read_child_report(path: pathlib.Path, *, timeout: float = 1.0) -> tuple[dic
         time.sleep(0.01)
 
 
+def _app_server_log_diagnostics(log_dir: pathlib.Path, stderr_path: pathlib.Path) -> dict:
+    """Return bounded categories from private runtime logs without retaining text."""
+    signatures = {
+        "bwrap_user_namespace": re.compile(
+            r"(?:bubblewrap|bwrap).{0,120}(?:user.?namespace|unshare)|"
+            r"(?:user.?namespace|unshare).{0,120}(?:bubblewrap|bwrap)", re.IGNORECASE | re.DOTALL
+        ),
+        "sandbox_setup_failure": re.compile(
+            r"(?:sandbox|landlock|seccomp|bubblewrap|bwrap).{0,100}(?:failed|failure|error|denied|unavailable)|"
+            r"(?:failed|failure|error|denied|unavailable).{0,100}(?:sandbox|landlock|seccomp|bubblewrap|bwrap)",
+            re.IGNORECASE | re.DOTALL,
+        ),
+        "mcp_spawn_failure": re.compile(
+            r"(?:spawn|launch|start).{0,100}(?:mcp|server).{0,100}(?:failed|failure|error|denied)|"
+            r"(?:mcp|server).{0,100}(?:spawn|launch|start).{0,100}(?:failed|failure|error|denied)",
+            re.IGNORECASE | re.DOTALL,
+        ),
+        "mcp_handshake_transport": re.compile(
+            r"handshak.{0,120}transport|transport.{0,120}handshak",
+            re.IGNORECASE | re.DOTALL,
+        ),
+        "mcp_executable_missing": re.compile(
+            r"(?:mcp|server).{0,100}(?:enoent|no such file|not found)|"
+            r"(?:enoent|no such file|not found).{0,100}(?:mcp|server)",
+            re.IGNORECASE | re.DOTALL,
+        ),
+        "mcp_child_early_exit": re.compile(
+            r"(?:mcp|server).{0,100}(?:exited|terminated|closed)|"
+            r"(?:exited|terminated|closed).{0,100}(?:mcp|server)",
+            re.IGNORECASE | re.DOTALL,
+        ),
+    }
+    categories: set[str] = set()
+    files_seen = 0
+    bytes_read = 0
+    truncated = False
+    max_files = 64
+    max_file_bytes = 128 * 1024
+    max_total_bytes = 512 * 1024
+
+    candidates = [stderr_path]
+    if log_dir.is_dir():
+        for root, directories, filenames in os.walk(log_dir, followlinks=False):
+            directories[:] = [name for name in directories if not (pathlib.Path(root) / name).is_symlink()]
+            directories.sort()
+            filenames.sort()
+            candidates.extend(pathlib.Path(root) / name for name in filenames)
+            if len(candidates) >= max_files + 1:
+                truncated = True
+                break
+
+    for path in candidates[:max_files]:
+        try:
+            path.lstat()
+            if not pathlib.Path(path).is_file() or path.is_symlink():
+                continue
+            files_seen += 1
+            remaining = max_total_bytes - bytes_read
+            if remaining <= 0:
+                truncated = True
+                break
+            with path.open("rb") as handle:
+                content = handle.read(min(max_file_bytes, remaining) + 1)
+            if len(content) > min(max_file_bytes, remaining):
+                truncated = True
+                content = content[:min(max_file_bytes, remaining)]
+            bytes_read += len(content)
+            text = content.decode("utf-8", errors="replace")
+            categories.update(name for name, signature in signatures.items() if signature.search(text))
+        except OSError:
+            continue
+
+    return {
+        "files_seen": files_seen,
+        "bytes_read": bytes_read,
+        "truncated": truncated,
+        "categories": sorted(categories),
+    }
+
+
 def _record_failure_diagnostics(report: dict, error: Exception, process) -> None:
     """Store low-risk error shape and process state, never raw exception text."""
     report["failure_exception_type"] = type(error).__name__
@@ -350,11 +430,15 @@ def main(*, landlock: bool = False, control_endpoints=None, model_name: str | No
 
         probe_stage = "app_server_launch"
         app_server_started = time.perf_counter()
+        app_server_log_dir = temp / "logs"
+        app_server_stderr_path = temp / "app-server-stderr.log"
+        app_server_stderr = app_server_stderr_path.open("wb")
         process = subprocess.Popen(
-            [str(CODEX), "app-server", "--disable", "shell_tool", "--stdio", "--log-dir", str(temp / "logs")],
+            [str(CODEX), "app-server", "--disable", "shell_tool", "--stdio", "--log-dir", str(app_server_log_dir)],
             cwd=workspace, env=safe_env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL, bufsize=0,
+            stderr=app_server_stderr, bufsize=0,
         )
+        app_server_stderr.close()
         client = AppServer(process)
         try:
             probe_stage = "app_server_initialize"
@@ -564,6 +648,9 @@ def main(*, landlock: bool = False, control_endpoints=None, model_name: str | No
             _record_failure_diagnostics(report, error, process)
         finally:
             client.close()
+            report["app_server_log_diagnostics"] = _app_server_log_diagnostics(
+                app_server_log_dir, app_server_stderr_path
+            )
 
     REPORT_PATH.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     print(json.dumps(report, indent=2, sort_keys=True))

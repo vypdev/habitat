@@ -4,6 +4,7 @@ import unittest
 
 from app_server_mcp_probe import (
     AppServerRpcError,
+    _app_server_log_diagnostics,
     _classify_mcp_tools_error,
     _read_child_report,
     _record_failure_diagnostics,
@@ -143,6 +144,48 @@ class ChildReportTests(unittest.TestCase):
 
         self.assertIsNone(report)
         self.assertEqual(error, "malformed")
+
+
+class RuntimeLogDiagnosticTests(unittest.TestCase):
+    def test_log_projection_keeps_categories_and_discards_raw_text(self):
+        with TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            log_dir = root / "logs"
+            log_dir.mkdir()
+            (log_dir / "runtime.log").write_text(
+                "bwrap failed to create user namespace: operation not permitted\n"
+                "synthetic secret-marker /private/test/path\n",
+                encoding="utf-8",
+            )
+            stderr_path = root / "stderr.log"
+            stderr_path.write_text(
+                "MCP handshake transport failed for synthetic-secret\n",
+                encoding="utf-8",
+            )
+
+            result = _app_server_log_diagnostics(log_dir, stderr_path)
+
+        self.assertIn("bwrap_user_namespace", result["categories"])
+        self.assertIn("sandbox_setup_failure", result["categories"])
+        self.assertIn("mcp_handshake_transport", result["categories"])
+        self.assertEqual(result["files_seen"], 2)
+        self.assertNotIn("secret-marker", repr(result))
+        self.assertNotIn("/private/test/path", repr(result))
+
+    def test_log_projection_skips_symlinks(self):
+        with TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            log_dir = root / "logs"
+            log_dir.mkdir()
+            target = root / "outside.log"
+            target.write_text("bwrap user namespace failed", encoding="utf-8")
+            (log_dir / "linked.log").symlink_to(target)
+            stderr_path = root / "stderr.log"
+
+            result = _app_server_log_diagnostics(log_dir, stderr_path)
+
+        self.assertEqual(result["files_seen"], 0)
+        self.assertEqual(result["categories"], [])
 
 
 if __name__ == "__main__":
