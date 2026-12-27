@@ -432,6 +432,11 @@ or tools were observed. It observed no child Landlock ABI or auth denial.
 Because the alpha and stable probes failed at the same stage, this does not
 isolate a version-specific cause. See the
 [sanitized stable result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json).
+On OrbStack ARM64, a later no-auth/no-model stable `0.180.0` probe passed
+selected MCP-child auth, process, network, IPC, and typed-tool checks under
+Landlock/seccomp, with reachable positive controls. It does not resolve the
+x64 result, cover every built-in or descendant, or qualify a deployment. See
+the [stable ARM64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json).
 The full child-isolation gate remains failed.
 
 A no-auth OpenSSH prototype later passed selected channel checks on OrbStack

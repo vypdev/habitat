@@ -135,8 +135,12 @@ remain follow-up decisions.
   status without an observed child report or Landlock ABI. Stable Codex
   `0.180.0` then completed initialize and ephemeral thread startup but failed
   at that same MCP status stage; the comparison does not isolate a
-  version-specific cause. None of the three x64 MCP runs demonstrates child
-  isolation. See the sanitized [stable comparison artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json).
+  version-specific cause. A later stable `0.180.0` ARM64 probe passed a
+  no-model synthetic MCP-child slice with selected auth, process, network,
+  and IPC denials under Landlock/seccomp. This does not resolve the x64
+  failure or prove every child boundary. See the sanitized [stable x64
+  comparison](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json) and
+  [ARM64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json).
 - **Agent Worker channel and pairing (F0).** ADR-027 selects the trust
   topology, OpenSSH transport, and Core-initiated private authenticated
   encrypted typed RPC. The pairing wire format,

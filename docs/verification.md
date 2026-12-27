@@ -67,9 +67,10 @@ outside Git. CI and tooling are deferred.
   The native Linux x64 named-profile alpha probe returned a failed runtime
   with zero tools and no child report. Alpha and stable `0.180.0` test-only
   wrapper probes then failed at MCP status without a runtime status, child
-  report, or child Landlock ABI. The stable comparison completed initialize
-  and ephemeral thread startup but did not isolate a version-specific cause.
-  None establishes child isolation.
+  report, or child Landlock ABI. Stable `0.180.0` also passed a no-auth,
+  no-model synthetic MCP-child slice on ARM64 with selected Landlock/seccomp
+  denials, but its x64 comparison still failed at MCP status. Neither target
+  supplies complete built-in/descendant isolation or deployment evidence.
   See the [current F0 record](f0-validation.md) and its sanitized
   [named-profile](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64.json),
   [alpha wrapper](../spikes/f0/artifacts/app-server-mcp-landlock-linux-x64.json),

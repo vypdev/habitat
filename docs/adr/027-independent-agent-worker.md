@@ -22,6 +22,11 @@ stage without runtime status, tools, or a child report; this does not isolate
 a version-specific cause. The sanitized result is recorded in
 [`f0-validation.md`](../f0-validation.md) and
 [`codex-stable-0.180.0-mcp-x64.json`](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json).
+On OrbStack ARM64, stable `0.180.0` later passed a no-auth/no-model synthetic
+MCP-child slice with exact typed broker tools and selected Landlock/seccomp
+denials. This is target-specific evidence and does not resolve the x64
+failure, the earlier unwrapped auth-copy exposure, or full isolation. See
+[`codex-stable-0.180.0-mcp-arm64.json`](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json).
 The HAOS Supervisor app contract provides a shared app
 network and one container per app; another app does not create the required
 network boundary. A local agent in the same HAOS app as the trusted Home

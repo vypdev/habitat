@@ -1,6 +1,10 @@
 import unittest
 
-from app_server_mcp_probe import AppServerRpcError, _record_failure_diagnostics
+from app_server_mcp_probe import (
+    AppServerRpcError,
+    _record_failure_diagnostics,
+    _thread_start_params,
+)
 
 
 class _Process:
@@ -51,6 +55,16 @@ class FailureDiagnosticTests(unittest.TestCase):
         self.assertEqual(report["failure_category"], "local_io_error")
         self.assertEqual(report["failure_os_errno"], 13)
         self.assertNotIn("private filesystem path", repr(report))
+
+
+class ThreadStartParameterTests(unittest.TestCase):
+    def test_no_model_selection_omits_model_parameter(self):
+        params = _thread_start_params("/synthetic/workspace", None)
+        self.assertEqual(params, {"cwd": "/synthetic/workspace", "ephemeral": True})
+
+    def test_selected_model_is_explicit_in_thread_parameters(self):
+        params = _thread_start_params("/synthetic/workspace", "synthetic-model-id")
+        self.assertEqual(params["model"], "synthetic-model-id")
 
 
 if __name__ == "__main__":

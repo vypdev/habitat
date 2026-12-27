@@ -190,7 +190,12 @@
         "spikes/f0/run_verify_apk_package_lock_arm64.sh",
         "spikes/f0/test_apk_package_lock.py",
         "spikes/f0/test_codex_runtime_lock.py",
-        "spikes/f0/verify_apk_package_lock.py"
+        "spikes/f0/verify_apk_package_lock.py",
+        "spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json",
+        "spikes/f0/codex_stable_mcp_runtime_probe.py",
+        "spikes/f0/compose/codex-stable-mcp-runtime.override.yaml",
+        "spikes/f0/compose/run-codex-stable-mcp-runtime.sh",
+        "spikes/f0/test_app_server_mcp_probe.py"
       ]
     },
     {
@@ -323,7 +328,9 @@
         "spikes/f0/artifacts/f0-unit-suite-darwin-arm64.json",
         "spikes/f0/artifacts/openssh-app-server-authenticated-turn-arm64-corrected.json",
         "docs/adr/027-independent-agent-worker.md",
-        "specs/security-and-privacy.md"
+        "specs/security-and-privacy.md",
+        "spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json",
+        "spikes/f0/test_app_server_mcp_probe.py"
       ]
     },
     {
@@ -396,7 +403,9 @@
         "spikes/f0/run_verify_apk_package_lock_arm64.sh",
         "spikes/f0/test_apk_package_lock.py",
         "spikes/f0/test_codex_runtime_lock.py",
-        "spikes/f0/verify_apk_package_lock.py"
+        "spikes/f0/verify_apk_package_lock.py",
+        "spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json",
+        "spikes/f0/test_app_server_mcp_probe.py"
       ]
     }
   ]

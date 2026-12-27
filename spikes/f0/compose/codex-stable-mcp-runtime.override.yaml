@@ -1,0 +1,38 @@
+services:
+  runtime:
+    tmpfs: !override
+      - "/tmp:rw,exec,nosuid,nodev,size=1073741824,uid=1002,gid=1002,mode=0700"
+    volumes:
+      - type: bind
+        source: ../codex_stable_mcp_runtime_probe.py
+        target: /workspace/codex_stable_mcp_runtime_probe.py
+        read_only: true
+      - type: bind
+        source: ../app_server_mcp_probe.py
+        target: /workspace/app_server_mcp_probe.py
+        read_only: true
+      - type: bind
+        source: ../app_server_mcp_landlock_probe.py
+        target: /workspace/app_server_mcp_landlock_probe.py
+        read_only: true
+      - type: bind
+        source: ../mcp_landlock_launcher.py
+        target: /workspace/mcp_landlock_launcher.py
+        read_only: true
+      - type: bind
+        source: ../mcp_stdio_probe_launcher.py
+        target: /workspace/mcp_stdio_probe_launcher.py
+        read_only: true
+      - type: bind
+        source: ../mcp_stdio.py
+        target: /workspace/mcp_stdio.py
+        read_only: true
+      - type: bind
+        source: ../broker.py
+        target: /workspace/broker.py
+        read_only: true
+      - type: bind
+        source: ../fixture.json
+        target: /workspace/fixture.json
+        read_only: true
+    entrypoint: ["/usr/bin/python3", "/workspace/codex_stable_mcp_runtime_probe.py"]

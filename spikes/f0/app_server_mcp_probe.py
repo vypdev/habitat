@@ -137,6 +137,13 @@ def _classify_mcp_tools_error(value: object) -> str:
     return "other_or_unspecified"
 
 
+def _thread_start_params(cwd: str, model_name: str | None) -> dict:
+    params = {"cwd": cwd, "ephemeral": True}
+    if model_name is not None:
+        params["model"] = model_name
+    return params
+
+
 def _record_failure_diagnostics(report: dict, error: Exception, process) -> None:
     """Store low-risk error shape and process state, never raw exception text."""
     report["failure_exception_type"] = type(error).__name__
@@ -159,7 +166,7 @@ def _record_failure_diagnostics(report: dict, error: Exception, process) -> None
         report["app_server_process_returncode"] = process.poll()
 
 
-def main(*, landlock: bool = False, control_endpoints=None) -> int:
+def main(*, landlock: bool = False, control_endpoints=None, model_name: str | None = MODEL) -> int:
     if not CODEX.is_file():
         raise SystemExit("official Codex App Server executable is unavailable")
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -169,6 +176,7 @@ def main(*, landlock: bool = False, control_endpoints=None) -> int:
         "target": {"os": platform.system(), "architecture": platform.machine()},
         "python_runtime": platform.python_version(),
         "model_turn_started": False,
+        "model_selected": model_name is not None,
         "synthetic_data_only": True,
         "app_server_shell_tool_disabled": True,
         "experimental_named_profile_requested": None if landlock else "f0-isolation",
@@ -290,11 +298,7 @@ def main(*, landlock: bool = False, control_endpoints=None) -> int:
             process.stdin.flush()
             report["checks"]["private_stdio_initialize"] = True
 
-            thread_params = {
-                "cwd": str(workspace),
-                "model": MODEL,
-                "ephemeral": True,
-            }
+            thread_params = _thread_start_params(str(workspace), model_name)
             if landlock:
                 thread_params.update({
                     "environments": [],

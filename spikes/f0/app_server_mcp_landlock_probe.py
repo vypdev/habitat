@@ -82,7 +82,11 @@ class SyntheticControlEndpoints:
 def main() -> int:
     controls = SyntheticControlEndpoints()
     try:
-        return app_server_mcp_probe(landlock=True, control_endpoints=controls)
+        return app_server_mcp_probe(
+            landlock=True,
+            control_endpoints=controls,
+            model_name=None,
+        )
     finally:
         controls.close()
 
