@@ -330,3 +330,14 @@ gate remains **FAIL** and the Agent Worker stays disabled. See
 `spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64-followup.json`.
 See [F0 validation](docs/f0-validation.md) and
 [ADR-027](docs/adr/027-independent-agent-worker.md).
+The next manual native x64 run used the test-only Landlock/seccomp wrapper
+with `/usr/bin/python3` for the MCP child. It passed 186/187 suite tests with
+one macOS skip; the App Server connected, reported the exact five synthetic
+tools, and its child report showed Landlock ABI 8 and selected auth-storage,
+filesystem, process, network, IPC, Docker-socket, and HA-token-name denials
+with reachable local HTTP and Unix-socket controls. No auth, model, inference,
+or HA was used. This is selected MCP-child evidence and does not resolve the
+unwrapped auth-file leak or prove all built-ins, descendants, runner egress,
+production policy, or deployment isolation. The overall gate remains **FAIL**;
+keep the Worker disabled. See
+`spikes/f0/artifacts/app-server-mcp-landlock-child-x64-run83.json`.

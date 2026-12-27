@@ -382,3 +382,13 @@ remain unqualified. See the [sanitized follow-up](../../spikes/f0/artifacts/app-
 
 The implementation and all deployment gates remain incomplete. See the
 [F0 validation record](../f0-validation.md), [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence), and [verification matrix](../verification.md).
+
+A later manual native x64 probe [52139625450](https://github.com/vypdev/habitat/actions/runs/52139625450)
+passed App Server MCP startup under the test-only Landlock/seccomp wrapper
+after `/usr/bin/python3` was selected for the child. It observed ABI 8, the
+exact five synthetic tools, and selected child denials with reachable local
+HTTP and Unix-socket controls. This does not establish the production Worker
+policy, all built-ins or descendants, process-level runner egress, or either
+deployment topology. The unwrapped child auth-file leak remains unresolved;
+the Agent Worker remains disabled. See the
+[sanitized result](../../spikes/f0/artifacts/app-server-mcp-landlock-child-x64-run83.json).

@@ -383,6 +383,14 @@ remain follow-up decisions.
    tools and no child report. This confirms the failure is independent of
    model configuration but leaves the child boundary unresolved; see the
    [follow-up artifact](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64-followup.json).
+   A later native x64 no-auth/no-model run [52139625450](https://github.com/vypdev/habitat/actions/runs/52139625450)
+   passed App Server startup and the exact five-tool catalog under a test-only
+   Landlock/seccomp MCP-child wrapper, observing ABI 8 and selected boundary
+   denials with reachable loopback controls. This resolves the wrapped probe's
+   startup failure for this configuration, not the unwrapped auth-file leak,
+   all built-ins or descendants, runner egress, or deployment qualification.
+   F0 isolation remains open; see the
+   [sanitized artifact](../spikes/f0/artifacts/app-server-mcp-landlock-child-x64-run83.json).
 3. Qualify genuine Supervisor/HAOS and the maintainer-confirmed standalone
    Habitat Compose host separately. Record native or emulated architecture,
    Ingress identity, storage, lifecycle, runtime versions, and the complete

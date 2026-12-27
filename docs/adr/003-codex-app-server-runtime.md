@@ -110,3 +110,12 @@ synthetic copy of the Codex auth file. No contents were read. This fails
 auth-storage isolation for that process path, so the lifecycle pass does not
 qualify use of stdio MCP in an Agent Worker. The runtime remains provisional
 and the agent stays disabled pending a verified boundary for all children.
+
+A later native x64 no-auth/no-model run connected the pinned App Server to
+the exact five synthetic MCP tools through a test-only Landlock/seccomp child
+wrapper. The child report observed ABI 8 and selected auth, filesystem,
+process, network, IPC, Docker-socket, and HA-token-name denials with reachable
+local HTTP and Unix-socket controls. This does not resolve the earlier
+unwrapped auth-file leak or qualify all built-ins, descendants, or a Habitat
+deployment, and it does not change this ADR's proposed status or runtime pin.
+See the [sanitized x64 result](../../spikes/f0/artifacts/app-server-mcp-landlock-child-x64-run83.json).

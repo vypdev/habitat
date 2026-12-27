@@ -274,6 +274,17 @@ budgets, HAOS, or standalone Compose. See the
 [sanitized result](../spikes/f0/artifacts/openssh-app-server-authenticated-turn-arm64-corrected.json)
 and [F0 decision](../docs/f0-validation.md#deployment-qualification-matrix).
 
+A later native Linux x64 no-auth/no-model run passed the exact five-tool MCP
+startup under the test-only Landlock/seccomp child wrapper. The child report
+observed ABI 8 and denials for the synthetic auth marker, filesystem,
+process signaling, network, IPC, Docker socket, and HA-token names; synthetic
+HTTP and Unix-socket controls were reachable before confinement. This does
+not resolve the earlier unwrapped MCP-child auth-file leak or qualify all
+App Server built-ins, tool descendants, the production worker policy, or a
+deployment. The `vypdev` runner did not enforce process-level egress. Keep the
+Agent Worker disabled. See the
+[sanitized x64 artifact](../spikes/f0/artifacts/app-server-mcp-landlock-child-x64-run83.json).
+
 For each authorized modeling turn, Habitat creates a grant bound to its job with source scope, `home_id`, draft or `base_revision`, allowed operations, expiry, quotas, and a fencing token. The broker validates strict schemas, actor and scope, authorization and idempotency, draft version, evidence, and sizes. It denies identity changes, publication, and HA control. Each response records a result code and durable references. `request_clarification` pauses the job. A human response starts or resumes an authorized turn after reconciliation. Agent prose never executes as a command.
 
 | Proposed internal tool | Essential input | Effect or output |

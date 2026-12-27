@@ -377,6 +377,15 @@ This inventory retains the finer capability IDs and proposed test or entrypoint 
 | habitat-privacy-operations | [Security and privacy](../specs/security-and-privacy.md) | domain/policy, infrastructure/persistence | test_security, test_restore |
 | habitat-repository-automation | [Repository automation](../specs/repository-automation.md) | scripts/check_specifications | test_specifications, test_packaging |
 
+Latest native x64 follow-up [52139625450](https://github.com/vypdev/habitat/actions/runs/52139625450)
+passed App Server MCP startup under a test-only Landlock/seccomp wrapper with
+the exact five synthetic tools, Landlock ABI 8, reachable local controls, and
+the selected child denials recorded in the
+[sanitized artifact](../spikes/f0/artifacts/app-server-mcp-landlock-child-x64-run83.json).
+It used no auth, model listing, inference, or HA. The unwrapped auth-file
+leak, all-built-in and descendant isolation, runner process egress, and
+deployment gates remain open.
+
 ## Definition of Done
 
 A capability is ready for its phase only after its owning SDD and versioned

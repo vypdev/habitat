@@ -498,6 +498,16 @@ boundary unproven. No authentication, model listing, inference, or HA request
 occurred; cleanup completed. The runner did not enforce process-level egress
 isolation. Keep the Worker disabled. See the [sanitized follow-up](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64-followup.json).
 
+A subsequent native x64 no-auth/no-model run [52139625450](https://github.com/vypdev/habitat/actions/runs/52139625450)
+successfully launched the synthetic MCP child through a test-only
+Landlock/seccomp wrapper. Landlock ABI 8 and selected denials for synthetic
+auth storage, filesystem, process signaling, network, IPC, Docker socket, and
+HA-token names were observed with reachable loopback HTTP and Unix-socket
+controls. The exact five synthetic tool catalog was reported. This does not
+resolve the unwrapped auth-file leak, establish all built-in or descendant
+isolation, constrain runner process egress, or qualify a deployment. See the
+[sanitized run artifact](../spikes/f0/artifacts/app-server-mcp-landlock-child-x64-run83.json).
+
 A no-auth OpenSSH prototype later passed selected channel checks on OrbStack
 ARM64: host-key pinning, public-key authentication, forced App Server stdio,
 and denial of mismatched keys, PTY, a remote command, and direct TCP
