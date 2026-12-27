@@ -48,22 +48,22 @@ suite still makes no external requests; the optional startup path uses
 `setup-node` and exact npm registry package retrieval and does not enforce
 process egress.
 
-On 2026-12-27, a manual dispatch on the current F0 branch tested commit
-`1ba580c634e5e4d59d86f9b22ebcde0a0d455d87` on native Linux `x86_64` with
+On 2026-12-27, a manual dispatch tested current branch head
+`f48ffb80e678c6ddda9ad6a8079f3f8ca45727e0` on native Linux `x86_64` with
 Python 3.11.17: 131 tests, 130 passed, zero failed, and one macOS-only raster
-skip in 2.105 seconds. The selected synthetic child-boundary test passed
-through the Landlock/seccomp wrapper with Landlock ABI 8. One successful run
-was excluded after its checkout SHA did not match the reported event SHA. The
-workflow now sets checkout `ref` to `${{ github.sha }}` and asserts the exact
-`HEAD` before tests. The
+skip in 2.112 seconds. The selected synthetic child-boundary test passed
+through the Landlock/seccomp wrapper with ABI 8. The observed CPU was an AMD
+Ryzen 7 7730U with SSE2, SSE4.2, AVX, AVX2, BMI1, BMI2, FMA, and AES; no
+cgroup CPU or memory limits were reported. The workflow asserts checkout
+`HEAD` against the event SHA. The
 [sanitized run record](../spikes/f0/artifacts/f0-unit-suite-linux-x64.json)
 is unit-suite and selected wrapper evidence only. Automatic PR events remain
 inactive until the workflow is merged into `master`.
 
-Run [52058292601](https://github.com/vypdev/habitat/actions/runs/52058292601)
-also enabled the manual startup input on the same code commit. On
-`ubuntu-runner-2`, Codex `0.180.0-alpha.5.1` installed from the committed npm
-lock, completed `initialize`/`initialized` in 188.763 ms, and exited 0 on
+Run [52060255199](https://github.com/vypdev/habitat/actions/runs/52060255199)
+also enabled the manual startup input on current branch head. On
+`ubuntu-runner-4`, Codex `0.180.0-alpha.5.1` installed from the committed npm
+lock, completed `initialize`/`initialized` in 188.618 ms, and exited 0 on
 stdin EOF. Node 24.20.0, npm 11.19.0, and Python 3.11.17 were recorded. This
 single protocol result does not qualify process egress, child isolation, CPU
 baseline, licensing, or deployment. See the [sanitized result]
@@ -73,10 +73,9 @@ The latest OrbStack ARM64 F0 suite revision contains 119 tests: 118 pass and
 the macOS-only raster test is skipped. The lock metadata tests cover exact
 package versions, six optional platform aliases, SHA-512 integrity, and
 registry host. A locked ARM64 no-network initialize-only run passed after
-`npm ci`; one initialize-only sample also now passed on native x64 from the
-same committed lock. Neither protocol sample qualifies egress isolation or
-deployment. The automatic PR trigger is not active until the workflow
-bootstrap reaches `master`.
+`npm ci`; the native x64 sample also used the same committed lock. Neither
+protocol sample qualifies egress isolation or deployment. The automatic PR
+trigger is not active until the workflow bootstrap reaches `master`.
 
 Future packaging and publishing may require locked dependencies, SBOM,
 provenance, an image published by digest, verified smoke checks, and rollback

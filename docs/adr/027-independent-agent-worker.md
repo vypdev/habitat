@@ -219,17 +219,19 @@ review of a new authorized run. See the
 and [current F0 gate](../f0-validation.md#deployment-qualification-matrix).
 
 The current 119-test synthetic suite passed on OrbStack ARM64: 118 passed and
-the macOS raster test was skipped. Native Linux x64 commit
-`1ba580c634e5e4d59d86f9b22ebcde0a0d455d87` passed 130 of 131 tests, with one
+the macOS raster test was skipped. Native Linux x64 current branch head
+`f48ffb80e678c6ddda9ad6a8079f3f8ca45727e0` passed 130 of 131 tests, with one
 macOS raster test skipped. The selected test-only child boundary wrapper
-passed with Landlock ABI 8. This verifies one wrapper path only. It does not
+passed with Landlock ABI 8. One dispatch recorded an AMD Ryzen 7 7730U and
+SSE2, SSE4.2, AVX, AVX2, BMI1, BMI2, FMA, and AES; no cgroup resource limits
+were reported. This verifies one wrapper path only. It does not
 resolve the App Server's
 bubblewrap startup issue, qualify every built-in/MCP child, or qualify a
 deployment. See the [sanitized x64 suite record](../../spikes/f0/artifacts/f0-unit-suite-linux-x64.json).
 
 A separate native x64 probe installed the exact pinned alpha from the
 committed npm lock in runner temp and passed stdio `initialize`/`initialized`
-in 188.763 ms without auth, model, or HA RPCs. It did not enforce process-level
+in 188.618 ms without auth, model, or HA RPCs. It did not enforce process-level
 egress or establish CPU-baseline support.
 See the [sanitized x64 protocol result](../../spikes/f0/artifacts/app-server-protocol-startup-linux-x64.json).
 

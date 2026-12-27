@@ -287,7 +287,7 @@
       "status": "proposed",
       "scope": "Threats, roles, data consent, credential isolation, worker channel, and confinement.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-26",
+      "lastVerified": "2026-12-27",
       "specs": [
         "specs/security-and-privacy.md"
       ],

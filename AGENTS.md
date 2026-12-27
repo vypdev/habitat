@@ -140,13 +140,15 @@ test durable key recovery, external provider egress, complete tool-child
 isolation, or an integrated deployment. The latest recorded native OrbStack
 ARM64 synthetic suite ran 119 tests: 118 passed and one macOS raster test was
 skipped. On 2026-12-27, native Linux x64 commit
-`1ba580c634e5e4d59d86f9b22ebcde0a0d455d87` passed 130 of 131 tests; the only
+`f48ffb80e678c6ddda9ad6a8079f3f8ca45727e0` passed 130 of 131 tests; the only
 skip was macOS raster rendering. The selected test-only child wrapper passed
-with Landlock ABI 8. A separate manual dispatch on that same commit installed
-the exact committed npm lock and completed only App Server
-`initialize`/`initialized` in 188.763 ms on Python 3.11.17 / Node 24.20.0;
-it used no auth, account, model, turn, tool, or HA RPC. Process egress was not
-isolated, and these samples do not establish native CPU-baseline support. A
+with Landlock ABI 8. The dispatch recorded an AMD Ryzen 7 7730U with SSE2,
+SSE4.2, AVX, AVX2, BMI1, BMI2, FMA, and AES flags; it exposed no cgroup
+resource limits. A separate startup step installed the exact committed npm
+lock and completed only App Server `initialize`/`initialized` in 188.618 ms
+on Python 3.11.17 / Node 24.20.0; it used no auth, account, model, turn,
+tool, or HA RPC. Process egress was not isolated, and this single high-ISA
+sample does not establish a low-ISA x86_64 baseline. A
 separate direct App Server process
 probe on ARM64 observed Landlock ABI 10 and seccomp surviving `exec`, denial
 of a synthetic auth marker and `fork`, an allowlisted environment, and no

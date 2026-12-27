@@ -2,7 +2,20 @@
 set -eu
 
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
-artifact="$repo_root/spikes/f0/artifacts/openssh-app-server-authenticated-turn-arm64.json"
+artifact_dir=$(CDPATH= cd -- "$repo_root/spikes/f0/artifacts" && pwd)
+result_name=${HABITAT_F0_RESULT_NAME:-openssh-app-server-authenticated-turn-arm64.json}
+
+case "$result_name" in
+  ''|*[!A-Za-z0-9._-]*)
+    echo "Result name must be a plain .json filename." >&2
+    exit 2
+    ;;
+esac
+case "$result_name" in
+  *.json) ;;
+  *) echo "Result name must end in .json." >&2; exit 2 ;;
+esac
+artifact="$artifact_dir/$result_name"
 
 if [ -z "${HABITAT_F0_AUTH_SOURCE:-}" ] || [ ! -f "$HABITAT_F0_AUTH_SOURCE" ]; then
   echo "Set HABITAT_F0_AUTH_SOURCE to an owner-only OpenAI Codex auth.json file." >&2

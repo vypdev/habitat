@@ -112,14 +112,16 @@ remain follow-up decisions.
   `vypdev` runners. A Habitat PR-only workflow now runs the standard-library
   synthetic suite on the `vypdev` Linux runner group, asserts native `x86_64`
   plus Python 3.11 or newer, and checks that checkout `HEAD` equals the event
-  SHA. A manual dispatch on native Linux x64 tested commit
-  `1ba580c634e5e4d59d86f9b22ebcde0a0d455d87`: 130 of 131 suite tests passed,
+  SHA. A manual dispatch on native Linux x64 tested current branch head
+  `f48ffb80e678c6ddda9ad6a8079f3f8ca45727e0`: 130 of 131 suite tests passed,
   one macOS raster test was skipped, and the selected Landlock/seccomp wrapper
-  passed with ABI 8. A separate dispatch on the same commit installed the
-  exact pinned alpha from the committed npm lock and completed only stdio
-  `initialize`/`initialized` in 188.763 ms. These are unit and protocol-startup
-  samples only. CPU baseline, process egress isolation, complete built-in/MCP
-  child isolation, and deployment remain open. See the
+  passed with ABI 8. The observed CPU was an AMD Ryzen 7 7730U with SSE2,
+  SSE4.2, AVX, AVX2, BMI1, BMI2, FMA, and AES; no cgroup resource limits were
+  reported. The same dispatch installed the exact pinned alpha from the
+  committed npm lock and completed only stdio `initialize`/`initialized` in
+  188.618 ms. These are unit and protocol-startup samples only. Low-ISA CPU
+  compatibility, process egress isolation, complete built-in/MCP child
+  isolation, and deployment remain open. See the
   [F0 runtime record](f0-validation.md#technology-licensing-and-open-decisions).
 - **Agent Worker channel and pairing (F0).** ADR-027 selects the trust
   topology, OpenSSH transport, and Core-initiated private authenticated

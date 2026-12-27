@@ -4,22 +4,28 @@
   "scope": "Native Linux x86_64 stdio protocol initialize only",
   "run": {
     "event": "workflow_dispatch",
-    "run_id": 52058292601,
-    "run_url": "https://github.com/vypdev/habitat/actions/runs/52058292601",
-    "job_id": 160965145124,
-    "job_url": "https://github.com/vypdev/habitat/actions/runs/52058292601/job/160965145124",
-    "observed_at": "2026-12-27T04:42:54Z",
-    "completed_at": "2026-12-27T04:43:16Z",
-    "git_head_sha": "1ba580c634e5e4d59d86f9b22ebcde0a0d455d87"
+    "run_id": 52060255199,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52060255199",
+    "job_id": 160971399112,
+    "job_url": "https://github.com/vypdev/habitat/actions/runs/52060255199/job/160971399112",
+    "observed_at": "2026-12-27T05:02:58Z",
+    "completed_at": "2026-12-27T05:03:16Z",
+    "git_head_sha": "f48ffb80e678c6ddda9ad6a8079f3f8ca45727e0"
   },
   "target": {
     "runner_group": "vypdev",
-    "runner_name": "ubuntu-runner-2",
+    "runner_name": "ubuntu-runner-4",
     "os": "Linux",
     "architecture": "x86_64",
     "python": "3.11.17",
     "node": "24.20.0",
-    "npm": "11.19.0"
+    "npm": "11.19.0",
+    "kernel_release": "7.0.0-48-generic",
+    "logical_cpu_count": 8,
+    "available_cpu_affinity_count": 8,
+    "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics",
+    "instruction_flags_observed": ["sse2", "sse4_2", "avx", "avx2", "bmi1", "bmi2", "fma", "aes"],
+    "cgroup_limits_reported": {}
   },
   "runtime": {
     "package": "@openai/codex",
@@ -32,7 +38,7 @@
       "initialize",
       "initialized"
     ],
-    "initialize_round_trip_ms": 188.763,
+    "initialize_round_trip_ms": 188.618,
     "shutdown": "stdin_eof",
     "app_server_exit_code": 0,
     "authenticated": false,
@@ -54,7 +60,7 @@
   },
   "unit_suite": {
     "command": "cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
-    "duration_seconds": 2.102,
+    "duration_seconds": 2.112,
     "total": 131,
     "passed": 130,
     "failed": 0,
@@ -69,33 +75,47 @@
     "protocol_logs_removed": true
   },
   "limitations": [
-    "One x64 runner completed one initialize-only sample; CPU model and instruction flags were not retained as sanitized qualification evidence.",
+    "One x64 runner completed one initialize-only sample on an AMD Ryzen 7 7730U with the listed instruction flags; this does not establish a low-ISA x86_64 baseline.",
+    "The runner exposed no cgroup CPU or memory limits in this read-only diagnostic; workload CPU/RAM budgets were not measured.",
     "The committed npm lock fixed the installed package graph, but license and redistribution review remains open.",
     "The process-level egress boundary was not enforced; this run makes no network-isolation claim.",
     "The selected child-boundary result comes from a test-only wrapper and does not qualify every App Server built-in or MCP child, integrated Worker isolation, cancellation, provider authentication, inference, or a Habitat deployment."
   ],
   "previous_run": {
     "event": "workflow_dispatch",
-    "run_id": 52024326169,
-    "run_url": "https://github.com/vypdev/habitat/actions/runs/52024326169",
-    "job_id": 160855676708,
-    "observed_at": "2026-12-26T23:22:40Z",
-    "completed_at": "2026-12-26T23:23:02Z",
-    "git_head_sha": "7884121ac4f80f364add9ca12216ea6095de2220",
+    "run_id": 52058292601,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52058292601",
+    "job_id": 160965145124,
+    "observed_at": "2026-12-27T04:42:54Z",
+    "completed_at": "2026-12-27T04:43:16Z",
+    "git_head_sha": "1ba580c634e5e4d59d86f9b22ebcde0a0d455d87",
     "target": {
       "runner_group": "vypdev",
-      "runner_name": "ubuntu-runner-3",
+      "runner_name": "ubuntu-runner-2",
       "os": "Linux",
       "architecture": "x86_64",
-      "python": "3.14.4",
+      "python": "3.11.17",
       "node": "24.20.0",
       "npm": "11.19.0"
     },
     "runtime_version": "codex-cli 0.180.0-alpha.5.1",
+    "initialize_round_trip_ms": 188.763,
+    "result": "pass; initialize/initialized only; clean stdin-EOF exit; no authentication, model, thread, turn, tool, or HA RPC",
+    "limitations": [
+      "Installed from the committed npm lock; process egress was not isolated."
+    ]
+  },
+  "earlier_run": {
+    "event": "workflow_dispatch",
+    "run_id": 52024326169,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52024326169",
+    "job_id": 160855676708,
+    "git_head_sha": "7884121ac4f80f364add9ca12216ea6095de2220",
+    "runtime_version": "codex-cli 0.180.0-alpha.5.1",
     "initialize_round_trip_ms": 261.389,
     "result": "pass; initialize/initialized only; clean stdin-EOF exit; no authentication, model, thread, turn, tool, or HA RPC",
     "limitations": [
-      "The prior run did not use the committed transitive npm lock.",
+      "The earlier run did not use the committed transitive npm lock.",
       "Process egress was not isolated; this was protocol-startup evidence only."
     ]
   }
