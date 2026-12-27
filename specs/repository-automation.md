@@ -70,6 +70,13 @@ positive controls. It sends no provider authentication, model turn, inference,
 or Home Assistant request. The wrapper is test-only evidence and does not
 qualify a production sandbox by itself.
 
+Native x64 run
+[52070019209](https://github.com/vypdev/habitat/actions/runs/52070019209)
+requested that wrapper but failed at MCP status without a runtime status,
+child report, or observed child Landlock ABI. The request to use the wrapper
+does not establish that it executed. See the
+[sanitized diagnostic](../spikes/f0/artifacts/app-server-mcp-landlock-linux-x64.json).
+
 On 2026-12-27, native Linux x64 run
 [52068805617](https://github.com/vypdev/habitat/actions/runs/52068805617)
 passed the 135-test suite (134 passed; one macOS raster skip) and the

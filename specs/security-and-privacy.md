@@ -420,6 +420,12 @@ did not produce a child-boundary report. The host positive control could open
 the marker; child denial was not observed. This is a failing diagnostic, not
 an isolation pass. See the [sanitized runner result](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64.json).
 
+A second native x64 probe requested the test-only Landlock/seccomp wrapper and
+the same five-tool MCP checks. It failed while reading MCP status and produced
+no child report or Landlock ABI result. The request to use the wrapper is not
+evidence that it executed. See the
+[sanitized wrapper result](../spikes/f0/artifacts/app-server-mcp-landlock-linux-x64.json).
+
 A no-auth OpenSSH prototype later passed selected channel checks on OrbStack
 ARM64: host-key pinning, public-key authentication, forced App Server stdio,
 and denial of mismatched keys, PTY, a remote command, and direct TCP

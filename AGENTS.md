@@ -203,6 +203,8 @@ child-isolation evidence. The run used no provider authentication, inference,
 or Home Assistant. A third manual-only input can run the existing synthetic
 MCP probe through the test-only Landlock/seccomp wrapper with reachable local
 HTTP and Unix-socket controls; this is bounded wrapper evidence, not
-production-sandbox qualification.
+production-sandbox qualification. Native x64 run `52070019209` reached MCP
+status handling and then failed without a runtime status, tools, or child
+report, so it did not demonstrate that the wrapper executed.
 See [F0 validation](docs/f0-validation.md) and
 [ADR-027](docs/adr/027-independent-agent-worker.md).

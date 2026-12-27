@@ -14,11 +14,12 @@ for all built-in tools and descendants. Linux bubblewrap fails in the
 maintainer-confirmed OrbStack ARM64 environment. On a native x64 runner,
 standalone bubblewrap hid a synthetic marker, but the pinned App Server's MCP
 runtime reported `failed` before producing tools or a child-boundary report.
-This does not establish App Server child isolation. The HAOS Supervisor app
-contract provides a shared app network and one container per app; another app
-does not create the required network boundary. A local agent in the same HAOS app as
-the trusted Home Assistant adapter therefore has no passing F0 isolation
-evidence.
+An x64 retry requesting the test-only Landlock/seccomp wrapper also failed
+at MCP status without a child report. Neither result establishes App Server
+child isolation. The HAOS Supervisor app contract provides a shared app
+network and one container per app; another app does not create the required
+network boundary. A local agent in the same HAOS app as the trusted Home
+Assistant adapter therefore has no passing F0 isolation evidence.
 
 The product remains local-first and single-home. The trusted HA Adapter must
 retain the only Home Assistant authority. The model and the human-approved

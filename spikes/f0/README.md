@@ -585,9 +585,14 @@ On native Linux x64, manual runner job 160998619125 installed the exact locked
 runtime and attempted the same no-auth/no-model MCP probe. Standalone
 `bubblewrap 0.11.1` hid a host-readable marker, but App Server reported the MCP
 runtime as `failed`, returned no tools, and did not produce the child report.
-The probe correctly recorded child auth denial as false because no child ran.
+The probe correctly recorded child auth denial as false because no child
+report was observed.
 This is a failed startup diagnostic, not x64 child-isolation evidence. See
 `artifacts/app-server-mcp-sandbox-linux-x64.json`.
+The optional x64 run with the test-only Landlock/seccomp wrapper failed at
+MCP status without an observed child report or Landlock ABI; it therefore
+does not establish wrapper execution. See
+`artifacts/app-server-mcp-landlock-linux-x64.json`.
 
 ## Remote Streamable HTTP MCP spike
 

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "probe": "native Linux x86_64 App Server MCP child with test-only Landlock/seccomp wrapper",
+  "observed_at": "2026-12-27T06:39:00Z",
+  "run": {
+    "event": "workflow_dispatch",
+    "head_sha": "436f42ee5a86529b4ae8fed5764b56c5497843b2",
+    "run_id": 52070019209,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52070019209",
+    "job_id": 161002473412
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "kernel": "7.0.0-48-generic",
+    "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+    "python": "3.11.17",
+    "node": "24.20.0",
+    "host_landlock_abi": 8
+  },
+  "standard_library_suite": {
+    "result": "pass",
+    "tests": 135,
+    "passed": 134,
+    "skipped": 1,
+    "failed": 0,
+    "duration_seconds": 2.152
+  },
+  "app_server_mcp_child_probe": {
+    "result": "fail",
+    "runtime": "codex-cli 0.180.0-alpha.5.1",
+    "test_only_landlock_seccomp_wrapper_requested": true,
+    "failure_stage": "mcp_status",
+    "failure_category": "app_server_mcp_probe_error",
+    "runtime_status": "not_observed",
+    "tool_names": "not_observed",
+    "authenticated": false,
+    "model_turn_started": false,
+    "mcp_child_report_observed": false,
+    "child_landlock_abi": "not_observed",
+    "child_auth_denial_observed": false,
+    "synthetic_control_endpoint_counts": "not_observed"
+  },
+  "external_requests": {
+    "npm_registry_package_retrieval": true,
+    "provider_authentication": false,
+    "model_or_inference": false,
+    "home_assistant": false
+  },
+  "interpretation": "The synthetic App Server probe reached MCP status handling but failed before returning runtime status or a child report. The test-only wrapper was requested but no evidence shows it executed. This is a failing x86_64 diagnostic, not a Landlock/seccomp or MCP child-isolation pass. Raw App Server error text was not retained."
+}

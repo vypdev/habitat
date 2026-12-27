@@ -66,8 +66,12 @@ outside Git. CI and tooling are deferred.
   on HAOS Core with an external Linux Worker or integrated standalone Compose.
   The latest native Linux x64 App Server MCP-child probe returned a failed
   runtime with zero tools and no child report; it does not satisfy the gate.
+  A second x64 run requested the Landlock/seccomp wrapper but failed at MCP
+  status without an observed child report or Landlock ABI. Neither run
+  establishes child isolation.
   See the [current F0 record](f0-validation.md) and its
-  [sanitized runner artifact](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64.json)
+  [named-profile artifact](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64.json)
+  plus [wrapper artifact](../spikes/f0/artifacts/app-server-mcp-landlock-linux-x64.json)
   for target blockers.
 - **Catalog (F3/F4/F6).** Exercise 100 instances of 10 assets. Verify
   shared geometry, independent identities, floor poses, picking, pending

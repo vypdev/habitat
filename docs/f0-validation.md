@@ -4,7 +4,7 @@
 - Evidence through: 2026-12-27
 - Scope: discovery and technical validation only. The spikes are not production implementations.
 - Architecture decision: [ADR-027](adr/027-independent-agent-worker.md) selects Core-initiated private typed RPC to an independent Agent Worker. HAOS uses a separate Linux host/VM; standalone Compose separates identities, volumes, containers, and networks. This is a design decision only; no topology passes F0.
-- Security gate: **the unwrapped App Server-launched stdio MCP child opened a synthetic auth file; a separate test-only Linux Landlock/seccomp wrapper denied selected synthetic child boundaries on OrbStack ARM64. On native x64, standalone bubblewrap hid a synthetic marker, but the pinned App Server's MCP runtime failed before launching its child, so no child-isolation result was obtained. A shared bridge allowed new Worker-to-Core connections; a later test-only egress guard denied new IPv4/IPv6 connections to reachable synthetic Core, HA, and LAN controls while Core's SSH startup passed. No supported Habitat deployment, provider-egress policy, or full built-in isolation is qualified.** Keep the Agent Worker disabled.
+- Security gate: **the unwrapped App Server-launched stdio MCP child opened a synthetic auth file; a separate test-only Linux Landlock/seccomp wrapper denied selected synthetic child boundaries on OrbStack ARM64. On native x64, standalone bubblewrap hid a synthetic marker, but both the pinned named-profile MCP probe and the test-only Landlock/seccomp MCP probe failed before producing a child-boundary report. No x64 child-isolation result was obtained. A shared bridge allowed new Worker-to-Core connections; a later test-only egress guard denied new IPv4/IPv6 connections to reachable synthetic Core, HA, and LAN controls while Core's SSH startup passed. No supported Habitat deployment, provider-egress policy, or full built-in isolation is qualified.** Keep the Agent Worker disabled.
 
 ## Summary
 
@@ -122,6 +122,17 @@ sanitized result is a **FAIL** for this App Server MCP-child probe, not a
 pass for isolation; the `toolsError` text was not retained. No provider auth,
 model turn, inference, or Home Assistant request was made. See the
 [sanitized x64 diagnostic](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64.json).
+
+A second manual native x64 run,
+[52070019209](https://github.com/vypdev/habitat/actions/runs/52070019209),
+requested the existing test-only Landlock/seccomp MCP wrapper with reachable
+loopback HTTP and Unix-socket controls. The 135-test suite again passed 134
+tests with one macOS-only skip. The MCP probe reached `mcp_status`, then
+failed without a runtime status, tools, child report, or observed child
+Landlock ABI. The wrapper was requested but its execution was not established;
+this is not wrapper or child-isolation evidence. No provider auth, model turn,
+inference, or HA request was made. See the
+[sanitized wrapper diagnostic](../spikes/f0/artifacts/app-server-mcp-landlock-linux-x64.json).
 
 A separate opt-in manual run, 52024326169, installed the exact
 `@openai/codex@0.180.0-alpha.5.1` package in runner temp and completed the
@@ -1274,7 +1285,7 @@ or a deployment.
 | Supervisor / HAOS | Genuine Home Assistant OS on Green; Core 2026.12.3, Supervisor 2026.12.4, OS 18.4, Frontend 20261125.7. Green board metadata specifies `SUPERVISOR_ARCH=aarch64`; sample Node runtime reported `arm64`. Read-only version/model checks on 2026-12-26 and 2026-12-27 matched. | Sample app harness 0.1.4 passed the recorded Ingress, direct-peer, environment-child, and lifecycle checks on 2026-12-26 and was left stopped. On 2026-12-27, the app info page displayed version 0.1.2 and stopped; the reconnecting log page showed listening lines but was not treated as a health check. No app control was used in this latest observation. See the [sanitized harness result](../spikes/f0/artifacts/haos-harness-result.json) and [read-only UI status](../spikes/f0/artifacts/ha-ui-harness-status.json). | Harness parent had `SUPERVISOR_TOKEN` and `HASSIO_TOKEN` names. Its allowlisted UID-1000 server child had no tested HA-token names. Read-only opens of the parent and container-init environment files returned `EACCES`; no bytes were read. No Codex App Server, Habitat runtime, malicious evidence, built-in-tool probe, or agent was present; actual agent filesystem, process, network, IPC, auth-storage, and tool isolation remain untested. | **Partial sample app contract checks passed; agent and deployment remain unqualified** |
 | Standalone Compose Core + Agent Worker | Maintainer-confirmed OrbStack Linux ARM64 target; no Habitat runtime package deployed. | No integrated Core/HA Adapter/Agent Worker services, pairing, channel, or persistence lifecycle. | No channel, worker, built-in-tool, MCP-child, or end-to-end isolation checks. Existing OrbStack rows are synthetic sidecar probes only. | **Selected topology; not deployed or qualified** |
 | HAOS Core + external Agent Worker | HAOS Green/Core 2026.12.3/Supervisor 2026.12.4/OS 18.4 evidence exists for the separate sample harness only; no external worker host/runtime version was available or deployed. | No Habitat Core, HA Adapter, paired Agent Worker, or channel deployment. | No channel, worker, built-in-tool, MCP-child, or end-to-end isolation checks. | **Selected topology; not deployed or qualified** |
-| AMD64 | Native Linux `x86_64`; Python 3.11.17; Node 24.20.0. Run `52068805617` tested `0df786cb26f5177239acd777df5e99ce4c94a380`: 135 tests, 134 pass, one macOS `sips` skip. Earlier separate startup run `52060255199` completed protocol initialize in 188.618 ms. | Suite and App Server probes used no provider auth, inference, or HA. The MCP child was not launched. | AMD Ryzen 7 7730U; observed SSE2, SSE4.2, AVX, AVX2, BMI1, BMI2, FMA, and AES. Standalone `bwrap` 0.11.1 hid a synthetic marker. The App Server MCP runtime reported `failed`, with zero tools and no child report; isolation is unverified. No cgroup limits, workload budget, low-ISA, all-child, or deployment qualification. | **PASS: standard-library suite and standalone bwrap marker probe; FAIL: pinned App Server MCP startup; BLOCKED: complete isolation and deployment** |
+| AMD64 | Native Linux `x86_64`; Python 3.11.17; Node 24.20.0. Runs `52068805617` and `52070019209` each passed 134/135 tests with one macOS `sips` skip. Earlier separate startup run `52060255199` completed protocol initialize in 188.618 ms. | Probes used no provider auth, inference, or HA. The named-profile probe reported MCP `failed`, zero tools, and no child report. The wrapper probe failed at MCP status with no child status/report. | AMD Ryzen 7 7730U; observed SSE2, SSE4.2, AVX, AVX2, BMI1, BMI2, FMA, and AES. Standalone `bwrap` 0.11.1 hid a synthetic marker. Neither App Server probe demonstrated child isolation. No cgroup limits, workload budget, low-ISA, all-child, or deployment qualification. | **PASS: standard-library suite, standalone bwrap marker probe, earlier protocol initialize; FAIL: both MCP probes before child evidence; BLOCKED: complete isolation and deployment** |
 
 The synthetic job lifecycle suite also passed 9/9 on OrbStack ARM64 in the
 pinned image with no network, read-only root and workspace, all capabilities
@@ -1493,6 +1504,10 @@ stale; both OpenSSH artifacts are now listed under deployment operations too.
 No verified generator or approved regeneration command was found; do not
 hand-edit the generated view. Reconcile it when the maintainers provide the
 tooling.
+The 2026-12-27 native x64 MCP startup and test-only wrapper diagnostics are
+now linked from `catalog.json` under Codex runtime, Security and privacy, and
+Repository automation. The generated view remains untouched until its
+maintainer-approved generator is available.
 
 ## Provisional F0 measurement budgets
 

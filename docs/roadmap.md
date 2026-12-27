@@ -131,6 +131,9 @@ remain follow-up decisions.
   child-boundary report. This is a failing App Server MCP startup check; it
   supplies no child-isolation evidence. The sanitized result is in the
   [F0 record](f0-validation.md#technology-licensing-and-open-decisions).
+  A second x64 run requested the Landlock/seccomp wrapper but failed at MCP
+  status without an observed child report or Landlock ABI. Neither x64 run
+  demonstrates child isolation.
 - **Agent Worker channel and pairing (F0).** ADR-027 selects the trust
   topology, OpenSSH transport, and Core-initiated private authenticated
   encrypted typed RPC. The pairing wire format,
