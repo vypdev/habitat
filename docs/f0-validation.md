@@ -21,6 +21,16 @@ does not establish the boundary it failed to test.
 | Cancellation, restart recovery, offline operation, and backup/restore | **PARTIAL** — test-only ledger recovery plus a synthetic two-database SQLite online backup/restore passed on Darwin ARM64 and in the restricted OrbStack ARM64 container; restore revoked an orphaned broker grant and classified the job `recovery_required`. Product backup packaging, artifacts, worker credentials, streamed cancellation, and offline operation remain unqualified. | **BLOCKED** — not exercised. | **BLOCKED** — not exercised. | **BLOCKED** |
 | Integrated deployment, resource budgets, and platform qualification | **BLOCKED** — synthetic sidecars only; no Habitat runtime package deployed. | **BLOCKED** — native runner samples are not a deployment; low-ISA and workload budgets remain unmeasured. | **BLOCKED** — sample harness only, no external Worker. | **BLOCKED** |
 
+## Read-only HAOS target observation
+
+On 2026-12-27, the authenticated Home Assistant UI's About and Hardware
+overview pages identified the target as Home Assistant Green running Home
+Assistant OS 18.4, Core 2026.12.3, Supervisor 2026.12.4, and Frontend
+20261125.7. The observation read no entity state, called no service, and
+installed or changed no app. It confirms the target platform only; no Habitat
+Core or external Worker was deployed. See the
+[sanitized version record](../spikes/f0/artifacts/home-assistant-green-version-read-only.json).
+
 ## Summary
 
 The named-profile lifecycle run on Darwin arm64 used the pinned runtime and experimental `f0-isolation` profile. Initialization, official ChatGPT auth, eligible `gpt-6.3-astra` inference, six streamed deltas, thread recovery after process restart, and terminal cancellation status `interrupted` all passed. Before inference, built-in `command/exec` could not open the synthetic outside-workspace marker or the temporary auth file; no auth bytes were read. The cancellation turn started, but no delta arrived during the 45-second wait before interruption, so cancellation during streamed output was not observed.

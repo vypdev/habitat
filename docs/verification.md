@@ -241,6 +241,13 @@ tests passing and one raster test skipped. On 2026-12-27, the local Darwin
 arm64 / Python 3.14.6 suite passed 161 of 162 tests in 2.859 seconds with one
 raster skip because `sips` was unavailable. The workflow parsed with Ruby 3.4.7.
 
+On 2026-12-27, a read-only authenticated Home Assistant UI check confirmed
+Home Assistant Green with HAOS 18.4, Core 2026.12.3, Supervisor 2026.12.4,
+and Frontend 20261125.7. It read no entity state, called no service, and
+installed no app. This establishes that a genuine HAOS target is available,
+not an external Worker deployment or F0 pass. See the
+[sanitized version record](../spikes/f0/artifacts/home-assistant-green-version-read-only.json).
+
 On 2026-12-27, the updated MCP diagnostic and Landlock launcher modules passed
 23/23 tests in a networkless OrbStack Linux ARM64 container using image
 `sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d`.

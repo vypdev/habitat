@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-27",
+  "source": "authenticated Home Assistant UI; read-only About and Hardware overview pages",
+  "target": {
+    "hardware": "Home Assistant Green",
+    "installation_method": "Home Assistant OS",
+    "versions": {
+      "core": "2026.12.3",
+      "supervisor": "2026.12.4",
+      "operating_system": "18.4",
+      "frontend": "20261125.7"
+    }
+  },
+  "scope": {
+    "entity_states_read": false,
+    "services_called": false,
+    "apps_installed_or_changed": false,
+    "household_data_recorded": false
+  },
+  "interpretation": "Confirms a genuine Home Assistant OS host is available for future qualification. No Habitat Core or external Agent Worker was deployed, so the HAOS F0 deployment gate remains blocked."
+}
