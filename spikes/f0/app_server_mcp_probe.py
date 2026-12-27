@@ -221,32 +221,32 @@ def _app_server_log_diagnostics(log_dir: pathlib.Path, stderr_path: pathlib.Path
     """Return bounded categories from private runtime logs without retaining text."""
     signatures = {
         "bwrap_user_namespace": re.compile(
-            r"(?:bubblewrap|bwrap).{0,120}(?:user.?namespace|unshare)|"
-            r"(?:user.?namespace|unshare).{0,120}(?:bubblewrap|bwrap)", re.IGNORECASE | re.DOTALL
+            r"(?=.*\b(?:bubblewrap|bwrap)\b)(?=.*\buser[- ]?namespace\b)"
+            r"(?=.*\b(?:failed|failure|error|denied|unavailable|not permitted|eperm)\b).+",
+            re.IGNORECASE,
         ),
         "sandbox_setup_failure": re.compile(
-            r"(?:sandbox|landlock|seccomp|bubblewrap|bwrap).{0,100}(?:failed|failure|error|denied|unavailable)|"
-            r"(?:failed|failure|error|denied|unavailable).{0,100}(?:sandbox|landlock|seccomp|bubblewrap|bwrap)",
-            re.IGNORECASE | re.DOTALL,
+            r"(?=.*\b(?:sandbox|landlock|seccomp|bubblewrap|bwrap)\b)"
+            r"(?=.*\b(?:setup|create|install|initialize|start)\b)"
+            r"(?=.*\b(?:failed|failure|error|denied|unavailable|not permitted|eperm)\b).+",
+            re.IGNORECASE,
         ),
         "mcp_spawn_failure": re.compile(
-            r"(?:spawn|launch|start).{0,100}(?:mcp|server).{0,100}(?:failed|failure|error|denied)|"
-            r"(?:mcp|server).{0,100}(?:spawn|launch|start).{0,100}(?:failed|failure|error|denied)",
-            re.IGNORECASE | re.DOTALL,
+            r"(?=.*\b(?:mcp|server)\b)(?=.*\b(?:spawn|launch|start|exec)\b)"
+            r"(?=.*\b(?:failed|failure|error|denied|unavailable)\b).+",
+            re.IGNORECASE,
         ),
         "mcp_handshake_transport": re.compile(
-            r"handshak.{0,120}transport|transport.{0,120}handshak",
-            re.IGNORECASE | re.DOTALL,
+            r"(?=.*handshak)(?=.*transport).+",
+            re.IGNORECASE,
         ),
         "mcp_executable_missing": re.compile(
-            r"(?:mcp|server).{0,100}(?:enoent|no such file|not found)|"
-            r"(?:enoent|no such file|not found).{0,100}(?:mcp|server)",
-            re.IGNORECASE | re.DOTALL,
+            r"(?=.*\b(?:mcp|server)\b)(?=.*\b(?:enoent|no such file|not found)\b).+",
+            re.IGNORECASE,
         ),
         "mcp_child_early_exit": re.compile(
-            r"(?:mcp|server).{0,100}(?:exited|terminated|closed)|"
-            r"(?:exited|terminated|closed).{0,100}(?:mcp|server)",
-            re.IGNORECASE | re.DOTALL,
+            r"(?=.*\b(?:mcp|server)\b)(?=.*\b(?:exited|terminated|closed) unexpectedly\b).+",
+            re.IGNORECASE,
         ),
     }
     categories: set[str] = set()
@@ -285,7 +285,10 @@ def _app_server_log_diagnostics(log_dir: pathlib.Path, stderr_path: pathlib.Path
                 content = content[:min(max_file_bytes, remaining)]
             bytes_read += len(content)
             text = content.decode("utf-8", errors="replace")
-            categories.update(name for name, signature in signatures.items() if signature.search(text))
+            for line in text.splitlines():
+                categories.update(
+                    name for name, signature in signatures.items() if signature.search(line)
+                )
         except OSError:
             continue
 

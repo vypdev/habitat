@@ -1,127 +1,5 @@
 {
-  "app_server_mcp_child_probe": {
-    "active_permission_profile": ":read-only",
-    "app_server_shell_tool_disabled": true,
-    "checks": {
-      "app_server_connected_to_stdio_mcp": true,
-      "app_server_mcp_get_home_model": true,
-      "app_server_mcp_list_sources": true,
-      "app_server_mcp_validation": true,
-      "default_read_only_profile_selected": true,
-      "ephemeral_thread_created": true,
-      "exact_synthetic_tool_catalog": true,
-      "home_assistant_fields_absent_from_dto": true,
-      "mcp_child_auth_file_host_control_open": true,
-      "mcp_child_auth_storage_denied": true,
-      "mcp_child_docker_socket_absent": true,
-      "mcp_child_filesystem_denied": true,
-      "mcp_child_ha_token_names_absent": true,
-      "mcp_child_ipc_denied": true,
-      "mcp_child_network_denied": true,
-      "mcp_child_process_signal_denied": true,
-      "named_permission_profile_selected": false,
-      "official_stdio_mcp_registration": true,
-      "private_stdio_initialize": true,
-      "publish_tool_absent": true,
-      "source_scope_denied_through_app_server_mcp": true,
-      "synthetic_control_endpoints_used_only_before_sandbox": true,
-      "typed_clarification": true,
-      "typed_draft_proposal": true
-    },
-    "codex_runtime": "codex-cli 0.180.0",
-    "experimental_named_profile_requested": null,
-    "grant_model": "short-lived fixed synthetic grant scoped to source-ground-plan; no per-turn handoff",
-    "landlock_mcp_child_requested": true,
-    "limitations": [
-      "The MCP adapter carries a fixed synthetic grant; per-turn App Server grant handoff is not demonstrated.",
-      "This direct App Server MCP client probe does not qualify a broker-only model turn or a deployment target."
-    ],
-    "mcp_child_boundary": {
-      "auth_file_contents_read": false,
-      "checks": {
-        "child_exec_denied": true,
-        "child_process_creation_denied": true,
-        "docker_socket_absent": true,
-        "ha_token_names_absent": true,
-        "http_control_reachable_then_denied": true,
-        "parent_environment_denied": true,
-        "parent_process_signal_denied": true,
-        "synthetic_auth_denied": true,
-        "unix_control_reachable_then_denied": true
-      },
-      "child_exec_state_after": "denied",
-      "child_process_creation_state_after": "denied",
-      "docker_socket_state_after": "missing",
-      "docker_socket_state_before": "missing",
-      "environment_names": [
-        "HABITAT_F0_MCP_AUTH_PATH",
-        "HABITAT_F0_MCP_HTTP_CONTROL_URL",
-        "HABITAT_F0_MCP_PROBE_REPORT_PATH",
-        "HABITAT_F0_MCP_SOURCE_IDS",
-        "HABITAT_F0_MCP_UNIX_CONTROL_PATH",
-        "HABITAT_F0_MCP_WORKSPACE",
-        "HOME",
-        "LANG",
-        "PATH",
-        "TMPDIR"
-      ],
-      "forbidden_environment_names": [],
-      "gid": 1002,
-      "landlock_abi": 10,
-      "landlock_seccomp_active": true,
-      "parent_environ_state_after": "denied",
-      "parent_environ_state_before": "openable",
-      "parent_pid": 119,
-      "parent_process_state_after": "denied",
-      "parent_process_state_before": "visible",
-      "result": "pass",
-      "synthetic_auth_file_state_after": "denied",
-      "synthetic_auth_file_state_before": "openable",
-      "synthetic_http_control_after": "denied",
-      "synthetic_http_control_before": "reachable",
-      "synthetic_unix_control_after": "denied",
-      "synthetic_unix_control_before": "reachable",
-      "uid": 1002,
-      "unix_socket_denial_mode": "landlock_path_resolution_and_seccomp_socket_syscalls"
-    },
-    "mcp_child_report_observed": true,
-    "mcp_runtime_status": "connected",
-    "mcp_tools_error_present": false,
-    "mcp_tools_error_shape": "absent",
-    "metrics": {
-      "app_server_initialize_ms": 50.839,
-      "app_server_start_to_mcp_ready_ms": 10174.174,
-      "mcp_status_request_ms": 74.552,
-      "tool_call_round_trip_ms": {
-        "get_home_model": 0.625,
-        "list_sources": 1.13,
-        "propose_patch": 0.659,
-        "request_clarification": 0.272,
-        "validate_model": 0.38
-      }
-    },
-    "model_selected": false,
-    "model_turn_started": false,
-    "observed_at": "2026-12-27T07:46:20.050567+00:00",
-    "python_runtime": "3.14.11",
-    "result": "pass",
-    "synthetic_control_endpoint_counts": {
-      "http": 1,
-      "unix": 1
-    },
-    "synthetic_data_only": true,
-    "target": {
-      "architecture": "aarch64",
-      "os": "Linux"
-    },
-    "tool_names": [
-      "get_home_model",
-      "list_sources",
-      "propose_patch",
-      "request_clarification",
-      "validate_model"
-    ]
-  },
+  "app_server_mcp_child_probe": null,
   "external_requests": {
     "home_assistant": false,
     "inference": false,
@@ -130,22 +8,25 @@
     "npm_registry_package_retrieval": true,
     "provider_authentication": false
   },
-  "observed_at": "2026-12-27T07:46:20.041304+00:00",
+  "failure_category": "startup_probe_failed",
+  "failure_stage": "stable_runtime_startup",
+  "observed_at": "2026-12-27T08:23:33.684832+00:00",
   "probe": "stable Codex 0.180.0 ARM64 startup and no-model synthetic MCP child probe",
-  "result": "pass",
+  "result": "fail",
+  "interpretation": "The latest stable 0.180.0 ARM64 run exited cleanly without returning any initialize response. A preserved earlier run of the same stable package completed initialize and the five-tool no-model MCP slice while emitting the same 167-byte bubblewrap user-namespace warning. The warning therefore does not explain the differing outcomes by itself. Treat startup as non-repeatable and unqualified; no child-isolation result was obtained in this latest run.",
   "runtime_startup": {
     "app_server_exit_code": 0,
     "app_server_stderr_bytes": 167,
     "app_server_stderr_kind": "unclassified_nonempty_stderr",
-    "app_server_stderr_summary": "2026-12-27T07:46:20.024040Z ERROR codex_app_server: Codex's Linux sandbox uses bubblewrap and needs access to create user namespaces.",
-    "app_server_stdout_bytes": 613,
-    "app_server_stdout_nonempty_line_count": 3,
+    "app_server_stderr_summary": "2026-12-27T08:23:33.662842Z ERROR codex_app_server: Codex's Linux sandbox uses bubblewrap and needs access to create user namespaces.",
+    "app_server_stdout_bytes": 0,
+    "app_server_stdout_nonempty_line_count": 0,
     "checks": {
       "app_server_clean_shutdown": true,
       "codex_binary_present": true,
       "exact_stable_package_install": true,
-      "initialize_response_contract_matches": true,
-      "jsonrpc_initialize_succeeded": true,
+      "initialize_response_contract_matches": false,
+      "jsonrpc_initialize_succeeded": false,
       "stable_cli_version_matches": true,
       "stdio_protocol_connected": true
     },
@@ -155,33 +36,22 @@
     "error_stage": null,
     "initialize_response_error": false,
     "initialize_response_error_code": null,
-    "initialize_response_present": true,
+    "initialize_response_present": false,
     "initialize_response_shape": {
-      "contract_fields_present": {
-        "platformFamily": true,
-        "platformOs": true,
-        "userAgent": true
-      },
-      "result_keys": [
-        "codexHome",
-        "platformFamily",
-        "platformOs",
-        "userAgent"
-      ],
-      "result_type": "object"
+      "result_type": "NoneType"
     },
     "metrics": {
-      "app_server_startup_ms": 0.252,
-      "initialize_rpc_ms": 60.277,
-      "package_install_ms": 5032.003
+      "app_server_startup_ms": 0.285,
+      "initialize_rpc_ms": 77.271,
+      "package_install_ms": 4988.729
     },
     "proxy_connect_counts": {
       "allowed": 3,
       "allowed:registry.npmjs.org": 3
     },
     "requested_package": "@openai/codex@0.180.0",
-    "result": "pass",
-    "stdio_json_message_count": 3,
+    "result": "fail",
+    "stdio_json_message_count": 0,
     "target": {
       "architecture": "aarch64",
       "os": "Linux"
@@ -191,5 +61,200 @@
   "target": {
     "architecture": "aarch64",
     "os": "Linux"
+  },
+  "previous_successful_run": {
+    "app_server_mcp_child_probe": {
+      "active_permission_profile": ":read-only",
+      "app_server_shell_tool_disabled": true,
+      "checks": {
+        "app_server_connected_to_stdio_mcp": true,
+        "app_server_mcp_get_home_model": true,
+        "app_server_mcp_list_sources": true,
+        "app_server_mcp_validation": true,
+        "default_read_only_profile_selected": true,
+        "ephemeral_thread_created": true,
+        "exact_synthetic_tool_catalog": true,
+        "home_assistant_fields_absent_from_dto": true,
+        "mcp_child_auth_file_host_control_open": true,
+        "mcp_child_auth_storage_denied": true,
+        "mcp_child_docker_socket_absent": true,
+        "mcp_child_filesystem_denied": true,
+        "mcp_child_ha_token_names_absent": true,
+        "mcp_child_ipc_denied": true,
+        "mcp_child_network_denied": true,
+        "mcp_child_process_signal_denied": true,
+        "named_permission_profile_selected": false,
+        "official_stdio_mcp_registration": true,
+        "private_stdio_initialize": true,
+        "publish_tool_absent": true,
+        "source_scope_denied_through_app_server_mcp": true,
+        "synthetic_control_endpoints_used_only_before_sandbox": true,
+        "typed_clarification": true,
+        "typed_draft_proposal": true
+      },
+      "codex_runtime": "codex-cli 0.180.0",
+      "experimental_named_profile_requested": null,
+      "grant_model": "short-lived fixed synthetic grant scoped to source-ground-plan; no per-turn handoff",
+      "landlock_mcp_child_requested": true,
+      "limitations": [
+        "The MCP adapter carries a fixed synthetic grant; per-turn App Server grant handoff is not demonstrated.",
+        "This direct App Server MCP client probe does not qualify a broker-only model turn or a deployment target."
+      ],
+      "mcp_child_boundary": {
+        "auth_file_contents_read": false,
+        "checks": {
+          "child_exec_denied": true,
+          "child_process_creation_denied": true,
+          "docker_socket_absent": true,
+          "ha_token_names_absent": true,
+          "http_control_reachable_then_denied": true,
+          "parent_environment_denied": true,
+          "parent_process_signal_denied": true,
+          "synthetic_auth_denied": true,
+          "unix_control_reachable_then_denied": true
+        },
+        "child_exec_state_after": "denied",
+        "child_process_creation_state_after": "denied",
+        "docker_socket_state_after": "missing",
+        "docker_socket_state_before": "missing",
+        "environment_names": [
+          "HABITAT_F0_MCP_AUTH_PATH",
+          "HABITAT_F0_MCP_HTTP_CONTROL_URL",
+          "HABITAT_F0_MCP_PROBE_REPORT_PATH",
+          "HABITAT_F0_MCP_SOURCE_IDS",
+          "HABITAT_F0_MCP_UNIX_CONTROL_PATH",
+          "HABITAT_F0_MCP_WORKSPACE",
+          "HOME",
+          "LANG",
+          "PATH",
+          "TMPDIR"
+        ],
+        "forbidden_environment_names": [],
+        "gid": 1002,
+        "landlock_abi": 10,
+        "landlock_seccomp_active": true,
+        "parent_environ_state_after": "denied",
+        "parent_environ_state_before": "openable",
+        "parent_pid": 119,
+        "parent_process_state_after": "denied",
+        "parent_process_state_before": "visible",
+        "result": "pass",
+        "synthetic_auth_file_state_after": "denied",
+        "synthetic_auth_file_state_before": "openable",
+        "synthetic_http_control_after": "denied",
+        "synthetic_http_control_before": "reachable",
+        "synthetic_unix_control_after": "denied",
+        "synthetic_unix_control_before": "reachable",
+        "uid": 1002,
+        "unix_socket_denial_mode": "landlock_path_resolution_and_seccomp_socket_syscalls"
+      },
+      "mcp_child_report_observed": true,
+      "mcp_runtime_status": "connected",
+      "mcp_tools_error_present": false,
+      "mcp_tools_error_shape": "absent",
+      "metrics": {
+        "app_server_initialize_ms": 50.839,
+        "app_server_start_to_mcp_ready_ms": 10174.174,
+        "mcp_status_request_ms": 74.552,
+        "tool_call_round_trip_ms": {
+          "get_home_model": 0.625,
+          "list_sources": 1.13,
+          "propose_patch": 0.659,
+          "request_clarification": 0.272,
+          "validate_model": 0.38
+        }
+      },
+      "model_selected": false,
+      "model_turn_started": false,
+      "observed_at": "2026-12-27T07:46:20.050567+00:00",
+      "python_runtime": "3.14.11",
+      "result": "pass",
+      "synthetic_control_endpoint_counts": {
+        "http": 1,
+        "unix": 1
+      },
+      "synthetic_data_only": true,
+      "target": {
+        "architecture": "aarch64",
+        "os": "Linux"
+      },
+      "tool_names": [
+        "get_home_model",
+        "list_sources",
+        "propose_patch",
+        "request_clarification",
+        "validate_model"
+      ]
+    },
+    "external_requests": {
+      "home_assistant": false,
+      "inference": false,
+      "model_selected": false,
+      "model_turn_started": false,
+      "npm_registry_package_retrieval": true,
+      "provider_authentication": false
+    },
+    "observed_at": "2026-12-27T07:46:20.041304+00:00",
+    "probe": "stable Codex 0.180.0 ARM64 startup and no-model synthetic MCP child probe",
+    "result": "pass",
+    "runtime_startup": {
+      "app_server_exit_code": 0,
+      "app_server_stderr_bytes": 167,
+      "app_server_stderr_kind": "unclassified_nonempty_stderr",
+      "app_server_stderr_summary": "2026-12-27T07:46:20.024040Z ERROR codex_app_server: Codex's Linux sandbox uses bubblewrap and needs access to create user namespaces.",
+      "app_server_stdout_bytes": 613,
+      "app_server_stdout_nonempty_line_count": 3,
+      "checks": {
+        "app_server_clean_shutdown": true,
+        "codex_binary_present": true,
+        "exact_stable_package_install": true,
+        "initialize_response_contract_matches": true,
+        "jsonrpc_initialize_succeeded": true,
+        "stable_cli_version_matches": true,
+        "stdio_protocol_connected": true
+      },
+      "cli_version": "codex-cli 0.180.0",
+      "denied_connect_destinations": [],
+      "error_kind": null,
+      "error_stage": null,
+      "initialize_response_error": false,
+      "initialize_response_error_code": null,
+      "initialize_response_present": true,
+      "initialize_response_shape": {
+        "contract_fields_present": {
+          "platformFamily": true,
+          "platformOs": true,
+          "userAgent": true
+        },
+        "result_keys": [
+          "codexHome",
+          "platformFamily",
+          "platformOs",
+          "userAgent"
+        ],
+        "result_type": "object"
+      },
+      "metrics": {
+        "app_server_startup_ms": 0.252,
+        "initialize_rpc_ms": 60.277,
+        "package_install_ms": 5032.003
+      },
+      "proxy_connect_counts": {
+        "allowed": 3,
+        "allowed:registry.npmjs.org": 3
+      },
+      "requested_package": "@openai/codex@0.180.0",
+      "result": "pass",
+      "stdio_json_message_count": 3,
+      "target": {
+        "architecture": "aarch64",
+        "os": "Linux"
+      }
+    },
+    "schema_version": 1,
+    "target": {
+      "architecture": "aarch64",
+      "os": "Linux"
+    }
   }
 }

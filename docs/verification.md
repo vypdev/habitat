@@ -2,7 +2,9 @@
 
 Each acceptance scenario is defined once in its owning [area specification](../specs/README.md).
 The matrix links requirements to the evidence expected across boundaries.
-No application tests or runtime qualification results are recorded here.
+This matrix records expected checks and links observed F0 evidence. Passing a
+unit or isolated spike does not establish application or deployment
+qualification.
 
 ## Test pyramid and suites
 
@@ -67,10 +69,14 @@ outside Git. CI and tooling are deferred.
   The native Linux x64 named-profile alpha probe returned a failed runtime
   with zero tools and no child report. Alpha and stable `0.180.0` test-only
   wrapper probes then failed at MCP status without a runtime status, child
-  report, or child Landlock ABI. Stable `0.180.0` also passed a no-auth,
+  report, or child Landlock ABI. Stable `0.180.0` previously passed a no-auth,
   no-model synthetic MCP-child slice on ARM64 with selected Landlock/seccomp
-  denials, but its latest x64 comparison observed `runtimeStatus=failed`, zero
-  tools, and an empty child report after a bounded wait. The sanitized error
+  denials, but a later ARM64 run of the same package exited cleanly without an
+  initialize response. Both runs emitted the same bubblewrap user-namespace
+  warning, so that warning alone does not explain the differing result. The
+  stable runtime is non-repeatable and unqualified. Its latest x64 comparison
+  also observed `runtimeStatus=failed`, zero tools, and an empty child report
+  after a bounded wait. The sanitized error
   indicated MCP startup handshaking failed with a transport send error. The
   ARM64 startup check also logged that built-in bubblewrap lacked user-namespace
   access, so the passing child boundary is only the test wrapper. A bounded
@@ -165,12 +171,12 @@ through the Landlock/seccomp wrapper. The observed CPU was an AMD Ryzen 7
 resource limits were reported. See the [sanitized x64 suite record]
 (../spikes/f0/artifacts/f0-unit-suite-linux-x64.json). This does not qualify
 all App Server tool children or deployment.
-The latest local standard-library suite ran on commit
-`2968201033547a0653551a2ba9bb75f546c30ea7` with Darwin arm64, macOS 27.2.1,
-and Python 3.14.6: 149 of 150 tests passed and the Linux-only kernel
-enforcement test was skipped in 2.541 seconds. The rerun used local bind
-permission for synthetic loopback controls. See the [sanitized Darwin suite
-record](../spikes/f0/artifacts/f0-unit-suite-darwin-arm64.json).
+The latest local standard-library suite ran on Darwin arm64, macOS 27.2.1,
+and Python 3.14.6: 150 of 151 tests passed and the Linux-only kernel
+enforcement test was skipped in 2.610 seconds. It tested the current worktree
+diagnostic changes on base commit `f176fce934450a9884f96ca135a455086abf782e`.
+The rerun used local bind permission for synthetic loopback controls. See the
+[sanitized Darwin suite record](../spikes/f0/artifacts/f0-unit-suite-darwin-arm64.json).
 The latest OrbStack ARM64 standard-library suite ran 119 tests: 118 passed
 and one macOS raster test was skipped. A separate direct App Server process
 probe on that target confirmed Landlock ABI 10 and seccomp after `exec`,

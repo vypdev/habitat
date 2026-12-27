@@ -135,15 +135,20 @@ remain follow-up decisions.
   status without an observed child report or Landlock ABI. Stable Codex
   `0.180.0` then completed initialize and ephemeral thread startup but failed
   at that same MCP status stage; the comparison does not isolate a
-  version-specific cause. A later stable `0.180.0` ARM64 probe passed a
-  no-model synthetic MCP-child slice with selected auth, process, network,
-  and IPC denials under Landlock/seccomp. This does not resolve the x64
-  failure or prove every child boundary; the protocol-startup check also
-  logged that bubblewrap lacks user-namespace access in the standalone image.
+  version-specific cause. A stable `0.180.0` ARM64 probe passed a no-model
+  synthetic MCP-child slice with selected auth, process, network, and IPC
+  denials under Landlock/seccomp. A later repeat of the same stable package
+  exited cleanly before initialize and did not reach MCP, while emitting the
+  same bubblewrap user-namespace warning. The warning alone does not explain
+  the differing outcomes. This does not resolve the x64 failure or prove every
+  child boundary.
   The latest x64 no-model diagnostic observed a failed runtime, no tools, an
   empty child report, and a sanitized MCP handshake/transport error.
   The probe now projects bounded categories from temporary runtime logs, with
   local sanitizer tests passing; native x64 has not rerun this instrumentation.
+  The workflow bootstrap is currently in open PR #2; `master` has no workflow
+  file, so PR checks and manual dispatch are not available until that bootstrap
+  is merged. No merge has been performed.
   See the sanitized [stable x64
   comparison](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json) and
   [ARM64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json).

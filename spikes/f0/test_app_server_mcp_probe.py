@@ -154,6 +154,7 @@ class RuntimeLogDiagnosticTests(unittest.TestCase):
             log_dir.mkdir()
             (log_dir / "runtime.log").write_text(
                 "bwrap failed to create user namespace: operation not permitted\n"
+                "MCP server spawn failed: executable not found (ENOENT)\n"
                 "synthetic secret-marker /private/test/path\n",
                 encoding="utf-8",
             )
@@ -167,10 +168,27 @@ class RuntimeLogDiagnosticTests(unittest.TestCase):
 
         self.assertIn("bwrap_user_namespace", result["categories"])
         self.assertIn("sandbox_setup_failure", result["categories"])
+        self.assertIn("mcp_spawn_failure", result["categories"])
+        self.assertIn("mcp_executable_missing", result["categories"])
         self.assertIn("mcp_handshake_transport", result["categories"])
         self.assertEqual(result["files_seen"], 2)
         self.assertNotIn("secret-marker", repr(result))
         self.assertNotIn("/private/test/path", repr(result))
+
+    def test_log_projection_does_not_combine_unrelated_lines(self):
+        with TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            log_dir = root / "logs"
+            log_dir.mkdir()
+            (log_dir / "runtime.log").write_text(
+                "MCP server started successfully\n"
+                "unrelated optional file not found\n",
+                encoding="utf-8",
+            )
+
+            result = _app_server_log_diagnostics(log_dir, root / "stderr.log")
+
+        self.assertEqual(result["categories"], [])
 
     def test_log_projection_skips_symlinks(self):
         with TemporaryDirectory() as temp_dir:
