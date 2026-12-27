@@ -6,6 +6,21 @@
 - Architecture decision: [ADR-027](adr/027-independent-agent-worker.md) selects Core-initiated private typed RPC to an independent Agent Worker. HAOS uses a separate Linux host/VM; standalone Compose separates identities, volumes, containers, and networks. This is a design decision only; no topology passes F0.
 - Security gate: **the unwrapped App Server-launched stdio MCP child opened a synthetic auth file; a separate test-only Linux Landlock/seccomp wrapper denied selected synthetic child boundaries on OrbStack ARM64. On native x64, standalone bubblewrap hid a synthetic marker, but both the pinned named-profile MCP probe and the test-only Landlock/seccomp MCP probe failed before producing a child-boundary report. No x64 child-isolation result was obtained. A shared bridge allowed new Worker-to-Core connections; a later test-only egress guard denied new IPv4/IPv6 connections to reachable synthetic Core, HA, and LAN controls while Core's SSH startup passed. No supported Habitat deployment, provider-egress policy, or full built-in isolation is qualified.** Keep the Agent Worker disabled.
 
+## F0 gate status by target
+
+`PASS` closes the complete gate. `PARTIAL` means selected synthetic checks
+passed while required integration evidence is missing. A failed runtime probe
+does not establish the boundary it failed to test.
+
+| Gate | OrbStack ARM64 standalone spikes | Native Linux x64 | HAOS Green plus external Worker | F0 overall |
+|---|---|---|---|---|
+| OpenSSH transport and pairing | **PARTIAL** — synthetic SSH, key rotation, forced command, guard restart, and revocation callbacks passed; product Core integration and durable key recovery remain open. | **BLOCKED** — no integrated Worker transport was run. | **BLOCKED** — external Worker is not deployed. | **BLOCKED** |
+| Network guard and exact egress | **PARTIAL** — test-only guard denied reachable synthetic Core/HA/LAN and DNS controls while Core SSH initialization worked; deployment policy and product integration are absent. One approved exact-host turn used twelve destinations. | **BLOCKED** — standalone bubblewrap marker check only; no Worker guard or egress probe. | **BLOCKED** — no Worker. | **BLOCKED** |
+| App Server environment, filesystem, process, built-ins, and MCP children | **FAIL** — unwrapped MCP child opened a synthetic auth file; separate Landlock/seccomp wrapper passed selected controls only. | **FAIL** — both MCP probes failed before producing a child-boundary report; no denial was observed. | **BLOCKED** — no App Server or Worker deployed. | **FAIL / NO-GO** |
+| Authenticated five-tool broker turn | **PARTIAL** — one approved synthetic OpenSSH turn passed semantic checks, but the composite probe failed during post-turn auth-copy inspection. | **BLOCKED** — no authentication or inference. | **BLOCKED** — no integrated turn. | **BLOCKED** |
+| Cancellation, restart recovery, offline operation, and backup/restore | **PARTIAL** — test-only ledger and revocation checks passed; streaming cancellation, full recovery, offline product operation, and backup/restore remain unqualified. | **BLOCKED** — not exercised. | **BLOCKED** — not exercised. | **BLOCKED** |
+| Integrated deployment, resource budgets, and platform qualification | **BLOCKED** — synthetic sidecars only; no Habitat runtime package deployed. | **BLOCKED** — native runner samples are not a deployment; low-ISA and workload budgets remain unmeasured. | **BLOCKED** — sample harness only, no external Worker. | **BLOCKED** |
+
 ## Summary
 
 The named-profile lifecycle run on Darwin arm64 used the pinned runtime and experimental `f0-isolation` profile. Initialization, official ChatGPT auth, eligible `gpt-6.3-astra` inference, six streamed deltas, thread recovery after process restart, and terminal cancellation status `interrupted` all passed. Before inference, built-in `command/exec` could not open the synthetic outside-workspace marker or the temporary auth file; no auth bytes were read. The cancellation turn started, but no delta arrived during the 45-second wait before interruption, so cancellation during streamed output was not observed.
@@ -1557,6 +1572,7 @@ claimed, standalone Compose, and genuine HAOS plus external Worker.
 - [x] Run a direct pinned App Server process under Landlock ABI 10 and seccomp in a no-network ARM64 container, with an explicit five-name environment allowlist. On commit `34609ca4036de09b11bdd520c0722a3ed8f6344d`, reachable parent controls opened the synthetic auth marker and created/reaped a child; the sandboxed App Server could not open that marker or fork and had no children. It initialized, denied synthetic built-in `command/exec` for `/bin/true`, and exited cleanly on stdin EOF. No `thread/start`, model identifier, auth, inference, or HA RPC was sent; the five broker names were only checked as a fixture. The narrow process smoke is **PASS**; all-built-in/MCP-child and deployment isolation remain **BLOCKED**. See the [process artifact](../spikes/f0/artifacts/app-server-process-sandbox-arm64.json) and [reproduction](../spikes/f0/README.md#app-server-process-sandbox-probe-on-orbstack-arm64).
 - [x] Start pinned App Server `0.180.0-alpha.5.1` in a Linux ARM64 no-network container and complete only stdio `initialize`/`initialized`. The response matched the checked-in initialize schema, no auth file existed before or after, stdin EOF produced exit 0, and the container was removed. No model, account, thread, turn, tool, or HA RPC was sent. See the [sanitized result](../spikes/f0/artifacts/app-server-protocol-startup-arm64.json); this is protocol-startup evidence only.
 - [x] On native Linux x64, install the exact pinned alpha from the committed npm lock in runner temp and complete only stdio `initialize`/`initialized` with a fresh synthetic Codex home. Run 52060255199 tested current branch head `f48ffb80e678c6ddda9ad6a8079f3f8ca45727e0` on `ubuntu-runner-4` / Python 3.11.17 / Node 24.20.0 / npm 11.19.0; initialize round trip was 188.618 ms and stdin EOF exit was 0. No auth file, account/model/thread/turn/tool RPC, or HA request was present. Process egress was not isolated. See the [sanitized result](../spikes/f0/artifacts/app-server-protocol-startup-linux-x64.json); this is one protocol-startup sample, not low-ISA, child-isolation, or deployment evidence.
+- [x] Run no-auth/no-model App Server MCP-child probes on native x64. `bwrap 0.11.1` hid a host-readable marker, but the named-profile MCP run reported `failed`, returned no tools, and produced no child-boundary report. A second run requested the Landlock/seccomp wrapper and failed at MCP status without a runtime status, child report, or observed child Landlock ABI. Neither run establishes child isolation; see the [named-profile result](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64.json) and [wrapper result](../spikes/f0/artifacts/app-server-mcp-landlock-linux-x64.json).
 - [x] Pin the Codex npm package graph for F0 protocol startup. The committed npm v3 lock fixes `@openai/codex@0.180.0-alpha.5.1` plus all six optional platform aliases with SHA-512 integrity and exact `registry.npmjs.org` URLs; five lock tests pass. On OrbStack ARM64, `npm ci --ignore-scripts` installed the wrapper and native binary, both matched the existing image's package and bundle inventory, and the no-network container completed `initialize`/`initialized` in 106.030 ms with clean EOF shutdown. No auth, model, thread, turn, tool, or HA RPC was sent. See [lock metadata tests](../spikes/f0/test_codex_runtime_lock.py) and the [locked protocol artifact](../spikes/f0/artifacts/app-server-protocol-startup-locked-arm64.json).
 - [x] Record and verify the installed APK inventory for the pinned ARM64 image. A no-network, read-only container parsed all 45 `aarch64` records and matched version, APK database checksum, build commit, origin, and license fields against the committed inventory. Five parser/verifier regressions and five npm-lock tests pass. This validates the current image digest; it does not lock Alpine repository inputs for a clean image rebuild. See the [inventory](../spikes/f0/codex-runtime/apk-installed-package-inventory-arm64.json) and [verification artifact](../spikes/f0/artifacts/apk-installed-package-inventory-check-arm64.json).
 - [x] Run the native x64 standard-library suite and selected Landlock/seccomp wrapper on current branch head `33e72b5142531ee6892c058e9452a2a870a21673` in run 52063815419: 132 of 133 tests passed, one macOS-only skip; Landlock ABI 8 and the selected wrapper check passed. This suite-only run did not start Codex or authenticate/infer. An earlier separate dispatch completed the locked initialize-only startup. Automatic PR events remain inactive until the workflow bootstrap is on `master`.
@@ -1584,7 +1600,7 @@ claimed, standalone Compose, and genuine HAOS plus external Worker.
 suite ran at commit `9a1a8003886111650488e15ab1bb8781ce5fbfac` on macOS
 27.2.1 / Python 3.14.6. With local loopback permitted, it completed 131 tests:
 130 passed and the Linux-only kernel-enforcement test was skipped, in 2.554
-seconds. The latest x64 suite-only manual dispatch,
+seconds. An earlier x64 suite-only manual dispatch,
 [52065655728](https://github.com/vypdev/habitat/actions/runs/52065655728),
 tested branch head `b4206291cd9ca9c644b0fc7d54827b060fa65574` on native Linux
 x86_64 / Python 3.11.17: 134 of 135 passed, one macOS raster test skipped, in
@@ -1601,8 +1617,19 @@ Docker exec failure; cleanup of all temporary containers and networks passed.
 The observed x64 CPU was an AMD Ryzen 7 7730U with SSE2, SSE4.2, AVX, AVX2,
 BMI1, BMI2, FMA, and AES; no cgroup resource limits were reported.
 See the [x64 suite artifact](../spikes/f0/artifacts/f0-unit-suite-linux-x64.json)
-and [protocol artifact](../spikes/f0/artifacts/app-server-protocol-startup-linux-x64.json). A read-only
-Hardware overview in the authenticated HA UI showed Home Assistant Green.
+and [protocol artifact](../spikes/f0/artifacts/app-server-protocol-startup-linux-x64.json).
+
+Subsequent runs 52068805617 and 52070019209 each passed 134 of 135 tests
+with one macOS raster skip. They tested the pinned MCP child with the named
+profile and then the test-only Landlock/seccomp wrapper. The first App Server
+runtime reported `failed` with zero tools; the second failed at MCP status.
+Neither produced a child-boundary report or evidence of child denial. See the
+[named-profile](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64.json)
+and [wrapper](../spikes/f0/artifacts/app-server-mcp-landlock-linux-x64.json)
+artifacts. Both runs used no authentication, inference, or HA.
+
+A read-only Hardware overview in the authenticated HA UI showed Home
+Assistant Green.
 It did not inspect entities, invoke services, install an app, or change HA;
 it adds no external Worker or Habitat deployment evidence.
 
