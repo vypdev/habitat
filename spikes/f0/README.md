@@ -90,7 +90,11 @@ in the `vypdev` group. The PR-only workflow
 the group’s Linux runners and fails unless the process reports native Linux
 `x86_64` and Python 3.11 or newer. It declares `workflow_dispatch` and has no
 `push` event. Although the workflow is still absent from the default branch,
-GitHub accepted manual dispatches on the current PR head. The 2026-12-27
+an earlier manual run was accepted for commit
+`8a29558b33eb56847a93a55f0746b4d2043434b9`. No `workflow_dispatch` or
+`pull_request` run is recorded for the current PR head
+`9a1a8003886111650488e15ab1bb8781ce5fbfac`; current-revision native x64
+evidence therefore remains pending. The 2026-12-27
 [native run](https://github.com/vypdev/habitat/actions/runs/52021816785)
 checked out event SHA `8a29558b33eb56847a93a55f0746b4d2043434b9` exactly, used
 Python 3.14.4, and passed 103 of 104 tests in 2.091 seconds with zero

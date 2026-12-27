@@ -1535,4 +1535,16 @@ claimed, standalone Compose, and genuine HAOS plus external Worker.
 - [ ] Measure and qualify deployment startup, authenticated turn latency, memory, CPU, recovery, cancellation, and lifecycle against the provisional budgets above on both actual deployment targets. A single offline geometry run was measured on OrbStack ARM64; App Server thread-start was measured without auth or inference. These are spike measurements, not workload qualification.
 - [ ] Resolve maintainer decisions for license, dependencies, redistribution, target support, App Server shutdown semantics, and open F0 contracts.
 
+**Latest verification on 2026-12-27:** the documented full suite ran at commit
+`9a1a8003886111650488e15ab1bb8781ce5fbfac` on macOS 27.2.1 arm64 with Python
+3.14.6. With local loopback permitted, `PYTHONDONTWRITEBYTECODE=1 python3 -m
+unittest -v` completed 131 tests: 130 passed and the Linux-only kernel
+enforcement test was skipped, in 2.554 seconds. A first sandboxed attempt
+failed only where the host denied synthetic loopback binds. GitHub Actions has
+no `workflow_dispatch` or `pull_request` run for that full commit; native x64
+current-head evidence is still missing. A read-only Hardware overview in the
+authenticated HA UI showed Home Assistant Green. It did not inspect entities,
+invoke services, install an app, or change HA; it adds no external Worker or
+Habitat deployment evidence.
+
 **F1 recommendation: no-go.** One explicitly approved OrbStack ARM64 authenticated turn completed through the final OpenSSH Worker and invoked all five successful Core broker callbacks under the exact twelve-host egress policy. The artifact's typed proposal, DTO, validation, and clarification checks are not established: the harness treated direct broker result dictionaries as `structuredContent` envelopes. Unit regression coverage now exercises that result shape, but the one-run approval is consumed and the live run cannot be replayed. The forced-OpenSSH launcher also applies Landlock/seccomp and denies a synthetic auth marker, process creation, and `command/exec`; this closes only that narrow process smoke. The unwrapped App Server-launched MCP child still has a recorded auth-file leak, and current process policy prevents MCP children from launching. No supported Habitat deployment proves all built-in/MCP boundaries, HAOS external-worker topology, or integrated standalone Compose. Cancellation during streamed output, recovery/restore, measured lifecycle budgets, locked native x64 isolation, reproducible image rebuilds, licensing and redistribution, and maintainer decisions remain open. Keep the Agent Worker disabled and do not start F1 until all blocking evidence passes and maintainers explicitly approve the phase transition.
