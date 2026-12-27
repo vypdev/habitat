@@ -414,16 +414,15 @@ jobs:
           npm_home="$RUNNER_TEMP/f0-npm-home"
           npm_cache="$RUNNER_TEMP/f0-npm-cache"
           npm_config="$RUNNER_TEMP/f0-empty.npmrc"
+          expected_lock_sha256=fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299
           mkdir -m 700 -p "$install_dir" "$npm_home" "$npm_cache" "$RUNNER_TEMP/f0-tmp"
           : > "$npm_config"
-          printf '%s\n' '{"name":"habitat-f0-stable-runtime-probe","private":true,"version":"0.0.0"}' > "$install_dir/package.json"
+          cp spikes/f0/codex-runtime/stable-candidate/package.json "$install_dir/package.json"
+          cp spikes/f0/codex-runtime/stable-candidate/package-lock.json "$install_dir/package-lock.json"
+          actual_lock_sha256="$(sha256sum "$install_dir/package-lock.json" | cut -d ' ' -f 1)"
+          test "$actual_lock_sha256" = "$expected_lock_sha256"
           (
             cd "$install_dir"
-            env -i PATH="$PATH" HOME="$npm_home" TMPDIR="$RUNNER_TEMP/f0-tmp" \
-              NPM_CONFIG_USERCONFIG="$npm_config" NPM_CONFIG_CACHE="$npm_cache" \
-              npm install --package-lock-only --ignore-scripts --no-audit --no-fund \
-                --save-exact --fetch-retries=0 --fetch-timeout=20000 \
-                --registry=https://registry.npmjs.org @openai/codex@0.180.0
             env -i PATH="$PATH" HOME="$npm_home" TMPDIR="$RUNNER_TEMP/f0-tmp" \
               NPM_CONFIG_USERCONFIG="$npm_config" NPM_CONFIG_CACHE="$npm_cache" \
               npm ci --ignore-scripts --no-audit --no-fund \
@@ -434,7 +433,10 @@ jobs:
           (
             cd "$install_dir"
             test "$(node -p 'require("./node_modules/@openai/codex/package.json").version')" = 0.180.0
-            sha256sum package-lock.json
+            test "$(node -p 'require("./node_modules/@openai/codex-linux-x64/package.json").version')" = 0.180.0-linux-x64
+            printf 'candidate_package_lock_sha256=%s\n' "$actual_lock_sha256"
+            printf 'native_package=@openai/codex-linux-x64@%s\n' \
+              "$(node -p 'require("./node_modules/@openai/codex-linux-x64/package.json").version')"
           )
 
       - name: Probe stable Codex 0.180.0 under outer Bubblewrap
@@ -882,16 +884,19 @@ jobs:
         run: |
           set -eu
           node_dir="$(dirname "$(command -v node)")"
+          candidate_lock_sha256="$(sha256sum "$RUNNER_TEMP/codex-f0-stable-x64/package-lock.json" | cut -d ' ' -f 1)"
           set +e
           HABITAT_F0_CODEX="$RUNNER_TEMP/codex-f0-stable-x64/node_modules/.bin/codex" \
           HABITAT_F0_SAFE_PATH="$node_dir:/usr/local/bin:/usr/bin:/bin" \
           HABITAT_F0_MCP_CHILD_PYTHON=/usr/bin/python3 \
           HABITAT_F0_MCP_REPORT="$RUNNER_TEMP/f0-mcp-stable-landlock-result.json" \
+          HABITAT_F0_LOCK_SHA256="$candidate_lock_sha256" \
             python3 spikes/f0/app_server_mcp_landlock_probe.py > "$RUNNER_TEMP/f0-mcp-stable-landlock-stdout.json"
           probe_status=$?
           set -e
           python3 - "$RUNNER_TEMP/f0-mcp-stable-landlock-result.json" "$probe_status" <<'PY'
           import json
+          import os
           import sys
 
           try:
@@ -917,6 +922,7 @@ jobs:
               "failure_os_errno": result.get("failure_os_errno"),
               "app_server_process_returncode": result.get("app_server_process_returncode"),
               "runtime_version": result.get("codex_runtime"),
+              "candidate_package_lock_sha256": os.environ.get("HABITAT_F0_LOCK_SHA256"),
               "mcp_child_python_scope": result.get("mcp_child_python_scope"),
               "runtime_status": result.get("mcp_runtime_status"),
               "authenticated": result.get("authenticated", False),
