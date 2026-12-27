@@ -206,5 +206,10 @@ HTTP and Unix-socket controls; this is bounded wrapper evidence, not
 production-sandbox qualification. Native x64 run `52070019209` reached MCP
 status handling and then failed without a runtime status, tools, or child
 report, so it did not demonstrate that the wrapper executed.
+Another manual-only input installs stable `@openai/codex@0.180.0` in runner
+temp from the exact npm version, records the generated lock digest, and runs
+the same no-auth/no-model MCP wrapper probe. It does not change the project
+pin or add a runtime dependency; npm registry retrieval is the only external
+package source, with no provider auth, inference, or HA.
 See [F0 validation](docs/f0-validation.md) and
 [ADR-027](docs/adr/027-independent-agent-worker.md).

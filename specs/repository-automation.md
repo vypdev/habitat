@@ -70,6 +70,13 @@ positive controls. It sends no provider authentication, model turn, inference,
 or Home Assistant request. The wrapper is test-only evidence and does not
 qualify a production sandbox by itself.
 
+A fourth manual-dispatch-only input installs the exact stable
+`@openai/codex@0.180.0` package in runner temp, records the generated lock
+digest, and runs the same no-auth/no-model MCP wrapper probe. It does not
+change the project pin or add a repository dependency. Only the exact npm
+registry is used for package retrieval; provider auth, inference, and HA are
+not used.
+
 Native x64 run
 [52070019209](https://github.com/vypdev/habitat/actions/runs/52070019209)
 requested that wrapper but failed at MCP status without a runtime status,

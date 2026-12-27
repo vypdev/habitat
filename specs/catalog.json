@@ -358,7 +358,7 @@
       "id": "habitat-repository-automation",
       "title": "Repository automation",
       "status": "proposed",
-      "scope": "PR-only synthetic F0 tests and opt-in native x64 App Server protocol/MCP-child diagnostics on the vypdev runner group; packaging, release, and repository documentation.",
+      "scope": "PR-only synthetic F0 tests and opt-in native x64 App Server protocol/MCP-child diagnostics, including a stable 0.180.0 comparison, on the vypdev runner group; packaging, release, and repository documentation.",
       "owner": "Habitat maintainers",
       "lastVerified": "2026-12-27",
       "specs": [
