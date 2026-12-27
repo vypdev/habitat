@@ -14,12 +14,16 @@ cp "$runtime_lock/package-lock.json" "$temp_root/package-lock.json"
 
 npm_version=$(env -i PATH="$PATH" HOME="$temp_root/home" \
   NPM_CONFIG_USERCONFIG=/dev/null NPM_CONFIG_CACHE="$temp_root/cache" npm --version)
-if ! env -i PATH="$PATH" HOME="$temp_root/home" \
-  NPM_CONFIG_USERCONFIG=/dev/null NPM_CONFIG_CACHE="$temp_root/cache" \
-  npm ci --ignore-scripts --no-audit --no-fund \
-    --registry=https://registry.npmjs.org \
-    --fetch-retries=0 --fetch-timeout=20000 --os=linux --cpu=arm64 \
-    > "$temp_root/npm-ci.log" 2>&1; then
+if ! (
+  set -eu
+  cd "$temp_root"
+  env -i PATH="$PATH" HOME="$temp_root/home" \
+    NPM_CONFIG_USERCONFIG=/dev/null NPM_CONFIG_CACHE="$temp_root/cache" \
+    npm ci --ignore-scripts --no-audit --no-fund \
+      --registry=https://registry.npmjs.org \
+      --fetch-retries=0 --fetch-timeout=20000 --os=linux --cpu=arm64 \
+      > "$temp_root/npm-ci.log" 2>&1
+); then
   cat "$temp_root/npm-ci.log"
   exit 1
 fi
