@@ -147,14 +147,17 @@ remain follow-up decisions.
   found no categories in the latest ARM64 run. The old raw logs are gone, so
   that label remains unresolved. It does not resolve the x64 failure or prove
   every child boundary.
-  The latest x64 no-model diagnostic observed a failed runtime, no tools, an
-  empty child report, and a sanitized MCP handshake/transport error.
-  The probe now projects bounded categories from structured log fields, with
-  local sanitizer tests passing. The workflow bootstrap remains open in PR #2
-  and absent from `master`; manual dispatches have run on the feature branch.
-  Latest native x64 run 52077828227 passed the unit suite but failed at stable
-  MCP status without a child report. Automatic PR events remain unavailable
-  until the bootstrap reaches `master`. No merge has been performed.
+  The earlier x64 no-model diagnostic observed a failed runtime, no tools, an
+  empty child report, and a sanitized MCP handshake/transport error. The probe
+  now projects bounded categories from structured log fields, with local
+  sanitizer tests passing. PR #2 has been merged, so the PR/manual-only workflow
+  is present on `master` and still has no `push` trigger. Latest native x64 run
+  [52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226)
+  passed the 159-test unit suite (158 passed, one macOS skip), then failed stable
+  MCP handshake after initialize and ephemeral thread startup but before child
+  evidence. The bounded diagnostic found no categories; a separate host
+  bubblewrap marker test passed but does not establish runtime child isolation.
+  PR #1 remains open.
   See the sanitized [stable x64
   comparison](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json) and
   [ARM64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json).

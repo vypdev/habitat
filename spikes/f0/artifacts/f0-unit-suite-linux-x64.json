@@ -98,21 +98,15 @@
     }
   },
   "latest_run": {
-    "child_boundary_test": "not run in this workflow; stable 0.180.0 MCP probe failed before child report",
-    "completed_at": "2026-12-27T07:54:33Z",
     "event": "workflow_dispatch",
-    "git_head_sha": "e464e9a5d59648801ef9986adce7d3ef7ebd620a",
-    "job_id": 161027231068,
-    "job_url": "https://github.com/vypdev/habitat/actions/runs/52077828227/job/161027231068",
-    "limitations": [
-      "The standard-library suite passed, but the selected App Server MCP probe failed before child-boundary evidence.",
-      "No provider authentication, model selection, model turn, inference, or Home Assistant access was used.",
-      "The runner does not have Docker; no integrated Compose deployment was run.",
-      "One native x64 sample does not establish a low-ISA x86_64 baseline or workload CPU/RAM budgets."
-    ],
-    "observed_at": "2026-12-27T07:54:33Z",
-    "run_id": 52077828227,
-    "run_url": "https://github.com/vypdev/habitat/actions/runs/52077828227",
+    "git_head_sha": "3b8cced50af2a579287472fb764d44ea74684934",
+    "job_id": 161098182526,
+    "job_url": "https://github.com/vypdev/habitat/actions/runs/52099913226/job/161098182526",
+    "run_id": 52099913226,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52099913226",
+    "runner_name": "ubuntu-runner-2",
+    "observed_at": "2026-12-27T11:14:05Z",
+    "completed_at": "2026-12-27T11:14:05Z",
     "target": {
       "available_cpu_affinity_count": 8,
       "cgroup_limits_reported": {},
@@ -128,17 +122,21 @@
         "aes"
       ],
       "kernel_release": "7.0.0-48-generic",
-      "logical_cpu_count": 8
+      "logical_cpu_count": 8,
+      "landlock_abi": 8,
+      "bubblewrap_version": "0.11.1",
+      "bubblewrap_marker_probe_exit_code": 0,
+      "direct_unshare_user_namespace_probe_exit_code": 1
     },
-    "test_run_duration_seconds": 2.127,
+    "test_run_duration_seconds": 2.407,
     "tests": {
       "failed": 0,
-      "passed": 146,
+      "passed": 158,
       "skip_reasons": [
         "Raster rendering requires macOS sips."
       ],
       "skipped": 1,
-      "total": 147
+      "total": 159
     },
     "stable_mcp_probe": {
       "result": "fail",
@@ -148,10 +146,36 @@
       "authenticated": false,
       "runtime_status": "failed",
       "tool_names": [],
+      "failure_stage": "mcp_status",
+      "failure_category": "mcp_child_report_unavailable",
+      "mcp_tools_error_category": "mcp_handshake",
+      "mcp_tools_error_summary": "MCP startup failed: handshaking with MCP server failed: connection closed: initialize response: connection closed: initialize response",
       "child_report_error_category": "empty",
-      "mcp_tools_error_category": "other_or_unspecified",
-      "mcp_tools_error_summary": "MCP startup failed: handshaking with MCP server failed: Send message error Transport [codex_rmcp_client::tool_list_changes::ToolListChanges<codex_rmcp_client::ordered_byte_transpor"
-    }
+      "child_report_observed": false,
+      "app_server_log_diagnostics": {
+        "classifier_version": "json-fields-near-terms-v2",
+        "files_seen": 4,
+        "bytes_read": 132978,
+        "truncated": false,
+        "categories": []
+      },
+      "probe_exit_code": 2
+    },
+    "runtime_package": {
+      "name": "@openai/codex",
+      "version": "0.180.0",
+      "temporary_lock_sha256": "f9f43f43b620a3a795c0afd9e8618f7ea461b60cf52824d449723d369b6d240a",
+      "lockfile_committed": false,
+      "package_scripts_executed": false
+    },
+    "limitations": [
+      "The standard-library suite passed, but the selected App Server MCP probe failed before child-boundary evidence.",
+      "No provider authentication, model selection, model turn, inference, or Home Assistant access was used.",
+      "The runner does not have Docker; no integrated Compose deployment was run.",
+      "One native x64 runner sample does not establish a low-ISA x86_64 baseline or workload CPU/RAM budgets.",
+      "The host bubblewrap marker probe succeeded, but this does not prove that the App Server MCP child used bubblewrap successfully.",
+      "The npm package lock was generated in runner temp and was not committed."
+    ]
   },
   "previous_run": {
     "child_boundary_test": "passed on native x86_64; selected test-only Landlock/seccomp wrapper denied synthetic auth, process, network, IPC, and Docker controls; ABI 8 used seccomp for the complete socket syscall denial path",
@@ -207,5 +231,5 @@
     "python": "3.11.17"
   },
   "schema_version": 3,
-  "scope": "standard-library synthetic F0 unit suite only; no App Server startup"
+  "scope": "standard-library synthetic F0 unit suite plus opt-in stable Codex 0.180.0 MCP child comparison; unit suite passed but MCP child probe failed before child-boundary evidence"
 }

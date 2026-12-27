@@ -81,17 +81,21 @@ or issue automation triggers.
   passing runs had an uncorroborated `mcp_spawn_failure` label from the legacy
   whole-line classifier; the latest ARM64 rerun used JSON-field-separated
   classifier v2 and found no categories. Prior raw logs were discarded, so
-  that diagnostic remains unresolved. The latest x64 comparison still
-  observed `runtimeStatus=failed`, zero tools, and an empty child report after
-  a bounded wait. The sanitized error indicated MCP startup handshaking failed
-  with a transport send error. The ARM64 startup check also logged that built-in
+  that diagnostic remains unresolved. The earlier x64 comparison observed
+  `runtimeStatus=failed`, zero tools, and an empty child report after a bounded
+  wait. The sanitized error indicated MCP startup handshaking failed with a
+  transport send error. The ARM64 startup check also logged that built-in
   bubblewrap lacked user-namespace access, so the passing child boundary is
   only the test wrapper. The bounded log projection has synthetic coverage for
   structured-field separation and compact candidate detection, and classifier
-  v2 passed on ARM64. Latest native x64 run 52077828227 passed the unit suite
-  but failed the stable MCP probe before child evidence; it used the earlier
-  classifier. Neither
-  target supplies complete built-in/descendant isolation or deployment evidence.
+  v2 passed on ARM64. The latest native x64 run
+  [52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226)
+  ran head `3b8cced50af2a579287472fb764d44ea74684934`, passed 158 of 159 unit
+  tests with one macOS raster skip, and failed the stable MCP probe after
+  initialize and ephemeral thread startup but before child evidence. The
+  JSON-field-separated diagnostic found no categories. A separate host
+  bubblewrap marker control passed, but does not prove runtime child isolation.
+  Neither target supplies complete built-in/descendant isolation or deployment evidence.
   A later OrbStack run of the same stable runtime under emulated Linux x86_64
   userspace did register the exact synthetic five-tool MCP catalog with runtime
   networking disabled. It used Node 24.21.0 rather than the native runner's
@@ -218,15 +222,16 @@ orphan-grant revocation. No network, provider auth, inference, or HA was used;
 cleanup found zero leftover containers and networks. See the
 [durable broker artifact](../spikes/f0/artifacts/durable-broker-arm64.json).
 
-Latest native x64 dispatch
-[52077828227](https://github.com/vypdev/habitat/actions/runs/52077828227) ran
-on run head `e464e9a5d59648801ef9986adce7d3ef7ebd620a`, which differs from
-PR #1 current head. Its native Linux x86_64 / Python 3.11.17 unit suite passed
-146 of 147 tests with one macOS raster skip. Stable Codex `0.180.0` then failed at
-MCP status with zero tools and no child report. It used no authentication,
-model turn, inference, or HA; no child denial was observed. Manual dispatch is
-working on the feature branch, while automatic PR events remain inactive
-because the workflow is absent from `master`.
+PR #2 has been merged, placing the PR/manual-only F0 workflow on `master`; it has
+no `push` trigger. The latest native x64 dispatch
+[52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226) ran
+head `3b8cced50af2a579287472fb764d44ea74684934` from PR #1. Its native Linux
+x86_64 / Python 3.11.17 suite passed 158 of 159 tests with one macOS raster skip.
+Stable Codex `0.180.0` completed initialize and ephemeral thread startup, then
+failed MCP handshake with zero tools and no child report. It used no auth, model
+selection, turn, inference, or HA; no child denial was observed. Bounded log
+diagnostics found no categories. The host bubblewrap marker probe passed, but
+does not prove runtime MCP-child isolation.
 The latest OrbStack ARM64 standard-library suite ran 119 tests: 118 passed
 and one macOS raster test was skipped. A separate direct App Server process
 probe on that target confirmed Landlock ABI 10 and seccomp after `exec`,

@@ -261,10 +261,12 @@ digest, with network disabled and cleanup verified. See `docs/f0-validation.md`
 and `spikes/f0/artifacts/job-lifecycle-arm64.json`. The combined durable
 broker/HTTP/lifecycle run passed 42/42 on that same image and recorded its
 digest in `spikes/f0/artifacts/durable-broker-arm64.json`.
-The workflow bootstrap is in open PR #2 and absent from `master`. Manual
-dispatches have run on the feature branch, including native x64 unit and
-runtime probes; the latest stable MCP runtime probe failed before child
-evidence. Automatic PR checks remain inactive until the workflow reaches
-`master`. Report each x64 run with its exact head and scope.
+PR #2 was merged, placing the F0 workflow on `master`. It runs only on
+`pull_request` opened/reopened/ready-for-review events and `workflow_dispatch`;
+it has no `push` trigger. One authorized stable x64 probe on head
+`3b8cced50af2a579287472fb764d44ea74684934` passed 158 of 159 unit tests, then
+failed at MCP handshake before child-boundary evidence. It used no provider
+auth, model selection, inference, or HA. Report each x64 run with its exact
+head and scope.
 See [F0 validation](docs/f0-validation.md) and
 [ADR-027](docs/adr/027-independent-agent-worker.md).
