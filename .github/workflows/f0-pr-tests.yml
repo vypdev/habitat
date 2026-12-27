@@ -531,6 +531,9 @@ jobs:
               "host_positive_controls": report.get("host_positive_controls"),
               "checks": report.get("checks"),
               "failure_category": report.get("failure_category"),
+              "bubblewrap_exit_code": report.get("bubblewrap_exit_code"),
+              "bubblewrap_stderr_category": report.get("bubblewrap_stderr_category"),
+              "bubblewrap_stderr_bytes": report.get("bubblewrap_stderr_bytes"),
               "probe_exit_code": int(sys.argv[1]),
           }, sort_keys=True))
           if report.get("result") != "pass" or sys.argv[1] != "0":

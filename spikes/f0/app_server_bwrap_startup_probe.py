@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import re
 import signal
 import socket
 import subprocess
@@ -32,6 +33,24 @@ CHILD_ENVIRONMENT_NAMES = {
     "CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS", "CODEX_MANAGED_BY_NPM",
     "CODEX_MANAGED_PACKAGE_ROOT",
 }
+
+
+def summarize_bwrap_stderr(stderr: bytes) -> dict[str, int | str]:
+    """Project a bounded Bubblewrap/runtime diagnostic to fixed safe fields."""
+    sample = stderr[:8192].decode("utf-8", errors="replace").casefold()
+    if not sample.strip():
+        category = "empty"
+    elif re.search(r"user[- ]namespace|unprivileged namespace|uid map", sample):
+        category = "user_namespace_unavailable"
+    elif re.search(r"permission denied|operation not permitted|\beperm\b", sample):
+        category = "permission_denied"
+    elif re.search(r"execvp|no such file|executable.*not found", sample):
+        category = "executable_missing"
+    elif re.search(r"unknown option|unrecognized option|invalid option", sample):
+        category = "unsupported_bwrap_option"
+    else:
+        category = "unclassified"
+    return {"category": category, "bytes": len(stderr)}
 
 
 class _Listener:
@@ -796,12 +815,31 @@ def _host() -> int:
                 ipv4_port=server4.port, ipv6_port=server6.port,
                 builtin_child=sys.argv[1:] == ["--builtin-child"],
             )
-            result = subprocess.run(
-                command, cwd="/", env=host_env, stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=30, check=False,
-            )
+            stderr_path = private / "bwrap-stderr.tmp"
+            stdout = b""
+            returncode = 125
+            timed_out = False
+            with stderr_path.open("wb") as stderr_file:
+                try:
+                    result = subprocess.run(
+                        command, cwd="/", env=host_env, stdin=subprocess.DEVNULL,
+                        stdout=subprocess.PIPE, stderr=stderr_file, timeout=30, check=False,
+                    )
+                    stdout = result.stdout
+                    returncode = result.returncode
+                except subprocess.TimeoutExpired as error:
+                    timed_out = True
+                    if isinstance(error.stdout, bytes):
+                        stdout = error.stdout
+                    returncode = 124
+            stderr_bytes = stderr_path.stat().st_size
+            with stderr_path.open("rb") as stderr_file:
+                stderr_sample = stderr_file.read(8192)
+            stderr_path.unlink(missing_ok=True)
+            stderr_summary = summarize_bwrap_stderr(stderr_sample)
+            stderr_summary["bytes"] = stderr_bytes
             try:
-                report = json.loads(result.stdout.decode("utf-8"))
+                report = json.loads(stdout.decode("utf-8"))
             except (UnicodeDecodeError, json.JSONDecodeError):
                 report = {
                     "schema_version": 1,
@@ -811,17 +849,21 @@ def _host() -> int:
                         else "stable Codex 0.180.0 outer Bubblewrap initialize-only startup"
                     ),
                     "result": "fail",
-                    "failure_category": "sandbox_report_unavailable",
-                    "bubblewrap_exit_code": result.returncode,
+                    "failure_category": (
+                        "sandbox_timeout" if timed_out else "sandbox_report_unavailable"
+                    ),
+                    "bubblewrap_exit_code": returncode,
                     "checks": {},
                 }
             report["bubblewrap_version"] = subprocess.run(
                 [bwrap, "--version"], capture_output=True, text=True, timeout=5, check=False
             ).stdout.strip()[:80]
             report["host_positive_controls"] = host_controls
-            report["bubblewrap_exit_code"] = result.returncode
+            report["bubblewrap_exit_code"] = returncode
+            report["bubblewrap_stderr_category"] = stderr_summary["category"]
+            report["bubblewrap_stderr_bytes"] = stderr_summary["bytes"]
             report["bubblewrap_stderr_retained"] = False
-            report["result"] = "pass" if result.returncode == 0 and report.get("result") == "pass" else "fail"
+            report["result"] = "pass" if returncode == 0 and report.get("result") == "pass" else "fail"
             print(json.dumps(report, indent=2, sort_keys=True))
             return 0 if report["result"] == "pass" else 1
         finally:

@@ -6,6 +6,26 @@ import app_server_bwrap_startup_probe as probe
 
 
 class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
+    def test_bubblewrap_stderr_projects_only_fixed_category_and_byte_count(self):
+        summary = probe.summarize_bwrap_stderr(
+            b"bwrap: setting up uid map for /private/synthetic-host: Permission denied\n"
+        )
+        self.assertEqual(summary, {
+            "category": "user_namespace_unavailable",
+            "bytes": 73,
+        })
+        self.assertNotIn("/private/synthetic-host", repr(summary))
+
+    def test_bubblewrap_stderr_classifies_missing_payload_without_retaining_text(self):
+        summary = probe.summarize_bwrap_stderr(
+            b"bwrap: execvp /private/f0/runtime/codex: No such file or directory\n"
+        )
+        self.assertEqual(summary["category"], "executable_missing")
+        self.assertNotIn("/private/f0/runtime", repr(summary))
+
+    def test_empty_bubblewrap_stderr_has_fixed_empty_category(self):
+        self.assertEqual(probe.summarize_bwrap_stderr(b""), {"category": "empty", "bytes": 0})
+
     def test_command_is_fail_closed_and_binds_only_runtime_and_probe(self):
         command = probe.build_command(
             bwrap="/usr/bin/bwrap",
