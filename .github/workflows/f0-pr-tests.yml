@@ -249,12 +249,69 @@ jobs:
         shell: bash
         run: |
           set -eu
+          export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$PATH"
           report_path="$RUNNER_TEMP/f0-openssh-transport-linux-x64.json"
+          host_keys_before="$RUNNER_TEMP/f0-ssh-host-keys-before.txt"
+          host_keys_after="$RUNNER_TEMP/f0-ssh-host-keys-after.txt"
+          server_installed_by_probe=false
+          policy_created_by_probe=false
+          find /etc/ssh -maxdepth 1 -type f -name 'ssh_host_*' -printf '%f\n' 2>/dev/null | sort > "$host_keys_before" || true
+
+          cleanup_openssh_probe() {
+            set +e
+            cleanup_failed=false
+            if [ "$server_installed_by_probe" = true ]; then
+              sudo env DEBIAN_FRONTEND=noninteractive apt-get purge -y openssh-server openssh-sftp-server >/dev/null 2>&1
+              if [ "$?" -ne 0 ]; then cleanup_failed=true; fi
+            fi
+            if [ "$policy_created_by_probe" = true ]; then
+              sudo rm -f /usr/sbin/policy-rc.d
+              if [ "$?" -ne 0 ]; then cleanup_failed=true; fi
+            fi
+            if [ -f "$host_keys_before" ]; then
+              find /etc/ssh -maxdepth 1 -type f -name 'ssh_host_*' -printf '%f\n' 2>/dev/null | sort > "$host_keys_after"
+              while IFS= read -r host_key_name; do
+                if [ -n "$host_key_name" ]; then
+                  sudo rm -f -- "/etc/ssh/$host_key_name"
+                  if [ "$?" -ne 0 ]; then cleanup_failed=true; fi
+                fi
+              done < <(comm -13 "$host_keys_before" "$host_keys_after")
+            fi
+            if [ "$cleanup_failed" = true ]; then
+              printf '%s\n' 'OpenSSH probe cleanup was incomplete.' >&2
+              exit 1
+            fi
+          }
+          trap cleanup_openssh_probe EXIT
+
+          if ! command -v sshd >/dev/null 2>&1 || ! command -v ssh >/dev/null 2>&1 || ! command -v ssh-keygen >/dev/null 2>&1; then
+            command -v apt-get >/dev/null 2>&1
+            command -v sudo >/dev/null 2>&1
+            sudo -n true
+            if [ -e /usr/sbin/policy-rc.d ]; then
+              printf '%s\n' 'Cannot install the probe package with an existing policy-rc.d.' >&2
+              exit 1
+            fi
+            printf '%s\n' '#!/bin/sh' 'exit 101' | sudo tee /usr/sbin/policy-rc.d >/dev/null
+            sudo chmod 755 /usr/sbin/policy-rc.d
+            policy_created_by_probe=true
+            sudo apt-get update -qq
+            openssh_server_version="$(apt-cache policy openssh-server | sed -n 's/^  Candidate: //p' | head -n 1)"
+            test -n "$openssh_server_version"
+            test "$openssh_server_version" != '(none)'
+            server_installed_by_probe=true
+            sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "openssh-server=$openssh_server_version"
+          fi
+          test -x "$(command -v sshd)"
+          test -x "$(command -v ssh)"
+          test -x "$(command -v ssh-keygen)"
+          openssh_server_version="$(dpkg-query -W -f='${Version}' openssh-server 2>/dev/null || true)"
+          printf 'OpenSSH server package version: %s\n' "${openssh_server_version:-not-recorded}"
           set +e
           PYTHONDONTWRITEBYTECODE=1 python3 spikes/f0/openssh_local_transport_probe.py > "$report_path"
           probe_status=$?
           set -e
-          python3 - "$report_path" "$probe_status" <<'PY'
+          python3 - "$report_path" "$probe_status" "$openssh_server_version" <<'PY'
           import json
           import sys
 
@@ -280,6 +337,8 @@ jobs:
               "inference": report.get("inference", False),
               "home_assistant_access": report.get("home_assistant_access", False),
               "external_network": report.get("external_network", False),
+              "openssh_versions": report.get("openssh_versions"),
+              "openssh_server_package_version": sys.argv[3] or None,
               "checks": report.get("checks"),
               "failure_category": report.get("failure_category"),
               "probe_exit_code": int(sys.argv[2]),

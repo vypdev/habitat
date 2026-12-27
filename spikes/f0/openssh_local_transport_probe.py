@@ -183,6 +183,23 @@ def _base_report() -> dict:
     }
 
 
+def _tool_version(executable: str) -> str | None:
+    try:
+        version = subprocess.run(
+            [executable, "-V"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    output = (version.stdout or version.stderr).strip().splitlines()
+    return output[0][:120] if version.returncode == 0 and output else None
+
+
 class _ProbeAbort(Exception):
     """Stop checks while still recording temporary-resource cleanup results."""
 
@@ -208,6 +225,10 @@ def run_probe() -> dict:
         return report
 
     report["checks"]["openssh_tools_present"] = True
+    report["openssh_versions"] = {
+        "sshd": _tool_version(sshd),
+        "ssh": _tool_version(ssh),
+    }
     report["checks"]["server_process_non_root"] = True
     process: subprocess.Popen[bytes] | None = None
     control: _LoopbackControl | None = None
