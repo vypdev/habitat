@@ -245,6 +245,13 @@ remain follow-up decisions.
   Product pairing, recovery, exact provider egress, and both integrated
   deployment targets remain unqualified. Qualify
   integrated Linux standalone first, then HAOS Core with external Worker.
+  A separate PR run [52162842042](https://github.com/vypdev/habitat/actions/runs/52162842042)
+  passed 31 loopback-only transport checks against native Linux x86_64 OpenSSH
+  10.2p1, including host-key pinning, forced-command replacement, incorrect
+  key/pin rejection, PTY denial, direct-forward denial, and cleanup. The
+  artifact is
+  [`openssh-transport-linux-x64-52162842042.json`](../spikes/f0/artifacts/openssh-transport-linux-x64-52162842042.json).
+  It does not integrate product Core/Worker pairing or close the F0 gate.
 - **Model structure and deterministic artifacts (F3).** Decide how the
   schema identifies multiple buildings and outdoor spaces within one
   home. Define the reproducibility comparison for GLB and manifests
