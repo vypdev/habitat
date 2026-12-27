@@ -106,6 +106,7 @@
         "spikes/f0/test_broker.py",
         "spikes/f0/test_job_lifecycle.py",
         "spikes/f0/test_mcp_stdio.py",
+        "spikes/f0/test_app_server_mcp_probe.py",
         "spikes/f0/test_mcp_http.py",
         "spikes/f0/test_worker_pairing.py",
         "spikes/f0/test_mcp_landlock_launcher.py",
@@ -304,6 +305,7 @@
       "tests": [
         "spikes/f0/test_broker.py",
         "spikes/f0/test_mcp_stdio.py",
+        "spikes/f0/test_app_server_mcp_probe.py",
         "spikes/f0/test_mcp_http.py",
         "spikes/f0/test_mcp_landlock_launcher.py",
         "spikes/f0/test_restricted_connect_proxy.py"

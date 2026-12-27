@@ -30,6 +30,15 @@ REPORT_PATH = pathlib.Path(os.environ.get(
 ))
 
 
+class AppServerRpcError(RuntimeError):
+    """JSON-RPC error with fields available for sanitized classification."""
+
+    def __init__(self, method: str, code: object, message: object):
+        super().__init__(f"{method} RPC returned a JSON-RPC error")
+        self.code = code
+        self.detail = message
+
+
 class AppServer:
     def __init__(self, process: subprocess.Popen[str]):
         self.process = process
@@ -72,8 +81,13 @@ class AppServer:
                 continue
             if "error" in response:
                 error = response["error"]
-                message = error.get("message", "unspecified error")
-                raise RuntimeError(f"{method} RPC error code {error.get('code', 'unknown')}: {message}")
+                if not isinstance(error, dict):
+                    raise RuntimeError(f"{method} RPC returned a malformed error")
+                raise AppServerRpcError(
+                    method,
+                    error.get("code"),
+                    error.get("message", "unspecified error"),
+                )
             return response.get("result", {})
         raise TimeoutError(f"{method} timed out")
 
@@ -121,6 +135,28 @@ def _classify_mcp_tools_error(value: object) -> str:
     if any(token in message for token in ("spawn", "exec", "process exited", "transport closed")):
         return "process_or_transport"
     return "other_or_unspecified"
+
+
+def _record_failure_diagnostics(report: dict, error: Exception, process) -> None:
+    """Store low-risk error shape and process state, never raw exception text."""
+    report["failure_exception_type"] = type(error).__name__
+    if isinstance(error, AppServerRpcError):
+        report["failure_category"] = "app_server_rpc_error"
+        if type(error.code) is int:
+            report["failure_rpc_error_code"] = error.code
+        report["failure_detail_category"] = _classify_mcp_tools_error(error.detail)
+    elif isinstance(error, TimeoutError):
+        report["failure_category"] = "app_server_rpc_timeout"
+    elif isinstance(error, (BrokenPipeError, ConnectionResetError)):
+        report["failure_category"] = "app_server_process_transport"
+    elif isinstance(error, OSError):
+        report["failure_category"] = "local_io_error"
+        if type(error.errno) is int:
+            report["failure_os_errno"] = error.errno
+    else:
+        report.setdefault("failure_category", "app_server_mcp_probe_error")
+    if process is not None:
+        report["app_server_process_returncode"] = process.poll()
 
 
 def main(*, landlock: bool = False, control_endpoints=None) -> int:
@@ -437,10 +473,10 @@ def main(*, landlock: bool = False, control_endpoints=None) -> int:
                 value for key, value in report["checks"].items()
                 if key not in excluded_checks
             ) and report["checks"]["publish_tool_absent"] else "fail"
-        except Exception:
+        except Exception as error:
             report["result"] = "fail"
             report["failure_stage"] = probe_stage
-            report.setdefault("failure_category", "app_server_mcp_probe_error")
+            _record_failure_diagnostics(report, error, process)
         finally:
             client.close()
 
