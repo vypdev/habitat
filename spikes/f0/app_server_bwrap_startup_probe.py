@@ -192,7 +192,7 @@ def _inside() -> int:
     }
     self_namespaces = {name: _namespace_id(name) for name in parent_namespaces}
     allowed_environment = {
-        "PATH", "HOME", "TMPDIR", "CODEX_HOME", "LANG", "PYTHONDONTWRITEBYTECODE",
+        "PATH", "HOME", "TMPDIR", "CODEX_HOME", "LANG", "PWD", "PYTHONDONTWRITEBYTECODE",
         "HABITAT_F0_PARENT_PID", "HABITAT_F0_PARENT_AUTH_PATH",
         "HABITAT_F0_PARENT_MARKER_PATH", "HABITAT_F0_PARENT_UNIX_PATH",
         "HABITAT_F0_CONTROL_IPV4_PORT", "HABITAT_F0_CONTROL_IPV6_PORT",
@@ -220,6 +220,8 @@ def _inside() -> int:
         "docker_socket_absent": not pathlib.Path("/var/run/docker.sock").exists(),
         "auth_file_absent_in_private_codex_home": not pathlib.Path("/tmp/codex-home/auth.json").exists(),
         "only_allowlisted_environment_present": environment_names == allowed_environment,
+        "working_directory_is_private_tmp": pathlib.Path.cwd() == pathlib.Path("/tmp")
+        and os.environ.get("PWD") == "/tmp",
     }
     try:
         route_lines = pathlib.Path("/proc/net/route").read_text(encoding="ascii").splitlines()[1:]
