@@ -426,6 +426,14 @@ no child report or Landlock ABI result. The request to use the wrapper is not
 evidence that it executed. See the
 [sanitized wrapper result](../spikes/f0/artifacts/app-server-mcp-landlock-linux-x64.json).
 
+A stable Codex `0.180.0` x64 comparison also completed initialize and ephemeral
+thread startup, then failed at MCP status before a child report, runtime status,
+or tools were observed. It observed no child Landlock ABI or auth denial.
+Because the alpha and stable probes failed at the same stage, this does not
+isolate a version-specific cause. See the
+[sanitized stable result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json).
+The full child-isolation gate remains failed.
+
 A no-auth OpenSSH prototype later passed selected channel checks on OrbStack
 ARM64: host-key pinning, public-key authentication, forced App Server stdio,
 and denial of mismatched keys, PTY, a remote command, and direct TCP

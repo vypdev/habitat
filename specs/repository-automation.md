@@ -84,6 +84,16 @@ child report, or observed child Landlock ABI. The request to use the wrapper
 does not establish that it executed. See the
 [sanitized diagnostic](../spikes/f0/artifacts/app-server-mcp-landlock-linux-x64.json).
 
+Stable Codex `0.180.0` comparison run
+[52071546752](https://github.com/vypdev/habitat/actions/runs/52071546752)
+passed 134 of 135 tests with one macOS-only skip. The exact package was
+installed in runner temp with scripts disabled. App Server version, initialize,
+and ephemeral thread startup completed; MCP status then failed before returning
+runtime status, tools, or a child report. No child Landlock ABI or auth denial
+was observed. Alpha and stable failed at the same stage, which does not isolate
+a version-specific cause. The project pin remains unchanged. See the
+[sanitized result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json).
+
 On 2026-12-27, native Linux x64 run
 [52068805617](https://github.com/vypdev/habitat/actions/runs/52068805617)
 passed the 135-test suite (134 passed; one macOS raster skip) and the

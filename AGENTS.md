@@ -211,5 +211,10 @@ temp from the exact npm version, records the generated lock digest, and runs
 the same no-auth/no-model MCP wrapper probe. It does not change the project
 pin or add a runtime dependency; npm registry retrieval is the only external
 package source, with no provider auth, inference, or HA.
+Native x64 run `52071546752` completed CLI version, App Server initialize, and
+ephemeral thread startup, then failed at MCP status without a runtime status,
+tools, or child report. It did not observe child Landlock ABI or auth denial;
+this comparison does not isolate a version-specific cause. See the
+[sanitized result](spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json).
 See [F0 validation](docs/f0-validation.md) and
 [ADR-027](docs/adr/027-independent-agent-worker.md).

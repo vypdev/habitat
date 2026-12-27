@@ -594,6 +594,15 @@ MCP status without an observed child report or Landlock ABI; it therefore
 does not establish wrapper execution. See
 `artifacts/app-server-mcp-landlock-linux-x64.json`.
 
+Stable Codex `0.180.0` was checked on native x64 in run
+`52071546752`. It completed CLI version, App Server initialize, and ephemeral
+thread startup, then failed at MCP status before runtime status, tools, or a
+child report. No child Landlock ABI or auth denial was observed. The probe
+used no provider authentication, model, inference, or HA. Since the alpha and
+stable probes failed at the same stage, the comparison does not isolate a
+version-specific cause. The project pin was not changed. See
+`artifacts/codex-stable-0.180.0-mcp-x64.json`.
+
 ## Remote Streamable HTTP MCP spike
 
 `mcp_http_server.py` exposes the same synthetic five-tool adapter over a

@@ -64,15 +64,17 @@ outside Git. CI and tooling are deferred.
   process, network, IPC, auth-storage, built-in-tool, MCP-child, channel, and
   broker denial. Passing mocks cannot satisfy the [F0 isolation gate](../specs/security-and-privacy.md#f0-deployment-topology-and-isolation-gate)
   on HAOS Core with an external Linux Worker or integrated standalone Compose.
-  The latest native Linux x64 App Server MCP-child probe returned a failed
-  runtime with zero tools and no child report; it does not satisfy the gate.
-  A second x64 run requested the Landlock/seccomp wrapper but failed at MCP
-  status without an observed child report or Landlock ABI. Neither run
-  establishes child isolation.
-  See the [current F0 record](f0-validation.md) and its
-  [named-profile artifact](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64.json)
-  plus [wrapper artifact](../spikes/f0/artifacts/app-server-mcp-landlock-linux-x64.json)
-  for target blockers.
+  The native Linux x64 named-profile alpha probe returned a failed runtime
+  with zero tools and no child report. Alpha and stable `0.180.0` test-only
+  wrapper probes then failed at MCP status without a runtime status, child
+  report, or child Landlock ABI. The stable comparison completed initialize
+  and ephemeral thread startup but did not isolate a version-specific cause.
+  None establishes child isolation.
+  See the [current F0 record](f0-validation.md) and its sanitized
+  [named-profile](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64.json),
+  [alpha wrapper](../spikes/f0/artifacts/app-server-mcp-landlock-linux-x64.json),
+  and [stable comparison](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json)
+  artifacts for target blockers.
 - **Catalog (F3/F4/F6).** Exercise 100 instances of 10 assets. Verify
   shared geometry, independent identities, floor poses, picking, pending
   placements, and duplication without bindings. Cover compatible and

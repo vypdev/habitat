@@ -132,8 +132,11 @@ remain follow-up decisions.
   supplies no child-isolation evidence. The sanitized result is in the
   [F0 record](f0-validation.md#technology-licensing-and-open-decisions).
   A second x64 run requested the Landlock/seccomp wrapper but failed at MCP
-  status without an observed child report or Landlock ABI. Neither x64 run
-  demonstrates child isolation.
+  status without an observed child report or Landlock ABI. Stable Codex
+  `0.180.0` then completed initialize and ephemeral thread startup but failed
+  at that same MCP status stage; the comparison does not isolate a
+  version-specific cause. None of the three x64 MCP runs demonstrates child
+  isolation. See the sanitized [stable comparison artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json).
 - **Agent Worker channel and pairing (F0).** ADR-027 selects the trust
   topology, OpenSSH transport, and Core-initiated private authenticated
   encrypted typed RPC. The pairing wire format,

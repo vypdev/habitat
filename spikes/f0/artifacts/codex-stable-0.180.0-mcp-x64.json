@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "probe": "stable Codex 0.180.0 native Linux x86_64 synthetic MCP child comparison",
+  "observed_at": "2026-12-27T06:54:00Z",
+  "run": {
+    "event": "workflow_dispatch",
+    "head_sha": "e8b4bd9cd5b72be973cb3476d1f1cf235e91f209",
+    "run_id": 52071546752,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52071546752",
+    "job_id": 161007315788
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "kernel": "7.0.0-48-generic",
+    "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+    "python": "3.11.17",
+    "node": "24.20.0",
+    "host_landlock_abi": 8
+  },
+  "standard_library_suite": {
+    "result": "pass",
+    "tests": 135,
+    "passed": 134,
+    "skipped": 1,
+    "failed": 0,
+    "duration_seconds": 2.371
+  },
+  "runtime_package": {
+    "name": "@openai/codex",
+    "version": "0.180.0",
+    "temporary_lock_sha256": "f9f43f43b620a3a795c0afd9e8618f7ea461b60cf52824d449723d369b6d240a",
+    "lockfile_committed": false,
+    "package_scripts_executed": false
+  },
+  "app_server_mcp_child_probe": {
+    "result": "fail",
+    "test_only_landlock_seccomp_wrapper_requested": true,
+    "failure_stage": "mcp_status",
+    "failure_category": "app_server_mcp_probe_error",
+    "app_server_initialize_completed": true,
+    "ephemeral_thread_created": true,
+    "runtime_status": "not_observed",
+    "tool_names": "not_observed",
+    "mcp_child_report_observed": false,
+    "child_landlock_abi": "not_observed",
+    "child_auth_denial_observed": false,
+    "authenticated": false,
+    "model_turn_started": false
+  },
+  "external_requests": {
+    "npm_registry_package_retrieval": true,
+    "provider_authentication": false,
+    "model_or_inference": false,
+    "home_assistant": false
+  },
+  "interpretation": "Stable 0.180.0 completed CLI version, App Server initialize, and ephemeral thread startup, but the MCP status request failed before a child report. The alpha.5.1 run on this same native x64 target also failed at MCP status. This comparison does not isolate a version-specific cause and is not child-isolation evidence. Raw App Server error text was not retained; the project runtime pin was not changed."
+}
