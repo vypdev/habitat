@@ -56,6 +56,72 @@ jobs:
               raise SystemExit("F0 PR suite requires Python 3.11 or newer")
           PY
 
+      - name: Record native x64 kernel and CPU capabilities
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import ctypes
+          import json
+          import os
+          import pathlib
+          import platform
+          import sys
+
+          cpu_fields = {}
+          cpuinfo = pathlib.Path("/proc/cpuinfo")
+          if cpuinfo.is_file():
+              first_cpu = cpuinfo.read_text(encoding="utf-8", errors="replace").split("\n\n", 1)[0]
+              for line in first_cpu.splitlines():
+                  key, separator, value = line.partition(":")
+                  if separator and key.strip() in {"vendor_id", "model name", "Hardware", "flags", "Features"}:
+                      normalized_key = key.strip().lower().replace(" ", "_")
+                      cpu_fields[normalized_key] = value.strip().split() if normalized_key in {"flags", "features"} else value.strip()
+
+          machine = platform.machine()
+          landlock = {"abi": None, "available": False, "error_errno": None}
+          if machine in {"x86_64", "aarch64"}:
+              libc = ctypes.CDLL(None, use_errno=True)
+              result = libc.syscall(444, None, 0, 1)
+              if result >= 0:
+                  landlock = {"abi": int(result), "available": int(result) >= 1, "error_errno": None}
+              else:
+                  landlock["error_errno"] = ctypes.get_errno()
+
+          proc_status = pathlib.Path("/proc/self/status")
+          security = {}
+          if proc_status.is_file():
+              for line in proc_status.read_text(encoding="utf-8", errors="replace").splitlines():
+                  key, separator, value = line.partition(":")
+                  if separator and key in {"Seccomp", "NoNewPrivs"}:
+                      security[key.lower()] = value.strip()
+
+          cgroup = {}
+          for name in ("cpu.max", "memory.max", "pids.max"):
+              path = pathlib.Path("/sys/fs/cgroup") / name
+              if path.is_file():
+                  cgroup[name.replace(".", "_")] = path.read_text(encoding="ascii", errors="replace").strip()
+
+          result = {
+              "schema_version": 1,
+              "target": {
+                  "os": platform.system(),
+                  "architecture": machine,
+                  "kernel_release": platform.release(),
+                  "python": sys.version.split()[0],
+                  "logical_cpu_count": os.cpu_count(),
+                  "available_cpu_affinity_count": len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None,
+              },
+              "cpu": cpu_fields,
+              "landlock": landlock,
+              "security": security,
+              "cgroup_limits": cgroup,
+              "probe_effect": "read-only; queried Landlock ABI and read procfs/cgroup metadata; installed no policy",
+          }
+          print(json.dumps(result, sort_keys=True, separators=(",", ":")))
+          PY
+
       - name: Run standard-library F0 tests
         shell: bash
         run: |
