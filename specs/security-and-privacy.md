@@ -619,6 +619,21 @@ tools, a model-originated turn, the production network guard, or either
 deployment topology. The unwrapped synthetic auth-file exposure remains a
 failure. See the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52168106368.json).
 
+A separate local OrbStack ARM64 Compose run installed stable Codex `0.180.0`
+with `npm ci --ignore-scripts` from a committed lock whose SHA-256 is
+`fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299`. It
+allowed only three package CONNECTs to `registry.npmjs.org:443` and denied
+none. The runtime connected the exact five synthetic tools and passed selected
+Landlock/seccomp child denials for synthetic auth storage, filesystem, process,
+network, and IPC with reachable positive controls. It used no provider auth,
+model turn, inference, HA, or household data; cleanup left no project
+containers or networks. This is **PASS** for the locked no-model ARM64 slice,
+not the complete isolation gate. The unwrapped auth-file exposure remains a
+failure, and all built-in/MCP paths, production egress, and supported
+deployments remain unqualified. Lock package metadata states Apache-2.0 but is
+not legal review or redistribution approval. See the
+[sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-lock-arm64.json).
+
 A later no-auth OpenSSH/App Server rerun on OrbStack ARM64, commit
 `41df35688890b2e79fc3e6f6e5600453349bb500`, passed 109/109 synthetic checks
 for the SSH startup/close path, pairing and key rotation/revocation, guard

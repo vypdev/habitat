@@ -462,3 +462,31 @@ process-startup pass to the separate five-tool MCP-child pass above. Neither
 proves every built-in or descendant, product egress policy, or either deployment
 topology. The unwrapped auth-file leak remains; F0 is **NO-GO**. See the
 [sanitized startup artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json).
+
+Manual run [52168106368](https://github.com/vypdev/habitat/actions/runs/52168106368)
+extended the native x64 test-only outer Bubblewrap boundary to a direct
+`command/exec` child and an App Server-launched synthetic stdio MCP child; each
+started a descendant. Host-positive synthetic auth/file/PID/IPv4/IPv6/Unix
+controls were denied in both paths, and environment allowlists, DNS and Docker
+socket absence, empty effective capabilities, and inherited namespaces passed.
+The direct command requested `dangerFullAccess` only inside the outer test
+boundary. One synthetic MCP tool-call RPC was sent; no provider auth, model
+catalog, inference, or HA was used. This is PASS evidence for these selected
+test paths, not for all built-ins/MCP descendants or a product Worker. It does
+not resolve the unwrapped auth-file exposure, qualify product egress, or pass
+either deployment topology. The isolation gate and F0 remain **NO-GO**. See
+the [sanitized child artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52168106368.json).
+
+A local OrbStack Linux ARM64 Compose rerun used stable Codex `0.180.0` from
+the committed candidate lock (SHA-256
+`fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299`) with
+Node `24.20.0`, npm `11.19.0`, and `npm ci --ignore-scripts`. The App Server
+initialized, registered all five synthetic broker tools, and passed selected
+Landlock/seccomp child denials for auth, filesystem, process, network, and IPC.
+Only three `registry.npmjs.org:443` CONNECTs were allowed, with none denied;
+cleanup left no project containers or networks. No auth, model turn, inference,
+real HA, or household data was used. This is PASS evidence for a locked ARM64
+no-model test slice; it does not resolve the unwrapped auth-file leak or
+qualify every built-in/MCP child, product egress, or a supported deployment.
+The lock's Apache-2.0 package metadata is not legal review or redistribution
+approval. See the [sanitized ARM64 artifact](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-lock-arm64.json).

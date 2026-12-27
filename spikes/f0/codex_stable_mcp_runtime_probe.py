@@ -33,7 +33,11 @@ def _startup_summary(report: dict) -> dict:
     return {
         "result": report.get("result"),
         "requested_package": report.get("requested_package"),
+        "candidate_package_lock_sha256": report.get("candidate_package_lock_sha256"),
         "cli_version": report.get("cli_version"),
+        "node_version": report.get("node_version"),
+        "npm_version": report.get("npm_version"),
+        "native_package": report.get("native_package"),
         "target": report.get("target"),
         "checks": report.get("checks", {}),
         "metrics": report.get("metrics", {}),

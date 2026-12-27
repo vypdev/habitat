@@ -95,6 +95,17 @@ link-local metadata. Neither the Worker UID nor its container root context
 could change the rules. Provider DNS forwarding, provider egress, one-time
 pairing, product grant-revocation integration, key recovery, and channel
 reconnect remain unqualified.
+
+A local OrbStack ARM64 Compose slice installed stable Codex `0.180.0` from
+the committed candidate lock with `npm ci --ignore-scripts`. It connected the
+five synthetic tools and passed selected Landlock/seccomp child denials; the
+only allowed external destination was `registry.npmjs.org:443`. The run
+recorded Docker Engine 29.8.2 and Compose 5.5.0 and removed all project
+containers and networks. It remains a no-model test harness, not a Habitat
+deployment: no Core/HA Adapter/Worker pairing, durable state, runtime network
+policy, provider egress, or lifecycle recovery was exercised. See the
+[sanitized F0 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-lock-arm64.json).
+
 Do not treat an internal shared Docker network as directional isolation; a
 topology-specific firewall or network policy must block new Worker-originated
 connections while preserving the established Core channel and approved

@@ -479,6 +479,18 @@ not cover every built-in/MCP child, the five broker tools, product egress, or a
 deployed topology; the unwrapped auth-file leak is not resolved. See the
 [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52168106368.json).
 
+A local OrbStack ARM64 Compose run used stable Codex `0.180.0` from the
+committed candidate lock (SHA-256
+`fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299`) with
+Node `24.20.0` and npm `11.19.0`; installation used `npm ci --ignore-scripts`.
+It allowed three `registry.npmjs.org:443` CONNECTs and denied none. The
+App Server initialized, connected the five synthetic broker tools, and passed
+selected Landlock/seccomp child auth, filesystem, process, network, and IPC
+checks. No authentication, model turn, inference, HA, or household data was
+used. Cleanup left zero project containers and networks. This is target
+specific no-model evidence, not all-child or deployment qualification. See the
+[sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-lock-arm64.json).
+
 ## Definition of Done
 
 A capability is ready for its phase only after its owning SDD and versioned

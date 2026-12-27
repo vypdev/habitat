@@ -2,6 +2,7 @@
 """Disposable, unauthenticated Codex 0.180.0 App Server startup check."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import platform
@@ -18,11 +19,50 @@ from pathlib import Path
 EXPECTED_VERSION = "0.180.0"
 NATIVE_PACKAGE_NAME = "@openai/codex-linux-arm64"
 PREFIX = Path("/tmp/codex-stable")
+CANDIDATE_PACKAGE_DIR = Path("/workspace/codex-stable-candidate")
+EXPECTED_CANDIDATE_LOCK_SHA256 = "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299"
 HOME = Path("/tmp/f0-home")
 CODEX_HOME = Path("/tmp/f0-codex-home")
 TMP = Path("/tmp/f0-tmp")
 LOGS = Path("/tmp/f0-logs")
 PROXY = "http://proxy:3128"
+
+
+def stable_npm_ci_command(prefix: Path = PREFIX) -> list[str]:
+    return [
+        "npm", "ci", "--prefix", str(prefix), "--ignore-scripts", "--no-audit",
+        "--no-fund", "--fetch-retries=0", "--fetch-timeout=20000",
+        "--registry=https://registry.npmjs.org",
+    ]
+
+
+def load_stable_candidate_lock(
+    package_dir: Path = CANDIDATE_PACKAGE_DIR,
+) -> tuple[dict[str, object], bytes, str]:
+    """Load only the committed exact candidate manifest and lock, without following symlinks."""
+    manifest_path = package_dir / "package.json"
+    lock_path = package_dir / "package-lock.json"
+    if package_dir.is_symlink() or not package_dir.is_dir():
+        raise ValueError("candidate_package_directory_invalid")
+    if any(path.is_symlink() or not path.is_file() for path in (manifest_path, lock_path)):
+        raise ValueError("candidate_lock_files_invalid")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    lock_bytes = lock_path.read_bytes()
+    lock = json.loads(lock_bytes)
+    digest = hashlib.sha256(lock_bytes).hexdigest()
+    if digest != EXPECTED_CANDIDATE_LOCK_SHA256:
+        raise ValueError("candidate_lock_digest_mismatch")
+    if (
+        not isinstance(manifest, dict)
+        or manifest.get("private") is not True
+        or manifest.get("dependencies") != {"@openai/codex": EXPECTED_VERSION}
+        or not isinstance(lock, dict)
+        or lock.get("lockfileVersion") != 3
+        or lock.get("packages", {}).get("", {}).get("dependencies")
+        != {"@openai/codex": EXPECTED_VERSION}
+    ):
+        raise ValueError("candidate_package_manifest_invalid")
+    return manifest, lock_bytes, digest
 
 
 def classify_cli_version_failure(stderr: str) -> dict[str, object]:
@@ -202,9 +242,10 @@ def run_stdio_initialize_handshake(
     }
 
 
-def native_package_diagnostics(npm_env: dict[str, str]) -> dict[str, object]:
-    """Inspect only the expected Linux ARM64 package and executable metadata."""
+def native_package_diagnostics() -> dict[str, object]:
+    """Compare installed ARM64 package metadata with the committed lock."""
     wrapper_manifest = PREFIX / "node_modules/@openai/codex/package.json"
+    lock_path = PREFIX / "package-lock.json"
     native_name = NATIVE_PACKAGE_NAME
     native_dir = PREFIX / "node_modules" / "@openai" / "codex-linux-arm64"
     result: dict[str, object] = {
@@ -214,6 +255,7 @@ def native_package_diagnostics(npm_env: dict[str, str]) -> dict[str, object]:
     }
     try:
         wrapper = json.loads(wrapper_manifest.read_text(encoding="utf-8"))
+        lock = json.loads(lock_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         result["wrapper_manifest_present"] = False
         return result
@@ -224,56 +266,38 @@ def native_package_diagnostics(npm_env: dict[str, str]) -> dict[str, object]:
         isinstance(optional, dict) and native_name in optional
     )
     requested_version = optional.get(native_name) if isinstance(optional, dict) else None
+    packages = lock.get("packages", {}) if isinstance(lock, dict) else {}
+    locked_wrapper = packages.get("node_modules/@openai/codex", {})
+    locked_native = packages.get(f"node_modules/{native_name}", {})
+    result["platform_package_lock_entry_present"] = isinstance(locked_native, dict) and bool(locked_native)
+    result["platform_package_lock_os"] = locked_native.get("os")
+    result["platform_package_lock_cpu"] = locked_native.get("cpu")
+    result["platform_package_lock_license"] = locked_native.get("license")
+    result["wrapper_package_lock_license"] = locked_wrapper.get("license")
+    result["platform_package_lock_integrity_present"] = str(
+        locked_native.get("integrity", "")
+    ).startswith("sha512-")
+    result["wrapper_lock_version_matches"] = locked_wrapper.get("version") == EXPECTED_VERSION
+    result["platform_lock_version_matches"] = (
+        locked_native.get("version") == f"{EXPECTED_VERSION}-linux-arm64"
+    )
+    result["platform_lock_request_matches"] = (
+        isinstance(requested_version, str)
+        and requested_version == locked_wrapper.get("optionalDependencies", {}).get(native_name)
+        and requested_version == f"npm:@openai/codex@{EXPECTED_VERSION}-linux-arm64"
+    )
     if isinstance(requested_version, str):
         result["platform_package_requested_version"] = requested_version[:60]
-        metadata_name = native_name
-        metadata_version = requested_version
-        alias = re.fullmatch(r"npm:(@[^/]+/[^@]+)@([0-9A-Za-z.+_-]{1,60})", requested_version)
-        if alias:
-            metadata_name, metadata_version = alias.groups()
-        elif not re.fullmatch(r"[0-9A-Za-z.+_-]{1,60}", metadata_version):
-            metadata_version = ""
         try:
-            if not metadata_version:
-                raise ValueError("unsupported npm alias form")
-            metadata = subprocess.run(
-                [
-                    "npm", "view", f"{metadata_name}@{metadata_version}",
-                    "os", "cpu", "libc", "--json",
-                    "--registry=https://registry.npmjs.org",
-                    "--fetch-retries=0", "--fetch-timeout=20000",
-                ],
-                cwd="/tmp", env=npm_env, stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                text=True, timeout=30, check=False,
+            native = json.loads((native_dir / "package.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            result["platform_package_manifest_present"] = False
+        else:
+            result["platform_package_manifest_present"] = True
+            result["platform_package_manifest_name_matches"] = native.get("name") == "@openai/codex"
+            result["platform_package_manifest_version_matches"] = (
+                native.get("version") == f"{EXPECTED_VERSION}-linux-arm64"
             )
-            result["registry_metadata_exit_code"] = metadata.returncode
-            manifest = json.loads(metadata.stdout) if metadata.returncode == 0 else {}
-            if isinstance(manifest, dict):
-                def values(name: str) -> set[str]:
-                    value = manifest.get(name)
-                    if isinstance(value, str):
-                        return {value.casefold()}
-                    if isinstance(value, list):
-                        return {item.casefold() for item in value if isinstance(item, str)}
-                    return set()
-
-                os_values = values("os")
-                cpu_values = values("cpu")
-                libc_values = values("libc")
-                result["platform_os_constraint"] = (
-                    "linux" if "linux" in os_values else "unspecified_or_other"
-                )
-                result["platform_cpu_constraint"] = (
-                    "arm64" if "arm64" in cpu_values else "unspecified_or_other"
-                )
-                result["platform_libc_constraint"] = (
-                    "musl_allowed" if "musl" in libc_values else
-                    "glibc_only" if libc_values == {"glibc"} else
-                    "unspecified_or_other"
-                )
-        except (OSError, ValueError, subprocess.TimeoutExpired):
-            result["registry_metadata_exit_code"] = "unavailable"
     try:
         native = json.loads((native_dir / "package.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -355,8 +379,31 @@ def main() -> int:
         "checks": {},
         "metrics": {},
     }
-    for path in (PREFIX, HOME, CODEX_HOME, TMP, LOGS):
-        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    try:
+        candidate_manifest, candidate_lock_bytes, candidate_lock_sha256 = load_stable_candidate_lock()
+        if PREFIX.is_symlink():
+            raise ValueError("temporary_install_directory_symlink")
+        if PREFIX.exists():
+            shutil.rmtree(PREFIX)
+        PREFIX.mkdir(mode=0o700, parents=True, exist_ok=False)
+        for path in (HOME, CODEX_HOME, TMP, LOGS):
+            path.mkdir(mode=0o700, parents=True, exist_ok=True)
+        shutil.copyfile(CANDIDATE_PACKAGE_DIR / "package.json", PREFIX / "package.json")
+        shutil.copyfile(CANDIDATE_PACKAGE_DIR / "package-lock.json", PREFIX / "package-lock.json")
+        report["candidate_package_lock_sha256"] = candidate_lock_sha256
+        report["checks"]["candidate_package_manifest_valid"] = (
+            candidate_manifest.get("dependencies") == {"@openai/codex": EXPECTED_VERSION}
+        )
+        report["checks"]["candidate_package_lock_staged_unchanged"] = (
+            hashlib.sha256((PREFIX / "package-lock.json").read_bytes()).hexdigest()
+            == candidate_lock_sha256
+        )
+    except (OSError, TypeError, ValueError) as error:
+        report["error_stage"] = "candidate_lock_validation"
+        report["error_kind"] = type(error).__name__
+        report["checks"]["candidate_package_manifest_valid"] = False
+        report["checks"]["candidate_package_lock_staged_unchanged"] = False
+        return safe_emit(report, 2)
     report["temporary_storage_capacity_bytes"] = shutil.disk_usage(PREFIX).total
     npm_env = {
         "HOME": str(HOME),
@@ -384,7 +431,7 @@ def main() -> int:
     stage = "package_install"
     try:
         install = subprocess.run(
-            ["npm", "install", "--prefix", str(PREFIX), "--no-audit", "--no-fund", "--fetch-retries=0", "--fetch-timeout=20000", "--registry=https://registry.npmjs.org", "@openai/codex@0.180.0"],
+            stable_npm_ci_command(),
             cwd="/tmp", env=npm_env, stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
             timeout=240, check=False,
@@ -415,7 +462,25 @@ def main() -> int:
         if not codex.is_file():
             report["error_stage"] = "binary_check"
             return safe_emit(report, 2)
-        report["native_package"] = native_package_diagnostics(npm_env)
+        native_package = native_package_diagnostics()
+        report["native_package"] = native_package
+        report["checks"]["locked_native_arm64_package_matches"] = all(
+            native_package.get(name) is True
+            for name in (
+                "platform_package_declared",
+                "platform_package_present",
+                "platform_package_lock_entry_present",
+                "platform_package_lock_integrity_present",
+                "wrapper_lock_version_matches",
+                "platform_lock_version_matches",
+                "platform_lock_request_matches",
+                "platform_package_manifest_present",
+                "platform_package_manifest_name_matches",
+                "platform_package_manifest_version_matches",
+            )
+        ) and native_package.get("platform_package_lock_os") == ["linux"] and native_package.get(
+            "platform_package_lock_cpu"
+        ) == ["arm64"]
         entry_mode = codex.stat().st_mode
         report["cli_entrypoint_mode_octal"] = oct(entry_mode & 0o777)
         report["cli_entrypoint_executable"] = os.access(codex, os.X_OK)
@@ -454,69 +519,6 @@ def main() -> int:
         report["checks"]["stable_cli_version_matches"] = version.returncode == 0 and version_text.endswith(EXPECTED_VERSION)
         if not report["checks"]["stable_cli_version_matches"]:
             report["error_stage"] = "version_check"
-            native_package = report.get("native_package")
-            requested_alias = (
-                native_package.get("platform_package_requested_version")
-                if isinstance(native_package, dict) else None
-            )
-            package_present = (
-                native_package.get("platform_package_present")
-                if isinstance(native_package, dict) else None
-            )
-            if isinstance(requested_alias, str) and requested_alias.startswith("npm:") and not package_present:
-                native_dir = PREFIX / "node_modules" / "@openai" / "codex-linux-arm64"
-                report["manual_optional_package_free_bytes_before"] = shutil.disk_usage(PREFIX).free
-                cache_clean = subprocess.run(
-                    ["npm", "cache", "clean", "--force"],
-                    cwd="/tmp", env=npm_env, stdin=subprocess.DEVNULL,
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                    timeout=30, check=False,
-                )
-                report["manual_optional_package_cache_clean_exit_code"] = cache_clean.returncode
-                report["manual_optional_package_free_bytes_after_cache_clean"] = shutil.disk_usage(PREFIX).free
-                manual = subprocess.run(
-                    [
-                        "npm", "install", "--prefix", str(PREFIX), "--no-save",
-                        "--ignore-scripts", "--no-audit", "--no-fund", "--json",
-                        "--fetch-retries=0", "--fetch-timeout=20000",
-                        "--registry=https://registry.npmjs.org",
-                        f"{NATIVE_PACKAGE_NAME}@{requested_alias}",
-                    ],
-                    cwd="/tmp", env=npm_env, stdin=subprocess.DEVNULL,
-                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                    timeout=120, check=False,
-                )
-                report["manual_optional_package_install_exit_code"] = manual.returncode
-                report["manual_optional_package_install_stderr_present"] = bool(manual.stderr.strip())
-                report["manual_optional_package_install_stderr_bytes"] = len(
-                    manual.stderr.encode("utf-8", errors="replace")
-                )
-                manual_code = re.search(
-                    r"\b(?:EBADPLATFORM|E404|ECONNRESET|ENOENT|ETARGET|EAI_AGAIN|ERESOLVE|EUNSUPPORTEDPROTOCOL|ENOTEMPTY|EEXIST|EINVALIDPACKAGENAME|ERR_[A-Z0-9_]{1,60})\b",
-                    manual.stdout + "\n" + manual.stderr,
-                    re.IGNORECASE,
-                )
-                if manual_code:
-                    report["manual_optional_package_install_error_code"] = manual_code.group(0).upper()
-                report["manual_optional_package_install_stderr_summary"] = sanitize_diagnostic_line(
-                    manual.stderr
-                )
-                report["manual_optional_package_present_after_install"] = native_dir.is_dir()
-                retry = subprocess.run(
-                    [str(codex), "--version"], cwd="/tmp", env=runtime_env,
-                    stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                    stderr=subprocess.PIPE, text=True, timeout=15, check=False,
-                )
-                retry_text = retry.stdout.strip()[:100]
-                retry_diagnostic = classify_cli_version_failure(retry.stderr)
-                report["manual_optional_package_version_exit_code"] = retry.returncode
-                report["manual_optional_package_cli_version_matches"] = (
-                    retry.returncode == 0 and retry_text.endswith(EXPECTED_VERSION)
-                )
-                report["manual_optional_package_stderr_kind"] = retry_diagnostic["kind"]
-                report["manual_optional_package_stderr_bytes"] = len(
-                    retry.stderr.encode("utf-8", errors="replace")
-                )
             return safe_emit(report, 2)
 
         stage = "app_server_stdio_initialize"

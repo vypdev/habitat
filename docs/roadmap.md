@@ -498,6 +498,16 @@ implementation or the production Worker policy. The unwrapped auth-file leak,
 product egress, and supported deployment topologies remain open. F0 remains
 **NO-GO**. See the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52168106368.json).
 
+OrbStack ARM64 then passed a separate locked stable `0.180.0` no-model
+Compose probe. `npm ci --ignore-scripts` used the committed candidate graph
+with digest `fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299`;
+the runtime connected all five synthetic tools and passed selected
+Landlock/seccomp child denials. Three npm registry CONNECTs were allowed and
+none denied, and cleanup removed all project containers and networks. This
+confirms a reproducible ARM64 runtime path for this slice, not all built-ins,
+the product egress guard, or an integrated deployment. F0 remains **NO-GO**.
+See the [sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-lock-arm64.json).
+
 A local ARM64 OpenSSH/App Server rerun on commit
 `41df35688890b2e79fc3e6f6e5600453349bb500` passed 109/109 no-auth checks for
 the SSH channel, pairing and key rotation/revocation, guard failure/restart,

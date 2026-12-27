@@ -109,6 +109,16 @@ test every built-in or MCP implementation, Habitat's five broker tools, the
 product network guard, or deployment qualification. See the
 [sanitized run record](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52168106368.json).
 
+A local OrbStack ARM64 Compose slice uses the committed stable candidate lock
+under `spikes/f0/codex-runtime/stable-candidate/`. It installs with
+`npm ci --ignore-scripts`, reports the lock digest and native package match,
+and routes only npm package retrieval through the registry-only CONNECT proxy.
+The probe then runs the exact five synthetic tools with selected Landlock and
+seccomp checks; it makes no provider-auth, model, inference, or HA request.
+This is local F0 evidence and does not add a workflow trigger. The sanitized
+record is
+[`codex-stable-0.180.0-mcp-lock-arm64.json`](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-lock-arm64.json).
+
 Native x64 run
 [52070019209](https://github.com/vypdev/habitat/actions/runs/52070019209)
 requested that wrapper but failed at MCP status without a runtime status,

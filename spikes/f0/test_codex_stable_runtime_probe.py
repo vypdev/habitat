@@ -1,7 +1,10 @@
 import json
+from hashlib import sha256
+from pathlib import Path
 import subprocess
 import sys
 import unittest
+from urllib.parse import urlparse
 
 import codex_stable_mcp_runtime_probe as stable_mcp_runtime
 import codex_stable_runtime_probe as stable_runtime
@@ -124,6 +127,10 @@ print(json.dumps({
         summary = stable_mcp_runtime._startup_summary({
             "result": "fail",
             "checks": {"jsonrpc_initialize_succeeded": False},
+            "candidate_package_lock_sha256": stable_runtime.EXPECTED_CANDIDATE_LOCK_SHA256,
+            "native_package": {"platform_package_lock_entry_present": True},
+            "node_version": "v24.20.0",
+            "npm_version": "11.19.0",
             "initialize_response_present": True,
             "initialize_response_error": True,
             "initialize_response_error_code": -32603,
@@ -136,8 +143,72 @@ print(json.dumps({
 
         self.assertTrue(summary["initialize_response_error"])
         self.assertEqual(summary["initialize_response_error_code"], -32603)
+        self.assertEqual(
+            summary["candidate_package_lock_sha256"],
+            stable_runtime.EXPECTED_CANDIDATE_LOCK_SHA256,
+        )
+        self.assertEqual(summary["native_package"], {"platform_package_lock_entry_present": True})
+        self.assertEqual(summary["node_version"], "v24.20.0")
+        self.assertEqual(summary["npm_version"], "11.19.0")
         self.assertNotIn("private_error_text", summary)
         self.assertNotIn("never forwarded", repr(summary))
+
+
+class StableCandidateLockTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.package_dir = Path(__file__).parent / "codex-runtime" / "stable-candidate"
+        cls.manifest = json.loads((cls.package_dir / "package.json").read_text(encoding="utf-8"))
+        cls.lock_bytes = (cls.package_dir / "package-lock.json").read_bytes()
+        cls.lock = json.loads(cls.lock_bytes)
+        cls.packages = cls.lock["packages"]
+
+    def test_candidate_package_graph_is_exact_and_digest_pinned(self):
+        _, locked_bytes, digest = stable_runtime.load_stable_candidate_lock(self.package_dir)
+        self.assertEqual(self.manifest["private"], True)
+        self.assertEqual(self.manifest["dependencies"], {"@openai/codex": "0.180.0"})
+        self.assertEqual(self.lock["lockfileVersion"], 3)
+        self.assertEqual(digest, stable_runtime.EXPECTED_CANDIDATE_LOCK_SHA256)
+        self.assertEqual(sha256(locked_bytes).hexdigest(), digest)
+        self.assertEqual(
+            self.packages[""]["dependencies"], {"@openai/codex": "0.180.0"}
+        )
+
+    def test_all_optional_platform_packages_are_locked_with_registry_integrity(self):
+        wrapper = self.packages["node_modules/@openai/codex"]
+        self.assertEqual(wrapper["version"], "0.180.0")
+        platforms = {
+            "@openai/codex-darwin-arm64": ("darwin", "arm64"),
+            "@openai/codex-darwin-x64": ("darwin", "x64"),
+            "@openai/codex-linux-arm64": ("linux", "arm64"),
+            "@openai/codex-linux-x64": ("linux", "x64"),
+            "@openai/codex-win32-arm64": ("win32", "arm64"),
+            "@openai/codex-win32-x64": ("win32", "x64"),
+        }
+        self.assertEqual(set(wrapper["optionalDependencies"]), set(platforms))
+        for package_name, (operating_system, cpu) in platforms.items():
+            record = self.packages[f"node_modules/{package_name}"]
+            version = f"0.180.0-{operating_system}-{cpu}"
+            self.assertEqual(record["version"], version)
+            self.assertEqual(record["name"], "@openai/codex")
+            self.assertEqual(record["os"], [operating_system])
+            self.assertEqual(record["cpu"], [cpu])
+            self.assertEqual(wrapper["optionalDependencies"][package_name], f"npm:@openai/codex@{version}")
+            self.assertTrue(record["integrity"].startswith("sha512-"))
+        resolved = [package for package in self.packages.values() if "resolved" in package]
+        self.assertEqual(len(resolved), 7)
+        for package in resolved:
+            parsed = urlparse(package["resolved"])
+            self.assertEqual(parsed.scheme, "https")
+            self.assertEqual(parsed.netloc, "registry.npmjs.org")
+            self.assertTrue(package["integrity"].startswith("sha512-"))
+
+    def test_stable_install_uses_ci_from_lock_and_disables_scripts(self):
+        command = stable_runtime.stable_npm_ci_command(Path("/tmp/candidate"))
+        self.assertEqual(command[:4], ["npm", "ci", "--prefix", "/tmp/candidate"])
+        self.assertIn("--ignore-scripts", command)
+        self.assertIn("--registry=https://registry.npmjs.org", command)
+        self.assertNotIn("install", command)
 
 
 if __name__ == "__main__":

@@ -20,6 +20,14 @@ services:
         target: /workspace/mcp_landlock_launcher.py
         read_only: true
       - type: bind
+        source: ../mcp_bwrap_launcher.py
+        target: /workspace/mcp_bwrap_launcher.py
+        read_only: true
+      - type: bind
+        source: ../mcp_bwrap_child_probe.py
+        target: /workspace/mcp_bwrap_child_probe.py
+        read_only: true
+      - type: bind
         source: ../mcp_stdio_probe_launcher.py
         target: /workspace/mcp_stdio_probe_launcher.py
         read_only: true
@@ -34,5 +42,13 @@ services:
       - type: bind
         source: ../fixture.json
         target: /workspace/fixture.json
+        read_only: true
+      - type: bind
+        source: ../codex-runtime/stable-candidate/package.json
+        target: /workspace/codex-stable-candidate/package.json
+        read_only: true
+      - type: bind
+        source: ../codex-runtime/stable-candidate/package-lock.json
+        target: /workspace/codex-stable-candidate/package-lock.json
         read_only: true
     entrypoint: ["/usr/bin/python3", "/workspace/codex_stable_mcp_runtime_probe.py"]
