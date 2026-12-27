@@ -83,6 +83,17 @@ class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
         self.assertEqual(result["launcher_stderr_category"], "bwrap_namespace_setup_failed")
         self.assertNotIn("Invalid argument", repr(result))
 
+    def test_python_loader_error_gets_a_fixed_category(self):
+        result = summarize(
+            127,
+            None,
+            False,
+            stderr=b"/synthetic/python: error while loading shared libraries: libpython.so: missing\n",
+        )
+
+        self.assertEqual(result["launcher_stderr_category"], "bwrap_payload_shared_library_missing")
+        self.assertNotIn("libpython.so", repr(result))
+
     def test_unexpected_report_fields_are_not_projected(self):
         report = {
             "schema_version": 1,

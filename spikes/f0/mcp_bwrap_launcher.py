@@ -89,6 +89,9 @@ def build_command(
     ]
     if python_prefix != "/usr" and Path(python_prefix).exists():
         command.extend(["--ro-bind", python_prefix, python_prefix])
+        python_library_dir = Path(python_prefix) / "lib"
+        if python_library_dir.is_dir():
+            command.extend(["--setenv", "LD_LIBRARY_PATH", str(python_library_dir)])
     for source in ("/lib", "/lib64"):
         if Path(source).exists():
             command.extend(["--ro-bind", source, source])

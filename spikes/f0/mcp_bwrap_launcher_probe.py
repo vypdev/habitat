@@ -33,6 +33,8 @@ def _stderr_category(stderr: bytes) -> str | None:
     normalized = stderr.decode("utf-8", errors="replace").lower()
     if not normalized.strip():
         return None
+    if "error while loading shared libraries" in normalized:
+        return "bwrap_payload_shared_library_missing"
     if "execvp" in normalized and "no such file or directory" in normalized:
         return "bwrap_payload_exec_missing"
     if "execvp" in normalized and "permission denied" in normalized:
@@ -108,6 +110,9 @@ def _diagnostic_stages(
             base.extend(["--ro-bind", source, source])
     if str(python_prefix) != "/usr" and python_prefix.exists():
         base.extend(["--ro-bind", str(python_prefix), str(python_prefix)])
+        python_library_dir = python_prefix / "lib"
+        if python_library_dir.is_dir():
+            base.extend(["--setenv", "LD_LIBRARY_PATH", str(python_library_dir)])
     setup = [
         "--proc", "/proc",
         "--dev", "/dev",
@@ -208,6 +213,7 @@ def summarize(
             "bwrap_payload_exec_missing",
             "bwrap_payload_exec_denied",
             "bwrap_payload_exec_failed",
+            "bwrap_payload_shared_library_missing",
             "bwrap_namespace_setup_denied",
             "bwrap_namespace_setup_failed",
             "bwrap_mount_setup_failed",
