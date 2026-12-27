@@ -5,20 +5,25 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from durable_broker import DurableScopedBroker
 from openssh_app_server_protocol_probe import (
     CoreTurnCallback,
     CoreDynamicToolDispatcher,
+    ProbeError,
     auth_copy_state,
     authenticated_broker_result_checks,
     authenticated_broker_result_summaries,
     broker_result_payload,
+    docker_failure_category,
+    docker_must,
     dynamic_tool_specs,
     guard_policy_script,
     response_for,
     ssh_channel_evidence,
     wait_for_turn_terminal,
+    worker_auth_copy_status,
 )
 
 
@@ -34,6 +39,28 @@ class AuthCopyStatusTests(unittest.TestCase):
 
     def test_rejects_unknown_output_without_returning_it(self):
         self.assertEqual(auth_copy_state("auth-secret-bytes\n"), "unknown")
+
+    def test_docker_failure_categories_are_fixed_and_sanitized(self):
+        no_output = subprocess.CompletedProcess(["docker", "exec"], 1, "", "")
+        missing = subprocess.CompletedProcess(["docker", "exec"], 1, "", "No such container: synthetic")
+        denied = subprocess.CompletedProcess(["docker", "exec"], 1, "", "permission denied: synthetic")
+
+        self.assertEqual(docker_failure_category(no_output), "no_output")
+        self.assertEqual(docker_failure_category(missing), "container_missing")
+        self.assertEqual(docker_failure_category(denied), "permission_denied")
+
+        with patch("openssh_app_server_protocol_probe.docker", return_value=no_output):
+            with self.assertRaisesRegex(ProbeError, r"^docker_failed:exec:no_output:exit_1$"):
+                docker_must(["exec", "synthetic-worker"])
+
+    def test_auth_copy_docker_failure_keeps_phase_without_raw_output(self):
+        error = ProbeError("docker_failed:exec:no_output:exit_1")
+        with patch("openssh_app_server_protocol_probe.docker_must", side_effect=error):
+            with self.assertRaisesRegex(
+                ProbeError,
+                r"^provider_auth_copy_status_after_turn_failed:docker_failed:exec:no_output:exit_1$",
+            ):
+                worker_auth_copy_status("synthetic-worker", phase="after_turn")
 
 
 class SSHChannelEvidenceTests(unittest.TestCase):

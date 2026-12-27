@@ -192,11 +192,13 @@ resource limits were reported. See the [sanitized x64 suite record]
 (../spikes/f0/artifacts/f0-unit-suite-linux-x64.json). This does not qualify
 all App Server tool children or deployment.
 The latest local standard-library suite ran on Darwin arm64, macOS 27.2.1,
-and Python 3.14.6: 153 of 154 tests passed and the Linux-only kernel
-enforcement test was skipped. It tested the JSON-field-separated classifier
-and its synthetic regressions on base commit
-`b15ec4280ef5fa12895e140b0a8adca31f1dd47c`. Local bind permission was granted
-for synthetic loopback controls. See the [sanitized Darwin suite record]
+and Python 3.14.6: 155 of 156 tests passed and the Linux-only kernel
+enforcement test was skipped. It tested the JSON-field-separated classifier,
+sanitized Docker failure categories, and phase-aware auth-copy inspection on
+base commit `1729a22e1ffb3f3d7560c2af3f6b433984e5d02f`. Local bind permission
+was granted for synthetic loopback controls. This run used no provider auth,
+model turn, Home Assistant request, or household data. See the
+[sanitized Darwin suite record]
 (../spikes/f0/artifacts/f0-unit-suite-darwin-arm64.json).
 
 Latest native x64 dispatch

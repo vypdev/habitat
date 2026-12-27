@@ -111,11 +111,29 @@ def docker(args: list[str], *, timeout: float = 20, input_text: str | None = Non
     return command(["docker", *args], timeout=timeout, input_text=input_text)
 
 
+def docker_failure_category(result: subprocess.CompletedProcess[str]) -> str:
+    """Return a fixed diagnostic label without copying Docker output into reports."""
+    detail = "\n".join((result.stderr or "", result.stdout or "")).lower()
+    if not detail.strip():
+        return "no_output"
+    if "cannot connect to the docker daemon" in detail:
+        return "docker_daemon_unavailable"
+    if "no such container" in detail or "container not found" in detail:
+        return "container_missing"
+    if "is not running" in detail or "not a running container" in detail:
+        return "container_not_running"
+    if "executable file not found" in detail or "executable not found" in detail:
+        return "container_exec_unavailable"
+    if "permission denied" in detail:
+        return "permission_denied"
+    return "other_or_unspecified"
+
+
 def docker_must(args: list[str], *, timeout: float = 20, input_text: str | None = None) -> subprocess.CompletedProcess[str]:
     result = docker(args, timeout=timeout, input_text=input_text)
     if result.returncode != 0:
-        detail = (result.stderr or result.stdout).strip().replace(str(ROOT), "<repository>")
-        raise ProbeError(f"docker_failed:{args[0]}:{detail[-240:]}")
+        category = docker_failure_category(result)
+        raise ProbeError(f"docker_failed:{args[0]}:{category}:exit_{result.returncode}")
     return result
 
 
@@ -629,6 +647,19 @@ def auth_copy_state(output: str) -> str:
     """Normalize an allowlisted status label, never auth file contents."""
     value = output.strip()
     return value if value in {"private", "absent", "invalid"} else "unknown"
+
+
+def worker_auth_copy_status(worker: str, *, phase: str) -> str:
+    """Read only the auth-copy status label and retain the failing phase."""
+    try:
+        result = docker_must([
+            "exec", worker, "/bin/sh", "-c", AUTH_COPY_STATUS_COMMAND,
+        ])
+    except subprocess.TimeoutExpired:
+        raise ProbeError(f"provider_auth_copy_status_{phase}_timeout") from None
+    except ProbeError as error:
+        raise ProbeError(f"provider_auth_copy_status_{phase}_failed:{error}") from None
+    return auth_copy_state(result.stdout)
 
 
 def ssh_channel_evidence(
@@ -1959,9 +1990,7 @@ def main() -> int:
         )
         if authenticated_turn_mode:
             report["checks"].pop("no_auth_model_catalog_or_turn_started", None)
-            auth_before_turn = auth_copy_state(docker_must([
-                "exec", worker, "/bin/sh", "-c", AUTH_COPY_STATUS_COMMAND,
-            ]).stdout)
+            auth_before_turn = worker_auth_copy_status(worker, phase="before_turn")
             report["provider_auth_copy_state_before_turn"] = auth_before_turn
             report["checks"]["provider_auth_copy_private_before_turn"] = auth_before_turn == "private"
             if auth_before_turn != "private":
@@ -2020,9 +2049,7 @@ def main() -> int:
         report["checks"]["app_server_environment_allowlisted"] = process_env_names == sorted(expected_environment_names)
         report["checks"]["ha_token_names_absent_from_app_server_environment"] = not bool(HA_TOKEN_NAMES.intersection(process_env_names))
         if authenticated_turn_mode:
-            auth_after_turn = auth_copy_state(docker_must([
-                "exec", worker, "/bin/sh", "-c", AUTH_COPY_STATUS_COMMAND,
-            ]).stdout)
+            auth_after_turn = worker_auth_copy_status(worker, phase="after_turn")
             report["provider_auth_copy_state_after_turn"] = auth_after_turn
             report["checks"]["provider_auth_copy_safe_after_turn"] = auth_after_turn in {"private", "absent"}
             if auth_after_turn not in {"private", "absent"}:
@@ -2100,9 +2127,7 @@ def main() -> int:
         report["protocol_methods_sent"].append("initialized")
         report["checks"]["no_ha_or_household_data_used"] = True
         if authenticated_turn_mode:
-            auth_before_cleanup = auth_copy_state(docker_must([
-                "exec", worker, "/bin/sh", "-c", AUTH_COPY_STATUS_COMMAND,
-            ]).stdout)
+            auth_before_cleanup = worker_auth_copy_status(worker, phase="before_cleanup")
             if auth_before_cleanup == "private":
                 docker_must([
                     "exec", "--user=1001:1001", worker, "/bin/sh", "-c",
@@ -2110,9 +2135,7 @@ def main() -> int:
                 ])
             elif auth_before_cleanup != "absent":
                 raise ProbeError("provider_auth_copy_state_invalid_before_cleanup")
-            auth_after_cleanup = auth_copy_state(docker_must([
-                "exec", worker, "/bin/sh", "-c", AUTH_COPY_STATUS_COMMAND,
-            ]).stdout)
+            auth_after_cleanup = worker_auth_copy_status(worker, phase="after_cleanup")
             report["provider_auth_copy_state_after_cleanup"] = auth_after_cleanup
             report["checks"]["provider_auth_copy_removed_after_worker_session"] = (
                 auth_after_cleanup == "absent"

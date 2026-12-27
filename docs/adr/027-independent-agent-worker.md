@@ -48,6 +48,10 @@ private and absent file states with the cached Worker image. It did not
 reproduce or explain the post-turn Docker exec failure, so the authenticated
 turn remains failed at finalization. See
 [`openssh-auth-copy-status-smoke-arm64.json`](../../spikes/f0/artifacts/openssh-auth-copy-status-smoke-arm64.json).
+The probe's Docker errors now carry a fixed category, exit code, and auth-copy
+phase, with no raw Docker output retained. Synthetic regressions cover the
+diagnostic behavior; no authenticated turn was repeated and the original
+finalization error remains unresolved.
 The HAOS Supervisor app contract provides a shared app
 network and one container per app; another app does not create the required
 network boundary. A local agent in the same HAOS app as the trusted Home

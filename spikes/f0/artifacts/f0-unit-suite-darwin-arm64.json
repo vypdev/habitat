@@ -1,6 +1,6 @@
 {
   "observed_on": "2026-12-27",
-  "recorded_at": "2026-12-27T09:21:25+00:00",
+  "recorded_at": "2026-12-27T10:17:41+00:00",
   "result": "pass",
   "runner": {
     "execution": "local synthetic suite with loopback binds permitted after sandboxed run denied local listener binds",
@@ -11,23 +11,27 @@
   "scope": "Synthetic F0 standard-library suite only. No provider auth, model turn, Home Assistant request, or household data was used.",
   "suite": {
     "command": "env EMSDK_QUIET=1 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -q",
-    "duration_seconds": 2.599,
+    "duration_seconds": 2.646,
     "errors": 0,
     "failed": 0,
-    "passed": 153,
+    "passed": 155,
     "sandbox_note": "The sandboxed run denied synthetic loopback listener binds; the full rerun with local loopback permission passed. No external network, provider auth, inference, or Home Assistant access was used.",
     "skip_reason": "test_child_denies_synthetic_auth_process_network_ipc_and_docker requires Linux kernel enforcement",
     "skipped": 1,
     "tested_changes": [
+      "spikes/f0/openssh_app_server_protocol_probe.py: category-only Docker failure errors and phase-aware auth-copy inspection",
+      "spikes/f0/test_openssh_app_server_protocol_probe.py: sanitized Docker failure and auth-copy phase regressions",
       "spikes/f0/app_server_mcp_probe.py",
       "spikes/f0/test_app_server_mcp_probe.py",
       "spikes/f0/codex_stable_runtime_probe.py",
       "spikes/f0/test_codex_stable_runtime_probe.py"
     ],
-    "tests_run": 154
+    "tests_run": 156
   },
-  "tested_base_commit": "b15ec4280ef5fa12895e140b0a8adca31f1dd47c",
+  "tested_base_commit": "1729a22e1ffb3f3d7560c2af3f6b433984e5d02f",
   "working_tree_changes": [
+    "spikes/f0/openssh_app_server_protocol_probe.py: category-only Docker failure errors and phase-aware auth-copy inspection",
+    "spikes/f0/test_openssh_app_server_protocol_probe.py: sanitized Docker failure and auth-copy phase regressions",
     "spikes/f0/app_server_mcp_probe.py: JSON-field-separated log classifier v2",
     "spikes/f0/test_app_server_mcp_probe.py: structured-field and candidate regressions"
   ]

@@ -168,6 +168,10 @@ remain follow-up decisions.
   original post-turn Docker exec error remains unexplained; the smoke does not
   change that turn's failed result. See the
   [smoke artifact](../spikes/f0/artifacts/openssh-auth-copy-status-smoke-arm64.json).
+  The probe now classifies Docker failures without retaining raw output and
+  records which auth-copy phase failed. Synthetic regressions pass; the prior
+  event remains unclassified until a separately authorized turn can exercise
+  that path.
 - **Agent Worker channel and pairing (F0).** ADR-027 selects the trust
   topology, OpenSSH transport, and Core-initiated private authenticated
   encrypted typed RPC. The pairing wire format,

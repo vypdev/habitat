@@ -240,6 +240,11 @@ read-only root and all capabilities dropped. This confirms that narrow command
 path only; it does not explain the prior post-turn Docker exec failure or
 change the failed authenticated-turn result. See
 [`openssh-auth-copy-status-smoke-arm64.json`](spikes/f0/artifacts/openssh-auth-copy-status-smoke-arm64.json).
+The OpenSSH probe now emits only a fixed Docker failure category and return
+code, and includes the auth-copy inspection phase. It does not record raw
+Docker output. Synthetic regressions cover empty output, missing containers,
+permission errors, and the post-turn phase label; the original failure remains
+unresolved without another authorized turn.
 The workflow bootstrap is in open PR #2 and absent from `master`. Manual
 dispatches have run on the feature branch, including native x64 unit and
 runtime probes; the latest stable MCP runtime probe failed before child
