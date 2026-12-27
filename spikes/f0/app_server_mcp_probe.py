@@ -10,6 +10,7 @@ import json
 import os
 import pathlib
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -151,6 +152,28 @@ def _safe_error_shape(value: object) -> str:
     if isinstance(value, (int, float)):
         return "number"
     return "other"
+
+
+def _sanitize_mcp_tools_error(value: object) -> str | None:
+    """Keep one short diagnostic line after removing paths and secret-like text."""
+    if not isinstance(value, str):
+        return None
+    message = re.sub(r"\x1b\[[0-9;]*m", "", value)
+    message = re.sub(r"https?://[^\s)]+", "<url>", message, flags=re.IGNORECASE)
+    message = re.sub(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b", "<email>", message)
+    message = re.sub(r"(?<![\w:])/(?:[^/\s:()]+/)*[^/\s:()]+", "<path>", message)
+    message = re.sub(
+        r"\b(?:bearer|token|password|secret|authorization|api[_-]?key)\b"
+        r"(?:\s*[:=]\s*|\s+)[^\s,;]+",
+        "<redacted>",
+        message,
+        flags=re.IGNORECASE,
+    )
+    for line in message.splitlines():
+        candidate = line.strip()
+        if candidate and not candidate.startswith("at "):
+            return candidate[:180]
+    return None
 
 
 def _thread_start_params(cwd: str, model_name: str | None) -> dict:
@@ -385,6 +408,7 @@ def main(*, landlock: bool = False, control_endpoints=None, model_name: str | No
             report["mcp_tools_error_shape"] = _safe_error_shape(entry.get("toolsError"))
             if entry.get("toolsError"):
                 report["mcp_tools_error_category"] = _classify_mcp_tools_error(entry.get("toolsError"))
+                report["mcp_tools_error_summary"] = _sanitize_mcp_tools_error(entry.get("toolsError"))
             parent_auth_probe = os.open(synthetic_auth_path, os.O_RDONLY)
             os.close(parent_auth_probe)
             mcp_child_boundary, child_report_error = _read_child_report(mcp_child_report)

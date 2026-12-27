@@ -7,6 +7,7 @@ from app_server_mcp_probe import (
     _read_child_report,
     _record_failure_diagnostics,
     _safe_error_shape,
+    _sanitize_mcp_tools_error,
     _thread_start_params,
 )
 from pathlib import Path
@@ -25,6 +26,18 @@ class FailureDiagnosticTests(unittest.TestCase):
     def test_error_shape_never_exposes_values(self):
         self.assertEqual(_safe_error_shape({"detail": "synthetic private data"}), "object")
         self.assertEqual(_safe_error_shape("synthetic private data"), "string")
+
+    def test_mcp_error_summary_redacts_paths_urls_emails_and_secret_values(self):
+        value = _sanitize_mcp_tools_error(
+            "failed at /tmp/private-marker via https://example.invalid/path "
+            "token=secret-marker"
+        )
+        self.assertEqual(
+            value,
+            "failed at <path> via <url> <redacted>",
+        )
+        self.assertNotIn("private-marker", value)
+        self.assertNotIn("secret-marker", value)
 
     def test_json_rpc_error_keeps_only_numeric_code_and_safe_categories(self):
         secret_text = "synthetic private path /tmp/secret-marker"
