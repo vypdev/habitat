@@ -223,7 +223,10 @@ remain follow-up decisions.
   revision, artifact restore, and private acceptance workflow in F3. The
   synthetic F0 SQLite test now exercises broker/job snapshot and restore with
   orphaned-grant revocation, but it contains no product artifacts or worker
-  credentials and does not qualify the product backup or restore path.
+  credentials and does not qualify the product backup or restore path. The
+  focused 10-test lifecycle suite also passed in the restricted OrbStack
+  ARM64 container on the pinned recorded image digest; this remains synthetic
+  state evidence only.
 - **Hosted identity and tenant eligibility (F0/F5).** Verify Ingress
   identity and administrator mapping, Codex account eligibility and
   official authentication flows, and the least-privilege alternatives

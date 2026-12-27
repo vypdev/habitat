@@ -203,6 +203,13 @@ controls. This run used no provider auth, model turn, Home Assistant request,
 or household data. See the
 [sanitized Darwin suite record]
 (../spikes/f0/artifacts/f0-unit-suite-darwin-arm64.json).
+The focused durable job lifecycle suite also ran inside the restricted
+OrbStack ARM64 Compose container: 10 of 10 tests passed in 0.117 seconds on
+image `sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d`.
+It had no network, Docker socket, or capabilities; cleanup verified zero
+leftover containers and networks. This is synthetic ledger and broker state
+evidence only, not App Server or Habitat deployment qualification. See the
+[ARM64 lifecycle artifact](../spikes/f0/artifacts/job-lifecycle-arm64.json).
 
 Latest native x64 dispatch
 [52077828227](https://github.com/vypdev/habitat/actions/runs/52077828227) ran

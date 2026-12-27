@@ -251,7 +251,10 @@ backup/restore test covers the broker and job databases, restores an orphaned
 job as `recovery_required`, revokes its broker grant, checks mode `0600`, and
 confirms the synthetic MCP session token is absent from both backups. Product
 backup packaging, artifacts, worker keys, Codex auth, HA credentials, and
-integrated restore remain unqualified; see `docs/f0-validation.md`.
+integrated restore remain unqualified. The focused lifecycle suite also passed
+10/10 inside the restricted OrbStack ARM64 container on the recorded image
+digest, with network disabled and cleanup verified. See `docs/f0-validation.md`
+and `spikes/f0/artifacts/job-lifecycle-arm64.json`.
 The workflow bootstrap is in open PR #2 and absent from `master`. Manual
 dispatches have run on the feature branch, including native x64 unit and
 runtime probes; the latest stable MCP runtime probe failed before child
