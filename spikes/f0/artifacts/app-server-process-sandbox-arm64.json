@@ -33,10 +33,10 @@
   "home_assistant_accessed": false,
   "metrics": {
     "app_server_children_after_start": "",
-    "initialize_and_command_exec_ms": 181.857
+    "initialize_and_command_exec_ms": 185.058
   },
   "model_turn_started": false,
-  "observed_at": "2026-12-27T01:23:16.921494+00:00",
+  "observed_at": "2026-12-27T02:57:20.180579+00:00",
   "positive_controls": {
     "parent_can_create_and_reap_child": true,
     "parent_can_open_synthetic_auth_marker": true
@@ -83,7 +83,7 @@
     "architecture": "aarch64",
     "os": "Linux"
   },
-  "tested_commit": "34609ca4036de09b11bdd520c0722a3ed8f6344d",
+  "tested_commit": "91c9e0665b0d674362f195598987a08d245731d8",
   "thread_started": false,
   "tool_names": [
     "list_sources",
