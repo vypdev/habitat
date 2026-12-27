@@ -107,6 +107,7 @@
         "spikes/f0/test_job_lifecycle.py",
         "spikes/f0/test_mcp_stdio.py",
         "spikes/f0/test_app_server_mcp_probe.py",
+        "spikes/f0/test_app_server_bwrap_startup_probe.py",
         "spikes/f0/test_mcp_bwrap_launcher_probe.py",
         "spikes/f0/test_mcp_http.py",
         "spikes/f0/test_worker_pairing.py",
@@ -170,6 +171,8 @@
         "spikes/f0/artifacts/app-server-mcp-bwrap-x64.json",
         "spikes/f0/artifacts/app-server-mcp-bwrap-child-x64-run91.json",
         "spikes/f0/artifacts/app-server-mcp-bwrap-stable-x64-52149058285.json",
+        "spikes/f0/artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json",
+        "spikes/f0/app_server_bwrap_startup_probe.py",
         "spikes/f0/mcp_bwrap_launcher_probe.py",
         "spikes/f0/mcp_bwrap_launcher.py",
         "spikes/f0/mcp_bwrap_child_probe.py",
@@ -211,6 +214,7 @@
         "spikes/f0/compose/codex-stable-mcp-runtime.override.yaml",
         "spikes/f0/compose/run-codex-stable-mcp-runtime.sh",
         "spikes/f0/test_app_server_mcp_probe.py",
+        "spikes/f0/test_app_server_bwrap_startup_probe.py",
         "spikes/f0/codex_stable_runtime_probe.py",
         "spikes/f0/test_codex_stable_runtime_probe.py",
         "spikes/f0/app_server_mcp_landlock_probe.py"
@@ -329,6 +333,7 @@
         "spikes/f0/test_broker.py",
         "spikes/f0/test_mcp_stdio.py",
         "spikes/f0/test_app_server_mcp_probe.py",
+        "spikes/f0/test_app_server_bwrap_startup_probe.py",
         "spikes/f0/test_mcp_http.py",
         "spikes/f0/test_mcp_landlock_launcher.py",
         "spikes/f0/test_restricted_connect_proxy.py"
@@ -344,6 +349,7 @@
         "spikes/f0/artifacts/app-server-mcp-bwrap-x64.json",
         "spikes/f0/artifacts/app-server-mcp-bwrap-child-x64-run91.json",
         "spikes/f0/artifacts/app-server-mcp-bwrap-stable-x64-52149058285.json",
+        "spikes/f0/artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-mcp-emulated-x64.json",
         "spikes/f0/artifacts/f0-unit-suite-arm64.json",
@@ -397,7 +403,7 @@
       "id": "habitat-repository-automation",
       "title": "Repository automation",
       "status": "proposed",
-      "scope": "PR-only synthetic F0 tests and opt-in native x64 App Server protocol/MCP-child diagnostics, including a stable 0.180.0 comparison, on the vypdev runner group; packaging, release, and repository documentation.",
+      "scope": "PR-only synthetic F0 tests and opt-in native x64 App Server protocol, MCP-child, and outer Bubblewrap process-startup diagnostics, including a stable 0.180.0 comparison, on the vypdev runner group; packaging, release, and repository documentation.",
       "owner": "Habitat maintainers",
       "lastVerified": "2026-12-27",
       "specs": [
@@ -411,7 +417,8 @@
       "tests": [
         "spikes/f0/test_apk_package_lock.py",
         "spikes/f0/test_codex_runtime_lock.py",
-        "spikes/f0/verify_apk_package_lock.py"
+        "spikes/f0/verify_apk_package_lock.py",
+        "spikes/f0/test_app_server_bwrap_startup_probe.py"
       ],
       "documentation": [
         "specs/README.md",
@@ -425,6 +432,8 @@
         "spikes/f0/artifacts/app-server-mcp-bwrap-x64.json",
         "spikes/f0/artifacts/app-server-mcp-bwrap-child-x64-run91.json",
         "spikes/f0/artifacts/app-server-mcp-bwrap-stable-x64-52149058285.json",
+        "spikes/f0/artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json",
+        "spikes/f0/app_server_bwrap_startup_probe.py",
         "spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json",
         "spikes/f0/artifacts/apk-installed-package-inventory-check-arm64.json",
         "spikes/f0/artifacts/app-server-protocol-startup-locked-arm64.json",

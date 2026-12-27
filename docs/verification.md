@@ -410,6 +410,21 @@ under Bubblewrap, but does not explain the earlier Landlock failure or qualify
 all built-ins, all children, product egress, or deployment. See the
 [sanitized artifact](../spikes/f0/artifacts/app-server-mcp-bwrap-stable-x64-52149058285.json).
 
+Manual run [52153009326](https://github.com/vypdev/habitat/actions/runs/52153009326)
+on native Linux x86_64 passed stable Codex `0.180.0` App Server startup inside
+outer Bubblewrap `0.11.1`. The 191-test suite passed 190 tests with one
+macOS-only skip. Host positive controls for synthetic auth/file/PID, IPv4,
+IPv6, and Unix IPC were reachable before confinement and denied inside it. The
+process used an allowlisted environment, separate user/mount/PID/network/IPC/
+UTS namespaces, only loopback, empty effective capabilities, and completed
+`initialize`/`initialized` in 97.341 ms before exit 0. No auth, account, model,
+thread, turn, tool, inference, or HA RPC occurred; npm registry retrieval was
+the only external dependency fetch. This passes only the test-only process
+startup slice. It does not exercise model-callable built-ins or MCP descendants,
+resolve the unwrapped auth-file leak, or qualify the production Worker guard or
+either deployment topology. See the
+[sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json).
+
 ## Definition of Done
 
 A capability is ready for its phase only after its owning SDD and versioned

@@ -468,3 +468,13 @@ runtime can complete this no-model path under Bubblewrap but does not close
 the unwrapped auth-file leak or qualify built-ins, all child paths, production
 egress, or either deployment topology. F0 remains **NO-GO**. See the
 [sanitized stable artifact](../spikes/f0/artifacts/app-server-mcp-bwrap-stable-x64-52149058285.json).
+
+Native x64 run [52153009326](https://github.com/vypdev/habitat/actions/runs/52153009326)
+also passed stable `0.180.0` App Server initialize-only startup under an outer
+test-only Bubblewrap boundary. It denied reachable synthetic host controls,
+isolated user/mount/PID/network/IPC/UTS namespaces, exposed only loopback, and
+exited cleanly after `initialize`/`initialized`. This adds process-startup
+evidence alongside the prior MCP-child slice, but does not exercise built-ins
+or descendants, resolve the unwrapped auth leak, or qualify product egress or a
+deployment. F0 remains **NO-GO**. See the
+[sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json).

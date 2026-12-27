@@ -36,7 +36,7 @@ Assistant, or provider authentication, and makes no external network requests.
 The workflow retrieves the PR source through GitHub Actions. The suite does
 not qualify the Agent Worker security boundary, container isolation, packaging,
 or a supported deployment. Any additional workflow capability must stay
-within the maintainer's PR-only runner authorization.
+within the maintainer-authorized PR and manual-dispatch scope.
 
 For `workflow_dispatch`, an opt-in boolean input can also set up Node 24.20.0,
 install the exact package graph from `spikes/f0/codex-runtime/package-lock.json`
@@ -77,6 +77,18 @@ digest, and runs the same no-auth/no-model MCP wrapper probe. It does not
 change the project pin or add a repository dependency. Only the exact npm
 registry is used for package retrieval; provider auth, inference, and HA are
 not used.
+
+A fifth manual-dispatch-only input starts stable `0.180.0` App Server inside
+an outer test-only Bubblewrap boundary and sends only `initialize` and
+`initialized`. Synthetic host controls for auth/file access, parent PID,
+IPv4, IPv6, and Unix IPC are reachable before the boundary and checked for
+denial inside it. The probe checks the minimal environment, separate user,
+mount, PID, network, IPC, and UTS namespaces, loopback-only networking, and
+empty effective capabilities. It makes no account, model, thread, turn, tool,
+provider-authentication, inference, or Home Assistant request. The workflow
+uses the exact npm registry only to retrieve the pinned stable package. This
+startup slice does not establish isolation of every App Server built-in or
+tool/MCP descendant, production egress policy, or deployment qualification.
 
 Native x64 run
 [52070019209](https://github.com/vypdev/habitat/actions/runs/52070019209)
@@ -181,6 +193,18 @@ selection in this configuration, not a stable runtime failure. No provider
 auth, model listing, inference, or HA was used. The workflow retains only
 `pull_request` and `workflow_dispatch` triggers, with no `push` trigger. See
 the [sanitized result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-x64-run85.json).
+
+On 2026-12-27, native Linux x64 manual dispatch
+[52153009326](https://github.com/vypdev/habitat/actions/runs/52153009326)
+passed the 191-test suite (190 passed; one macOS-only skip) and stable
+`0.180.0` initialize-only startup inside outer Bubblewrap `0.11.1`. The
+process completed in 97.341 ms and exited cleanly. Reachable synthetic host
+controls were denied inside the boundary; environment, namespace, route,
+capability, and private auth-home checks passed. The host's separate
+unprivileged-user-namespace preflight returned 1, but the actual Bubblewrap
+boundary started and the probe passed. No provider auth, model, tool, turn,
+inference, or HA request was made. This is a startup slice only; F0 remains
+NO-GO. See the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json).
 
 Future packaging and publishing may require locked dependencies, SBOM,
 provenance, an image published by digest, verified smoke checks, and rollback

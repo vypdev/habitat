@@ -427,3 +427,16 @@ isolated. The unwrapped
 auth-file leak, built-in and complete child isolation, product policy, and
 both deployment topologies remain unqualified; F0 stays **NO-GO**. See the
 [stable Bubblewrap artifact](../../spikes/f0/artifacts/app-server-mcp-bwrap-stable-x64-52149058285.json).
+
+Manual run [52153009326](https://github.com/vypdev/habitat/actions/runs/52153009326)
+then passed stable Codex `0.180.0` initialize-only startup inside outer
+Bubblewrap `0.11.1` on native Linux x64. Synthetic host auth/file, PID, IPv4,
+IPv6, and Unix controls were reachable before confinement and denied inside;
+the App Server had the minimal environment and inherited separate user, mount,
+PID, network, IPC, and UTS namespaces with only loopback. `initialize` and
+`initialized` completed in 97.341 ms and the process exited 0. No auth, account,
+model, thread, turn, tool, inference, or HA RPC occurred. This adds a test-only
+process-startup pass to the separate five-tool MCP-child pass above. Neither
+proves every built-in or descendant, product egress policy, or either deployment
+topology. The unwrapped auth-file leak remains; F0 is **NO-GO**. See the
+[sanitized startup artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json).

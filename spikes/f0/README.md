@@ -174,6 +174,35 @@ repeatable; it does not qualify licensing or redistribution. The runtime
 remains the existing F0 alpha pin; this protocol check does not approve it for
 production.
 
+## Stable App Server under outer Bubblewrap on native Linux x64
+
+The manual `run_codex_stable_x64_bwrap_startup_probe` workflow input installs
+stable `@openai/codex@0.180.0` from the exact npm registry with lifecycle
+scripts disabled. Bubblewrap receives only the runtime package, Node directory,
+and this probe script as read-only mounts, plus `/usr` and required library
+paths. It starts the App Server with a cleared allowlisted environment and
+separate user, mount, PID, network, IPC, and UTS namespaces. Host positive
+controls for synthetic auth/file markers, the parent PID, IPv4, IPv6, and a
+Unix socket are checked before launch and denied inside the boundary. The
+App Server receives only `initialize` and `initialized`, then exits on stdin
+EOF. The check uses no account, model, tool, provider-authentication, inference,
+or Home Assistant RPC.
+
+Native x64 run
+[52153009326](https://github.com/vypdev/habitat/actions/runs/52153009326)
+passed on `ubuntu-runner-3` with Python 3.11.17, Node 24.20.0, Bubblewrap
+0.11.1, and stable `codex-cli 0.180.0`. It observed only the loopback
+interface, no non-loopback default route, empty effective capabilities, an
+allowlisted App Server environment, all positive-control denials, and a
+97.341 ms initialize round trip followed by clean exit. The 191-test suite
+passed 190 tests with one macOS-only `sips` skip. The sanitized result is
+[`app-server-outer-bwrap-startup-stable-x64-52153009326.json`](artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json).
+
+This is a test-only App Server process-startup slice. It does not exercise
+model-callable built-ins or tool/MCP descendants, prove product egress policy,
+resolve the unwrapped auth-file leak, or qualify OpenSSH Worker packaging,
+HAOS, or standalone Compose. F0 remains **NO-GO**.
+
 ## Locked Codex package startup on OrbStack ARM64
 
 `codex-runtime/package.json` and `package-lock.json` pin the existing

@@ -587,6 +587,20 @@ this evidence does not cover App Server built-ins or every child path, the
 unwrapped auth-file leak, product egress, or either deployment topology. See
 the [stable Bubblewrap artifact](../spikes/f0/artifacts/app-server-mcp-bwrap-stable-x64-52149058285.json).
 
+Manual run [52153009326](https://github.com/vypdev/habitat/actions/runs/52153009326)
+passed a separate stable Codex `0.180.0` App Server initialize-only process
+slice inside outer Bubblewrap `0.11.1` on native Linux x64. Reachable synthetic
+host controls for auth/file, PID, IPv4, IPv6, and Unix IPC were denied after
+confinement. The process had an allowlisted environment, separate user/mount/
+PID/network/IPC/UTS namespaces, only loopback, empty effective capabilities,
+and clean exit after the two initialization RPCs. No auth, account, model,
+thread, turn, tool, inference, or HA RPC was sent; npm registry retrieval was
+the only external fetch. This does not exercise model-callable built-ins or all
+tool/MCP descendants, resolve the unwrapped auth-file leak, or prove product
+egress policy. R-SEC-02 remains **FAIL** until both supported deployment
+topologies pass all required boundaries. See the
+[sanitized process artifact](../spikes/f0/artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json).
+
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |
