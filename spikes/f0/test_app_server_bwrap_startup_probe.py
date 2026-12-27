@@ -1,0 +1,46 @@
+import unittest
+
+import app_server_bwrap_startup_probe as probe
+
+
+class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
+    def test_command_is_fail_closed_and_binds_only_runtime_and_probe(self):
+        command = probe.build_command(
+            bwrap="/usr/bin/bwrap",
+            script="/tmp/f0/app_server_bwrap_startup_probe.py",
+            package_dir="/tmp/f0/codex",
+            node_dir="/opt/node/bin",
+            parent_pid=234,
+            parent_namespaces={"mnt": 1, "pid": 2, "net": 3, "ipc": 4, "uts": 5, "user": 6},
+            auth_path="/tmp/f0/private/auth.json",
+            marker_path="/tmp/f0/private/marker.txt",
+            unix_path="/tmp/f0/control.sock",
+            ipv4_port=1234,
+            ipv6_port=1235,
+        )
+
+        self.assertIn("--clearenv", command)
+        self.assertIn("--unshare-user", command)
+        self.assertIn("--unshare-pid", command)
+        self.assertIn("--unshare-net", command)
+        self.assertIn("--unshare-ipc", command)
+        self.assertIn("--unshare-uts", command)
+        self.assertIn("--die-with-parent", command)
+        self.assertIn("--new-session", command)
+        self.assertEqual(command[command.index("--cap-drop") + 1], "ALL")
+        self.assertIn("--tmpfs", command)
+        self.assertIn("/tmp", command)
+        self.assertIn("/tmp/f0/codex", command)
+        self.assertIn("/opt/node/bin", command)
+        self.assertIn("/tmp/f0/app_server_bwrap_startup_probe.py", command)
+        self.assertNotIn("--share-net", command)
+        self.assertNotIn("--share-pid", command)
+        self.assertNotIn("--dev-bind", command)
+        self.assertNotIn("--bind", command)
+        self.assertEqual(command[command.index("--") + 1:], [
+            "/usr/bin/python3", "/probe.py", "--inside",
+        ])
+
+
+if __name__ == "__main__":
+    unittest.main()

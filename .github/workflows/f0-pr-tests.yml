@@ -33,6 +33,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_codex_stable_x64_bwrap_startup_probe:
+        description: Run stable Codex 0.180.0 initialize-only inside an outer Bubblewrap boundary on native x64
+        required: false
+        type: boolean
+        default: false
   pull_request:
     branches:
       - master
@@ -243,7 +248,7 @@ jobs:
         if: >-
           (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
           (github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe))
+          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe))
         with:
           node-version: 24.20.0
           check-latest: false
@@ -253,7 +258,7 @@ jobs:
         if: >-
           (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
           (github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe))
+          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe))
         shell: bash
         run: |
           set -eu
@@ -293,7 +298,7 @@ jobs:
       - name: Install stable Codex 0.180.0 in runner temp
         if: >-
           github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe)
+          (inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe)
         shell: bash
         run: |
           set -eu
@@ -323,6 +328,45 @@ jobs:
             test "$(node -p 'require("./node_modules/@openai/codex/package.json").version')" = 0.180.0
             sha256sum package-lock.json
           )
+
+      - name: Probe stable Codex 0.180.0 under outer Bubblewrap
+        if: github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_bwrap_startup_probe
+        shell: bash
+        run: |
+          set -eu
+          node_path="$(command -v node)"
+          bwrap_path="$(command -v bwrap)"
+          test -x "$node_path"
+          test -x "$bwrap_path"
+          HABITAT_F0_BWRAP_PATH="$bwrap_path" \
+          HABITAT_F0_CODEX_PACKAGE_DIR="$RUNNER_TEMP/codex-f0-stable-x64" \
+          HABITAT_F0_NODE="$node_path" \
+            python3 spikes/f0/app_server_bwrap_startup_probe.py \
+              > "$RUNNER_TEMP/f0-app-server-outer-bwrap-startup.json"
+          python3 - "$RUNNER_TEMP/f0-app-server-outer-bwrap-startup.json" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as report_file:
+              report = json.load(report_file)
+          print(json.dumps({
+              "result": report.get("result"),
+              "runtime_version": report.get("runtime_version"),
+              "bubblewrap_version": report.get("bubblewrap_version"),
+              "initialize_round_trip_ms": report.get("initialize_round_trip_ms"),
+              "authenticated": report.get("authenticated"),
+              "model_catalog_requested": report.get("model_catalog_requested"),
+              "thread_started": report.get("thread_started"),
+              "turn_started": report.get("turn_started"),
+              "tool_calls": report.get("tool_calls"),
+              "ha_access": report.get("ha_access"),
+              "host_positive_controls": report.get("host_positive_controls"),
+              "checks": report.get("checks"),
+              "failure_category": report.get("failure_category"),
+          }, sort_keys=True))
+          if report.get("result") != "pass":
+              raise SystemExit("stable outer Bubblewrap App Server startup probe did not pass")
+          PY
 
       - name: Send only initialize and initialized
         if: github.event_name == 'workflow_dispatch' && inputs.run_codex_native_x64_startup
@@ -737,7 +781,7 @@ jobs:
         if: >-
           always() &&
           ((github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
-          inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe)
+          inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe)
         shell: bash
         run: |
           set -eu
@@ -762,4 +806,5 @@ jobs:
             "$RUNNER_TEMP/f0-bwrap-direct-stdout.json" \
             "$RUNNER_TEMP/f0-bwrap-direct-stderr.txt" \
             "$RUNNER_TEMP/f0-mcp-stable-landlock-result.json" \
-            "$RUNNER_TEMP/f0-mcp-stable-landlock-stdout.json"
+            "$RUNNER_TEMP/f0-mcp-stable-landlock-stdout.json" \
+            "$RUNNER_TEMP/f0-app-server-outer-bwrap-startup.json"
