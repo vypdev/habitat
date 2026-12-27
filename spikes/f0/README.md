@@ -621,9 +621,15 @@ MCP target if any of the nine sandbox controls fail. The focused diagnostic
 tests passed 22 cases on Darwin arm64; the Linux kernel enforcement case was
 skipped. The complete standard-library suite passed 161/162 on Darwin arm64 /
 Python 3.14.6, with one Linux-only skip and local loopback test sockets
-permitted. No external egress, auth, inference, or HA was used. No Codex
-runtime was rerun on x64 after this change, so the existing
-0.180.0 handshake failure remains unresolved.
+permitted. No provider auth, inference, or HA was used. Later native x64
+no-auth/no-model runs passed this Landlock/seccomp MCP-child probe for both
+the pinned alpha and stable Codex `0.180.0` after the workflow selected
+`/usr/bin/python3` for the MCP child. This confirms the earlier wrapped
+handshake failure was caused by the child interpreter path in this test
+configuration. The separate nested Bubblewrap failure and the unwrapped
+synthetic auth-file leak remain unresolved. See
+`artifacts/app-server-mcp-landlock-child-x64-run83.json` and
+`artifacts/codex-stable-0.180.0-mcp-landlock-x64-run85.json`.
 
 ## Native x64 Bubblewrap child probe
 

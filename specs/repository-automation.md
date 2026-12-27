@@ -109,7 +109,8 @@ with no tools and an empty child report. Its safe categories were
 `mcp_child_report_unavailable` and `mcp_handshake_transport`. Two log files and
 50,738 bytes were inspected; no diagnostic categories were retained. No
 provider authentication, model selection, turn, inference, or HA was used. No
-retry followed, and the cause remains unproven. See the
+retry followed from that run. The later run below identifies the child
+interpreter selection as the cause for this wrapped probe configuration. See the
 [sanitized retest](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64-retest.json).
 
 On 2026-12-27, native Linux x64 run
@@ -162,7 +163,7 @@ still has no `push` trigger. A suite-only manual run
 [52111835493](https://github.com/vypdev/habitat/actions/runs/52111835493)
 passed on PR #1 head `573751f8c8c87c8d4f9cf601e0bd538d0452945a`: 161 of 162
 tests passed, one raster test was skipped, and all optional Codex steps were
-skipped. The latest one-off stable probe ran
+skipped. An earlier one-off stable probe ran
 [52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886)
 on PR #1 head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e`. The native Linux x64
 suite passed 161 of 162 tests with one macOS-only skip, then stable `0.180.0`
@@ -170,6 +171,16 @@ failed before child evidence. Its safe categories were
 `mcp_child_report_unavailable` and `mcp_handshake_transport`; no log categories
 were found. No auth, model selection, turn, inference, or HA was used, and no
 retry followed. See the [sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64-retest.json).
+
+A later native x64 manual dispatch [52141050276](https://github.com/vypdev/habitat/actions/runs/52141050276)
+passed the same stable `0.180.0` Landlock/seccomp MCP-child probe after the
+workflow explicitly selected `/usr/bin/python3` for the child. It observed the
+exact synthetic five-tool catalog and passed the wrapper checks. This
+confirms the earlier wrapped handshake failure was caused by child interpreter
+selection in this configuration, not a stable runtime failure. No provider
+auth, model listing, inference, or HA was used. The workflow retains only
+`pull_request` and `workflow_dispatch` triggers, with no `push` trigger. See
+the [sanitized result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-x64-run85.json).
 
 Future packaging and publishing may require locked dependencies, SBOM,
 provenance, an image published by digest, verified smoke checks, and rollback

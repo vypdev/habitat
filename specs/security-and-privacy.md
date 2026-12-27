@@ -444,9 +444,9 @@ specific runtime cause. Two earlier passing runs emitted an uncorroborated
 `mcp_spawn_failure` label from a broad whole-line classifier. The latest ARM64
 run used JSON-field-separated classifier v2 and found no categories; raw logs
 from the earlier runs were discarded, so their label remains unresolved.
-This does not resolve the x64 result, cover every built-in or descendant, or
-qualify a deployment. The latest x64 run had no child report and a sanitized
-handshake/transport error. See
+This does not cover every built-in or descendant or qualify a deployment. The
+earlier x64 runs had no child report and a sanitized handshake/transport error;
+the later stable wrapped result is recorded below. See
 the [stable x64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json)
 and the separate [stable ARM64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json).
 The bounded log projection and handshake regression passed the latest full
@@ -507,6 +507,17 @@ controls. The exact five synthetic tool catalog was reported. This does not
 resolve the unwrapped auth-file leak, establish all built-in or descendant
 isolation, constrain runner process egress, or qualify a deployment. See the
 [sanitized run artifact](../spikes/f0/artifacts/app-server-mcp-landlock-child-x64-run83.json).
+
+The stable `codex-cli 0.180.0` x64 follow-up [52141050276](https://github.com/vypdev/habitat/actions/runs/52141050276)
+also passed the same test-only Landlock/seccomp MCP-child slice after the
+workflow selected `/usr/bin/python3` for the child. The exact five synthetic
+tools were reported, Landlock ABI 8 was observed, and all wrapper-required
+synthetic child checks passed with local HTTP and Unix-socket positive
+controls. This confirms the earlier wrapped handshake failure was caused by
+the child interpreter selection in this test configuration. The unwrapped
+auth-file leak, separate Bubblewrap failure, all built-in/descendant coverage,
+runner process egress, and deployment qualification remain open. See the
+[stable x64 artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-x64-run85.json).
 
 A no-auth OpenSSH prototype later passed selected channel checks on OrbStack
 ARM64: host-key pinning, public-key authentication, forced App Server stdio,

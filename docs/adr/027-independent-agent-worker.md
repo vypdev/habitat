@@ -392,3 +392,13 @@ policy, all built-ins or descendants, process-level runner egress, or either
 deployment topology. The unwrapped child auth-file leak remains unresolved;
 the Agent Worker remains disabled. See the
 [sanitized result](../../spikes/f0/artifacts/app-server-mcp-landlock-child-x64-run83.json).
+
+The stable Codex `0.180.0` follow-up [52141050276](https://github.com/vypdev/habitat/actions/runs/52141050276)
+also passed the no-auth/no-model MCP-child slice under the test-only
+Landlock/seccomp wrapper after explicitly selecting `/usr/bin/python3` for
+the child. This confirms the earlier wrapped handshake failure was caused by
+the child interpreter path in this test configuration. It does not resolve
+the unwrapped auth-file leak or the distinct nested Bubblewrap failure, and
+does not qualify the production Worker policy, all built-ins/descendants, or
+either deployment topology. See the
+[stable x64 artifact](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-x64-run85.json).

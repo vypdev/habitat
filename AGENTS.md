@@ -149,7 +149,7 @@ child wrapper passed with Landlock ABI 8. The runner recorded an AMD Ryzen 7
 no cgroup resource limits. Earlier native Linux x64 run
 [52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226)
 passed 158 of 159 tests, with one macOS-only skip, then stable Codex `0.180.0`
-failed MCP handshake before child evidence. The latest stable comparison run
+failed MCP handshake before child evidence. A stable comparison run
 [52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886)
 tested head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e`, passed 161 of 162
 tests with one macOS-only skip, then failed stable `0.180.0` with no tools or
@@ -341,3 +341,13 @@ unwrapped auth-file leak or prove all built-ins, descendants, runner egress,
 production policy, or deployment isolation. The overall gate remains **FAIL**;
 keep the Worker disabled. See
 `spikes/f0/artifacts/app-server-mcp-landlock-child-x64-run83.json`.
+The follow-up stable `codex-cli 0.180.0` no-auth/no-model run passed the same
+test-only Landlock/seccomp MCP-child slice after explicitly setting the child
+interpreter to `/usr/bin/python3` (3.14.4). It reported the exact five tools,
+Landlock ABI 8, and passed all wrapper-required synthetic auth, environment,
+process, HTTP, Unix-socket, Docker-socket, and HA-token-name checks with both
+local positive controls reachable before confinement. This confirms the
+interpreter-path cause for the earlier wrapped stable handshake failure in
+this probe configuration; it does not explain the separate nested Bubblewrap
+failure or close deployment gates. See
+`spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-x64-run85.json`.

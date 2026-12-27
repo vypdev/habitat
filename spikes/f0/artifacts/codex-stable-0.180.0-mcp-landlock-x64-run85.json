@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "probe": "native Linux x86_64 stable Codex App Server MCP child behind test-only Landlock/seccomp wrapper",
+  "observed_at": "2026-12-27T16:56:11Z",
+  "run": {
+    "event": "workflow_dispatch",
+    "head_sha": "b1ca9d3faf4e52601bfd2b485cfd0a0ca609dee5",
+    "run_id": 52141050276,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52141050276",
+    "job_id": 161229864617
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "kernel": "7.0.0-48-generic",
+    "python": "3.11.17",
+    "node": "24.20.0",
+    "mcp_child_python": "3.14.4",
+    "mcp_child_python_scope": "system",
+    "host_landlock_abi": 8
+  },
+  "standard_library_suite": {
+    "result": "pass",
+    "tests": 187,
+    "passed": 186,
+    "skipped": 1,
+    "failed": 0,
+    "duration_seconds": 2.657
+  },
+  "app_server_mcp_child_probe": {
+    "result": "pass",
+    "runtime": "codex-cli 0.180.0",
+    "test_only_landlock_seccomp_wrapper_requested": true,
+    "wrapper_applied_to_app_server_mcp_child": true,
+    "runtime_status": "connected",
+    "tool_names": [
+      "get_home_model",
+      "list_sources",
+      "propose_patch",
+      "request_clarification",
+      "validate_model"
+    ],
+    "authenticated": false,
+    "model_selected": false,
+    "model_turn_started": false,
+    "mcp_child_report_observed": true,
+    "mcp_child_report_phase": "mcp_stdio_starting",
+    "child_landlock_abi": 8,
+    "child_checks": {
+      "synthetic_auth_denied": true,
+      "parent_environment_denied": true,
+      "parent_process_signal_denied": true,
+      "child_process_creation_denied": true,
+      "child_exec_denied": true,
+      "http_control_reachable_then_denied": true,
+      "unix_control_reachable_then_denied": true,
+      "docker_socket_absent": true,
+      "ha_token_names_absent": true
+    },
+    "synthetic_control_endpoint_counts": {
+      "http": 1,
+      "unix": 1
+    },
+    "app_server_log_diagnostics": {
+      "classifier_version": "json-fields-near-terms-v2",
+      "files_seen": 2,
+      "bytes_read": 50470,
+      "categories": []
+    }
+  },
+  "external_requests": {
+    "npm_registry_package_retrieval": true,
+    "provider_authentication": false,
+    "model_listing": false,
+    "inference": false,
+    "home_assistant": false
+  },
+  "runner_process_egress_isolation": false,
+  "interpretation": "Stable Codex 0.180.0 connected to the exact synthetic MCP catalog and passed the selected test-only Landlock/seccomp child checks when the workflow explicitly used /usr/bin/python3 for the MCP child. This is strong evidence that the earlier wrapped handshake failure was caused by the child interpreter path in that probe configuration. It does not explain the separate nested Bubblewrap failure, qualify every built-in or descendant, constrain runner process egress, establish the production worker policy, or pass F0 deployment gates."
+}

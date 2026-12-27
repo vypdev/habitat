@@ -285,6 +285,16 @@ deployment. The `vypdev` runner did not enforce process-level egress. Keep the
 Agent Worker disabled. See the
 [sanitized x64 artifact](../spikes/f0/artifacts/app-server-mcp-landlock-child-x64-run83.json).
 
+Stable Codex `0.180.0` later passed the same native x64 no-auth/no-model
+Landlock/seccomp MCP-child probe after `/usr/bin/python3` was explicitly
+selected for the child. It reported the exact five tools and passed the
+wrapper's selected auth, environment, process, network, IPC, Docker-socket,
+and HA-token checks. This confirms the child interpreter-path cause for the
+earlier wrapped stable handshake failure in this configuration, but does not
+resolve the unwrapped auth-file leak or nested Bubblewrap startup failure,
+qualify every built-in/descendant, or pass deployment gates. See the
+[stable x64 artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-x64-run85.json).
+
 For each authorized modeling turn, Habitat creates a grant bound to its job with source scope, `home_id`, draft or `base_revision`, allowed operations, expiry, quotas, and a fencing token. The broker validates strict schemas, actor and scope, authorization and idempotency, draft version, evidence, and sizes. It denies identity changes, publication, and HA control. Each response records a result code and durable references. `request_clarification` pauses the job. A human response starts or resumes an authorized turn after reconciliation. Agent prose never executes as a command.
 
 | Proposed internal tool | Essential input | Effect or output |

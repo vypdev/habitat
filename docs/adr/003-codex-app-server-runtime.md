@@ -48,16 +48,19 @@ Two passing runs reported `mcp_spawn_failure` only through a legacy broad
 whole-line classifier. The latest run used JSON-field-separated classifier v2
 and found no diagnostic categories; because prior raw logs were discarded,
 the legacy labels remain uncorroborated and unresolved.
-The native x64 comparison still fails at MCP status before a child report, and
-the unwrapped child probe previously opened a synthetic auth copy. The latest
-x64 diagnostic reported a failed runtime, no tools, an empty child report,
-and a sanitized handshake/transport error. A bounded log projection now has
-local unit coverage for JSON field separation and compact candidate detection;
-classifier v2 has been rerun on ARM64 but not native x64. The ARM64 result does not qualify
-all built-ins, descendants, or a Habitat deployment, so it does not change the
-provisional runtime pin. See the
+Earlier native x64 comparisons failed at MCP status before child evidence, and
+the unwrapped child probe opened a synthetic auth copy. Follow-up alpha and
+stable x64 probes passed the test-only Landlock/seccomp MCP-child wrapper after
+the workflow selected `/usr/bin/python3`; stable `0.180.0` exposed the exact
+five-tool catalog and passed the wrapper checks. This confirms the earlier
+wrapped handshake failure was caused by child interpreter selection in that
+probe configuration. The no-wrapper handshake and nested Bubblewrap failures
+remain distinct. The ARM64 and x64 wrapper results do not qualify all built-ins,
+descendants, or a Habitat deployment, so they do not change the provisional
+runtime pin. See the
 [stable ARM64 result](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json)
-and [x64 comparison](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json).
+and [x64 comparison](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json),
+plus the [successful stable x64 wrapper result](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-x64-run85.json).
 
 A later native x64 test-only Bubblewrap MCP probe repeated the standalone
 `bubblewrap 0.11.1` synthetic marker pass, but the pinned alpha App Server

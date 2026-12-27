@@ -391,6 +391,13 @@ remain follow-up decisions.
    all built-ins or descendants, runner egress, or deployment qualification.
    F0 isolation remains open; see the
    [sanitized artifact](../spikes/f0/artifacts/app-server-mcp-landlock-child-x64-run83.json).
+   A follow-up stable Codex `0.180.0` run [52141050276](https://github.com/vypdev/habitat/actions/runs/52141050276)
+   passed the same Landlock/seccomp MCP-child slice when its child used
+   `/usr/bin/python3`. This confirms the wrapped stable handshake issue was
+   caused by the prior child interpreter selection for this configuration.
+   It does not resolve the unwrapped auth-file leak or nested Bubblewrap
+   failure, and it does not qualify every child or deployment. See the
+   [stable x64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-x64-run85.json).
 3. Qualify genuine Supervisor/HAOS and the maintainer-confirmed standalone
    Habitat Compose host separately. Record native or emulated architecture,
    Ingress identity, storage, lifecycle, runtime versions, and the complete

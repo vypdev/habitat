@@ -88,14 +88,14 @@ or issue automation triggers.
   bubblewrap lacked user-namespace access, so the passing child boundary is
   only the test wrapper. The bounded log projection has synthetic coverage for
   structured-field separation and compact candidate detection, and classifier
-  v2 passed on ARM64. The latest native x64 run
+  v2 passed on ARM64. An earlier native x64 stable retest
   [52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886)
   ran head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e`, passed 161 of 162 unit
   tests with one macOS raster skip, and failed the stable MCP probe before
   child evidence. The safe categories were `mcp_child_report_unavailable` and
   `mcp_handshake_transport`; two log files / 50,738 bytes yielded no categories.
   A separate host bubblewrap marker control passed, but does not prove runtime
-  child isolation. See the [retest artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64-retest.json).
+  child isolation. See the [retest artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64-retest.json). A later stable `0.180.0` no-auth/no-model run passed the same Landlock/seccomp MCP-child wrapper after selecting `/usr/bin/python3`; see the [successful x64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-x64-run85.json).
   The Bubblewrap-mode branch dispatch [52116610229](https://github.com/vypdev/habitat/actions/runs/52116610229)
   enabled only the test-only Bubblewrap MCP input on head
   `4f3f2f5ae09c73f00ad3f9ec1599c22dee8cb3c9`. Its standalone
@@ -258,7 +258,7 @@ cleanup found zero leftover containers and networks. See the
 [durable broker artifact](../spikes/f0/artifacts/durable-broker-arm64.json).
 
 PR #2 has been merged, placing the PR/manual-only F0 workflow on `master`; it has
-no `push` trigger. The latest native x64 dispatch
+no `push` trigger. An earlier native x64 dispatch
 [52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886) ran
 head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e` from PR #1. Its native Linux
 x86_64 / Python 3.11.17 suite passed 161 of 162 tests with one macOS raster skip.
@@ -382,9 +382,13 @@ passed App Server MCP startup under a test-only Landlock/seccomp wrapper with
 the exact five synthetic tools, Landlock ABI 8, reachable local controls, and
 the selected child denials recorded in the
 [sanitized artifact](../spikes/f0/artifacts/app-server-mcp-landlock-child-x64-run83.json).
-It used no auth, model listing, inference, or HA. The unwrapped auth-file
-leak, all-built-in and descendant isolation, runner process egress, and
-deployment gates remain open.
+Stable Codex `0.180.0` then passed the same wrapper after explicitly selecting
+`/usr/bin/python3` for its MCP child, confirming the child interpreter path as
+the cause of the earlier wrapped handshake failure in this configuration.
+Both runs used no auth, model listing, inference, or HA. The unwrapped
+auth-file leak, separate Bubblewrap failure, all-built-in and descendant
+isolation, runner process egress, and deployment gates remain open. See the
+[stable result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-x64-run85.json).
 
 ## Definition of Done
 
