@@ -16,6 +16,7 @@ import runpy
 import socket
 import stat
 import sys
+import sysconfig
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -237,7 +238,13 @@ def install_child_sandbox(workspace: str, report_path: str) -> int:
     ruleset_fd = _syscall(create_number, ctypes.byref(attr), attr_size, 0)
     read_access = LANDLOCK_ACCESS_FS_EXECUTE | LANDLOCK_ACCESS_FS_READ_FILE | LANDLOCK_ACCESS_FS_READ_DIR
     try:
-        for root in ("/usr", str(Path(workspace).resolve())):
+        python_paths = sysconfig.get_paths()
+        read_roots = {
+            "/usr",
+            str(Path(workspace).resolve()),
+            *(str(Path(python_paths[key]).resolve()) for key in ("stdlib", "platstdlib") if python_paths.get(key)),
+        }
+        for root in sorted(read_roots):
             if not Path(root).is_dir():
                 raise RuntimeError(f"required read-only root is missing: {root}")
             _add_path_rule(ruleset_fd, add_rule_number, root, read_access & fs_handled)
