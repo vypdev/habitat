@@ -194,6 +194,19 @@ bubblewrap availability warning. The policy blocks App Server child
 processes, so this path intentionally launches no MCP or built-in command
 children. It did not use auth, inference, HA, or household data. The agent
 remains disabled until the remaining F0 gates pass on each target.
+
+PR-only native Linux x64 run [52182292899](https://github.com/vypdev/habitat/actions/runs/52182292899)
+passed 209/210 standard-library tests (one macOS-only skip) and all 31
+loopback-only OpenSSH checks with Ubuntu OpenSSH `1:10.2p1-2ubuntu3.8`.
+It rejected incorrect host/client keys, arbitrary command and shell requests,
+PTY, and forwarding; cleanup passed. The package was fetched before the
+loopback probe and removed after it. The follow-up PR check
+[52182788888](https://github.com/vypdev/habitat/actions/runs/52182788888)
+repeated all 31 checks and passed the suite on the documentation/artifact
+commit. This remains a transport-only synthetic slice; there is no product
+Core/Worker integration or HAOS external Worker qualification. See the
+[sanitized transport artifact](spikes/f0/artifacts/openssh-transport-linux-x64-52182292899.json).
+
 One subsequent approved authenticated turn over OpenSSH called all five
 broker tools in order and passed 18 semantic checks, including the typed
 unpublished proposal, floor-grant scope, validation, clarification, hostile
