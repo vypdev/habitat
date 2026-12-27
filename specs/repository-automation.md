@@ -64,6 +64,21 @@ the MCP child reports whether it can open that marker. It sends no provider
 authentication, inference, or Home Assistant requests. This tests one runtime
 and policy on the runner; it is not deployment or all-child qualification.
 
+A third manual-dispatch-only input runs the same synthetic tool checks with the
+F0 Landlock/seccomp wrapper and reachable loopback HTTP and Unix-socket
+positive controls. It sends no provider authentication, model turn, inference,
+or Home Assistant request. The wrapper is test-only evidence and does not
+qualify a production sandbox by itself.
+
+On 2026-12-27, native Linux x64 run
+[52068805617](https://github.com/vypdev/habitat/actions/runs/52068805617)
+passed the 135-test suite (134 passed; one macOS raster skip) and the
+standalone bubblewrap namespace/marker probe. The pinned App Server MCP runtime
+reported `failed`, returned no tools, and produced no child-boundary report;
+its sanitized result is a failing diagnostic, not an isolation pass. The run
+used no provider authentication, model turn, inference, or Home Assistant.
+See the [sanitized artifact](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64.json).
+
 On 2026-12-27, manual dispatch
 [52065655728](https://github.com/vypdev/habitat/actions/runs/52065655728)
 tested branch head `b4206291cd9ca9c644b0fc7d54827b060fa65574` on native Linux

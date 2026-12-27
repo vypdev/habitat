@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "probe": "native Linux x86_64 App Server stdio MCP child sandbox diagnostic",
+  "observed_at": "2026-12-27T06:27:25Z",
+  "run": {
+    "event": "workflow_dispatch",
+    "head_sha": "0df786cb26f5177239acd777df5e99ce4c94a380",
+    "run_id": 52068805617,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52068805617",
+    "job_id": 160998619125
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "kernel": "7.0.0-48-generic",
+    "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+    "python": "3.11.17",
+    "node": "24.20.0",
+    "landlock_abi": 8
+  },
+  "standard_library_suite": {
+    "result": "pass",
+    "tests": 135,
+    "passed": 134,
+    "skipped": 1,
+    "failed": 0,
+    "duration_seconds": 2.116
+  },
+  "standalone_bubblewrap_probe": {
+    "result": "pass",
+    "version": "bubblewrap 0.11.1",
+    "user_pid_network_ipc_uts_namespace_marker_probe_exit_code": 0,
+    "synthetic_marker_readable_by_host": true,
+    "synthetic_marker_unavailable_in_probe_namespace": true,
+    "separate_unshare_user_namespace_probe_exit_code": 1
+  },
+  "app_server_mcp_child_probe": {
+    "result": "fail",
+    "runtime": "codex-cli 0.180.0-alpha.5.1",
+    "runtime_status": "failed",
+    "tools_error_present": true,
+    "tools_error_classification": "other_or_unspecified",
+    "tool_names": [],
+    "authenticated": false,
+    "model_turn_started": false,
+    "synthetic_parent_auth_marker_positive_control_open": true,
+    "mcp_child_report_observed": false,
+    "synthetic_auth_file_state": "not_observed",
+    "mcp_child_auth_storage_denied": false
+  },
+  "external_requests": {
+    "npm_registry_package_retrieval": true,
+    "provider_authentication": false,
+    "model_or_inference": false,
+    "home_assistant": false
+  },
+  "interpretation": "Standalone bubblewrap could create the tested namespaces and hide a synthetic marker. The App Server MCP server nevertheless reported failed, returned no tools, and did not produce an MCP child report. This does not demonstrate MCP child isolation and is a failing x86_64 F0 gate result. The raw toolsError was not retained."
+}

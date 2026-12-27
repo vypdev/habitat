@@ -581,6 +581,14 @@ per-turn grant handoff, broker-only tool inventory, malicious-evidence
 containment, or target qualification. The result and one-run latency
 measurements are in `artifacts/app-server-mcp-probe-results.json`.
 
+On native Linux x64, manual runner job 160998619125 installed the exact locked
+runtime and attempted the same no-auth/no-model MCP probe. Standalone
+`bubblewrap 0.11.1` hid a host-readable marker, but App Server reported the MCP
+runtime as `failed`, returned no tools, and did not produce the child report.
+The probe correctly recorded child auth denial as false because no child ran.
+This is a failed startup diagnostic, not x64 child-isolation evidence. See
+`artifacts/app-server-mcp-sandbox-linux-x64.json`.
+
 ## Remote Streamable HTTP MCP spike
 
 `mcp_http_server.py` exposes the same synthetic five-tool adapter over a

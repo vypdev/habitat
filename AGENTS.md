@@ -194,5 +194,15 @@ committed npm lock in
 runner temp, and send only App Server `initialize`/`initialized`. That manual
 probe uses no auth, account, model, turn, tool, or Home Assistant RPC and does
 not establish egress isolation. It must clean temporary runtime and state.
+Another manual-only input starts a synthetic stdio MCP child and uses direct
+App Server MCP RPCs without a model turn. On native Linux x64 run
+`52068805617`, the standalone `bwrap` namespace marker probe passed, but the
+pinned App Server reported its MCP runtime as `failed`, returned no tools, and
+produced no child report. This is a failed startup probe and supplies no MCP
+child-isolation evidence. The run used no provider authentication, inference,
+or Home Assistant. A third manual-only input can run the existing synthetic
+MCP probe through the test-only Landlock/seccomp wrapper with reachable local
+HTTP and Unix-socket controls; this is bounded wrapper evidence, not
+production-sandbox qualification.
 See [F0 validation](docs/f0-validation.md) and
 [ADR-027](docs/adr/027-independent-agent-worker.md).

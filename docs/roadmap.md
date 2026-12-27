@@ -125,6 +125,12 @@ remain follow-up decisions.
   compatibility, process egress isolation, complete built-in/MCP child
   isolation, and deployment remain open. See the
   [F0 runtime record](f0-validation.md#technology-licensing-and-open-decisions).
+  A later manual dispatch, [52068805617](https://github.com/vypdev/habitat/actions/runs/52068805617),
+  passed the standalone `bubblewrap 0.11.1` marker probe on x64 but the pinned
+  App Server MCP runtime reported `failed`, returned no tools, and produced no
+  child-boundary report. This is a failing App Server MCP startup check; it
+  supplies no child-isolation evidence. The sanitized result is in the
+  [F0 record](f0-validation.md#technology-licensing-and-open-decisions).
 - **Agent Worker channel and pairing (F0).** ADR-027 selects the trust
   topology, OpenSSH transport, and Core-initiated private authenticated
   encrypted typed RPC. The pairing wire format,

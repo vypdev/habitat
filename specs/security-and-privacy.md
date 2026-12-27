@@ -413,6 +413,13 @@ unwrapped MCP-child auth leak, qualify all built-ins or descendants, or pass
 the complete F0 gate. Keep the Agent Worker disabled until integrated target
 evidence passes.
 
+A manual native Linux x64 probe on 2026-12-27 confirmed that standalone
+`bubblewrap 0.11.1` could hide a synthetic marker in a namespace test. The
+pinned App Server's MCP runtime then reported `failed`, returned no tools, and
+did not produce a child-boundary report. The host positive control could open
+the marker; child denial was not observed. This is a failing diagnostic, not
+an isolation pass. See the [sanitized runner result](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64.json).
+
 A no-auth OpenSSH prototype later passed selected channel checks on OrbStack
 ARM64: host-key pinning, public-key authentication, forced App Server stdio,
 and denial of mismatched keys, PTY, a remote command, and direct TCP

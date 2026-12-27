@@ -10,10 +10,13 @@
 The F0 probes found that App Server-launched MCP children can open a
 synthetic copy of App Server's private auth file. The experimental App Server
 profile and outer Compose network boundary do not prove effective isolation
-for all built-in tools and descendants. Linux bubblewrap also fails in the
-maintainer-confirmed OrbStack environment. The HAOS Supervisor app contract
-provides a shared app network and one container per app; another app does not
-create the required network boundary. A local agent in the same HAOS app as
+for all built-in tools and descendants. Linux bubblewrap fails in the
+maintainer-confirmed OrbStack ARM64 environment. On a native x64 runner,
+standalone bubblewrap hid a synthetic marker, but the pinned App Server's MCP
+runtime reported `failed` before producing tools or a child-boundary report.
+This does not establish App Server child isolation. The HAOS Supervisor app
+contract provides a shared app network and one container per app; another app
+does not create the required network boundary. A local agent in the same HAOS app as
 the trusted Home Assistant adapter therefore has no passing F0 isolation
 evidence.
 
