@@ -35,8 +35,8 @@ docker run --rm --pull=never --platform linux/arm64 --network=none \
 ```
 
 The 2026-12-27 native OrbStack ARM64 run on commit
-`7aa6abbf138e35815fe0f75fc0f958c66c8a9dd8` ran 108 tests: 107 passed and
-only the macOS `sips` raster test was skipped, in 1.947 seconds. It used the
+`34609ca4036de09b11bdd520c0722a3ed8f6344d` ran 109 tests: 108 passed and
+only the macOS `sips` raster test was skipped, in 1.946 seconds. It used the
 local image digest `sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d`,
 Docker Engine 29.8.2, no network, a read-only root and source mount, and
 dropped all capabilities. See
@@ -55,11 +55,14 @@ The probe executes the pinned native Codex binary directly after installing
 Landlock and seccomp in the App Server process. On the recorded run, Landlock
 ABI 10 and seccomp survived `exec`; the synthetic auth marker was unreadable,
 `fork` was denied, the App Server environment contained only five allowlisted
-names, no process children appeared, and `initialize` plus an ephemeral
-dynamic-tools thread with the exact five synthetic tools succeeded. The
-overall result is **FAIL**: App Server stayed alive after stdin EOF until the
-probe forcibly killed it. This does not qualify
-tool children, built-in capabilities, an authenticated turn, x64, or a Habitat
+names, and no process children appeared. The parent could open the synthetic
+auth marker and create/reap a child before launching the sandboxed process.
+App Server completed `initialize`; its synthetic built-in `command/exec` call
+for `/bin/true` was denied with a permission error, then the process exited 0
+on stdin EOF. No `thread/start`, model identifier, auth, inference, or HA RPC
+was sent. The exact five broker names were checked as a fixture only and were
+not exposed to a model. This narrow process smoke passes; it does not qualify
+all built-ins or tool children, a model-originated turn, x64, or a Habitat
 deployment. See
 [`app-server-process-sandbox-arm64.json`](artifacts/app-server-process-sandbox-arm64.json).
 

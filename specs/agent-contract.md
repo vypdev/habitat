@@ -199,6 +199,16 @@ already-open SSH session, which survived revocation and was closed only by
 probe cleanup. Durable recovery, backup/restore, and Core-to-Worker update
 coordination remain open.
 
+A separate direct App Server process smoke on native OrbStack ARM64 installed
+Landlock ABI 10 and seccomp before `exec`. Parent positive controls opened a
+synthetic auth marker and created/reaped a child; the App Server could not
+open the marker or fork, denied a synthetic built-in `command/exec` request,
+and exited cleanly on stdin EOF. No model, turn, auth, inference, or HA RPC was
+sent. This does not change the proposed transport contract or qualify every
+App Server built-in, tool child, or integrated deployment; the Agent Worker
+remains disabled until all F0 gates pass. See the
+[process result](../spikes/f0/artifacts/app-server-process-sandbox-arm64.json).
+
 For each authorized modeling turn, Habitat creates a grant bound to its job with source scope, `home_id`, draft or `base_revision`, allowed operations, expiry, quotas, and a fencing token. The broker validates strict schemas, actor and scope, authorization and idempotency, draft version, evidence, and sizes. It denies identity changes, publication, and HA control. Each response records a result code and durable references. `request_clarification` pauses the job. A human response starts or resumes an authorized turn after reconciliation. Agent prose never executes as a command.
 
 | Proposed internal tool | Essential input | Effect or output |

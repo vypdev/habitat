@@ -6,14 +6,16 @@
     "PATH",
     "TMPDIR"
   ],
-  "app_server_exit_code": -9,
+  "app_server_exit_code": 0,
   "app_server_initialized": true,
   "authenticated": false,
   "bubblewrap_or_sandbox_diagnostic_observed": false,
+  "built_in_command_exec_denial_category": "permission_denied",
+  "built_in_command_exec_denial_code": -32603,
   "checks": {
     "app_server_environment_allowlisted": true,
+    "built_in_command_exec_denied": true,
     "child_process_spawn_denied": true,
-    "dynamic_only_thread_started": true,
     "exact_five_tool_schema_fixture": true,
     "exec_preserved_no_new_privileges": true,
     "exec_preserved_seccomp": true,
@@ -21,24 +23,30 @@
     "landlock_abstract_unix_socket_scoped": true,
     "landlock_path_unix_enforced": true,
     "no_app_server_process_children": true,
+    "parent_fork_positive_control": true,
     "process_sandbox_installed": true,
-    "stdin_eof_clean_shutdown": false,
+    "stdin_eof_clean_shutdown": true,
     "synthetic_auth_marker_denied_by_landlock": true,
+    "synthetic_auth_marker_parent_positive_control": true,
     "synthetic_private_paths_removed_from_environment": true
   },
   "home_assistant_accessed": false,
   "metrics": {
     "app_server_children_after_start": "",
-    "initialize_and_thread_ms": 194.798
+    "initialize_and_command_exec_ms": 181.857
   },
   "model_turn_started": false,
-  "observed_at": "2026-12-27T01:13:30.462159+00:00",
+  "observed_at": "2026-12-27T01:23:16.921494+00:00",
+  "positive_controls": {
+    "parent_can_create_and_reap_child": true,
+    "parent_can_open_synthetic_auth_marker": true
+  },
   "probe": "App Server process-tree Landlock/seccomp smoke",
   "process_probe": {
     "NoNewPrivs": "1",
     "Seccomp": "2"
   },
-  "result": "fail",
+  "result": "pass",
   "runner": {
     "capabilities": "all dropped",
     "cpu_limit": 2.0,
@@ -75,8 +83,8 @@
     "architecture": "aarch64",
     "os": "Linux"
   },
-  "tested_commit": "7aa6abbf138e35815fe0f75fc0f958c66c8a9dd8",
-  "thread_started": true,
+  "tested_commit": "34609ca4036de09b11bdd520c0722a3ed8f6344d",
+  "thread_started": false,
   "tool_names": [
     "list_sources",
     "get_home_model",

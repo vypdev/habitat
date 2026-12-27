@@ -374,6 +374,17 @@ reachable-control denials pass on their actual integrated deployments. See
 [ADR-027](../docs/adr/027-independent-agent-worker.md) and the
 [F0 record](../docs/f0-validation.md).
 
+A later direct App Server process smoke on native OrbStack ARM64 installed
+Landlock ABI 10 and seccomp before `exec`. Positive-control parent operations
+opened the synthetic auth marker and created/reaped a child; the App Server
+could not open that marker or fork, exposed only five allowlisted environment
+names, denied synthetic built-in `command/exec`, and exited on stdin EOF. The
+probe sent no thread, model identifier, auth, inference, or HA RPC. This is a
+pass for that narrow process smoke only. It does not resolve the existing
+unwrapped MCP-child auth leak, qualify all built-ins or descendants, or pass
+the complete F0 gate. Keep the Agent Worker disabled until integrated target
+evidence passes.
+
 A no-auth OpenSSH prototype later passed selected channel checks on OrbStack
 ARM64: host-key pinning, public-key authentication, forced App Server stdio,
 and denial of mismatched keys, PTY, a remote command, and direct TCP

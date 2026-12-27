@@ -49,10 +49,10 @@ listener tests passed there, as did the Linux Landlock/seccomp child
 enforcement test. The sanitized run record is
 [`f0-unit-suite-arm64.json`](../spikes/f0/artifacts/f0-unit-suite-arm64.json).
 The same documented command was repeated on 2026-12-27 against commit
-`7aa6abbf138e35815fe0f75fc0f958c66c8a9dd8` with the local image digest
+`34609ca4036de09b11bdd520c0722a3ed8f6344d` with the local image digest
 `sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d`
-and Docker Engine 29.8.2. It ran 108 tests: 107 passed, none failed, and one
-macOS-only raster test was skipped, in 1.947 seconds. The command used the
+and Docker Engine 29.8.2. It ran 109 tests: 108 passed, none failed, and one
+macOS-only raster test was skipped, in 1.946 seconds. The command used the
 same offline and read-only container restrictions; the refreshed sanitized
 record identifies it as the latest run.
 The current macOS tool sandbox denied loopback binds, so its repeated listener
@@ -73,12 +73,14 @@ under Landlock ABI 10 and seccomp in the same no-network ARM64 image. `Seccomp:
 2` and `NoNewPrivs: 1` survived `exec`; the App Server could not open a
 synthetic auth marker outside its Landlock tree, a `fork` attempt returned
 `EPERM`, no process children appeared, and `/proc` showed only `PATH`, `HOME`,
-`CODEX_HOME`, `TMPDIR`, and `LANG` in its environment. App Server initialized
-and started an ephemeral dynamic-only thread with the exact five synthetic
-tools. Stdin EOF did not stop App Server, and the probe had to send SIGTERM and then
-SIGKILL (`-9`). The artifact is therefore **FAIL** despite the selected
-isolation checks passing. It does not show model-originated calls, MCP child
-execution, every built-in capability, or product isolation. See the
+`CODEX_HOME`, `TMPDIR`, and `LANG` in its environment. Parent positive controls
+could open the synthetic auth marker and create/reap a child. App Server
+initialized, denied its synthetic built-in `command/exec` request for
+`/bin/true` with a permission error, and exited 0 on stdin EOF. No `thread/start`,
+model identifier, auth, inference, or HA RPC was sent; the five broker names
+were checked only as a local fixture. This narrow process smoke passes. It does
+not show model-originated calls, MCP child execution, every built-in capability,
+or product isolation. See the
 [sanitized process result](../spikes/f0/artifacts/app-server-process-sandbox-arm64.json).
 
 The 104-test revision also ran on native Linux `x86_64` through a manual
@@ -1476,7 +1478,7 @@ tooling.
 - [x] Exercise the maintainer-approved three-attempt and cancellation contract in a synthetic SQLite ledger. Nine tests cover revocation before retry, `interrupted` versus `recovery_required`, fail-closed restart recovery, explicit reconciliation, the two-retry maximum, concurrent starts, and revocation of a persisted broker grant after child-process restart. All nine pass on the developer host and in the pinned OrbStack ARM64 image with no network; the runner confirms zero leftover containers and networks. The [sanitized target artifact](../spikes/f0/artifacts/job-lifecycle-arm64.json) records the exact container limits. The lifecycle ledger is still not integrated with App Server or the product job store.
 - [x] Exercise the opt-in SQLite-backed synthetic broker over MCP HTTP on OrbStack ARM64 with no network. The 41/41 broker, HTTP, and lifecycle tests prove per-turn grant/source/expiry scope, consent expiry/revocation, durable draft CAS/idempotency, actual grant persistence and revocation after server restart, mode-0600 state with no bearer values, and fail-closed missing-state handling. No model or HA access occurred; this F0 adapter is not used by the authenticated App Server composition or a Habitat deployment. See the [sanitized target artifact](../spikes/f0/artifacts/durable-broker-arm64.json).
 - [x] On OrbStack ARM64, wrap the App Server-launched MCP stdio child in the test-only Landlock/seccomp probe. Positive-control synthetic auth, parent `/proc`, process signal, loopback HTTP, and pathname Unix-socket accesses were denied after setup; `fork` and `exec` were denied too. The exact five synthetic tools and typed draft, validation, clarification, and source-scope checks passed. No model, auth, or HA was used. The selected wrapper-boundary suite also passed on native x64; the latest runner's Landlock ABI was not captured. That run denied the complete socket-syscall range. A prior runner reported ABI 8 before the final two deny entries were added. This closes only the selected wrapped-child subpath; it does not qualify every built-in, the general App Server boundary, or a Habitat deployment. See the [ARM64 child artifact](../spikes/f0/artifacts/app-server-mcp-landlock-child-arm64.json) and [x64 suite artifact](../spikes/f0/artifacts/f0-unit-suite-linux-x64.json).
-- [x] Run a direct pinned App Server process under Landlock ABI 10 and seccomp in a no-network ARM64 container, with an explicit five-name environment allowlist. The App Server initialized and started an ephemeral dynamic-only thread with the exact five synthetic tools; the auth marker and `fork` were denied, and `/proc` showed no children. The probe result is **FAIL** because stdin EOF did not stop App Server, so forced termination was required. It used no auth, model, inference, or HA and does not qualify all built-ins or tool children. See the [process artifact](../spikes/f0/artifacts/app-server-process-sandbox-arm64.json) and [reproduction](../spikes/f0/README.md#app-server-process-sandbox-probe-on-orbstack-arm64).
+- [x] Run a direct pinned App Server process under Landlock ABI 10 and seccomp in a no-network ARM64 container, with an explicit five-name environment allowlist. On commit `34609ca4036de09b11bdd520c0722a3ed8f6344d`, reachable parent controls opened the synthetic auth marker and created/reaped a child; the sandboxed App Server could not open that marker or fork and had no children. It initialized, denied synthetic built-in `command/exec` for `/bin/true`, and exited cleanly on stdin EOF. No `thread/start`, model identifier, auth, inference, or HA RPC was sent; the five broker names were only checked as a fixture. The narrow process smoke is **PASS**; all-built-in/MCP-child and deployment isolation remain **BLOCKED**. See the [process artifact](../spikes/f0/artifacts/app-server-process-sandbox-arm64.json) and [reproduction](../spikes/f0/README.md#app-server-process-sandbox-probe-on-orbstack-arm64).
 - [x] Start pinned App Server `0.180.0-alpha.5.1` in a Linux ARM64 no-network container and complete only stdio `initialize`/`initialized`. The response matched the checked-in initialize schema, no auth file existed before or after, stdin EOF produced exit 0, and the container was removed. No model, account, thread, turn, tool, or HA RPC was sent. See the [sanitized result](../spikes/f0/artifacts/app-server-protocol-startup-arm64.json); this is protocol-startup evidence only.
 - [x] On native Linux x64, install the exact pinned alpha in runner temp and complete only stdio `initialize`/`initialized` with a fresh synthetic Codex home. The process exited 0 on stdin EOF; no auth file, account/model/thread/turn/tool RPC, or HA request was present. The x64 startup run did not enforce process-level egress isolation and did not retain the transitive npm lock. See the [sanitized result](../spikes/f0/artifacts/app-server-protocol-startup-linux-x64.json); this is one protocol-startup sample, not CPU-baseline, child-isolation, or deployment evidence.
 - [x] Run synthetic OpenSSH host-key and client-key rotation checks on OrbStack ARM64. The old host-key pin was rejected after Worker rotation; the new pin connected only after Core's known-host entry changed. Client-key replacement rejected the old key and accepted the replacement; removing it denied new sessions. An established session survived key removal. A synthetic durable broker/job-ledger grant revocation denied a later broker call, closed the active SSH channel, and marked the job `interrupted`. When grant persistence failed, the channel still closed and the job remained `cancel_requested`, blocking retry; after storage returned, the grant was revoked. Product Core integration and streaming-turn cancellation remain untested.

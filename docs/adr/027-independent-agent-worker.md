@@ -169,14 +169,17 @@ See the [sanitized F0 result](../../spikes/f0/artifacts/openssh-app-server-trans
 A separate no-auth/no-model direct-process probe on OrbStack ARM64 stacked
 Landlock ABI 10 and seccomp before `exec` of the pinned native App Server.
 The App Server could not open a synthetic auth marker, `fork` returned
-`EPERM`, the allowlisted environment survived, no process children appeared,
-and the exact five-tool dynamic-only thread started. This probe still failed:
-App Server did not stop on stdin EOF, requiring forced termination. This is a
-useful process-boundary experiment, not evidence for every built-in or tool
-child and not a production sandbox. See the [sanitized process result]
-(../../spikes/f0/artifacts/app-server-process-sandbox-arm64.json).
+`EPERM`, the allowlisted environment survived, and no process children
+appeared. Reachable parent positive controls opened the synthetic marker and
+created/reaped a child. App Server initialized, denied a synthetic built-in
+`command/exec` request for `/bin/true` with a permission error, and exited 0
+on stdin EOF. No `thread/start`, model identifier, auth, inference, or HA RPC
+was sent; the exact five broker names were checked only as a local fixture.
+This narrow smoke passes, but does not qualify every built-in or tool child,
+model-originated calls, or a production sandbox. See the
+[sanitized process result](../../spikes/f0/artifacts/app-server-process-sandbox-arm64.json).
 
-The current 108-test synthetic suite passed on OrbStack ARM64: 107 passed and
+The current 109-test synthetic suite passed on OrbStack ARM64: 108 passed and
 the macOS raster test was skipped. Native Linux x64 evidence remains an older
 104-test revision: 103
 passed, zero failed, and one macOS raster test skipped. The test-only child

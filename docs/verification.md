@@ -147,12 +147,15 @@ entries were added. An intervening successful run checked out a stale SHA and
 is excluded. See the [sanitized x64 suite record]
 (../spikes/f0/artifacts/f0-unit-suite-linux-x64.json). This does not qualify
 all App Server tool children or deployment.
-The latest OrbStack ARM64 standard-library suite ran 108 tests: 107 passed
+The latest OrbStack ARM64 standard-library suite ran 109 tests: 108 passed
 and one macOS raster test was skipped. A separate direct App Server process
 probe on that target confirmed Landlock ABI 10 and seccomp after `exec`,
 synthetic auth-marker denial, `fork` denial, a five-name environment allowlist,
-and no process children. It remains **FAIL** because stdin EOF did not stop
-App Server. See the
+and no process children. Reachable parent positive controls opened the marker
+and created/reaped a child. App Server initialized, denied synthetic built-in
+`command/exec` for `/bin/true`, and exited cleanly on stdin EOF; no thread or
+model identifier was used. This scoped process smoke passes but does not
+qualify all built-ins, MCP children, or deployment isolation. See the
 [ARM64 process artifact](../spikes/f0/artifacts/app-server-process-sandbox-arm64.json).
 An opt-in dispatch of the same workflow installed the exact pinned alpha on
 native x64 and completed `initialize`/`initialized`; it used a fresh synthetic

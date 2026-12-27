@@ -200,10 +200,13 @@ remain follow-up decisions.
    On 2026-12-27, a direct App Server process probe applied Landlock ABI 10
    and seccomp before `exec`; the App Server saw only five allowlisted
    environment names, could not open a synthetic auth marker, could not
-   `fork`, and had no process children after starting an ephemeral exact-five-
-   tool dynamic-only thread. The integral probe still failed: App Server stayed alive after stdin EOF
-   until forced termination. This is not all-child or built-in qualification.
-   See the [process result](../spikes/f0/artifacts/app-server-process-sandbox-arm64.json).
+   `fork`, and had no process children. Parent positive controls opened the
+   marker and created/reaped a child. App Server initialized, denied a
+   synthetic built-in `command/exec` for `/bin/true`, and exited 0 on stdin
+   EOF. It sent no `thread/start`, model identifier, auth, inference, or HA
+   RPC. This narrow process smoke passes; it does not qualify every built-in,
+   tool child, model-originated turn, or deployment. See the [process result]
+   (../spikes/f0/artifacts/app-server-process-sandbox-arm64.json).
    A later no-model host bridge called the five synthetic broker tools with
    scoped grants and passed on OrbStack. A corrected no-model remote-MCP
    probe also connected to the separate broker over `/mcp`, listed and called
