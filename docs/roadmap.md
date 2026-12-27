@@ -140,6 +140,8 @@ remain follow-up decisions.
   and IPC denials under Landlock/seccomp. This does not resolve the x64
   failure or prove every child boundary; the protocol-startup check also
   logged that bubblewrap lacks user-namespace access in the standalone image.
+  The latest x64 no-model diagnostic observed a failed runtime, no tools, an
+  empty child report, and a sanitized MCP handshake/transport error.
   See the sanitized [stable x64
   comparison](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json) and
   [ARM64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json).

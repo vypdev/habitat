@@ -27,7 +27,11 @@ MCP-child slice with exact typed broker tools and selected Landlock/seccomp
 denials. This is target-specific evidence and does not resolve the x64
 failure, the earlier unwrapped auth-copy exposure, or full isolation. The
 stable protocol startup also logged that bubblewrap cannot create user
-namespaces in the test container. See
+namespaces in the test container. The latest no-model x64 diagnostic recorded
+a failed runtime, an empty child report, and a sanitized MCP handshake/transport
+error without evidence of child denial. See
+[`codex-stable-0.180.0-mcp-x64.json`](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json)
+and the separate
 [`codex-stable-0.180.0-mcp-arm64.json`](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json).
 The HAOS Supervisor app contract provides a shared app
 network and one container per app; another app does not create the required
