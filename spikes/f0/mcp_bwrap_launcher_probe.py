@@ -37,10 +37,14 @@ def _stderr_category(stderr: bytes) -> str | None:
         return "bwrap_payload_exec_missing"
     if "execvp" in normalized and "permission denied" in normalized:
         return "bwrap_payload_exec_denied"
+    if "execvp" in normalized:
+        return "bwrap_payload_exec_failed"
     if "uid map" in normalized or (
         "namespace" in normalized and "operation not permitted" in normalized
     ):
         return "bwrap_namespace_setup_denied"
+    if "namespace" in normalized:
+        return "bwrap_namespace_setup_failed"
     if "mount" in normalized or "bind" in normalized:
         return "bwrap_mount_setup_failed"
     return "bwrap_error_unclassified"

@@ -478,6 +478,12 @@ reported a failed MCP runtime, zero tools, and no child report. Stderr was not
 captured by that direct probe, so the exit cause is unclassified. The native
 x64 isolation gate remains **FAIL**; cleanup completed, and no auth, model,
 inference, or HA was used.
+The next manual run `52121501710` passed 168/169 standard-library tests with
+one macOS skip. Bubblewrap 0.11.1 passed the marker control, but the direct
+launcher exited 127. The probe retained no stderr and projected only
+`bwrap_error_unclassified` plus a 195-byte count; the App Server step was
+skipped, leaving no MCP-child isolation evidence. The native x64 gate remains
+**FAIL**; no auth, model, inference, or HA was used and cleanup completed.
 
 A no-auth OpenSSH prototype later passed selected channel checks on OrbStack
 ARM64: host-key pinning, public-key authentication, forced App Server stdio,

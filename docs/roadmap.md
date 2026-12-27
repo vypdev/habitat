@@ -174,6 +174,12 @@ remain follow-up decisions.
   No auth, model, inference, or HA was used; cleanup completed. The runner did
   not enforce process-level egress isolation. The latest result is a failing
   diagnostic, not child-isolation evidence. See the same artifact.
+  The latest manual run [52121501710](https://github.com/vypdev/habitat/actions/runs/52121501710)
+  passed 168/169 standard-library tests with one macOS skip. Bubblewrap 0.11.1
+  passed the standalone marker control, while the direct launcher still exited
+  127; the probe emitted `bwrap_error_unclassified` and a 195-byte count, then
+  removed stderr. App Server was skipped after the direct failure. No child
+  evidence resulted, and runner egress remained unrestricted. F0 stays **NO-GO**.
   PR #1 remains open.
   See the sanitized [stable x64
   comparison](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json) and

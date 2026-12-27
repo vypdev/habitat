@@ -257,6 +257,14 @@ exit cause is unknown. It used no provider auth, model, inference, or HA and
 cleaned temporary state. It did not enforce process-level egress isolation.
 See the same sanitized artifact and
 [run 52119324812](https://github.com/vypdev/habitat/actions/runs/52119324812).
+The next manual run `52121501710` passed 168/169 standard-library tests with
+one macOS raster skip. Bubblewrap 0.11.1 passed the standalone marker control,
+but the direct launcher still exited 127. Its 195 stderr bytes were projected
+as `bwrap_error_unclassified` and the raw file was removed. The App Server
+step was skipped after the direct failure; no child report or isolation result
+was produced. No auth, model, inference, or HA was used; cleanup completed.
+See the same artifact and
+[run 52121501710](https://github.com/vypdev/habitat/actions/runs/52121501710).
 On OrbStack ARM64, an initial stable 0.180.0 run completed the no-model
 five-tool MCP slice under the selected test-only Landlock/seccomp wrapper. A
 later batched initialize/initialized attempt exited with zero JSON messages.

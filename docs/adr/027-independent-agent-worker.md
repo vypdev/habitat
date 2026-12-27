@@ -66,6 +66,13 @@ direct probe had stderr capture disabled; the exit cause is unknown. No auth,
 model, inference, or HA was used, cleanup completed, and runner process egress
 was not isolated. This remains a failure and does not qualify the Worker. See
 the [sanitized result](../../spikes/f0/artifacts/app-server-mcp-bwrap-x64.json).
+The next manual run `52121501710` passed 168/169 standard-library tests with
+one macOS skip. Bubblewrap 0.11.1 passed the host marker control, but the
+direct launcher still exited 127. Its 195 stderr bytes were projected to
+`bwrap_error_unclassified` and removed; the App Server step was skipped. No
+child-boundary evidence was produced. It used no auth, model, inference, or
+HA, and cleanup completed. See the same artifact and
+[run 52121501710](https://github.com/vypdev/habitat/actions/runs/52121501710).
 An OrbStack follow-up ran the stable runtime in emulated Linux x86_64 userspace
 and successfully registered the exact five synthetic MCP tools with protocol
 networking disabled. It used Node `24.21.0`, did not use the F0 Worker wrapper,

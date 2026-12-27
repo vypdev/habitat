@@ -72,6 +72,17 @@ class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
         self.assertEqual(result["launcher_stderr_bytes"], len(b"private runtime detail\n"))
         self.assertNotIn("private runtime detail", repr(result))
 
+    def test_namespace_setup_error_is_categorized_without_retaining_stderr(self):
+        result = summarize(
+            127,
+            None,
+            False,
+            stderr=b"bwrap: Creating new namespace failed: Invalid argument\n",
+        )
+
+        self.assertEqual(result["launcher_stderr_category"], "bwrap_namespace_setup_failed")
+        self.assertNotIn("Invalid argument", repr(result))
+
     def test_unexpected_report_fields_are_not_projected(self):
         report = {
             "schema_version": 1,

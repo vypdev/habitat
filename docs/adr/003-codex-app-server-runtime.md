@@ -76,6 +76,13 @@ no authentication, model, inference, or HA; temporary state was cleaned and
 runner process egress was not isolated. This remains failed diagnostic evidence,
 not an App Server or child-isolation pass. See the
 [run 52119324812 result](../../spikes/f0/artifacts/app-server-mcp-bwrap-x64.json).
+The next manual run `52121501710` passed 168/169 standard-library tests with
+one macOS raster skip. Bubblewrap 0.11.1 passed its standalone marker control,
+but the direct launcher still exited 127. The probe emitted only
+`bwrap_error_unclassified` and a 195-byte count, then removed stderr; the
+App Server step was skipped. No auth, model, inference, or HA was used. This
+leaves the native x64 MCP-child boundary unqualified. See the same artifact and
+[run 52121501710](https://github.com/vypdev/habitat/actions/runs/52121501710).
 
 The exact pinned binary generated a focused experimental schema overlay with
 `app-server generate-json-schema --experimental`. It defines a named

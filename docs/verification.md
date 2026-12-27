@@ -114,6 +114,11 @@ or issue automation triggers.
   the alpha App Server returned zero tools and no child report. The direct probe
   did not capture stderr, so the cause is unknown. No auth, model, inference, or
   HA was used; cleanup completed. This remains FAIL, not runtime isolation proof.
+  The latest manual run [52121501710](https://github.com/vypdev/habitat/actions/runs/52121501710)
+  passed 168/169 standard-library tests with one macOS skip. Bubblewrap 0.11.1
+  hid the marker in the host control, but the direct launcher exited 127; its
+  195 stderr bytes projected to `bwrap_error_unclassified` and were removed.
+  The App Server step was skipped, so no child-boundary evidence was observed.
   Neither target supplies complete built-in/descendant isolation or deployment evidence.
   A later OrbStack run of the same stable runtime under emulated Linux x86_64
   userspace did register the exact synthetic five-tool MCP catalog with runtime

@@ -625,6 +625,27 @@ permitted. No external egress, auth, inference, or HA was used. No Codex
 runtime was rerun on x64 after this change, so the existing
 0.180.0 handshake failure remains unresolved.
 
+## Native x64 Bubblewrap child probe
+
+The manual `workflow_dispatch` input `run_codex_native_x64_bwrap_mcp_probe`
+first runs the test-only direct launcher against synthetic auth, environment,
+PID, HTTP, Unix-socket, and HA-token markers. It runs the App Server MCP-child
+probe only if that direct launcher passes; the final workflow check fails if
+the required direct or App Server probe does not pass. PR synchronize runs
+leave this optional probe disabled.
+
+On native Linux x86_64, run `52121501710` at commit `1742bdf5194949404c1c076b4d9cc3cf47440d0f`
+passed 168/169 standard-library tests with one macOS raster skip. Bubblewrap
+0.11.1 hid a host-readable marker in its standalone control. The direct
+launcher nevertheless exited 127, captured 195 stderr bytes in a temporary
+file, emitted only `bwrap_error_unclassified` and the byte count, then removed
+the raw file. No preflight report or child report was available, so the App
+Server probe was skipped. No auth, model, inference, or HA was used. Runner
+process egress was not isolated. This is a failed diagnostic, not x64
+child-isolation evidence. See
+`artifacts/app-server-mcp-bwrap-x64.json` and the
+[workflow run](https://github.com/vypdev/habitat/actions/runs/52121501710).
+
 ## Remote Streamable HTTP MCP spike
 
 `mcp_http_server.py` exposes the same synthetic five-tool adapter over a

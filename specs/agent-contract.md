@@ -241,6 +241,12 @@ direct launcher exited 127 without a child report and the App Server again
 returned zero tools and no child report. No stderr was captured, so the direct
 exit cause remains unknown. No auth, model, inference, or HA was used. This
 supplies no child-isolation evidence and keeps the Worker disabled.
+The next run `52121501710` passed 168/169 standard-library tests with one
+macOS skip. Bubblewrap 0.11.1 passed the standalone marker control; the direct
+launcher still exited 127, and the 195-byte stderr projection remained
+`bwrap_error_unclassified`. The App Server step was skipped, so no child
+report or boundary result was observed. It used no auth, model, inference, or
+HA; the Worker remains disabled.
 
 A later approved one-turn run used the final OpenSSH Worker with the exact
 twelve-host provider policy. The model completed one turn and called the five
