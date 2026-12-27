@@ -19,6 +19,7 @@ from app_server_mcp_probe import (
     _mcp_child_python_scope,
     _safe_error_shape,
     _sanitize_mcp_tools_error,
+    _synthetic_control_endpoints_used_only_before_sandbox,
     _thread_start_params,
 )
 from pathlib import Path
@@ -40,6 +41,27 @@ class FailureDiagnosticTests(unittest.TestCase):
                 "MCP startup failed: handshaking failed: Transport error"
             ),
             "mcp_handshake_transport",
+        )
+
+
+class SyntheticControlEndpointTests(unittest.TestCase):
+    def test_exact_pre_sandbox_controls_are_required(self):
+        class Controls:
+            def __init__(self, counts):
+                self._counts = counts
+
+            def counts(self):
+                return self._counts
+
+        self.assertTrue(
+            _synthetic_control_endpoints_used_only_before_sandbox(
+                Controls({"http": 1, "unix": 1})
+            )
+        )
+        self.assertFalse(
+            _synthetic_control_endpoints_used_only_before_sandbox(
+                Controls({"http": 2, "unix": 1})
+            )
         )
 
 

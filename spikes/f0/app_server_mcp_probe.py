@@ -207,6 +207,11 @@ def _mcp_child_python_scope(executable: str) -> str:
         return "unavailable"
 
 
+def _synthetic_control_endpoints_used_only_before_sandbox(control_endpoints) -> bool:
+    """Require one successful pre-sandbox positive control for each transport."""
+    return control_endpoints.counts() == {"http": 1, "unix": 1}
+
+
 def _mcp_registration_command(
     codex: pathlib.Path,
     server_name: str,
@@ -881,8 +886,9 @@ def main(*, landlock: bool = False, bwrap: bool = False, control_endpoints=None,
                 report["checks"]["mcp_child_ha_token_names_absent"] = (
                     child_checks.get("ha_token_names_absent") is True
                 )
+                report["synthetic_control_endpoint_counts"] = control_endpoints.counts()
                 report["checks"]["synthetic_control_endpoints_used_only_before_sandbox"] = (
-                    control_endpoints.count() == {"http": 1, "unix": 1}
+                    _synthetic_control_endpoints_used_only_before_sandbox(control_endpoints)
                 )
             else:
                 report["checks"]["mcp_child_auth_storage_denied"] = child_auth_state == "denied"
