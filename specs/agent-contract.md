@@ -113,11 +113,16 @@ The editor and broker invoke the same validated architectural use cases.
 An authorized user creates a one-time, short-lived pairing authorization in
 Core for one worker and one installation/home. Pairing binds a worker
 identity to that home. Re-pairing, replacing a worker, or revoking it requires
-an authorized Core operation. Core initiates an authenticated encrypted
-private channel; the wire protocol, cryptographic dependency, durable key
-storage/recovery, and exact authentication mechanism are not yet selected.
-Do not expose a
-public App Server endpoint or permit worker-initiated arbitrary connections.
+an authorized Core operation. ADR-027 selects OpenSSH for the private channel:
+Core pins the Worker host key and authenticates with an installation-specific
+client key; the Worker exposes only a forced command that launches App Server
+`--stdio`. Disable password and root login, PTY, client-selected commands,
+forwarding, and tunneling. Core carries only the versioned typed worker
+contract over this channel. SSH supplies authentication and encryption, not
+process or network isolation. Product pairing, durable key storage/recovery,
+revocation integration, and deployment qualification remain open. Do not
+expose a public App Server endpoint or permit worker-initiated arbitrary
+connections.
 
 RPC messages use versioned explicit DTO allowlists. They carry no Home
 Assistant data, credentials, routes, bindings, backend database access,
@@ -183,8 +188,8 @@ test-only egress guard installed
 IPv4/IPv6 input, output, and forward default-drop rules before Worker startup
 and after restart; it blocked direct and DNS-resolved SSRF to reachable
 synthetic Core, HA, and LAN controls, plus link-local metadata. The Worker
-could not alter the firewall. OpenSSH is the leading F0 candidate, but these
-checks do not select a product transport or establish pairing, active grant
+could not alter the firewall. OpenSSH is selected as the product transport
+architecture, but these checks do not establish product pairing, active grant
 revocation, recovery, provider egress, model-originated calls, or full
 isolation. See the [OpenSSH result](../docs/f0-validation.md#deployment-qualification-matrix).
 
@@ -282,6 +287,19 @@ Its eight tests pass on the developer host and pinned OrbStack ARM64 image.
 It stores only IDs and lifecycle state, and is not connected to App Server,
 the broker's in-memory grants, or product jobs. This evidence does not satisfy
 the F1 durable job and draft contract.
+
+**Pinned runtime evidence (F0, 2026-12-27).** The `0.180.0-alpha.5.1`
+wrapper and six optional platform aliases are fixed in the committed npm lock
+with SHA-512 tarball integrity and exact registry URLs. The locked ARM64
+initialize-only probe passed with runtime egress disabled and matched the
+installed wrapper and native binary against the pinned image inventory. An
+exact 45-record APK inventory also matched that image. The Dockerfile does not
+yet consume the npm lock and the APK inventory does not make a fresh Alpine
+image build reproducible. Native x64 locked-startup, licensing,
+redistribution, all-child isolation, and deployment qualification remain
+open; the alpha pin is a provisional F0 probe target. See the [runtime
+artifact](../spikes/f0/artifacts/app-server-protocol-startup-locked-arm64.json)
+and [APK check](../spikes/f0/artifacts/apk-installed-package-inventory-check-arm64.json).
 
 ## Conversation and turn state
 

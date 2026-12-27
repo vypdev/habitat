@@ -1,0 +1,27 @@
+{
+  "container_controls": {
+    "capabilities": "all dropped",
+    "cpu_limit": 0.25,
+    "memory_limit_mib": 128,
+    "network": "none",
+    "pids_limit": 8,
+    "root_filesystem": "read-only",
+    "source_mount": "spikes/f0 read-only"
+  },
+  "image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+  "image_id": "sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d",
+  "lock_path": "spikes/f0/codex-runtime/apk-installed-package-inventory-arm64.json",
+  "lock_sha256": "55314101fa09ed1d1497078c8130c6b81565d89daec9e036728b2fa79f057c4f",
+  "platform": "linux/arm64",
+  "recorded_at_utc": "2026-12-27T02:00:09.159004+00:00",
+  "result": "pass",
+  "schema_version": 1,
+  "tested_commit": "093ee3ef4761a8dafc1baec8b7cc37418fe5b61c",
+  "verification": {
+    "image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+    "image_id": "sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d",
+    "package_record_count": 45,
+    "platform": "linux/arm64",
+    "result": "pass"
+  }
+}

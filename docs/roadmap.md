@@ -125,8 +125,8 @@ remain follow-up decisions.
   isolation, and deployment remain open. See the
   [F0 runtime record](f0-validation.md#technology-licensing-and-open-decisions).
 - **Agent Worker channel and pairing (F0).** ADR-027 selects the trust
-  topology and Core-initiated private authenticated encrypted typed RPC, but
-  the transport protocol, cryptographic dependency, pairing wire format,
+  topology, OpenSSH transport, and Core-initiated private authenticated
+  encrypted typed RPC. The pairing wire format,
   durable key lifecycle/recovery, egress destinations, resource budgets, and
   exact worker host/runtime remain open. Justify and obtain maintainer approval for
   any technology/dependency before implementation. The no-auth OpenSSH stdio
@@ -136,7 +136,7 @@ remain follow-up decisions.
   network-guard sidecar installed fail-closed IPv4/IPv6 rules before Worker startup and
   after guard restart; it blocked direct and DNS-resolved Worker-originated
   connections to reachable synthetic Core, HA, and LAN controls. OpenSSH is
-  the leading F0 candidate. A synthetic durable broker/job-ledger grant
+  selected as the product transport architecture. A synthetic durable broker/job-ledger grant
   revocation denied later broker calls, closed the active SSH channel, and
   marked the job interrupted. A storage-failure case still closed the channel
   and left a retry-blocking cancel barrier. This is not product Core
@@ -293,10 +293,14 @@ remain follow-up decisions.
    registry CONNECTs and no auth, model list, turn, inference, or HA access.
    This resolves the startup failure as temporary-storage exhaustion for the
    optional package; it does not qualify the runtime for deployment or justify
-   changing the project pin. Finish dependency, licensing, redistribution,
-   and open-contract review with maintainers. The current F0 image has no npm
-   lockfile; its 147-manifest inventory is one resolution snapshot, not
-   reproducible transitive-dependency evidence.
+   changing the project pin. F0 now commits a SHA-512 npm lock for the wrapper
+   and six platform aliases; a no-network ARM64 initialize-only run passed
+   after `npm ci`. The pinned image also has a verified 45-record installed
+   APK inventory. These checks do not make a fresh Dockerfile build
+   reproducible: its global npm install does not consume the lock, and the APK
+   inventory does not pin Alpine repository inputs. The 147 npm manifests are
+   still an installed-image snapshot. Keep dependency closure, notices,
+   licensing, redistribution, and target support open with maintainers.
 5. Keep F1 blocked until the evidence and required maintainer approvals are
    complete. The [F0 validation record](f0-validation.md) lists the observed
    results and exact remaining qualification gaps.

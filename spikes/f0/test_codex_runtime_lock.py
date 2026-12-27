@@ -35,6 +35,12 @@ class CodexRuntimeLockTests(unittest.TestCase):
         self.assertNotIn("dependencies", wrapper)
         self.assertTrue(wrapper["integrity"].startswith("sha512-"))
 
+    def test_platform_packages_have_no_declared_js_dependencies(self):
+        for package_name in PLATFORM_PACKAGES:
+            record = self.packages[f"node_modules/{package_name}"]
+            self.assertEqual(record.get("dependencies", {}), {})
+            self.assertEqual(record.get("optionalDependencies", {}), {})
+
     def test_all_platform_aliases_are_exact_and_match_the_wrapper(self):
         wrapper = self.packages["node_modules/@openai/codex"]
         self.assertEqual(set(wrapper["optionalDependencies"]), set(PLATFORM_PACKAGES))

@@ -147,7 +147,7 @@ entries were added. An intervening successful run checked out a stale SHA and
 is excluded. See the [sanitized x64 suite record]
 (../spikes/f0/artifacts/f0-unit-suite-linux-x64.json). This does not qualify
 all App Server tool children or deployment.
-The latest OrbStack ARM64 standard-library suite ran 109 tests: 108 passed
+The latest OrbStack ARM64 standard-library suite ran 113 tests: 112 passed
 and one macOS raster test was skipped. A separate direct App Server process
 probe on that target confirmed Landlock ABI 10 and seccomp after `exec`,
 synthetic auth-marker denial, `fork` denial, a five-name environment allowlist,
@@ -157,6 +157,17 @@ and created/reaped a child. App Server initialized, denied synthetic built-in
 model identifier was used. This scoped process smoke passes but does not
 qualify all built-ins, MCP children, or deployment isolation. See the
 [ARM64 process artifact](../spikes/f0/artifacts/app-server-process-sandbox-arm64.json).
+The current branch also carries an exact npm v3 lock for the Codex wrapper and
+six optional platform aliases. Five lock tests passed, and the locked ARM64
+no-network protocol startup matched the installed wrapper and native bundle
+against the pinned image inventory before completing initialization. An exact
+45-record APK inventory check passed against the pinned image. These results
+do not establish reproducible image rebuilds: the Dockerfile does not consume
+the npm lock and the APK database snapshot does not lock Alpine repository
+inputs. Native x64 evidence predates this lock and must be rerun before the
+locked startup path is qualified there. See the [package-lock startup
+artifact](../spikes/f0/artifacts/app-server-protocol-startup-locked-arm64.json)
+and [APK check](../spikes/f0/artifacts/apk-installed-package-inventory-check-arm64.json).
 An opt-in dispatch of the same workflow installed the exact pinned alpha on
 native x64 and completed `initialize`/`initialized`; it used a fresh synthetic
 Codex home and no auth or model calls. The process egress boundary was not

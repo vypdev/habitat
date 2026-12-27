@@ -36,13 +36,15 @@ or a supported deployment. Any additional workflow capability must stay
 within the maintainer's PR-only runner authorization.
 
 For `workflow_dispatch`, an opt-in boolean input can also set up Node 24.20.0,
-install exact package `@openai/codex@0.180.0-alpha.5.1` in runner temp, and
-run the protocol probe. This optional step is not available on PR events. The
-probe sends only `initialize` and `initialized`, uses a fresh temporary Codex
-home, and cleans its package tree and state. It does not use authentication,
+install the exact package graph from `spikes/f0/codex-runtime/package-lock.json`
+in runner temp with lifecycle scripts disabled, and run the protocol probe.
+This optional step is not available on PR events. The probe sends only
+`initialize` and `initialized`, uses a fresh temporary Codex home, and cleans
+its package tree and state. It does not use authentication,
 account/model/thread/turn/tool RPCs, or Home Assistant. The standard-library
 suite still makes no external requests; the optional startup path uses
-`setup-node` and npm package retrieval and does not enforce process egress.
+`setup-node` and exact npm registry package retrieval and does not enforce
+process egress.
 
 On 2026-12-27, a manual dispatch on the current F0 branch ran the standard
 library suite on native Linux `x86_64` with Python 3.14.4: 104 tests, 103
@@ -64,6 +66,14 @@ exited 0 on stdin EOF. Node 24.20.0, npm 11.19.0, and Python 3.14.4 were
 recorded. This single protocol result does not qualify egress, transitive
 dependency reproducibility, or deployment. See the [sanitized result]
 (../spikes/f0/artifacts/app-server-protocol-startup-linux-x64.json).
+
+The latest OrbStack ARM64 F0 suite revision contains 113 tests: 112 pass and
+the macOS-only raster test is skipped. The lock metadata tests cover exact
+package versions, six optional platform aliases, SHA-512 integrity, and
+registry host. A locked ARM64 no-network initialize-only run passed after
+`npm ci`; it does not qualify native x64. The x64 workflow update has not yet
+run on the current F0 head, and the automatic PR trigger is not active until
+the workflow bootstrap reaches `master`.
 
 Future packaging and publishing may require locked dependencies, SBOM,
 provenance, an image published by digest, verified smoke checks, and rollback

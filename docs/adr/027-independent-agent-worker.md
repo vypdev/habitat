@@ -1,6 +1,6 @@
 # ADR-027 — Independent Agent Worker
 
-- Status: Selected for F0 design by maintainer; implementation and qualification pending
+- Status: OpenSSH selected as the Core-to-Worker transport; product integration and F0 qualification pending
 - Date: 2026-12-26
 - Related specifications: [Codex agent contract](../../specs/agent-contract.md), [Security and privacy](../../specs/security-and-privacy.md), [Deployment and operations](../../specs/deployment-and-operations.md), [Home Assistant integration](../../specs/home-assistant-integration.md), [HTTP API, jobs, and revisions](../../specs/api-and-jobs.md)
 - Supersedes: the Agent Worker placement and deferral in [ADR-013](013-remote-worker-and-mobile-capture.md); it does not change ADR-013's mobile-capture deferral.
@@ -48,6 +48,13 @@ consented architectural DTOs and short-lived scoped grants.
   cannot initiate arbitrary connections to Core, HA, or the LAN. Keep
   inference/authentication egress explicit and fail closed. Do not expand an
   egress allowlist without maintainer approval.
+- **Transport:** use OpenSSH public-key authentication. Core pins the Worker
+  host key and authenticates with an installation-specific client key. The
+  Worker exposes only a forced command that starts App Server `--stdio`;
+  disable passwords, root login, PTY, client-selected commands, all forwarding,
+  and tunneling. Core carries only the versioned typed worker contract over
+  that channel. SSH provides transport security and identity; it is not the
+  Worker isolation boundary.
 - App Server control and authentication remain private to the Agent Worker.
   The worker does not receive HA credentials, routes, inventory, bindings,
   backend database access, or unrestricted tools. The architectural broker
@@ -62,20 +69,20 @@ consented architectural DTOs and short-lived scoped grants.
   editing, viewing, manual modeling, geometry, and catalog operations remain
   available. Show the agent as unavailable or paused.
 
-The transport and key-management implementation, pairing wire format,
-cryptographic library, supported worker OS/runtime, exact egress destinations,
-resource budgets, and backup packaging remain open choices. They require a
-justification, security review, and maintainer approval before introducing a
-dependency or treating a concrete protocol as selected.
+The OpenSSH product transport is selected. Product Core/Worker integration,
+pairing wire format, durable key lifecycle and recovery, supported worker
+OS/runtime, exact egress destinations, resource budgets, and backup packaging
+remain open. Do not add a cryptographic dependency for transport without a
+separate justification and maintainer approval.
 
-## Transport proposal for maintainer review
+## OpenSSH transport validation and remaining work
 
 The current WebSocket probe uses plain `ws://` and a synthetic capability
 token on an internal Compose network. It proves protocol and bridge feasibility
 only; it is not the selected private encrypted channel. The pinned runtime is
 also exercised over `--stdio` by the existing F0 probes.
 
-Prototype a restricted OpenSSH stdio session as the first transport candidate:
+The OrbStack ARM64 OpenSSH prototype validates the selected transport shape:
 Core opens one non-interactive SSH connection to the paired worker, verifies a
 pinned worker host key, and authenticates with an installation-specific client
 key. A worker-side forced command launches only the configured App Server
@@ -97,7 +104,7 @@ bypass ([advisory](https://www.alpinelinux.org/posts/2026-11-05-openssh-password
 [package status](https://security.alpinelinux.org/srcpkg/openssh)). Explicitly
 disabling password authentication remains required for this prototype.
 
-This candidate reuses the already exercised App Server stdio protocol and
+This selection reuses the already exercised App Server stdio protocol and
 avoids exposing an App Server TCP listener. A test-only SQLite pairing
 registry exercises one-time code scope, key-generation CAS, and revocation.
 A test-only session coordinator removes new-session authorization, persists
@@ -116,14 +123,14 @@ The maintainer approved a synthetic no-model OpenSSH prototype on OrbStack
 ARM64 on 2026-12-26. It sends only App Server `initialize`/`initialized` over
 a host-key-pinned public-key SSH stdio session and checks the forced command
 and disabled forwarding controls. It uses cached package `10.3_p1-r2`; it
-does not add a product dependency, select SSH for production, or qualify a
-deployment. A reachable synthetic Core TCP control accepted a Worker-originated
-marker on the shared internal Docker bridge, so the prototype failed the
-Core-only network initiation requirement. See the [F0 validation
+does not add a product dependency or qualify a deployment. A reachable
+synthetic Core TCP control accepted a Worker-originated marker on the shared
+internal Docker bridge, so that initial topology failed the Core-only network
+initiation requirement. See the [F0 validation
 record](../f0-validation.md#deployment-qualification-matrix).
 
-A plain shared Docker bridge is not a directionality control. Before choosing
-SSH, select a topology-specific network policy that blocks new Worker-originated
+A plain shared Docker bridge is not a directionality control. For the selected
+SSH channel, the topology-specific network policy must block new Worker-originated
 connections to Core, HA, and the LAN while preserving the Core-initiated SSH
 session and separately approved auth/inference egress. Verify the denials
 against reachable synthetic controls on each deployment target. The current
@@ -179,7 +186,7 @@ This narrow smoke passes, but does not qualify every built-in or tool child,
 model-originated calls, or a production sandbox. See the
 [sanitized process result](../../spikes/f0/artifacts/app-server-process-sandbox-arm64.json).
 
-The current 109-test synthetic suite passed on OrbStack ARM64: 108 passed and
+The current 113-test synthetic suite passed on OrbStack ARM64: 112 passed and
 the macOS raster test was skipped. Native Linux x64 evidence remains an older
 104-test revision: 103
 passed, zero failed, and one macOS raster test skipped. The test-only child
@@ -195,12 +202,23 @@ and passed stdio `initialize`/`initialized` without auth, model, or HA RPCs.
 It did not enforce process-level egress or establish CPU-baseline support.
 See the [sanitized x64 protocol result](../../spikes/f0/artifacts/app-server-protocol-startup-linux-x64.json).
 
-OpenSSH is the leading F0 transport candidate, not yet the product transport
-selection. If SSH packaging or host-key management cannot pass the two
-deployment topologies, compare a
-Core-initiated mutually authenticated TLS WebSocket endpoint next; the current
-App Server listener and spike do not establish native TLS support, so that
-option would need a reviewed TLS termination design and certificate lifecycle.
+The exact alpha wrapper and six optional platform aliases now have a committed
+npm lockfile with integrity metadata. A no-network ARM64 initialize-only run
+installed through `npm ci`, matched the wrapper and native binary against the
+existing image inventory, and passed stdio initialization. The pinned image's
+45 installed Alpine package records also passed an exact inventory check.
+This does not make the Dockerfile rebuild reproducible or close license,
+redistribution, x64, full-isolation, or deployment gates. See the [locked
+runtime evidence](../../spikes/f0/artifacts/app-server-protocol-startup-locked-arm64.json)
+and [APK inventory check](../../spikes/f0/artifacts/apk-installed-package-inventory-check-arm64.json).
+
+OpenSSH is selected as the product transport based on the synthetic transport,
+key-rotation, forced-command, and channel checks. This is an architecture
+decision, not a qualification result. Product typed-RPC integration, pairing
+and revocation lifecycle, safe reconnect, worker egress, child isolation, and
+both deployment topologies remain blocking F0 evidence. Reopen this decision
+only if product integration or either target disproves the tested OpenSSH
+assumptions.
 
 ## Consequences and verification
 

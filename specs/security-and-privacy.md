@@ -37,7 +37,7 @@ Related decisions: [ADR-006](../docs/adr/006-local-first-data-isolation.md), [AD
 | Malicious or sensitive 3D asset | Isolate parsing, validate glTF, bound resource usage, and check provenance, license, and export sanitization. Never execute embedded scripts. |
 | Shared asset mixes state across instances | Scope mutable material and visual channels by instance and slot. Test isolation and verify that duplication never copies bindings. |
 | Unplanned inference cost | Disable egress by default. Apply turn and job budgets and stop at limits. |
-| Compromised dependencies | Plan lockfiles, SBOM, scanning, attestations, reproducible builds, and review gates for later delivery. |
+| Compromised dependencies | Pin package integrity and image digests in F0; require a complete lock, SBOM, scanning, attestations, reproducible builds, and review gates before delivery. |
 
 ### Roles and permissions
 
@@ -233,10 +233,11 @@ data is omitted; nested credentials fail closed as `invalid_dto` without the
 marker in the serialized response, and scope and schema failures return typed
 errors without echoing the untrusted source data. This verifies the F0
 transport DTO and authorization boundary only. No model was invoked, so it
-does not prove what a live inference request receives. The current offline
-OrbStack ARM64 suite ran 104 tests: 103 passed, zero failed, and the one macOS
-`sips` raster test was skipped. The same 104-test revision ran on native Linux
-x64: 103 passed, zero failed, and one macOS `sips` test was skipped. The
+does not prove what a live inference request receives. The latest offline
+OrbStack ARM64 suite ran 113 tests: 112 passed, zero failed, and the one macOS
+`sips` raster test was skipped. The latest recorded native Linux x64 run is an
+older 104-test revision: 103 passed, zero failed, and one macOS `sips` test
+was skipped. The
 selected synthetic child-boundary test passed through the Landlock/seccomp
 wrapper with the complete socket-syscall deny range; the latest runner's ABI
 was not captured. A prior x64 run recorded ABI 8 before the final two deny
@@ -245,6 +246,17 @@ cover the synthetic worker pairing registry; they do not qualify a product
 pairing flow or all App Server tool children. These
 standard-library results do not qualify a deployment. See the [ARM64 record](../spikes/f0/artifacts/f0-unit-suite-arm64.json)
 and [x64 record](../spikes/f0/artifacts/f0-unit-suite-linux-x64.json).
+
+F0 now commits a SHA-512 npm lock for the exact Codex wrapper and six optional
+platform aliases. A no-network ARM64 initialize-only run installed that graph
+with `npm ci` and matched both package manifests and the bundled binary against
+the pinned image inventory. A separate exact inventory check matched all 45
+installed APK records to the image digest. The npm lock is not yet consumed by
+the Dockerfile's global install, and the APK snapshot does not lock Alpine
+repository inputs for a clean rebuild. These partial provenance controls do
+not close dependency, licensing, or redistribution review. See the
+[locked startup](../spikes/f0/artifacts/app-server-protocol-startup-locked-arm64.json)
+and [APK check](../spikes/f0/artifacts/apk-installed-package-inventory-check-arm64.json).
 
 A later source-scope audit found that the in-memory broker exposed the full
 two-floor semantic draft to a grant containing only the ground-floor source;
@@ -407,9 +419,10 @@ Core/HA/LAN and internal DNS controls were reachable; they were removed before
 the direct and DNS-resolved Worker-to-Core/HA/LAN and link-local metadata
 denials. Neither the Worker UID nor its container root context could
 change the rules. No model or tool RPC ran, and external DNS forwarding and
-provider egress were not tested. OpenSSH is the leading F0 candidate, but this
-does not select a product transport or close any deployment isolation gate;
-see the [sanitized F0
+provider egress were not tested. OpenSSH is selected as the product transport
+architecture, but this does not close any deployment isolation gate. Product
+Core integration, typed RPC, durable pairing/recovery, and target qualification
+remain open; see the [sanitized F0
 result](../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
 
 ## Requirements

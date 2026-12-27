@@ -115,7 +115,10 @@
         "spikes/f0/test_app_server_process_sandbox.py",
         "spikes/f0/supervisor-harness/run.py",
         "spikes/f0/app_server_process_sandbox_probe.py",
-        "spikes/f0/openssh_app_server_protocol_probe.py"
+        "spikes/f0/openssh_app_server_protocol_probe.py",
+        "spikes/f0/test_apk_package_lock.py",
+        "spikes/f0/test_codex_runtime_lock.py",
+        "spikes/f0/verify_apk_package_lock.py"
       ],
       "documentation": [
         "specs/README.md",
@@ -166,7 +169,17 @@
         "spikes/f0/artifacts/app-server-protocol-startup-linux-x64.json",
         "spikes/f0/run_app_server_process_sandbox_arm64.sh",
         "docs/adr/027-independent-agent-worker.md",
-        "specs/agent-contract.md"
+        "specs/agent-contract.md",
+        "spikes/f0/artifacts/apk-installed-package-inventory-check-arm64.json",
+        "spikes/f0/artifacts/app-server-protocol-startup-locked-arm64.json",
+        "spikes/f0/codex-runtime/apk-installed-package-inventory-arm64.json",
+        "spikes/f0/codex-runtime/package-lock.json",
+        "spikes/f0/codex-runtime/package.json",
+        "spikes/f0/run_locked_codex_startup_arm64.sh",
+        "spikes/f0/run_verify_apk_package_lock_arm64.sh",
+        "spikes/f0/test_apk_package_lock.py",
+        "spikes/f0/test_codex_runtime_lock.py",
+        "spikes/f0/verify_apk_package_lock.py"
       ]
     },
     {
@@ -302,7 +315,7 @@
       "status": "proposed",
       "scope": "Core and Agent Worker topologies, observability, budgets, failure recovery, and migrations.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-26",
+      "lastVerified": "2026-12-27",
       "specs": [
         "specs/deployment-and-operations.md"
       ],
@@ -319,7 +332,12 @@
         "spikes/f0/artifacts/openssh-network-directionality-arm64.json",
         "spikes/f0/artifacts/openssh-app-server-transport-arm64.json",
         "docs/adr/027-independent-agent-worker.md",
-        "specs/deployment-and-operations.md"
+        "specs/deployment-and-operations.md",
+        "spikes/f0/artifacts/apk-installed-package-inventory-check-arm64.json",
+        "spikes/f0/artifacts/app-server-protocol-startup-locked-arm64.json",
+        "spikes/f0/artifacts/runtime-license-inventory-arm64.json",
+        "spikes/f0/codex-runtime/apk-installed-package-inventory-arm64.json",
+        "spikes/f0/run_verify_apk_package_lock_arm64.sh"
       ]
     },
     {
@@ -337,13 +355,27 @@
       ],
       "entrypoints": [],
       "code": [],
-      "tests": [],
+      "tests": [
+        "spikes/f0/test_apk_package_lock.py",
+        "spikes/f0/test_codex_runtime_lock.py",
+        "spikes/f0/verify_apk_package_lock.py"
+      ],
       "documentation": [
         "specs/README.md",
         "AGENTS.md",
         ".github/workflows/f0-pr-tests.yml",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64.json",
-        "spikes/f0/artifacts/app-server-protocol-startup-linux-x64.json"
+        "spikes/f0/artifacts/app-server-protocol-startup-linux-x64.json",
+        "spikes/f0/artifacts/apk-installed-package-inventory-check-arm64.json",
+        "spikes/f0/artifacts/app-server-protocol-startup-locked-arm64.json",
+        "spikes/f0/codex-runtime/apk-installed-package-inventory-arm64.json",
+        "spikes/f0/codex-runtime/package-lock.json",
+        "spikes/f0/codex-runtime/package.json",
+        "spikes/f0/run_locked_codex_startup_arm64.sh",
+        "spikes/f0/run_verify_apk_package_lock_arm64.sh",
+        "spikes/f0/test_apk_package_lock.py",
+        "spikes/f0/test_codex_runtime_lock.py",
+        "spikes/f0/verify_apk_package_lock.py"
       ]
     }
   ]

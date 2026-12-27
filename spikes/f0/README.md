@@ -35,8 +35,8 @@ docker run --rm --pull=never --platform linux/arm64 --network=none \
 ```
 
 The 2026-12-27 native OrbStack ARM64 run on commit
-`34609ca4036de09b11bdd520c0722a3ed8f6344d` ran 109 tests: 108 passed and
-only the macOS `sips` raster test was skipped, in 1.946 seconds. It used the
+`093ee3ef4761a8dafc1baec8b7cc37418fe5b61c` ran 113 tests: 112 passed and
+only the macOS `sips` raster test was skipped, in 1.917 seconds. It used the
 local image digest `sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d`,
 Docker Engine 29.8.2, no network, a read-only root and source mount, and
 dropped all capabilities. See
@@ -143,10 +143,40 @@ and exited 0. Node was 24.20.0, npm 11.19.0, and Python 3.14.4. The complete
 
 The job prepares Node with `setup-node` and fetches the exact npm package, so
 it is not a no-network test. It does not enforce process-level egress
-isolation, does not commit the resolved transitive package lock, and does not
-qualify CPU instruction flags, all App Server children, or a deployment. The
-runtime remains the existing F0 alpha pin; this protocol check does not
-approve it for production.
+isolation and does not qualify CPU instruction flags, all App Server children,
+or a deployment. The latest recorded x64 run predates the lockfile. The
+workflow now installs through the committed lock; run a new native x64 dispatch
+before claiming that evidence. The runtime remains the existing F0 alpha pin;
+this protocol check does not approve it for production.
+
+## Locked Codex package startup on OrbStack ARM64
+
+`codex-runtime/package.json` and `package-lock.json` pin the existing
+`@openai/codex@0.180.0-alpha.5.1` wrapper and all six optional platform aliases
+with npm integrity values and exact `registry.npmjs.org` tarball URLs. The
+lock metadata tests pass 5/5. The ARM64 runner installs with `npm ci
+--ignore-scripts`, checks the installed wrapper and native binary against the
+existing image inventory, then starts App Server in the pinned image with
+network disabled and read-only mounts. It sends only `initialize` and
+`initialized`, then EOF.
+
+On 2026-12-27 this locked ARM64 startup passed on commit
+`093ee3ef4761a8dafc1baec8b7cc37418fe5b61c`; the pinned image ID was
+`sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d`.
+The handshake took 89.329 ms. No auth, account, model, thread, turn, tool, or
+HA RPC was sent. See
+[`app-server-protocol-startup-locked-arm64.json`](artifacts/app-server-protocol-startup-locked-arm64.json).
+
+The pinned image's installed APK database has a separate exact inventory of
+45 `aarch64` records with version, APK checksum, build commit, origin, and
+license metadata. `run_verify_apk_package_lock_arm64.sh` compares every record
+in a no-network, read-only container and passes against the pinned image.
+This verifies the current image digest; it does not pin Alpine repository
+inputs for a fresh Dockerfile build. The Dockerfile's full rebuild is still
+not reproducible from the committed APK snapshot alone, and package-license
+and redistribution review remains open. See
+[`apk-installed-package-inventory-check-arm64.json`](artifacts/apk-installed-package-inventory-check-arm64.json)
+and [`runtime-license-inventory-arm64.json`](artifacts/runtime-license-inventory-arm64.json).
 
 ## OpenSSH App Server protocol prototype on OrbStack ARM64
 
@@ -218,9 +248,8 @@ denial, private state modes, removal of new-session authorization, and closure
 of an already-open SSH channel. This does not qualify product Core pairing,
 durable key recovery, streaming-turn cancellation, provider egress, built-in
 tool isolation, any complete deployment, native AMD64 App Server, or HAOS. The
-OpenSSH protocol checks support keeping it as the leading F0 transport
-candidate; the product transport is not selected until lifecycle and
-deployment gates pass. See the
+OpenSSH protocol checks support its selection as the product transport
+architecture, but lifecycle and deployment gates remain open. See the
 [sanitized result](artifacts/openssh-app-server-transport-arm64.json) and
 [F0 validation](../../docs/f0-validation.md#deployment-qualification-matrix).
 

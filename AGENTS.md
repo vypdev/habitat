@@ -138,19 +138,24 @@ storage failed, the channel still closed and the ledger kept a
 cancellation during a streaming turn remain unqualified. The spike did not
 test durable key recovery, external provider egress, complete tool-child
 isolation, or an integrated deployment. The latest recorded native OrbStack
-ARM64 synthetic suite ran 108 tests: 107 passed and one macOS raster test was
+ARM64 synthetic suite ran 113 tests: 112 passed and one macOS raster test was
 skipped. Native Linux x64 evidence is older: 103 of 104 tests passed on commit
 `8a29558b33eb56847a93a55f0746b4d2043434b9`; the selected child wrapper passed,
 but its Landlock ABI was not captured. A separate direct App Server process
 probe on ARM64 observed Landlock ABI 10 and seccomp surviving `exec`, denial
 of a synthetic auth marker and `fork`, an allowlisted environment, and no
-process children. It still failed because App Server did not stop on stdin
-EOF. This does not qualify all
-tool children or built-ins. OpenSSH remains the leading F0 candidate; do not
-treat it as the selected product transport or enable the Agent Worker until
-the remaining F0 gates pass on each target.
+process children. It initialized, denied synthetic built-in `command/exec`,
+and exited cleanly on stdin EOF. An exact npm lock records the wrapper and six
+platform aliases with tarball integrity; the locked no-network ARM64
+initialize-only probe passed. A separate installed-APK inventory verifier
+matched all 45 records in the pinned image digest. These results do not make
+the Dockerfile rebuild reproducible or qualify all tool children or built-ins.
+OpenSSH is selected as the product transport architecture; do not confuse that
+decision with qualification or enable the Agent Worker until the remaining F0
+gates pass on each target.
 The PR workflow may run the standard synthetic suite and, only when manually
-requested, set up Node 24.20.0, install the exact existing F0 alpha package in
+requested, set up Node 24.20.0, install the exact F0 alpha package from the
+committed npm lock in
 runner temp, and send only App Server `initialize`/`initialized`. That manual
 probe uses no auth, account, model, turn, tool, or Home Assistant RPC and does
 not establish egress isolation. It must clean temporary runtime and state.
