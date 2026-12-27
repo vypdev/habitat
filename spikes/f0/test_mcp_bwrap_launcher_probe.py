@@ -98,6 +98,44 @@ class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
 
         self.assertNotIn("private_marker", repr(result))
 
+    def test_diagnostic_stages_project_only_fixed_sanitized_fields(self):
+        result = summarize(
+            127,
+            None,
+            False,
+            diagnostic_stages=[
+                {
+                    "stage": "minimal_namespace",
+                    "result": "fail",
+                    "returncode": 1,
+                    "stderr_category": "bwrap_namespace_setup_denied",
+                    "stderr_bytes": 52,
+                    "stderr": "private runner detail",
+                    "path": "/private/runner/path",
+                },
+                {
+                    "stage": "unknown_stage",
+                    "result": "pass",
+                    "returncode": 0,
+                    "stderr_category": None,
+                    "stderr_bytes": 0,
+                },
+            ],
+        )
+
+        self.assertEqual(
+            result["diagnostic_stages"],
+            [{
+                "stage": "minimal_namespace",
+                "result": "fail",
+                "returncode": 1,
+                "stderr_category": "bwrap_namespace_setup_denied",
+                "stderr_bytes": 52,
+            }],
+        )
+        self.assertNotIn("private runner detail", repr(result))
+        self.assertNotIn("/private/runner/path", repr(result))
+
 
 if __name__ == "__main__":
     unittest.main()

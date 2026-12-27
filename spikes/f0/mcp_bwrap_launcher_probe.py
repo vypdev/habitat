@@ -50,9 +50,124 @@ def _stderr_category(stderr: bytes) -> str | None:
     return "bwrap_error_unclassified"
 
 
+def _run_bwrap_stage(
+    *, name: str, command: list[str], env: dict[str, str], stderr_path: Path,
+) -> dict:
+    try:
+        with stderr_path.open("wb") as stderr_file:
+            process = subprocess.run(
+                command,
+                cwd="/",
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=stderr_file,
+                timeout=8,
+                check=False,
+            )
+        returncode: int | None = process.returncode
+    except subprocess.TimeoutExpired:
+        returncode = None
+    except OSError:
+        returncode = 127
+    try:
+        stderr_bytes = stderr_path.stat().st_size
+        with stderr_path.open("rb") as stderr_file:
+            stderr = stderr_file.read(4096)
+    except OSError:
+        stderr_bytes = 0
+        stderr = b""
+    return {
+        "stage": name,
+        "result": "pass" if returncode == 0 else "fail",
+        "returncode": returncode,
+        "stderr_category": _stderr_category(stderr),
+        "stderr_bytes": stderr_bytes,
+    }
+
+
+def _diagnostic_stages(
+    *, bwrap_path: str, workspace: Path, report_path: Path, temp: Path,
+) -> list[dict]:
+    base = [
+        bwrap_path,
+        "--die-with-parent",
+        "--new-session",
+        "--unshare-user",
+        "--unshare-pid",
+        "--unshare-net",
+        "--unshare-ipc",
+        "--unshare-uts",
+        "--clearenv",
+        "--cap-drop", "ALL",
+        "--ro-bind", "/usr", "/usr",
+    ]
+    python_prefix = Path(sys.executable).resolve().parent.parent
+    for source in ("/lib", "/lib64"):
+        if Path(source).exists():
+            base.extend(["--ro-bind", source, source])
+    if str(python_prefix) != "/usr" and python_prefix.exists():
+        base.extend(["--ro-bind", str(python_prefix), str(python_prefix)])
+    setup = [
+        "--proc", "/proc",
+        "--dev", "/dev",
+        "--dir", "/run",
+        "--dir", "/var",
+        "--ro-bind", str(workspace), "/workspace",
+        "--bind", str(report_path), "/workspace/mcp-child-boundary.json",
+        "--tmpfs", "/tmp",
+        "--chdir", "/workspace",
+        "--setenv", "PATH", "/usr/bin:/bin",
+        "--setenv", "HOME", "/tmp",
+        "--setenv", "LANG", "C.UTF-8",
+        "--setenv", "PYTHONDONTWRITEBYTECODE", "1",
+    ]
+    minimal = [
+        bwrap_path,
+        "--die-with-parent",
+        "--new-session",
+        "--unshare-user",
+        "--unshare-pid",
+        "--unshare-net",
+        "--unshare-ipc",
+        "--unshare-uts",
+        "--clearenv",
+        "--cap-drop", "ALL",
+        "--ro-bind", "/usr", "/usr",
+    ]
+    for source in ("/lib", "/lib64"):
+        if Path(source).exists():
+            minimal.extend(["--ro-bind", source, source])
+    minimal.extend([
+        "--proc", "/proc",
+        "--dev", "/dev",
+        "--tmpfs", "/tmp",
+        "--", "/usr/bin/true",
+    ])
+    environment = {
+        "PATH": os.environ.get("HABITAT_F0_SAFE_PATH", "/usr/bin:/bin"),
+        "LANG": "C.UTF-8",
+    }
+    commands = [
+        ("minimal_namespace", minimal),
+        ("workspace_mounts", base + setup + ["--", "/usr/bin/true"]),
+        ("python_payload_exec", base + setup + ["--", sys.executable, "-c", "pass"]),
+    ]
+    return [
+        _run_bwrap_stage(
+            name=name,
+            command=command,
+            env=environment,
+            stderr_path=temp / f"bwrap-stage-{index}.stderr",
+        )
+        for index, (name, command) in enumerate(commands, start=1)
+    ]
+
+
 def summarize(
     returncode: int | None, report: object, controls_ok: bool,
     *, stderr: bytes = b"", stderr_bytes: int | None = None,
+    diagnostic_stages: list[dict] | None = None,
 ) -> dict:
     complete = _bwrap_child_report_complete(report)
     checks = report.get("checks") if isinstance(report, dict) else None
@@ -86,6 +201,39 @@ def summarize(
         failure_category = "synthetic_positive_control_failed"
     else:
         failure_category = None
+    safe_stages = None
+    if diagnostic_stages is not None:
+        allowed_stages = {"minimal_namespace", "workspace_mounts", "python_payload_exec"}
+        allowed_stderr_categories = {
+            "bwrap_payload_exec_missing",
+            "bwrap_payload_exec_denied",
+            "bwrap_payload_exec_failed",
+            "bwrap_namespace_setup_denied",
+            "bwrap_namespace_setup_failed",
+            "bwrap_mount_setup_failed",
+            "bwrap_error_unclassified",
+        }
+        safe_stages = [
+            {
+                "stage": stage["stage"],
+                "result": stage["result"],
+                "returncode": stage["returncode"],
+                "stderr_category": (
+                    stage["stderr_category"]
+                    if stage["stderr_category"] in allowed_stderr_categories
+                    else None
+                ),
+                "stderr_bytes": stage["stderr_bytes"],
+            }
+            for stage in diagnostic_stages
+            if isinstance(stage, dict)
+            and stage.get("stage") in allowed_stages
+            and stage.get("result") in {"pass", "fail"}
+            and (stage.get("returncode") is None or type(stage.get("returncode")) is int)
+            and (stage.get("stderr_category") is None or isinstance(stage.get("stderr_category"), str))
+            and type(stage.get("stderr_bytes")) is int
+            and stage.get("stderr_bytes", -1) >= 0
+        ]
     return {
         "result": result,
         "failure_category": failure_category,
@@ -98,6 +246,7 @@ def summarize(
         "launcher_stderr_bytes": len(stderr) if stderr_bytes is None else stderr_bytes,
         "checks": safe_checks,
         "synthetic_positive_controls_passed": controls_ok,
+        "diagnostic_stages": safe_stages,
     }
 
 
@@ -175,8 +324,24 @@ def run_probe(bwrap_path: str) -> dict:
             except (OSError, json.JSONDecodeError):
                 report = None
             controls_ok = controls.counts() == {"http": 1, "unix": 1}
-            return summarize(
+            preliminary = summarize(
                 returncode, report, controls_ok, stderr=stderr, stderr_bytes=stderr_bytes
+            )
+            diagnostic_stages = None
+            if preliminary["result"] != "pass":
+                diagnostic_stages = _diagnostic_stages(
+                    bwrap_path=bwrap_path,
+                    workspace=workspace,
+                    report_path=report_path,
+                    temp=temp,
+                )
+            return summarize(
+                returncode,
+                report,
+                controls_ok,
+                stderr=stderr,
+                stderr_bytes=stderr_bytes,
+                diagnostic_stages=diagnostic_stages,
             )
     finally:
         controls.close()
