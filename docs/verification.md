@@ -138,9 +138,9 @@ when only its authorized key was removed. The latest test-only pairing
 coordinator removed new-session authorization, persisted revocation, and closed
 registered active channels; product Core integration and streamed-turn
 cancellation remain open. The latest native Linux x64 manual dispatch,
-[52062746804](https://github.com/vypdev/habitat/actions/runs/52062746804),
-tested branch head `5132066824a72bf164827c71cd89a9590d3d2bf5`: 132 of 133
-tests passed, zero failed, and one macOS raster test skipped in 2.276 seconds
+[52063815419](https://github.com/vypdev/habitat/actions/runs/52063815419),
+tested branch head `33e72b5142531ee6892c058e9452a2a870a21673`: 132 of 133
+tests passed, zero failed, and one macOS raster test skipped in 2.152 seconds
 on Python 3.11.17. The run asserted that checkout HEAD matched the event SHA
 and recorded Landlock ABI 8. Its selected synthetic child-boundary test passed
 through the Landlock/seccomp wrapper. The observed CPU was an AMD Ryzen 7

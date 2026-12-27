@@ -49,10 +49,10 @@ suite still makes no external requests; the optional startup path uses
 process egress.
 
 On 2026-12-27, manual dispatch
-[52062746804](https://github.com/vypdev/habitat/actions/runs/52062746804)
-tested branch head `5132066824a72bf164827c71cd89a9590d3d2bf5` on native Linux
+[52063815419](https://github.com/vypdev/habitat/actions/runs/52063815419)
+tested branch head `33e72b5142531ee6892c058e9452a2a870a21673` on native Linux
 `x86_64` with Python 3.11.17: 133 tests, 132 passed, zero failed, and one
-macOS-only raster skip in 2.276 seconds. The selected synthetic child-boundary
+macOS-only raster skip in 2.152 seconds. The selected synthetic child-boundary
 test passed through the Landlock/seccomp wrapper with ABI 8. The observed CPU
 was an AMD Ryzen 7 7730U with SSE2, SSE4.2, AVX, AVX2, BMI1, BMI2, FMA, and
 AES; no cgroup CPU or memory limits were reported. The workflow asserts

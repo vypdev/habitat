@@ -227,8 +227,8 @@ and [current F0 gate](../f0-validation.md#deployment-qualification-matrix).
 
 The current 119-test synthetic suite passed on OrbStack ARM64: 118 passed and
 the macOS raster test was skipped. Native Linux x64 run
-[52062746804](https://github.com/vypdev/habitat/actions/runs/52062746804)
-tested branch head `5132066824a72bf164827c71cd89a9590d3d2bf5`: 132 of 133
+[52063815419](https://github.com/vypdev/habitat/actions/runs/52063815419)
+tested branch head `33e72b5142531ee6892c058e9452a2a870a21673`: 132 of 133
 tests passed, with one macOS raster test skipped. The selected test-only child
 boundary wrapper passed with Landlock ABI 8. The runner recorded an AMD Ryzen
 7 7730U and SSE2, SSE4.2, AVX, AVX2, BMI1, BMI2, FMA, and AES; no cgroup

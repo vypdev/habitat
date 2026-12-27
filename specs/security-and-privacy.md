@@ -236,8 +236,8 @@ transport DTO and authorization boundary only. No model was invoked, so it
 does not prove what a live inference request receives. The latest offline
 OrbStack ARM64 suite ran 119 tests: 118 passed, zero failed, and the one macOS
 `sips` raster test was skipped. Native Linux x64 run
-[52062746804](https://github.com/vypdev/habitat/actions/runs/52062746804)
-tested branch head `5132066824a72bf164827c71cd89a9590d3d2bf5`: 133 tests, 132
+[52063815419](https://github.com/vypdev/habitat/actions/runs/52063815419)
+tested branch head `33e72b5142531ee6892c058e9452a2a870a21673`: 133 tests, 132
 passed, zero failed, and one macOS `sips` test skipped. The runner was an AMD
 Ryzen 7 7730U with SSE2, SSE4.2, AVX,
 AVX2, BMI1, BMI2, FMA, and AES; no cgroup resource limits were reported. Its

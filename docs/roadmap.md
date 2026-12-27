@@ -113,8 +113,8 @@ remain follow-up decisions.
   synthetic suite on the `vypdev` Linux runner group, asserts native `x86_64`
   plus Python 3.11 or newer, and checks that checkout `HEAD` equals the event
   SHA. A manual dispatch on native Linux x64,
-  [52062746804](https://github.com/vypdev/habitat/actions/runs/52062746804),
-  tested current branch head `5132066824a72bf164827c71cd89a9590d3d2bf5`:
+  [52063815419](https://github.com/vypdev/habitat/actions/runs/52063815419),
+  tested current branch head `33e72b5142531ee6892c058e9452a2a870a21673`:
   132 of 133 suite tests passed, one macOS raster test was skipped, and the
   selected Landlock/seccomp wrapper passed with ABI 8. The observed CPU was an
   AMD Ryzen 7 7730U with SSE2,

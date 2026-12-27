@@ -92,8 +92,8 @@ the group’s Linux runners and fails unless the process reports native Linux
 `push` event. Although the workflow is still absent from the default branch,
 an earlier manual run was accepted for commit
 `8a29558b33eb56847a93a55f0746b4d2043434b9`. The latest manual dispatch
-([52062746804](https://github.com/vypdev/habitat/actions/runs/52062746804))
-checked out current branch head `5132066824a72bf164827c71cd89a9590d3d2bf5`;
+([52063815419](https://github.com/vypdev/habitat/actions/runs/52063815419))
+checked out current branch head `33e72b5142531ee6892c058e9452a2a870a21673`;
 its result is recorded in the sanitized artifact. Automatic PR events remain
 inactive while the workflow is absent from the default branch. The 2026-12-27
 [native run](https://github.com/vypdev/habitat/actions/runs/52021816785)
@@ -108,9 +108,9 @@ because its runner checked out a stale SHA; the workflow now pins
 `${{ github.sha }}` and fails if `HEAD` differs. The sanitized record is
 [`f0-unit-suite-linux-x64.json`](artifacts/f0-unit-suite-linux-x64.json).
 The latest manual dispatch,
-[52062746804](https://github.com/vypdev/habitat/actions/runs/52062746804),
-tested branch head `5132066824a72bf164827c71cd89a9590d3d2bf5` on native Linux
-x86_64 / Python 3.11.17. It passed 132 of 133 tests in 2.276 seconds; only
+[52063815419](https://github.com/vypdev/habitat/actions/runs/52063815419),
+tested branch head `33e72b5142531ee6892c058e9452a2a870a21673` on native Linux
+x86_64 / Python 3.11.17. It passed 132 of 133 tests in 2.152 seconds; only
 macOS raster rendering was skipped. The selected test-only Landlock/seccomp
 child-boundary test passed with Landlock ABI 8 and complete socket-syscall
 denial. The observed CPU was an AMD Ryzen 7 7730U with SSE2, SSE4.2, AVX, AVX2,

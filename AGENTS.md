@@ -140,8 +140,8 @@ test durable key recovery, external provider egress, complete tool-child
 isolation, or an integrated deployment. The latest recorded native OrbStack
 ARM64 synthetic suite ran 119 tests: 118 passed and one macOS raster test was
 skipped. On 2026-12-27, native Linux x64 run
-[52062746804](https://github.com/vypdev/habitat/actions/runs/52062746804)
-tested branch head `5132066824a72bf164827c71cd89a9590d3d2bf5`: 132 of 133
+[52063815419](https://github.com/vypdev/habitat/actions/runs/52063815419)
+tested branch head `33e72b5142531ee6892c058e9452a2a870a21673`: 132 of 133
 tests passed, with one macOS raster skip. The selected test-only child wrapper
 passed with Landlock ABI 8. The runner recorded an AMD Ryzen 7 7730U with SSE2,
 SSE4.2, AVX, AVX2, BMI1, BMI2, FMA, and AES flags; it exposed no cgroup
