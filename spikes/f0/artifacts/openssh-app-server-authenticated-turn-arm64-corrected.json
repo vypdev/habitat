@@ -170,6 +170,9 @@
     "app_server_seccomp_installed": true,
     "built_in_command_exec_denied_by_process_sandbox": true,
     "cleanup_complete": true,
+    "core_initiated_ssh_clean_close_observed": false,
+    "core_initiated_ssh_clean_close_passed": false,
+    "core_initiated_ssh_round_trip_passed": true,
     "dns_resolved_ssrf_connection_to_synthetic_ha_blocked_before_worker_start": true,
     "docker_internal_dns_resolves_synthetic_ha_alias": true,
     "dynamic_only_thread_started_without_inference": true,
@@ -295,6 +298,10 @@
     "worker_and_guard_share_only_network_namespace": true,
     "worker_capability": "none for network administration"
   },
+  "evidence_interpretation": {
+    "note": "The post-run normalization separates the observed successful Core-initiated RPC round trip from clean EOF close, which the original run did not observe. The original overall fail result is unchanged.",
+    "revision": "1cf5f7b1cbb794a6f4a2375db8171410f6ec5334"
+  },
   "failure_type": "docker_failed:exec:",
   "guard_failure_dns_ssrf": {
     "dns_alias_resolved": false,
@@ -353,7 +360,9 @@
   "model_selected": true,
   "model_turn_start_calls": 1,
   "network_directionality_gate": {
-    "core_initiated_ssh_passed": false,
+    "core_initiated_ssh_clean_close_observed": false,
+    "core_initiated_ssh_clean_close_passed": false,
+    "core_initiated_ssh_round_trip_passed": true,
     "limitation": "No provider egress, actual HAOS, or production topology was tested",
     "mechanism": "guard installs default-drop input/output/forward rules before Worker creation and on restart",
     "negative_controls": "new Worker-to-Core/HA/LAN and DNS-resolved SSRF connections stayed blocked before start, after guard kill, and after restart; DNS resolution failed while the guard was down and resumed after restart",
@@ -452,6 +461,10 @@
     "openssh_server_package": "10.3_p1-r2",
     "openssh_version": "OpenSSH_10.3p1, OpenSSL 3.5.10 1 Dec 2026",
     "prototype_image_id": "sha256:ea81d8c99f36000f835740e925248092baba74d1920e4d56f770fcfa4a8b95b8"
+  },
+  "ssh_channel_evidence": {
+    "clean_eof_close": "not observed; the post-turn Docker auth-copy status command failed first",
+    "core_initiated_round_trip": "pass; initialize and the authenticated five-tool turn completed over SSH stdio"
   },
   "synthetic_data_only": true,
   "target": {

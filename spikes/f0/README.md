@@ -42,6 +42,13 @@ Docker Engine 29.8.2, no network, a read-only root and source mount, and
 dropped all capabilities. See
 [`f0-unit-suite-arm64.json`](artifacts/f0-unit-suite-arm64.json).
 
+The local Darwin arm64 suite on commit
+`1cf5f7b1cbb794a6f4a2375db8171410f6ec5334` ran 135 tests: 134 passed and
+the Linux-only kernel-enforcement test was skipped in 2.475 seconds with
+Python 3.14.6 on macOS 27.2.1. The first sandboxed attempt denied synthetic
+loopback listener binds; the full rerun with local bind permission passed.
+See [`f0-unit-suite-darwin-arm64.json`](artifacts/f0-unit-suite-darwin-arm64.json).
+
 ## App Server process sandbox probe on OrbStack ARM64
 
 To run the no-auth, no-model, no-network process-boundary probe against the
@@ -287,6 +294,19 @@ env -u HABITAT_F0_AUTH_SOURCE \
 ```
 
 See the [sanitized preflight artifact](artifacts/openssh-app-server-preflight-arm64.json).
+
+On commit `1cf5f7b1cbb794a6f4a2375db8171410f6ec5334`, the no-auth/no-inference
+preflight passed 109/109 checks on OrbStack Linux/ARM64 with Docker 29.8.2.
+The probe now records a successful Core-initiated SSH RPC round trip separately
+from clean close after stdin EOF; both passed in this run. No HA, auth, model
+catalog, inference, or household data was used. See the [channel evidence
+artifact](artifacts/openssh-app-server-channel-evidence-arm64.json).
+
+The authenticated-turn artifact also records the Core-initiated SSH round trip
+as passed: initialization and the five-tool turn completed over that channel.
+Its clean EOF close was not observed because the post-turn Docker auth-copy
+status command failed first. The overall authenticated probe remains **FAIL**;
+this evidence clarification does not authorize or repeat inference.
 
 ### One authenticated synthetic turn over the SSH worker
 

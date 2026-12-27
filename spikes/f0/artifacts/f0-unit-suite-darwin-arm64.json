@@ -1,0 +1,24 @@
+{
+  "observed_on": "2026-12-27",
+  "recorded_at": "2026-12-27T05:51:21+00:00",
+  "result": "pass",
+  "runner": {
+    "execution": "local synthetic suite with loopback binds permitted",
+    "macos": "27.2.1",
+    "platform": "Darwin arm64",
+    "python": "3.14.6"
+  },
+  "scope": "Synthetic F0 standard-library suite only. No provider auth, model turn, Home Assistant request, or household data was used.",
+  "suite": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+    "duration_seconds": 2.475,
+    "errors": 0,
+    "failed": 0,
+    "passed": 134,
+    "sandbox_note": "Initial sandboxed run denied three synthetic loopback listener binds with EPERM; the full rerun with local bind permission passed.",
+    "skip_reason": "test_child_denies_synthetic_auth_process_network_ipc_and_docker requires Linux kernel enforcement",
+    "skipped": 1,
+    "tests_run": 135
+  },
+  "tested_commit": "1cf5f7b1cbb794a6f4a2375db8171410f6ec5334"
+}
