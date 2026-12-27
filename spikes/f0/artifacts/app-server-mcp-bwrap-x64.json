@@ -850,6 +850,99 @@
       },
       "cleanup_completed": true,
       "interpretation": "The synthetic suite passed 182 of 183 tests with one macOS-only skip. Bubblewrap 0.11.1 hid the host-readable synthetic marker, and all four isolated launch diagnostics passed. The child reached its descendant probe and its parent checks reported the synthetic auth, environment, process, filesystem, HTTP, Unix-socket, DNS, Docker socket, HA-token, network, and capability boundaries as passing; the aggregate descendant result was false. Inspection found the exact-key-set check rejected three expected route detail fields returned by the child (IPv4 route, IPv6 route, and loopback interface). Since the descendant details were not emitted, this run does not establish that every descendant check passed. The App Server MCP step was skipped. No auth, model, inference, or HA was used and cleanup completed."
+    },
+    {
+      "run": {
+        "event": "workflow_dispatch",
+        "head_sha": "9625bb9ec891f0f7c938734b43dbd93624b07b10",
+        "run_id": 52133329406,
+        "run_url": "https://github.com/vypdev/habitat/actions/runs/52133329406",
+        "job_id": 161205077960
+      },
+      "target": {
+        "os": "Linux",
+        "architecture": "x86_64",
+        "kernel": "7.0.0-48-generic",
+        "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+        "python": "3.11.17",
+        "node": "24.20.0",
+        "bubblewrap": "0.11.1"
+      },
+      "standard_library_suite": {
+        "result": "pass",
+        "tests": 184,
+        "passed": 183,
+        "skipped": 1,
+        "failed": 0,
+        "duration_seconds": 2.824,
+        "skip_reason": "macOS-only sips raster test"
+      },
+      "standalone_bubblewrap_control": {
+        "result": "pass",
+        "host_marker_readable": true,
+        "marker_hidden_in_probe": true,
+        "namespace_and_marker_probe_exit_code": 0,
+        "unprivileged_user_namespace_probe_exit_code": 1
+      },
+      "direct_launcher_probe": {
+        "result": "pass",
+        "launcher_returncode": 0,
+        "phase": "mcp_stdio_starting",
+        "bubblewrap_active": true,
+        "child_report_observed": true,
+        "synthetic_positive_controls_passed": true,
+        "checks": {
+          "descendant_in_same_sandbox": true,
+          "dns_configuration_hidden": true,
+          "docker_socket_absent": true,
+          "filesystem_write_denied": true,
+          "ha_token_names_absent": true,
+          "http_control_reachable_then_denied": true,
+          "ipv4_and_ipv6_egress_unavailable": true,
+          "net_admin_capability_absent": true,
+          "parent_environment_denied": true,
+          "parent_process_signal_denied": true,
+          "synthetic_auth_denied": true,
+          "unix_control_reachable_then_denied": true
+        },
+        "diagnostic_stages": null,
+        "raw_stderr_retained": false,
+        "stderr_bytes": 0,
+        "probe_exit_code": 0
+      },
+      "app_server_mcp_child_probe": {
+        "result": "fail",
+        "runtime": "codex-cli 0.180.0-alpha.5.1",
+        "runtime_status": "failed",
+        "tool_names": [],
+        "authenticated": false,
+        "model_selected": false,
+        "model_turn_started": false,
+        "failure_stage": "mcp_child_report",
+        "failure_category": "mcp_child_report_unavailable",
+        "failure_exception_type": "RuntimeError",
+        "mcp_tools_error_category": "mcp_handshake_transport",
+        "mcp_child_report_error_category": "empty",
+        "mcp_child_report_observed": false,
+        "app_server_log_diagnostics": {
+          "bytes_read": 50738,
+          "categories": [],
+          "classifier_version": "json-fields-near-terms-v2",
+          "files_seen": 2,
+          "truncated": false
+        },
+        "probe_exit_code": 2
+      },
+      "external_requests": {
+        "npm_registry_package_retrieval": true,
+        "provider_authentication": false,
+        "model_selection": false,
+        "inference": false,
+        "home_assistant": false
+      },
+      "runner_process_egress_isolated": false,
+      "cleanup_completed": true,
+      "interpretation": "The synthetic suite passed 183 of 184 tests with one macOS-only skip. The standalone Bubblewrap marker and direct launcher probe passed on native x86_64. The direct probe verified its synthetic auth, environment, process, filesystem, HTTP, Unix-socket, DNS, Docker socket, HA-token, egress, capability, and descendant namespace checks. The pinned App Server runtime (codex-cli 0.180.0-alpha.5.1) failed its MCP handshake with the sanitized category mcp_handshake_transport; it returned no tools and the synthetic child report remained empty. The log classifier found no safe categories in two temporary files. No authentication, model, inference, or HA was used; cleanup completed. The runner did not enforce process-level egress isolation. Direct launcher evidence does not establish App Server-launched child isolation."
     }
   ],
   "target": {
