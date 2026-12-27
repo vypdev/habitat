@@ -288,6 +288,18 @@ supported deployment. It narrows the process boundary failure without closing
 F0. See the
 [integrated transport and sandbox result](../../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
 
+A local ARM64 rerun on commit `41df35688890b2e79fc3e6f6e5600453349bb500`
+passed 109/109 no-auth checks for the SSH/App Server startup and close path,
+pairing and key rotation/revocation, guard failure/restart, synthetic network
+controls, and a dynamic-only thread with the five typed broker schemas. The
+first attempt hit a Docker CLI pthread-creation failure while checking one
+synthetic marker; cleanup completed, and one rerun with `GOMAXPROCS=2` passed.
+No auth, model listing, inference, HA, provider egress, or package download
+occurred. Landlock/seccomp still blocks child creation, and Bubblewrap remains
+unavailable in the Worker PATH. This adds test-only transport evidence but
+does not qualify tool/MCP children, durable product pairing, or deployment.
+See the [run-specific artifact](../../spikes/f0/artifacts/openssh-app-server-transport-arm64-20261227T185029Z.json).
+
 A later explicitly approved single synthetic turn did traverse the final
 forced-command OpenSSH Worker. It completed in 15,084.116 ms, invoked the five
 declared Core callbacks in order, and recorded zero denied CONNECTs under the

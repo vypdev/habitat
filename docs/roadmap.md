@@ -478,3 +478,15 @@ evidence alongside the prior MCP-child slice, but does not exercise built-ins
 or descendants, resolve the unwrapped auth leak, or qualify product egress or a
 deployment. F0 remains **NO-GO**. See the
 [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json).
+
+A local ARM64 OpenSSH/App Server rerun on commit
+`41df35688890b2e79fc3e6f6e5600453349bb500` passed 109/109 no-auth checks for
+the SSH channel, pairing and key rotation/revocation, guard failure/restart,
+reachable synthetic Core/HA/LAN and SSRF controls, and selected App Server
+process controls. A first marker read hit a transient Docker CLI pthread
+creation failure; the single rerun with `GOMAXPROCS=2` passed after cleanup.
+No auth, model listing, inference, HA, provider egress, or package download
+occurred. Child creation remains denied and Bubblewrap unavailable, so no MCP
+or built-in children were tested. This is synthetic transport evidence and
+does not close the deployment or isolation gate. See the [run-specific
+artifact](../spikes/f0/artifacts/openssh-app-server-transport-arm64-20261227T185029Z.json).

@@ -323,6 +323,20 @@ runtime still logged a bubblewrap availability warning. Child creation is
 blocked, and no model turn or broker tool call ran; MCP and built-in child
 execution remain outside this path. See the
 [integrated result](../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
+
+On commit `41df35688890b2e79fc3e6f6e5600453349bb500`, an OrbStack Linux
+ARM64 no-auth rerun passed 109/109 checks. It verified OpenSSH initialization
+and clean close, pairing and key rotation/revocation, guard failure/restart,
+reachable synthetic controls and SSRF denial, the allowlisted environment,
+Landlock ABI 10/seccomp, auth-marker denial, and registration of five typed
+broker schemas on a dynamic-only thread. One initial attempt hit a transient
+Docker CLI pthread-creation error while reading a marker; cleanup completed,
+and the single `GOMAXPROCS=2` rerun passed. No provider auth, model listing,
+inference, HA, provider egress, or package download occurred. Child creation
+remains denied and Bubblewrap remains unavailable in the Worker PATH, so no
+MCP or built-in child was tested. This is a test-only transport/process slice,
+not a deployment or complete isolation pass. See the
+[run-specific artifact](../spikes/f0/artifacts/openssh-app-server-transport-arm64-20261227T185029Z.json).
 The first approved authenticated synthetic turn completed through the final
 OpenSSH Worker and invoked all five Core callbacks, but its semantic
 assertions were invalid because the harness expected MCP `structuredContent`

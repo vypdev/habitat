@@ -601,6 +601,19 @@ egress policy. R-SEC-02 remains **FAIL** until both supported deployment
 topologies pass all required boundaries. See the
 [sanitized process artifact](../spikes/f0/artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json).
 
+A later no-auth OpenSSH/App Server rerun on OrbStack ARM64, commit
+`41df35688890b2e79fc3e6f6e5600453349bb500`, passed 109/109 synthetic checks
+for the SSH startup/close path, pairing and key rotation/revocation, guard
+failure/restart, control and SSRF denial, and selected App Server environment,
+auth-marker, and process controls. The five typed broker schemas registered
+on a dynamic-only thread without inference. One initial marker check hit a
+transient Docker CLI pthread-creation error; the single rerun with
+`GOMAXPROCS=2` passed after cleanup. Child creation remained denied and
+Bubblewrap unavailable, so MCP and built-in child isolation were not tested.
+No provider auth, model listing, inference, HA, provider egress, or package
+download occurred. This narrows transport evidence; it does not close
+R-SEC-02. See the [run-specific artifact](../spikes/f0/artifacts/openssh-app-server-transport-arm64-20261227T185029Z.json).
+
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |

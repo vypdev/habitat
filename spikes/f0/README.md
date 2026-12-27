@@ -330,6 +330,19 @@ from clean close after stdin EOF; both passed in this run. No HA, auth, model
 catalog, inference, or household data was used. See the [channel evidence
 artifact](artifacts/openssh-app-server-channel-evidence-arm64.json).
 
+On commit `41df35688890b2e79fc3e6f6e5600453349bb500`, the local no-auth
+OpenSSH/App Server probe passed 109/109 checks with OrbStack Linux/ARM64 and
+Docker 29.8.2. A first attempt hit a transient Docker CLI pthread-creation
+failure while reading a synthetic control marker; cleanup completed. The
+single rerun with `GOMAXPROCS=2` passed. It covered SSH initialization and
+clean close, pairing, key rotation/revocation, guard failure/restart, synthetic
+Core/HA/LAN and SSRF controls, Landlock ABI 10/seccomp, auth-marker denial,
+and the five typed broker schemas on a dynamic-only thread. No auth, model
+listing, inference, HA, provider egress, or package download occurred. Child
+creation remains denied and Bubblewrap is unavailable in the Worker PATH, so
+this does not qualify MCP or built-in children. See the [run-specific
+artifact](artifacts/openssh-app-server-transport-arm64-20261227T185029Z.json).
+
 The authenticated-turn artifact also records the Core-initiated SSH round trip
 as passed: initialization and the five-tool turn completed over that channel.
 Its clean EOF close was not observed because the post-turn Docker auth-copy
