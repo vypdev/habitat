@@ -244,6 +244,50 @@ jobs:
           cd spikes/f0
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v
 
+      - name: Probe native Linux x64 OpenSSH transport
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -eu
+          report_path="$RUNNER_TEMP/f0-openssh-transport-linux-x64.json"
+          set +e
+          PYTHONDONTWRITEBYTECODE=1 python3 spikes/f0/openssh_local_transport_probe.py > "$report_path"
+          probe_status=$?
+          set -e
+          python3 - "$report_path" "$probe_status" <<'PY'
+          import json
+          import sys
+
+          try:
+              with open(sys.argv[1], encoding="utf-8") as report_file:
+                  report = json.load(report_file)
+          except (OSError, json.JSONDecodeError):
+              print(json.dumps({
+                  "result": "no_sanitized_report",
+                  "provider_authenticated": False,
+                  "model_catalog_requested": False,
+                  "inference": False,
+                  "home_assistant_access": False,
+                  "probe_exit_code": int(sys.argv[2]),
+              }, sort_keys=True))
+              raise SystemExit("OpenSSH transport probe did not write its sanitized report")
+
+          print(json.dumps({
+              "result": report.get("result"),
+              "target": report.get("target"),
+              "provider_authenticated": report.get("provider_authenticated", False),
+              "model_catalog_requested": report.get("model_catalog_requested", False),
+              "inference": report.get("inference", False),
+              "home_assistant_access": report.get("home_assistant_access", False),
+              "external_network": report.get("external_network", False),
+              "checks": report.get("checks"),
+              "failure_category": report.get("failure_category"),
+              "probe_exit_code": int(sys.argv[2]),
+          }, sort_keys=True))
+          if report.get("result") != "pass" or sys.argv[2] != "0":
+              raise SystemExit("native Linux x64 OpenSSH transport probe did not pass")
+          PY
+
       - uses: actions/setup-node@v7.1.0
         if: >-
           (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
