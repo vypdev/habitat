@@ -394,9 +394,21 @@ Stable Codex `0.180.0` then passed the same wrapper after explicitly selecting
 `/usr/bin/python3` for its MCP child, confirming the child interpreter path as
 the cause of the earlier wrapped handshake failure in this configuration.
 Both runs used no auth, model listing, inference, or HA. The unwrapped
-auth-file leak, separate Bubblewrap failure, all-built-in and descendant
-isolation, runner process egress, and deployment gates remain open. See the
+auth-file leak, complete built-in and descendant isolation, runner process
+egress, and deployment gates remain open. See the
 [stable result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-x64-run85.json).
+
+Follow-up manual run [52149058285](https://github.com/vypdev/habitat/actions/runs/52149058285)
+installed and verified stable Codex `0.180.0` and passed the exact five-tool
+no-model MCP-child slice under Bubblewrap `0.11.1` on native Linux x64. All 10
+child checks and 13 Bubblewrap controls passed, including a same-sandbox
+descendant, synthetic auth denial, local HTTP/Unix controls before confinement,
+and unavailable IPv4/IPv6 egress inside the child. The run used no provider
+authentication, model selection, turn, inference, or HA. Runner process egress
+was not isolated. This confirms the stable runtime can complete this test path
+under Bubblewrap, but does not explain the earlier Landlock failure or qualify
+all built-ins, all children, product egress, or deployment. See the
+[sanitized artifact](../spikes/f0/artifacts/app-server-mcp-bwrap-stable-x64-52149058285.json).
 
 ## Definition of Done
 

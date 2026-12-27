@@ -414,3 +414,16 @@ OpenSSH with Bubblewrap in a product Worker, prove all built-ins or children,
 constrain runner egress, or qualify HAOS or standalone Compose. The full F0
 isolation gate remains **FAIL**. See the
 [sanitized x64 artifact](../../spikes/f0/artifacts/app-server-mcp-bwrap-child-x64-run91.json).
+
+Follow-up manual run [52149058285](https://github.com/vypdev/habitat/actions/runs/52149058285)
+passed this test-only Bubblewrap MCP-child integration with stable Codex
+`0.180.0` on native Linux x64. App Server connected all five synthetic tools;
+all 10 child checks and 13 Bubblewrap controls passed, including a same-sandbox
+descendant, synthetic auth denial, and IPv4/IPv6 denial inside the child. No
+auth, model selection, inference, or HA was used. This shows stable `0.180.0`
+can complete this no-model child path under Bubblewrap; it does not identify
+the causes of the earlier handshake failures. Runner process egress was not
+isolated. The unwrapped
+auth-file leak, built-in and complete child isolation, product policy, and
+both deployment topologies remain unqualified; F0 stays **NO-GO**. See the
+[stable Bubblewrap artifact](../../spikes/f0/artifacts/app-server-mcp-bwrap-stable-x64-52149058285.json).

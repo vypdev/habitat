@@ -457,3 +457,14 @@ egress was not isolated. Treat this as a test-only child
 PASS. Full built-in/child coverage, production egress and both deployment
 topologies remain open, so F0 stays **NO-GO**. See the
 [sanitized result](../spikes/f0/artifacts/app-server-mcp-bwrap-child-x64-run91.json).
+
+Follow-up manual run [52149058285](https://github.com/vypdev/habitat/actions/runs/52149058285)
+passed the same test-only MCP-child slice with stable Codex `0.180.0` under
+Bubblewrap `0.11.1`: all five synthetic tools connected, all 10 child checks
+and all 13 Bubblewrap controls passed, including same-sandbox descendant and
+IPv4/IPv6 denial. It used no auth, model selection, inference, or HA. The runner
+did not enforce process-level egress isolation. This confirms the stable
+runtime can complete this no-model path under Bubblewrap but does not close
+the unwrapped auth-file leak or qualify built-ins, all child paths, production
+egress, or either deployment topology. F0 remains **NO-GO**. See the
+[sanitized stable artifact](../spikes/f0/artifacts/app-server-mcp-bwrap-stable-x64-52149058285.json).

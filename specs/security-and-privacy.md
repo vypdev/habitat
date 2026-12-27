@@ -576,6 +576,17 @@ production Worker policy, runner egress, or either deployment topology. The
 unwrapped auth-file leak remains unresolved. R-SEC-02 remains **FAIL** until
 the complete topology gates pass. See the [sanitized result](../spikes/f0/artifacts/app-server-mcp-bwrap-child-x64-run91.json).
 
+Follow-up manual run [52149058285](https://github.com/vypdev/habitat/actions/runs/52149058285)
+passed the same test-only Bubblewrap MCP-child path with stable Codex
+`0.180.0` on native Linux x64. App Server connected all five synthetic tools;
+all 10 child checks and 13 Bubblewrap controls passed, including a same-sandbox
+descendant, synthetic auth denial, local controls before confinement, and
+IPv4/IPv6 egress denial inside the child. No auth, model, inference, or HA was
+used, and runner process egress was not isolated. R-SEC-02 remains **FAIL**:
+this evidence does not cover App Server built-ins or every child path, the
+unwrapped auth-file leak, product egress, or either deployment topology. See
+the [stable Bubblewrap artifact](../spikes/f0/artifacts/app-server-mcp-bwrap-stable-x64-52149058285.json).
+
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |

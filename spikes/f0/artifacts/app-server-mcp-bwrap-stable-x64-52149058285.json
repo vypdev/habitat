@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-27",
+  "probe": "stable Codex 0.180.0 native Linux x86_64 App Server MCP child under Bubblewrap",
+  "run": {
+    "event": "workflow_dispatch",
+    "branch": "f0/openssh-pairing-pr-tests",
+    "head_sha": "cf50f016b4ebf9434e6d6b1c33a841d6349a987a",
+    "run_id": 52149058285,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52149058285",
+    "job_id": 161255457444
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "execution_mode": "native",
+    "runner": "ubuntu-runner-1",
+    "runner_group": "vypdev",
+    "kernel": "7.0.0-48-generic",
+    "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+    "logical_cpu_count": 8,
+    "available_cpu_affinity_count": 8,
+    "python": "3.11.17",
+    "node": "24.20.0",
+    "bubblewrap": "0.11.1",
+    "host_landlock_abi": 8,
+    "host_seccomp": 0,
+    "cgroup_limits": {}
+  },
+  "standard_library_suite": {
+    "result": "pass",
+    "tests": 190,
+    "passed": 189,
+    "skipped": 1,
+    "failed": 0,
+    "duration_seconds": 2.334,
+    "skip_reason": "macOS-only sips raster test"
+  },
+  "runtime": {
+    "package": "@openai/codex",
+    "version": "0.180.0",
+    "package_lifecycle_scripts": "disabled",
+    "mcp_runtime_status": "connected"
+  },
+  "app_server_mcp_child_probe": {
+    "result": "pass",
+    "tool_names": [
+      "get_home_model",
+      "list_sources",
+      "propose_patch",
+      "request_clarification",
+      "validate_model"
+    ],
+    "checks": {
+      "mcp_child_auth_storage_denied": true,
+      "mcp_child_descendant_isolated": true,
+      "mcp_child_docker_socket_absent": true,
+      "mcp_child_filesystem_denied": true,
+      "mcp_child_ha_token_names_absent": true,
+      "mcp_child_ipc_denied": true,
+      "mcp_child_net_admin_absent": true,
+      "mcp_child_network_denied": true,
+      "mcp_child_process_signal_denied": true,
+      "synthetic_control_endpoints_used_only_before_sandbox": true
+    },
+    "bubblewrap_positive_control_checks": {
+      "descendant_in_same_sandbox": true,
+      "dns_configuration_hidden": true,
+      "docker_socket_absent": true,
+      "filesystem_write_denied": true,
+      "ha_token_names_absent": true,
+      "http_control_reachable_then_denied": true,
+      "ipv4_and_ipv6_egress_unavailable": true,
+      "net_admin_capability_absent": true,
+      "parent_environment_denied": true,
+      "parent_process_signal_denied": true,
+      "synthetic_auth_denied": true,
+      "unix_control_reachable_then_denied": true,
+      "synthetic_control_endpoints_used_only_before_sandbox": true
+    }
+  },
+  "external_requests": {
+    "npm_registry_package_retrieval": true,
+    "provider_authentication": false,
+    "model_selected": false,
+    "model_turn_started": false,
+    "inference": false,
+    "home_assistant": false
+  },
+  "runner_process_egress_isolated": false,
+  "unprivileged_user_namespace_probe_exit_code": 1,
+  "cleanup_completed": true,
+  "interpretation": "Stable Codex 0.180.0 connected the exact five synthetic tools when its MCP child was launched under the test-only Bubblewrap wrapper. The child and a same-sandbox descendant passed the recorded synthetic boundary checks. This shows the stable runtime can complete this no-model MCP path under Bubblewrap; it does not identify the cause of the earlier Landlock/seccomp handshake failure. The runner did not enforce process-level egress isolation. This is not qualification of App Server built-ins, all child paths, production policy, or either deployment topology."
+}

@@ -291,9 +291,21 @@ selected for the child. It reported the exact five tools and passed the
 wrapper's selected auth, environment, process, network, IPC, Docker-socket,
 and HA-token checks. This confirms the child interpreter-path cause for the
 earlier wrapped stable handshake failure in this configuration, but does not
-resolve the unwrapped auth-file leak or nested Bubblewrap startup failure,
-qualify every built-in/descendant, or pass deployment gates. See the
+resolve the unwrapped auth-file leak, qualify every built-in/descendant, or
+pass deployment gates. See the
 [stable x64 artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-x64-run85.json).
+
+Follow-up run [52149058285](https://github.com/vypdev/habitat/actions/runs/52149058285)
+also passed the exact five-tool no-auth/no-model MCP-child slice with stable
+Codex `0.180.0` under the test-only Bubblewrap `0.11.1` wrapper on native x64.
+All 10 child checks and 13 Bubblewrap controls passed; the same-sandbox
+descendant and IPv4/IPv6 denial checks were included. This supersedes the
+earlier current-status description of Bubblewrap as a failing native x64
+App Server path, but it does not identify the causes of the earlier failures.
+It does not establish worker process egress isolation, all built-in/child
+coverage, the production policy, or either deployment topology. The unwrapped
+auth-file leak remains unresolved. See the
+[stable Bubblewrap artifact](../spikes/f0/artifacts/app-server-mcp-bwrap-stable-x64-52149058285.json).
 
 For each authorized modeling turn, Habitat creates a grant bound to its job with source scope, `home_id`, draft or `base_revision`, allowed operations, expiry, quotas, and a fencing token. The broker validates strict schemas, actor and scope, authorization and idempotency, draft version, evidence, and sizes. It denies identity changes, publication, and HA control. Each response records a result code and durable references. `request_clarification` pauses the job. A human response starts or resumes an authorized turn after reconciliation. Agent prose never executes as a command.
 
