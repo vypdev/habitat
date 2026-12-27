@@ -147,6 +147,7 @@
         "spikes/f0/artifacts/app-server-catalog-proxy-diagnostic-two-host-arm64.json",
         "spikes/f0/artifacts/app-server-one-inference-compose-arm64.json",
         "spikes/f0/artifacts/app-server-one-broker-turn-compose-arm64.json",
+        "spikes/f0/artifacts/openssh-app-server-authenticated-turn-arm64.json",
         "spikes/f0/artifacts/app-server-ws-isolated-worker-arm64.json",
         "spikes/f0/artifacts/job-lifecycle-arm64.json",
         "spikes/f0/artifacts/durable-broker-arm64.json",

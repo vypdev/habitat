@@ -293,6 +293,16 @@ Server itself, not isolation of auth from the App Server. The runtime still
 reports bubblewrap unavailable; the separate Landlock/seccomp policy remains
 in force and does not qualify every built-in or child path.
 
+The one approved run completed over this SSH path and invoked all five Core
+callbacks with zero denied CONNECTs. The sanitized artifact does not establish
+typed proposal, DTO, validation, or clarification results: the probe stored
+direct Core broker dictionaries but its assertions expected MCP
+`structuredContent` envelopes. The result normalizer now accepts the direct
+Core contract, with regression coverage. The one-turn authorization is
+consumed; do not rerun without a new approval. See
+[`f0-validation.md`](../../docs/f0-validation.md#deployment-qualification-matrix)
+and the [sanitized artifact](artifacts/openssh-app-server-authenticated-turn-arm64.json).
+
 ## Docker bridge directionality options on OrbStack ARM64
 
 The OpenSSH sidecar proved that a plain shared bridge lets Worker connect to

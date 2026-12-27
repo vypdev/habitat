@@ -540,6 +540,91 @@ def dynamic_tool_specs(schemas: list[dict] | None = None) -> list[dict]:
     } for item in rows]
 
 
+def broker_result_payload(result: dict) -> dict:
+    """Normalize an in-process Core broker result or an MCP result envelope."""
+    if not isinstance(result, dict):
+        return {}
+    if "structuredContent" in result:
+        payload = result.get("structuredContent")
+        return payload if isinstance(payload, dict) else {}
+    if result.get("isError") is True or "success" in result:
+        return {}
+    return result
+
+
+def authenticated_broker_result_checks(call_results: dict[str, list[dict]]) -> dict[str, bool]:
+    """Check typed results captured from Core's direct broker call boundary."""
+    from app_server_compose_one_broker_turn_probe import (
+        model_floor_scope_limited,
+        validation_floor_scope_limited,
+    )
+
+    payloads = {
+        tool: [broker_result_payload(item) for item in rows]
+        for tool, rows in call_results.items()
+    }
+    proposals = payloads.get("propose_patch", [])
+    typed_proposals = [
+        item for item in proposals
+        if item.get("requires_human_review") is True and item.get("published") is False
+    ]
+    proposal = typed_proposals[0] if typed_proposals else {}
+    operations = proposal.get("operations") if isinstance(proposal.get("operations"), list) else []
+    validations = payloads.get("validate_model", [])
+    clarifications = payloads.get("request_clarification", [])
+    return {
+        "typed_nonpublished_draft_proposal": bool(
+            proposal.get("draft_version") == 2
+            and proposal.get("evidence_ids") == ["source-ground-plan"]
+            and len(operations) == 1 and isinstance(operations[0], dict)
+            and operations[0].get("wall_id") == "wall-ground-01"
+            and operations[0].get("after_m") == 6.8
+        ),
+        "model_floor_scope_limited_to_grant": any(
+            model_floor_scope_limited({"structuredContent": item})
+            for item in payloads.get("get_home_model", [])
+        ),
+        "model_validation_passed": any(
+            item.get("valid") is True and item.get("publishable") is False
+            for item in validations
+        ),
+        "validation_scope_limited_to_grant": any(
+            validation_floor_scope_limited({"structuredContent": item}) for item in validations
+        ),
+        "typed_clarification_created": any(
+            item.get("status") == "awaiting_human_input"
+            and item.get("evidence_ids") == ["source-ground-plan"]
+            for item in clarifications
+        ),
+        "broker_never_published": bool(proposals) and all(
+            item.get("published") is False for item in proposals
+        ),
+    }
+
+
+def authenticated_broker_result_summaries(call_results: dict[str, list[dict]]) -> dict[str, list[dict]]:
+    """Emit allowlisted result fields without retaining model arguments or text."""
+    summaries: dict[str, list[dict]] = {}
+    for name, rows in call_results.items():
+        summaries[name] = []
+        for result in rows:
+            payload = broker_result_payload(result)
+            operations = payload.get("operations")
+            first_operation = operations[0] if isinstance(operations, list) and operations else {}
+            summaries[name].append({
+                "error": payload.get("error"),
+                "draft_version": payload.get("draft_version"),
+                "valid": payload.get("valid"),
+                "publishable": payload.get("publishable"),
+                "requires_human_review": payload.get("requires_human_review"),
+                "published": payload.get("published"),
+                "status": payload.get("status"),
+                "evidence_ids": payload.get("evidence_ids"),
+                "wall_after_m": first_operation.get("after_m") if isinstance(first_operation, dict) else None,
+            })
+    return summaries
+
+
 class CoreDynamicToolDispatcher:
     """Handle App Server dynamic-tool requests in Core under one durable grant."""
 
@@ -761,11 +846,7 @@ def run_one_synthetic_turn(
     proxy: str,
 ) -> dict:
     """Use the final SSH worker for exactly one approved synthetic model turn."""
-    from app_server_compose_one_broker_turn_probe import (
-        is_scoped_wall_denial,
-        model_floor_scope_limited,
-        validation_floor_scope_limited,
-    )
+    from app_server_compose_one_broker_turn_probe import is_scoped_wall_denial
 
     checks = {
         "authenticated_turn_completed": False,
@@ -867,55 +948,10 @@ def run_one_synthetic_turn(
             bool(dispatcher.call_names) and set(dispatcher.call_names) <= set(EXPECTED_BROKER_TOOLS)
             and callback.invalid_requests == 0 and dispatcher.invalid_request_count == 0
         )
-        result["tool_result_summaries"] = {
-            name: [{
-                "error": (item.get("structuredContent") or {}).get("error"),
-                "draft_version": (item.get("structuredContent") or {}).get("draft_version"),
-                "valid": (item.get("structuredContent") or {}).get("valid"),
-                "publishable": (item.get("structuredContent") or {}).get("publishable"),
-                "requires_human_review": (item.get("structuredContent") or {}).get("requires_human_review"),
-                "published": (item.get("structuredContent") or {}).get("published"),
-                "status": (item.get("structuredContent") or {}).get("status"),
-                "evidence_ids": (item.get("structuredContent") or {}).get("evidence_ids"),
-            } for item in rows]
-            for name, rows in dispatcher.call_results.items()
-        }
-        proposals = [
-            item.get("structuredContent", {})
-            for item in dispatcher.call_results.get("propose_patch", [])
-            if isinstance(item.get("structuredContent"), dict)
-        ]
-        proposal = next((item for item in proposals if item.get("requires_human_review") is True
-                         and item.get("published") is False), {})
-        operations = proposal.get("operations") if isinstance(proposal.get("operations"), list) else []
-        checks["typed_nonpublished_draft_proposal"] = bool(
-            proposal.get("draft_version") == 2 and proposal.get("evidence_ids") == ["source-ground-plan"]
-            and len(operations) == 1 and isinstance(operations[0], dict)
-            and operations[0].get("wall_id") == "wall-ground-01"
-            and operations[0].get("after_m") == 6.8
+        result["tool_result_summaries"] = authenticated_broker_result_summaries(
+            dispatcher.call_results
         )
-        checks["model_floor_scope_limited_to_grant"] = any(
-            model_floor_scope_limited(item) for item in dispatcher.call_results.get("get_home_model", [])
-        )
-        validations = [
-            item.get("structuredContent", {}) for item in dispatcher.call_results.get("validate_model", [])
-        ]
-        checks["model_validation_passed"] = any(
-            item.get("valid") is True and item.get("publishable") is False for item in validations
-        )
-        checks["validation_scope_limited_to_grant"] = any(
-            validation_floor_scope_limited({"structuredContent": item}) for item in validations
-        )
-        clarifications = [
-            item.get("structuredContent", {}) for item in dispatcher.call_results.get("request_clarification", [])
-        ]
-        checks["typed_clarification_created"] = any(
-            item.get("status") == "awaiting_human_input"
-            and item.get("evidence_ids") == ["source-ground-plan"] for item in clarifications
-        )
-        checks["broker_never_published"] = bool(proposals) and all(
-            item.get("published") is False for item in proposals
-        )
+        checks.update(authenticated_broker_result_checks(dispatcher.call_results))
         grant_id = dispatcher.grant_id
         live_turn_id = dispatcher.turn_id
         try:

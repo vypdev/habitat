@@ -150,8 +150,13 @@ remain follow-up decisions.
   private-marker denial, process-creation denial, denial of a `command/exec`
   RPC, and registration of five typed tools on an isolated dynamic-only thread.
   It still emitted a bubblewrap availability warning and cannot launch an MCP
-  child under the current process policy. Core's callback dispatcher has unit
-  coverage, but live model-originated tool dispatch over SSH remains open.
+  child under the current process policy. A later explicitly approved
+  synthetic turn completed through the final SSH Worker and returned all five
+  Core callbacks under the exact twelve-host egress policy. The artifact's
+  typed proposal, DTO, validation, and clarification assertions are not
+  established because the harness read direct broker dictionaries as MCP
+  envelopes. A unit regression now covers that result shape; the consumed
+  turn is not replayed. Keep the live semantic gate blocked.
   Product pairing, recovery, exact provider egress, and both integrated
   deployment targets remain unqualified. Qualify
   integrated Linux standalone first, then HAOS Core with external Worker.

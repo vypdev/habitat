@@ -205,6 +205,19 @@ supported deployment. It narrows the process boundary failure without closing
 F0. See the
 [integrated transport and sandbox result](../../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
 
+A later explicitly approved single synthetic turn did traverse the final
+forced-command OpenSSH Worker. It completed in 15,084.116 ms, invoked the five
+declared Core callbacks in order, and recorded zero denied CONNECTs under the
+exact twelve-host policy. The artifact does not establish the proposal, DTO,
+validation, or clarification assertions: the probe stored direct broker
+dictionaries, then incorrectly read them as MCP `structuredContent`
+envelopes. A standard-library regression now verifies result normalization,
+but no inference replay is authorized. This improves transport and callback
+evidence only; the F0 semantic turn gate remains blocked pending separate
+review of a new authorized run. See the
+[sanitized authenticated OpenSSH result](../../spikes/f0/artifacts/openssh-app-server-authenticated-turn-arm64.json)
+and [current F0 gate](../f0-validation.md#deployment-qualification-matrix).
+
 The current 119-test synthetic suite passed on OrbStack ARM64: 118 passed and
 the macOS raster test was skipped. Native Linux x64 evidence remains an older
 104-test revision: 103

@@ -9,6 +9,9 @@ from durable_broker import DurableScopedBroker
 from openssh_app_server_protocol_probe import (
     CoreTurnCallback,
     CoreDynamicToolDispatcher,
+    authenticated_broker_result_checks,
+    authenticated_broker_result_summaries,
+    broker_result_payload,
     dynamic_tool_specs,
     guard_policy_script,
     response_for,
@@ -105,6 +108,45 @@ class CoreDynamicToolDispatcherTests(unittest.TestCase):
                 "turnId": turn_id,
             },
         }
+
+    def test_authenticated_result_checks_accept_direct_core_broker_payloads(self):
+        calls = [
+            ("list_sources", {}),
+            ("get_home_model", {}),
+            ("propose_patch", {
+                "expected_version": 1,
+                "operation_key": "direct-result-shape-test",
+                "operations": [{
+                    "type": "set_wall_length", "wall_id": "wall-ground-01", "length_m": 6.8,
+                }],
+                "evidence_ids": ["source-ground-plan"],
+            }),
+            ("validate_model", {"expected_version": 2}),
+            ("request_clarification", {
+                "question": "Synthetic stair width?", "choices": ["0.9 m", "1.0 m"],
+                "evidence_ids": ["source-ground-plan"],
+            }),
+        ]
+        for index, (tool, arguments) in enumerate(calls, start=1):
+            response = self.dispatcher.handle({
+                "jsonrpc": "2.0", "id": index, "method": "item/tool/call",
+                "params": {
+                    "callId": f"direct-result-shape-{index}", "tool": tool,
+                    "arguments": arguments, "threadId": "thread-synth-ssh",
+                    "turnId": "turn-synth-ssh",
+                },
+            })
+            self.assertTrue(response["result"]["success"])
+
+        self.assertEqual(self.dispatcher.call_names, TOOLS)
+        self.assertEqual(
+            broker_result_payload(self.dispatcher.call_results["list_sources"][0])["sources"][0]["id"],
+            "source-ground-plan",
+        )
+        self.assertTrue(all(authenticated_broker_result_checks(self.dispatcher.call_results).values()))
+        summaries = authenticated_broker_result_summaries(self.dispatcher.call_results)
+        self.assertEqual(summaries["propose_patch"][0]["wall_after_m"], 6.8)
+        self.assertFalse(summaries["propose_patch"][0]["published"])
 
     def test_scoped_dynamic_request_calls_core_broker_and_returns_typed_result(self):
         response = self.dispatcher.handle(self.request())
