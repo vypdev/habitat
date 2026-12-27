@@ -10,9 +10,11 @@ is not a multi-tenant property management platform.
 Habitat is in documentation and F0 discovery. The design and roadmap describe
 proposed behavior. They do not establish implementation or runtime verification.
 Keep Copilot integration deferred. Do not install or configure `vypdev/copilot`,
-add it as a dependency, or generate its workflows. Habitat CI is allowed only
-for `pull_request` checks and manually dispatched F0 probes on the `vypdev`
-runner group. Do not add `push`, schedule, release, or issue automation.
+add it as a dependency, or generate its workflows. F0 CI is permitted only for
+synthetic, no-auth, no-inference checks triggered by `pull_request` or
+`workflow_dispatch` on the `vypdev` runner group. Only same-repository PRs may
+run on the persistent self-hosted runners. Do not add `push`, schedule, release,
+or issue automation.
 
 ## Documentation and conflicts
 
