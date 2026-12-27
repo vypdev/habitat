@@ -253,6 +253,16 @@ the package and new host keys afterward. See the
 [transport artifact](../spikes/f0/artifacts/openssh-transport-linux-x64-52162842042.json).
 This does not qualify product Core/Worker pairing or isolation.
 
+Follow-up PR-only run
+[52182292899](https://github.com/vypdev/habitat/actions/runs/52182292899)
+on native Linux x86_64 / Python 3.11.17 passed 209/210 standard-library tests
+(one macOS-only skip) and all 31 loopback-only OpenSSH checks against Ubuntu
+OpenSSH `1:10.2p1-2ubuntu3.8`. The probe denied incorrect client/host keys,
+arbitrary command and shell requests, PTY, and forwarding; it confirmed package
+and host-key cleanup. No provider authentication, model catalog request,
+inference, or HA access occurred. See the
+[sanitized artifact](../spikes/f0/artifacts/openssh-transport-linux-x64-52182292899.json).
+
 The latest local standard-library suite ran on Darwin arm64, macOS 27.2.1,
 and Python 3.14.6: 158 of 159 tests passed and the Linux-only kernel
 enforcement test was skipped in 2.665 seconds. The suite includes the synthetic backup/restore test and the added bounded auth-copy status-read regressions. The backup/restore test used

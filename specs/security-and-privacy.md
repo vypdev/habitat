@@ -547,6 +547,17 @@ Core integration, typed RPC, durable pairing/recovery, and target qualification
 remain open; see the [sanitized F0
 result](../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
 
+A PR-only native Linux x86_64 run
+[52182292899](https://github.com/vypdev/habitat/actions/runs/52182292899)
+passed all 31 loopback-only OpenSSH checks with Ubuntu OpenSSH
+`1:10.2p1-2ubuntu3.8`. It verified the effective sshd policy, pinned host and
+client keys, forced-command handling, wrong-key rejection, and PTY/forwarding
+denial. The package fetch happened before the probe and package/host-key
+cleanup passed. No provider authentication, model catalog, inference, or HA
+access occurred. This repeats the transport slice on native x64; it does not
+integrate Core with a Worker, qualify the network guard, or close R-SEC-02.
+See the [sanitized artifact](../spikes/f0/artifacts/openssh-transport-linux-x64-52182292899.json).
+
 On 2026-12-27, the OpenSSH forced-command launcher applied the same Landlock
 ABI 10 and seccomp process policy before execing App Server. The combined
 no-auth/no-model ARM64 run passed 107 recorded checks: the process reported an

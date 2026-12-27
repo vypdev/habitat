@@ -252,6 +252,15 @@ remain follow-up decisions.
   artifact is
   [`openssh-transport-linux-x64-52162842042.json`](../spikes/f0/artifacts/openssh-transport-linux-x64-52162842042.json).
   It does not integrate product Core/Worker pairing or close the F0 gate.
+  PR-only run [52182292899](https://github.com/vypdev/habitat/actions/runs/52182292899)
+  repeated the 31 native x64 OpenSSH checks on Ubuntu package
+  `1:10.2p1-2ubuntu3.8`; all passed. Its 210-test suite passed 209 tests with
+  one macOS-only skip. Incorrect client and host keys were rejected, arbitrary
+  command and shell requests were replaced by the forced command, and PTY and
+  forwarding were denied. Package fetch was outside the loopback probe, and
+  cleanup removed the package and generated host keys. This remains a
+  transport-only slice, not product pairing or deployment evidence. See the
+  [new sanitized artifact](../spikes/f0/artifacts/openssh-transport-linux-x64-52182292899.json).
 - **Model structure and deterministic artifacts (F3).** Decide how the
   schema identifies multiple buildings and outdoor spaces within one
   home. Define the reproducibility comparison for GLB and manifests

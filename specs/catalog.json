@@ -196,6 +196,7 @@
         "spikes/f0/artifacts/openssh-app-server-transport-arm64.json",
         "spikes/f0/artifacts/openssh-app-server-transport-arm64-20261227T185029Z.json",
         "spikes/f0/artifacts/openssh-transport-linux-x64-52162842042.json",
+        "spikes/f0/artifacts/openssh-transport-linux-x64-52182292899.json",
         "spikes/f0/openssh_local_transport_probe.py",
         "spikes/f0/artifacts/openssh-app-server-preflight-arm64.json",
         "spikes/f0/openssh_network_directionality_probe.py",

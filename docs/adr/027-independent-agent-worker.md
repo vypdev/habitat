@@ -175,6 +175,18 @@ cleanup. The sanitized artifact is
 This raises native x64 transport evidence only; it does not integrate the
 product Core/Worker pair or establish SSH as an isolation boundary.
 
+PR-only run [52182292899](https://github.com/vypdev/habitat/actions/runs/52182292899)
+repeated all 31 checks on native Linux x86_64 with Ubuntu OpenSSH
+`1:10.2p1-2ubuntu3.8`. The standard-library suite passed 209/210 tests, with
+one macOS-only skip. The sanitized report records host-key and client-key
+rejection, forced-command replacement, PTY and forwarding denial, and
+temporary-resource cleanup. Package provisioning occurred before the
+loopback-only probe and package/host-key cleanup passed afterward. No provider
+authentication, model catalog request, inference, or HA access occurred. This
+remains transport behavior evidence without Habitat Core/Worker integration,
+pairing persistence, network guard, or deployment qualification. See the
+[run artifact](../../spikes/f0/artifacts/openssh-transport-linux-x64-52182292899.json).
+
 PR synchronize runs [52177392195](https://github.com/vypdev/habitat/actions/runs/52177392195)
 and [52178314364](https://github.com/vypdev/habitat/actions/runs/52178314364)
 repeated all 31 native x64 transport checks against OpenSSH
