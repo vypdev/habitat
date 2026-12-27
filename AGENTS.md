@@ -226,6 +226,13 @@ the exact runtime cause remains unproven. Two passing runs reported
 `mcp_spawn_failure` only through a legacy broad whole-line classifier; the
 latest run with JSON-field-separated classifier v2 found no categories. Raw
 logs from the earlier runs were discarded, so those labels remain unresolved.
+An OrbStack diagnostic later ran stable `0.180.0` as an emulated Linux x86_64
+process. App Server initialized and reported the exact five synthetic MCP
+tools while the protocol container had no network. It used Node `24.21.0`
+instead of the native runner's `24.20.0`, did not use the F0 Worker wrapper,
+and did not call tools. This does not explain the native failure or qualify
+AMD64; see
+[`codex-stable-0.180.0-mcp-emulated-x64.json`](spikes/f0/artifacts/codex-stable-0.180.0-mcp-emulated-x64.json).
 The workflow bootstrap is in open PR #2 and absent from `master`. Manual
 dispatches have run on the feature branch, including native x64 unit and
 runtime probes; the latest stable MCP runtime probe failed before child

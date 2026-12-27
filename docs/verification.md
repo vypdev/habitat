@@ -92,6 +92,12 @@ or issue automation triggers.
   but failed the stable MCP probe before child evidence; it used the earlier
   classifier. Neither
   target supplies complete built-in/descendant isolation or deployment evidence.
+  A later OrbStack run of the same stable runtime under emulated Linux x86_64
+  userspace did register the exact synthetic five-tool MCP catalog with runtime
+  networking disabled. It used Node 24.21.0 rather than the native runner's
+  24.20.0, did not use the F0 wrapper, and did not call tools. This comparison
+  does not explain the native failure or qualify AMD64; see the [emulated x64
+  artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-emulated-x64.json).
   See the [current F0 record](f0-validation.md) and its sanitized
   [named-profile](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64.json),
   [alpha wrapper](../spikes/f0/artifacts/app-server-mcp-landlock-linux-x64.json),

@@ -16,7 +16,7 @@ does not establish the boundary it failed to test.
 |---|---|---|---|---|
 | OpenSSH transport and pairing | **PARTIAL** — synthetic SSH, key rotation, forced command, guard restart, and revocation callbacks passed; product Core integration and durable key recovery remain open. | **BLOCKED** — no integrated Worker transport was run. | **BLOCKED** — external Worker is not deployed. | **BLOCKED** |
 | Network guard and exact egress | **PARTIAL** — test-only guard denied reachable synthetic Core/HA/LAN and DNS controls while Core SSH initialization worked; deployment policy and product integration are absent. One approved exact-host turn used twelve destinations. | **BLOCKED** — standalone bubblewrap marker check only; no Worker guard or egress probe. | **BLOCKED** — no Worker. | **BLOCKED** |
-| App Server environment, filesystem, process, built-ins, and MCP children | **FAIL** — unwrapped MCP child opened a synthetic auth file; separate Landlock/seccomp wrapper passed selected controls only. | **FAIL** — the named-profile alpha probe and both Landlock/seccomp probes (alpha and stable) failed before producing a child-boundary report; no denial was observed. | **BLOCKED** — no App Server or Worker deployed. | **FAIL / NO-GO** |
+| App Server environment, filesystem, process, built-ins, and MCP children | **FAIL** — unwrapped MCP child opened a synthetic auth file; separate Landlock/seccomp wrapper passed selected controls only. | **FAIL** — native probes failed before child evidence. A separate emulated x86_64 userspace registered the synthetic MCP catalog with runtime networking disabled, but did not use the F0 wrapper or call tools; it is not native x64 or isolation evidence. | **BLOCKED** — no App Server or Worker deployed. | **FAIL / NO-GO** |
 | Authenticated five-tool broker turn | **PARTIAL** — one approved synthetic OpenSSH turn passed semantic checks, but the composite probe failed during post-turn auth-copy inspection. | **BLOCKED** — no authentication or inference. | **BLOCKED** — no integrated turn. | **BLOCKED** |
 | Cancellation, restart recovery, offline operation, and backup/restore | **PARTIAL** — test-only ledger and revocation checks passed; streaming cancellation, full recovery, offline product operation, and backup/restore remain unqualified. | **BLOCKED** — not exercised. | **BLOCKED** — not exercised. | **BLOCKED** |
 | Integrated deployment, resource budgets, and platform qualification | **BLOCKED** — synthetic sidecars only; no Habitat runtime package deployed. | **BLOCKED** — native runner samples are not a deployment; low-ISA and workload budgets remain unmeasured. | **BLOCKED** — sample harness only, no external Worker. | **BLOCKED** |
@@ -1712,6 +1712,17 @@ bounded wait, and a sanitized MCP handshake/transport error. This follow-up
 used no model selection, authentication, turn, inference, or HA; the cause
 remains unproven.
 
+A separate OrbStack diagnostic then ran stable Codex `0.180.0` as an emulated
+Linux x86_64 process in a disposable container. App Server initialized,
+started an ephemeral thread, and reported the exact five synthetic tools as
+connected. The protocol container had no network, a read-only root, all
+capabilities dropped, and no new privileges. This used Node `24.21.0`, while
+the native x64 runner used `24.20.0`; it did not use the F0 Worker wrapper or
+call tools. It therefore shows that the MCP handshake can succeed in one
+emulated environment, but does not explain the native runner failure or
+qualify native AMD64 or child isolation. See the [sanitized emulated x64
+comparison](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-emulated-x64.json).
+
 A read-only Hardware overview in the authenticated HA UI showed Home
 Assistant Green.
 It did not inspect entities, invoke services, install an app, or change HA;
@@ -1723,4 +1734,5 @@ it adds no external Worker or Habitat deployment evidence.
 
 - The local Darwin ARM64 standard-library suite now runs 154 tests: 153 pass and one Linux-only kernel-enforcement test is skipped. It includes regression coverage for JSON-field separation and compact log-candidate detection; the full run used no provider auth, inference, HA, or external network. See the [updated suite artifact](../spikes/f0/artifacts/f0-unit-suite-darwin-arm64.json).
 - Three consecutive corrected no-auth/no-model ARM64 runs passed startup and the five-tool MCP-child slice with selected Landlock/seccomp checks. Each used three allowed npm registry CONNECTs and zero denied destinations, with no HA or provider access. The latest `json-fields-near-terms-v2` projection found no categories; two previous runs had an uncorroborated legacy whole-line candidate. The earlier batch-handshake failure and diagnostic history are preserved in the artifact. This validates the corrected probe path, not complete child isolation or deployment.
+- A separate emulated Linux x86_64 diagnostic registered the same exact five-tool synthetic MCP catalog with stable `0.180.0` while runtime networking was disabled. The base image and exact wrapper/optional-bundle tarball integrities are recorded in the [artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-emulated-x64.json). Its Node version and environment differ from the native runner, so the native failure remains unresolved and the emulated run does not qualify AMD64 support.
 - The connected GitHub account is `efraespada`. PR #2 remains open and the workflow file is absent from `master`; manual dispatches have run on the feature branch, while automatic PR events remain inactive. Latest native x64 run [52077828227](https://github.com/vypdev/habitat/actions/runs/52077828227) passed the x64 suite, then failed the stable `0.180.0` MCP child probe before child evidence. It ran head `e464e9a5d59648801ef9986adce7d3ef7ebd620a`, which differs from PR #1 current head. No merge was performed.

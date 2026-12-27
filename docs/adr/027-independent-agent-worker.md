@@ -36,6 +36,13 @@ and the separate
 The probe now projects only bounded diagnostic categories from temporary
 App Server logs, but this code has not been exercised by another x64 runtime
 run. No cause has been established.
+An OrbStack follow-up ran the stable runtime in emulated Linux x86_64 userspace
+and successfully registered the exact five synthetic MCP tools with protocol
+networking disabled. It used Node `24.21.0`, did not use the F0 Worker wrapper,
+and did not call tools. The result shows one environment where the handshake
+works but does not establish native x64 compatibility, child isolation, or the
+native runner's failure cause. See
+[`codex-stable-0.180.0-mcp-emulated-x64.json`](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-emulated-x64.json).
 The HAOS Supervisor app contract provides a shared app
 network and one container per app; another app does not create the required
 network boundary. A local agent in the same HAOS app as the trusted Home

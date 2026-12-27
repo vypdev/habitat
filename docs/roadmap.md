@@ -158,6 +158,11 @@ remain follow-up decisions.
   See the sanitized [stable x64
   comparison](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json) and
   [ARM64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json).
+  A later emulated Linux x86_64 userspace registered the exact five synthetic
+  MCP tools with stable `0.180.0` and runtime networking disabled. That run
+  used Node `24.21.0`, did not use the F0 wrapper, and did not call tools; it
+  neither explains the native failure nor counts as native AMD64 support. See
+  the [emulated comparison](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-emulated-x64.json).
 - **Agent Worker channel and pairing (F0).** ADR-027 selects the trust
   topology, OpenSSH transport, and Core-initiated private authenticated
   encrypted typed RPC. The pairing wire format,
