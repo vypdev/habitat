@@ -31,7 +31,9 @@ establish geometry correctness, authorization, or isolation. A later
 F7+ human action path requires an independent suite. Public tests use
 synthetic data and deterministic doubles. Real account qualification
 uses explicit authorization, isolated credentials, and sanitized evidence
-outside Git. CI and tooling are deferred.
+outside Git. Maintainer-authorized F0 CI is limited to PR checks and manual
+dispatch on the `vypdev` runner group; there are no push, schedule, release,
+or issue automation triggers.
 
 ## Geometry and agent evaluation
 
