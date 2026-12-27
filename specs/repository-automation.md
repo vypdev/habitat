@@ -21,7 +21,9 @@ Maintainer authorization in F0 allows the synthetic standard-library suite
 to run on the `vypdev` runner group from `pull_request` events. The initial
 workflow `.github/workflows/f0-pr-tests.yml` runs when a PR is opened, reopened,
 or marked ready for review, or when manually dispatched. It asserts native
-Linux `x86_64` and Python 3.11 or newer. It has no `push`, `schedule`, release,
+Linux `x86_64` and sets up Python 3.11. Its runner group and labels match the
+Linux test job in [`vypdev/homeassistant-gateway` CI](https://github.com/vypdev/homeassistant-gateway/blob/master/.github/workflows/ci.yml).
+It has no `push`, `schedule`, release,
 or issue trigger. PR jobs run only for branches in this repository; fork PRs
 do not execute source on the persistent self-hosted runner. Do not configure
 `vypdev/copilot`, install its tooling, or copy its generated

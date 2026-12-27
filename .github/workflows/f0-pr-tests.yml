@@ -20,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: habitat-f0-pr-${{ github.event.pull_request.number }}
+  group: habitat-f0-pr-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -39,7 +39,12 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - name: Verify native Linux x64 and Python 3.11+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          check-latest: false
+
+      - name: Verify native Linux x64 and Python 3.11
         shell: bash
         run: |
           set -eu
@@ -52,8 +57,8 @@ jobs:
           import sys
 
           print(sys.version)
-          if sys.version_info < (3, 11):
-              raise SystemExit("F0 PR suite requires Python 3.11 or newer")
+          if sys.version_info[:2] != (3, 11):
+              raise SystemExit("F0 PR suite requires Python 3.11")
           PY
 
       - name: Record native x64 kernel and CPU capabilities

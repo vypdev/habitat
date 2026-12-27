@@ -1197,7 +1197,7 @@ This verifies the ARM64-hosted cross-build path and supports the user's report
 that the `vypdev` pool also has Ubuntu x64 capacity; it is not native x64
 Agent Worker evidence. A Habitat PR-only workflow is now present on this
 qualification branch. It targets the `vypdev` Linux runner group, asserts
-`uname -m=x86_64` and Python 3.11 or newer, and runs the synthetic standard-library
+`uname -m=x86_64` and Python 3.11, and runs the synthetic standard-library
 suite. Its `pull_request` event types exclude `synchronize`; it declares
 `workflow_dispatch` and has no `push` event. A boolean manual input also opts
 into the pinned x64 App Server initialize-only probe. Since the workflow file
