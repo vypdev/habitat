@@ -1,0 +1,77 @@
+{
+  "app_server_mcp_child_probe": {
+    "app_server_log_diagnostics": {
+      "bytes_read": 132442,
+      "categories": [],
+      "classifier_version": "json-fields-near-terms-v2",
+      "files_seen": 4,
+      "truncated": false
+    },
+    "checks": {
+      "mcp_child_auth_storage_denied": true,
+      "mcp_child_filesystem_denied": true,
+      "mcp_child_ipc_denied": true,
+      "mcp_child_network_denied": true,
+      "mcp_child_report_observed": true,
+      "runtime_connected": true
+    },
+    "codex_runtime": "codex-cli 0.180.0",
+    "landlock_abi": 8,
+    "mcp_child_python_scope": "system",
+    "mcp_child_report_phase": "mcp_stdio_starting",
+    "model_selected": false,
+    "model_turn_started": false,
+    "result": "pass",
+    "tool_names": [
+      "get_home_model",
+      "list_sources",
+      "propose_patch",
+      "request_clarification",
+      "validate_model"
+    ]
+  },
+  "external_requests": {
+    "home_assistant": false,
+    "inference": false,
+    "model_selected": false,
+    "model_turn_started": false,
+    "npm_registry_package_retrieval": true,
+    "provider_authentication": false
+  },
+  "observed_at": "2026-12-27T21:22:25Z",
+  "probe": "stable Codex 0.180.0 no-model MCP child under the test-only Landlock/seccomp wrapper",
+  "result": "pass",
+  "runtime": {
+    "candidate_package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+    "native_package": "@openai/codex-linux-x64@0.180.0-linux-x64",
+    "node": "v24.20.0",
+    "npm": "11.19.0"
+  },
+  "suite": {
+    "python": "3.11.17",
+    "result": "pass",
+    "skipped": 1,
+    "tests": 204
+  },
+  "target": {
+    "architecture": "x86_64",
+    "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics",
+    "kernel": "7.0.0-48-generic",
+    "native_execution": true,
+    "os": "Linux"
+  },
+  "workflow": {
+    "commit": "b5d3cc66ab31426d2709aa72993ed2ebe8af6105",
+    "event": "workflow_dispatch",
+    "run_id": 52173333264,
+    "run_number": 128,
+    "url": "https://github.com/vypdev/habitat/actions/runs/52173333264"
+  },
+  "limitations": [
+    "This is a test-only MCP child slice and does not qualify every App Server built-in, child, or descendant.",
+    "The runner did not enforce process-level egress isolation.",
+    "This did not deploy Habitat Core, an Agent Worker, or either supported topology.",
+    "The test-only Landlock/seccomp wrapper does not replace a production isolation policy."
+  ],
+  "schema_version": 1
+}

@@ -106,6 +106,13 @@ deployment: no Core/HA Adapter/Worker pairing, durable state, runtime network
 policy, provider egress, or lifecycle recovery was exercised. See the
 [sanitized F0 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-lock-arm64.json).
 
+A native x64 `workflow_dispatch` installed the same candidate lock and
+verified `@openai/codex-linux-x64@0.180.0-linux-x64`, then passed the no-model
+five-tool MCP child slice with selected Landlock/seccomp denials. This is
+runtime-package evidence only: the runner had no process-level egress guard,
+and the probe did not deploy Core, the HA Adapter, or an Agent Worker. See the
+[sanitized x64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-lock-x64-52173333264.json).
+
 Do not treat an internal shared Docker network as directional isolation; a
 topology-specific firewall or network policy must block new Worker-originated
 connections while preserving the established Core channel and approved

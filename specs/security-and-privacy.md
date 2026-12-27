@@ -634,6 +634,16 @@ deployments remain unqualified. Lock package metadata states Apache-2.0 but is
 not legal review or redistribution approval. See the
 [sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-lock-arm64.json).
 
+Native x64 run [52173333264](https://github.com/vypdev/habitat/actions/runs/52173333264)
+installed the same committed candidate lock and verified the native
+`@openai/codex-linux-x64@0.180.0-linux-x64` package. The no-auth/no-model
+App Server connected all five synthetic tools; selected child auth-storage,
+filesystem, network, and IPC denials passed under test-only Landlock/seccomp
+ABI 8. This does not resolve the unwrapped auth-file exposure or prove every
+built-in, descendant, production policy, or deployment. The runner did not
+enforce process-level egress isolation. See the
+[sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-lock-x64-52173333264.json).
+
 A later no-auth OpenSSH/App Server rerun on OrbStack ARM64, commit
 `41df35688890b2e79fc3e6f6e5600453349bb500`, passed 109/109 synthetic checks
 for the SSH startup/close path, pairing and key rotation/revocation, guard

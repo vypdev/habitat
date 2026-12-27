@@ -77,12 +77,13 @@ positive controls. It sends no provider authentication, model turn, inference,
 or Home Assistant request. The wrapper is test-only evidence and does not
 qualify a production sandbox by itself.
 
-A fourth manual-dispatch-only input installs the exact stable
-`@openai/codex@0.180.0` package in runner temp, records the generated lock
-digest, and runs the same no-auth/no-model MCP wrapper probe. It does not
-change the project pin or add a repository dependency. Only the exact npm
-registry is used for package retrieval; provider auth, inference, and HA are
-not used.
+A fourth manual-dispatch-only input installs stable `0.180.0` from the
+committed cross-platform candidate lock in runner temp, verifies the lock
+digest and the native Linux x64 package alias, then runs the no-auth/no-model
+MCP wrapper probe. The candidate does not change the project pin or add a
+product dependency. Package retrieval is pinned to the exact npm registry;
+provider auth, inference, and HA are not used. The runner itself does not
+enforce process-level egress isolation.
 
 A fifth manual-dispatch-only input starts stable `0.180.0` App Server inside
 an outer test-only Bubblewrap boundary and sends only `initialize` and
@@ -118,6 +119,18 @@ seccomp checks; it makes no provider-auth, model, inference, or HA request.
 This is local F0 evidence and does not add a workflow trigger. The sanitized
 record is
 [`codex-stable-0.180.0-mcp-lock-arm64.json`](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-lock-arm64.json).
+
+Native x64 run
+[52173333264](https://github.com/vypdev/habitat/actions/runs/52173333264)
+installed the same lock with `npm ci --ignore-scripts`, matched its SHA-256
+and native `@openai/codex-linux-x64@0.180.0-linux-x64` alias, and passed the
+204-test suite with one macOS-only skip. The stable App Server connected all
+five synthetic tools and passed selected child auth-storage, filesystem,
+network, and IPC denials under test-only Landlock/seccomp ABI 8. This does not
+cover all built-ins or descendants, enforce runner egress, or qualify a
+deployment. See the
+[`codex-stable-0.180.0-mcp-landlock-lock-x64-52173333264.json`](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-lock-x64-52173333264.json)
+result.
 
 Native x64 run
 [52070019209](https://github.com/vypdev/habitat/actions/runs/52070019209)

@@ -491,6 +491,15 @@ used. Cleanup left zero project containers and networks. This is target
 specific no-model evidence, not all-child or deployment qualification. See the
 [sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-lock-arm64.json).
 
+Native Linux x64 run
+[52173333264](https://github.com/vypdev/habitat/actions/runs/52173333264)
+installed the same lock with `npm ci --ignore-scripts`, verified the x64
+native package alias, passed 204 tests with one macOS-only skip, and connected
+all five synthetic MCP tools. Selected auth-storage, filesystem, network, and
+IPC denial checks passed under test-only Landlock/seccomp ABI 8. This does not
+qualify all built-ins/descendants, process egress, or a Habitat deployment.
+See the [sanitized x64 artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-lock-x64-52173333264.json).
+
 ## Definition of Done
 
 A capability is ready for its phase only after its owning SDD and versioned

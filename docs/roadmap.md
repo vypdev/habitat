@@ -508,6 +508,14 @@ confirms a reproducible ARM64 runtime path for this slice, not all built-ins,
 the product egress guard, or an integrated deployment. F0 remains **NO-GO**.
 See the [sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-lock-arm64.json).
 
+Native x64 run [52173333264](https://github.com/vypdev/habitat/actions/runs/52173333264)
+installed the same lock with `npm ci --ignore-scripts`, verified the native
+x64 package alias, and passed the 204-test suite with one macOS-only skip.
+The no-model MCP child connected all five synthetic tools and passed selected
+Landlock/seccomp denials. This broadens runtime-package evidence to native
+x64, but leaves full child isolation, process egress, and deployment
+qualification open. See the [sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-lock-x64-52173333264.json).
+
 A local ARM64 OpenSSH/App Server rerun on commit
 `41df35688890b2e79fc3e6f6e5600453349bb500` passed 109/109 no-auth checks for
 the SSH channel, pairing and key rotation/revocation, guard failure/restart,
