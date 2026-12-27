@@ -1387,17 +1387,25 @@ the successful AMD64 build runs `uname -m` as `x86_64` after QEMU setup
 ([run](https://github.com/vypdev/homeassistant-gateway/actions/runs/40161726853)).
 This verifies the ARM64-hosted cross-build path and supports the user's report
 that the `vypdev` pool also has Ubuntu x64 capacity; it is not native x64
-Agent Worker evidence. A Habitat PR-only workflow is now present on this
-qualification branch. It targets the `vypdev` Linux runner group, asserts
+Agent Worker evidence. A Habitat PR-only workflow is present on `master` and
+this qualification branch. It targets the `vypdev` Linux runner group, asserts
 `uname -m=x86_64` and Python 3.11, and runs the synthetic standard-library
-suite. Its `pull_request` event types exclude `synchronize`; it declares
-`workflow_dispatch` and has no `push` event. A boolean manual input also opts
-into the pinned x64 App Server initialize-only probe. Since the workflow file
-is only on this branch, automatic pull-request events are not active from `master`.
-GitHub accepted a manual dispatch on the current head, recorded below. To keep
-fork code off the persistent runner, the PR job is limited to
-branches in this repository. The
-first native run found Python 3.14.4 and stopped on an overly narrow exact-3.11
+suite. The bootstrap workflow in `master` omitted the `synchronize` event, so
+the current PR head had no automatic check after branch updates. This branch
+adds that PR event and retains `workflow_dispatch`; it has no `push` event. A
+boolean manual input also opts into the pinned x64 App Server initialize-only
+probe. GitHub accepted a manual dispatch on the previous head, recorded below.
+To keep fork code off the persistent runner, the PR job is limited to branches
+in this repository.
+
+On 2026-12-27, the local Darwin arm64 suite with Python 3.14.6 passed 161 of
+162 tests in 2.859 seconds; one raster test skipped because `sips` was absent.
+The first sandboxed invocation denied two synthetic loopback listener binds;
+the passing repeat had local loopback permission and no external network use.
+Ruby 3.4.7 parsed the workflow YAML and `git diff --check` passed. This is
+local suite and syntax evidence, not a GitHub runner result.
+
+The first native run found Python 3.14.4 and stopped on an overly narrow exact-3.11
 check. The corrected [manual run](https://github.com/vypdev/habitat/actions/runs/52008035959)
 passed on native `ubuntu-runner-4` with Python 3.14.4: 95 tests ran, 93
 passed, and two were skipped. Raster rendering requires macOS `sips`; the
@@ -1633,7 +1641,7 @@ requirements](https://github.com/openai/codex/blob/main/.github/workflows/rust-r
 [low-ISA App Server startup checks](https://github.com/openai/codex/blob/main/.github/workflows/rust-release.yml#L2784-L2836),
 and [reported compatibility issue](https://github.com/openai/codex/issues/66930).
 
-No production dependency, redistribution, license, runtime support, inference budget, or hardware choice is approved by this record. The project MIT license remains a candidate and needs maintainer review. No Gateway or Copilot integration, release workflow, or issue automation was introduced. PR #2 was merged, adding the bootstrap F0 workflow to `master`; it runs only for `pull_request` opened/reopened/ready-for-review and `workflow_dispatch`, with no `push` event, on the `vypdev` Linux x64 runner. PR #1 remains open. The latest one-off dispatch [52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886) ran against PR #1 head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e`, passed 161 of 162 suite tests with one macOS skip, then failed stable `0.180.0` before child evidence. It used no auth, model selection, turn, inference, or HA; no retry followed.
+No production dependency, redistribution, license, runtime support, inference budget, or hardware choice is approved by this record. The project MIT license remains a candidate and needs maintainer review. No Gateway or Copilot integration, release workflow, or issue automation was introduced. PR #2 was merged, adding the bootstrap F0 workflow to `master`; it had `pull_request` opened/reopened/ready-for-review and `workflow_dispatch`, with no `push` event. PR #1 adds `pull_request.synchronize` so branch updates receive the suite. The latest one-off dispatch [52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886) ran against PR #1 head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e`, passed 161 of 162 suite tests with one macOS skip, then failed stable `0.180.0` before child evidence. It used no auth, model selection, turn, inference, or HA; no retry followed.
 
 The runner layout follows `vypdev/homeassistant-gateway`: its [CI workflow](https://github.com/vypdev/homeassistant-gateway/blob/master/.github/workflows/ci.yml) uses the `vypdev` group for Linux tests with Python 3.11, while its [Docker runner workflow](https://github.com/vypdev/homeassistant-gateway/blob/master/.github/workflows/docker-runner.yml) uses macOS ARM64 for Docker/Buildx work. Habitat keeps this workflow synthetic and PR/manual-only; OrbStack ARM64 remains the only available Docker host for the integrated probes.
 
@@ -1828,4 +1836,4 @@ it adds no external Worker or Habitat deployment evidence.
 - A separate emulated Linux x86_64 diagnostic registered the same exact five-tool synthetic MCP catalog with stable `0.180.0` while runtime networking was disabled. The base image and exact wrapper/optional-bundle tarball integrities are recorded in the [artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-emulated-x64.json). Its Node version and environment differ from the native runner, so the native failure remains unresolved and the emulated run does not qualify AMD64 support.
 - The offline ARM64 auth-copy smoke reran the exact status command used by the authenticated-turn probe against a synthetic UID 1001 mode-0600 file, then verified the `absent` state after removal. It used the cached Worker image, no network, a read-only root, and all capabilities dropped; cleanup was verified at 2026-12-27 10:50 UTC. This confirms the command and Docker exec path in a disposable container but does not reproduce or explain the earlier post-turn exec failure. No provider auth or inference was used; the full authenticated-turn probe remains **FAIL**. See the [updated smoke artifact](../spikes/f0/artifacts/openssh-auth-copy-status-smoke-arm64.json) and [runner](../spikes/f0/run_auth_copy_status_smoke.py).
 - The OpenSSH auth-copy observer now makes at most one retry, only when a read-only Docker exec fails with empty stdout and stderr. It records fixed status labels per phase and never records Docker output; timeouts and categorized failures are not retried. The focused protocol file passed 20/20 on Darwin ARM64, including retry success, bounded exhaustion, and no retry for other failures. This is a more diagnostic status read, not a resolution of the original failure; no authenticated turn was repeated.
-- The connected GitHub account is `efraespada`. PR #2 was merged and the PR/manual-only workflow is present on `master`; it has no `push` trigger. Two individually authorized stable probes were run: [52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226) on head `3b8cced50af2a579287472fb764d44ea74684934`, then [52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886) on head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e`. The latest suite passed 161 of 162 tests with one macOS-only skip; stable `0.180.0` again failed before child evidence with no tools and an empty child report. Its safe categories were `mcp_child_report_unavailable` and `mcp_handshake_transport`; no log categories were found. Neither probe used auth, model selection, turn, inference, or HA. The latest package lock was generated in runner temp and removed by cleanup; its digest is in the [retest artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64-retest.json). No retry followed the latest failure.
+- The connected GitHub account is `efraespada`. PR #2 was merged and the PR/manual-only workflow is present on `master`; its bootstrap trigger omitted `pull_request.synchronize` and it has no `push` trigger. PR #1 adds `synchronize` so updates receive the suite. Two individually authorized stable probes were run: [52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226) on head `3b8cced50af2a579287472fb764d44ea74684934`, then [52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886) on head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e`. The latest suite passed 161 of 162 tests with one macOS-only skip; stable `0.180.0` again failed before child evidence with no tools and an empty child report. Its safe categories were `mcp_child_report_unavailable` and `mcp_handshake_transport`; no log categories were found. Neither probe used auth, model selection, turn, inference, or HA. The latest package lock was generated in runner temp and removed by cleanup; its digest is in the [retest artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64-retest.json). No retry followed the latest failure.

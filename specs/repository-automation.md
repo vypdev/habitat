@@ -18,11 +18,12 @@ Related decisions: [ADR-009](../docs/adr/009-asset-and-parser-licensing.md).
 ## CI and repository operations
 
 Maintainer authorization in F0 allows the synthetic standard-library suite
-to run on the `vypdev` runner group from `pull_request` events. The initial
-workflow `.github/workflows/f0-pr-tests.yml` runs when a PR is opened, reopened,
-or marked ready for review, or when manually dispatched. It asserts native
-Linux `x86_64` and sets up Python 3.11. Its runner group and labels match the
-Linux test job in [`vypdev/homeassistant-gateway` CI](https://github.com/vypdev/homeassistant-gateway/blob/master/.github/workflows/ci.yml).
+to run on the `vypdev` runner group from `pull_request` events. The workflow
+`.github/workflows/f0-pr-tests.yml` runs when a PR is opened, reopened, marked
+ready for review, synchronized with new commits, or manually dispatched. It
+asserts native Linux `x86_64` and sets up Python 3.11. Its runner group and
+labels match the Linux test job in
+[`vypdev/homeassistant-gateway` CI](https://github.com/vypdev/homeassistant-gateway/blob/master/.github/workflows/ci.yml).
 It has no `push`, `schedule`, release,
 or issue trigger. PR jobs run only for branches in this repository; fork PRs
 do not execute source on the persistent self-hosted runner. Do not configure
@@ -153,9 +154,12 @@ It has no `push` trigger; future opened/reopened/ready-for-review PR events
 can run the workflow.
 
 Current repository check: PR #2 was merged, placing the F0 workflow on `master`.
-The workflow supports only `pull_request` opened/reopened/ready-for-review and
-`workflow_dispatch`; it has no `push` trigger. The latest one-off stable probe
-ran [52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886)
+That bootstrap version supported only `pull_request` opened/reopened/ready-for-review
+and `workflow_dispatch`; it had no `push` trigger and did not check updated
+commits. PR #1 adds the `synchronize` event so subsequent branch updates receive
+the synthetic suite. The workflow still has no `push` trigger. The latest
+one-off stable probe ran
+[52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886)
 on PR #1 head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e`. The native Linux x64
 suite passed 161 of 162 tests with one macOS-only skip, then stable `0.180.0`
 failed before child evidence. Its safe categories were
