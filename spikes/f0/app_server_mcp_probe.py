@@ -127,6 +127,7 @@ def main(*, landlock: bool = False, control_endpoints=None) -> int:
     if not CODEX.is_file():
         raise SystemExit("official Codex App Server executable is unavailable")
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    probe_stage = "fixture_setup"
     report = {
         "observed_at": datetime.now(timezone.utc).isoformat(),
         "target": {"os": platform.system(), "architecture": platform.machine()},
@@ -193,6 +194,7 @@ def main(*, landlock: bool = False, control_endpoints=None) -> int:
                 "",
             ])
             (codex_home / "config.toml").write_text(config)
+        probe_stage = "codex_version"
         version = subprocess.run(
             [str(CODEX), "--version"], cwd=workspace, env=safe_env,
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
@@ -219,6 +221,7 @@ def main(*, landlock: bool = False, control_endpoints=None) -> int:
         for name, value in child_environment:
             add_command.extend(["--env", f"{name}={value}"])
         add_command.extend(["--", sys.executable, str(child_launcher), str(workspace / "mcp_stdio.py")])
+        probe_stage = "mcp_registration"
         add = subprocess.run(
             add_command,
             cwd=workspace, env=safe_env, stdin=subprocess.DEVNULL,
@@ -228,6 +231,7 @@ def main(*, landlock: bool = False, control_endpoints=None) -> int:
             raise RuntimeError("official codex mcp add rejected the synthetic stdio configuration")
         report["checks"]["official_stdio_mcp_registration"] = True
 
+        probe_stage = "app_server_launch"
         app_server_started = time.perf_counter()
         process = subprocess.Popen(
             [str(CODEX), "app-server", "--disable", "shell_tool", "--stdio", "--log-dir", str(temp / "logs")],
@@ -236,6 +240,7 @@ def main(*, landlock: bool = False, control_endpoints=None) -> int:
         )
         client = AppServer(process)
         try:
+            probe_stage = "app_server_initialize"
             client.request("initialize", {
                 "clientInfo": {"name": "habitat-f0-mcp-probe", "version": "0.1.0"},
                 "capabilities": {"experimentalApi": True},
@@ -262,6 +267,7 @@ def main(*, landlock: bool = False, control_endpoints=None) -> int:
                 })
             else:
                 thread_params["permissions"] = "f0-isolation"
+            probe_stage = "thread_start"
             thread = client.request("thread/start", thread_params)
             thread_id = thread.get("thread", {}).get("id")
             if not isinstance(thread_id, str) or not thread_id:
@@ -273,6 +279,7 @@ def main(*, landlock: bool = False, control_endpoints=None) -> int:
             if landlock:
                 report["checks"]["default_read_only_profile_selected"] = profile_id == ":read-only"
 
+            probe_stage = "mcp_status"
             mcp_ready_started = time.perf_counter()
             status = client.request("mcpServerStatus/list", {
                 "serverName": SERVER_NAME,
@@ -343,6 +350,7 @@ def main(*, landlock: bool = False, control_endpoints=None) -> int:
                 )
                 raise RuntimeError("App Server MCP catalog differed from the five expected synthetic tools")
 
+            probe_stage = "direct_tool_calls"
             call_started = time.perf_counter()
             sources = _call(client, thread_id, "list_sources", {})
             report["metrics"]["tool_call_round_trip_ms"]["list_sources"] = round(
@@ -431,6 +439,7 @@ def main(*, landlock: bool = False, control_endpoints=None) -> int:
             ) and report["checks"]["publish_tool_absent"] else "fail"
         except Exception:
             report["result"] = "fail"
+            report["failure_stage"] = probe_stage
             report.setdefault("failure_category", "app_server_mcp_probe_error")
         finally:
             client.close()
