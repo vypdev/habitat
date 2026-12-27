@@ -338,12 +338,15 @@ jobs:
           bwrap_path="$(command -v bwrap)"
           test -x "$node_path"
           test -x "$bwrap_path"
+          set +e
           HABITAT_F0_BWRAP_PATH="$bwrap_path" \
           HABITAT_F0_CODEX_PACKAGE_DIR="$RUNNER_TEMP/codex-f0-stable-x64" \
           HABITAT_F0_NODE="$node_path" \
             python3 spikes/f0/app_server_bwrap_startup_probe.py \
               > "$RUNNER_TEMP/f0-app-server-outer-bwrap-startup.json"
-          python3 - "$RUNNER_TEMP/f0-app-server-outer-bwrap-startup.json" <<'PY'
+          probe_status=$?
+          set -e
+          python3 - "$RUNNER_TEMP/f0-app-server-outer-bwrap-startup.json" "$probe_status" <<'PY'
           import json
           import sys
 
@@ -363,8 +366,9 @@ jobs:
               "host_positive_controls": report.get("host_positive_controls"),
               "checks": report.get("checks"),
               "failure_category": report.get("failure_category"),
+              "probe_exit_code": int(sys.argv[2]),
           }, sort_keys=True))
-          if report.get("result") != "pass":
+          if report.get("result") != "pass" or sys.argv[2] != "0":
               raise SystemExit("stable outer Bubblewrap App Server startup probe did not pass")
           PY
 
