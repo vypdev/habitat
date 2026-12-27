@@ -479,9 +479,69 @@ jobs:
           set -eu
           bwrap_path="$(command -v bwrap)"
           test -x "$bwrap_path"
+          set +e
           HABITAT_F0_BWRAP_PATH="$bwrap_path" \
           HABITAT_F0_SAFE_PATH="$(dirname "$(command -v python3)"):/usr/bin:/bin" \
-            python3 spikes/f0/mcp_bwrap_launcher_probe.py
+            python3 spikes/f0/mcp_bwrap_launcher_probe.py \
+              > "$RUNNER_TEMP/f0-bwrap-direct-stdout.json" \
+              2> "$RUNNER_TEMP/f0-bwrap-direct-stderr.txt"
+          probe_status=$?
+          set -e
+          python3 - "$RUNNER_TEMP/f0-bwrap-direct-stdout.json" "$RUNNER_TEMP/f0-bwrap-direct-stderr.txt" "$probe_status" <<'PY'
+          import json
+          import pathlib
+          import sys
+
+          stdout_path = pathlib.Path(sys.argv[1])
+          stderr_path = pathlib.Path(sys.argv[2])
+          probe_status = int(sys.argv[3])
+          stderr = b""
+          passed = False
+          try:
+              try:
+                  stderr = stderr_path.read_bytes()
+              except OSError:
+                  stderr = b""
+              try:
+                  result = json.loads(stdout_path.read_text(encoding="utf-8"))
+              except (OSError, json.JSONDecodeError):
+                  result = None
+              if isinstance(result, dict):
+                  allowed = (
+                      "result", "failure_category", "launcher_returncode", "bubblewrap_active",
+                      "child_report_observed", "synthetic_positive_controls_passed", "checks",
+                      "launcher_stderr_category", "launcher_stderr_bytes",
+                      "launcher_validation_failure_category", "preflight_phase", "reported_phase",
+                      "child_failure_category", "child_failure_exception_type", "diagnostic_stages",
+                  )
+                  safe = {key: result.get(key) for key in allowed if key in result}
+                  safe["probe_exit_code"] = probe_status
+                  safe["stderr_raw_retained"] = False
+                  print(json.dumps(safe, sort_keys=True))
+                  passed = result.get("result") == "pass" and probe_status == 0
+              else:
+                  exception_types = (
+                      "AttributeError", "FileNotFoundError", "ImportError", "IndexError", "KeyError",
+                      "NameError", "OSError", "PermissionError", "RuntimeError", "TimeoutExpired",
+                      "TypeError", "ValueError",
+                  )
+                  exception_type = next(
+                      (name for name in exception_types if name.encode("ascii") in stderr), None
+                  )
+                  print(json.dumps({
+                      "result": "fail",
+                      "failure_category": "probe_runner_failed",
+                      "failure_exception_type": exception_type,
+                      "probe_exit_code": probe_status,
+                      "stderr_bytes": len(stderr),
+                      "stderr_raw_retained": False,
+                  }, sort_keys=True))
+          finally:
+              stdout_path.unlink(missing_ok=True)
+              stderr_path.unlink(missing_ok=True)
+          if not passed:
+              raise SystemExit("Sanitized Bubblewrap probe did not pass")
+          PY
 
       - name: Probe App Server MCP child with Bubblewrap and descendant checks
         id: bwrap_appserver
@@ -673,5 +733,7 @@ jobs:
             "$RUNNER_TEMP/f0-mcp-landlock-stdout.json" \
             "$RUNNER_TEMP/f0-mcp-bwrap-result.json" \
             "$RUNNER_TEMP/f0-mcp-bwrap-stdout.json" \
+            "$RUNNER_TEMP/f0-bwrap-direct-stdout.json" \
+            "$RUNNER_TEMP/f0-bwrap-direct-stderr.txt" \
             "$RUNNER_TEMP/f0-mcp-stable-landlock-result.json" \
             "$RUNNER_TEMP/f0-mcp-stable-landlock-stdout.json"

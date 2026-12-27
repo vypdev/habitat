@@ -1,9 +1,12 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from mcp_bwrap_child_probe import phase_report
-from mcp_bwrap_launcher_probe import _selected_python_library_dir, summarize
+from mcp_bwrap_launcher_probe import _diagnostic_stages, _selected_python_library_dir, summarize
 
 
 REQUIRED_CHECKS = {
@@ -23,6 +26,56 @@ REQUIRED_CHECKS = {
 
 
 class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
+    def test_full_launch_diagnostic_uses_complete_isolated_command(self):
+        class Controls:
+            http_url = "http://127.0.0.1:12345/synthetic"
+            unix_path = "/tmp/f0-control.sock"
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp = Path(temp_dir)
+            workspace = temp / "workspace"
+            private = temp / "private"
+            workspace.mkdir()
+            private.mkdir()
+            report_path = workspace / "mcp-child-boundary.json"
+            report_path.touch()
+            (private / "auth.json").touch()
+            captured = []
+
+            def record_stage(**kwargs):
+                captured.append(kwargs)
+                return {
+                    "stage": kwargs["name"], "result": "pass", "returncode": 0,
+                    "stderr_category": None, "stderr_bytes": 0,
+                }
+
+            real_stat = os.stat
+
+            def stat_with_linux_namespace(path, *args, **kwargs):
+                if str(path).startswith("/proc/self/ns/"):
+                    return SimpleNamespace(st_ino=123)
+                return real_stat(path, *args, **kwargs)
+
+            with (
+                patch("mcp_bwrap_launcher_probe.os.stat", side_effect=stat_with_linux_namespace),
+                patch("mcp_bwrap_launcher_probe._run_bwrap_stage", side_effect=record_stage),
+            ):
+                stages = _diagnostic_stages(
+                    bwrap_path="/usr/bin/bwrap",
+                    workspace=workspace,
+                    report_path=report_path,
+                    temp=temp,
+                    controls=Controls(),
+                    bwrap_version="bubblewrap 0.11.1",
+                )
+
+            self.assertEqual(len(stages), 4)
+            full = captured[-1]
+            self.assertEqual(full["name"], "full_launch_config_exec")
+            self.assertIn("--unshare-net", full["command"])
+            self.assertIn("--cap-drop", full["command"])
+            self.assertIn("/usr/bin/true", full["command"])
+
     def test_child_phase_report_keeps_only_fixed_phase_and_exception_categories(self):
         started = phase_report("child_started")
         failed = phase_report(

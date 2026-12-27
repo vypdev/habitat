@@ -13,6 +13,7 @@ from pathlib import Path
 
 from app_server_mcp_landlock_probe import SyntheticControlEndpoints
 from app_server_mcp_probe import _bwrap_child_report_complete
+from mcp_bwrap_launcher import build_command
 
 
 ROOT = Path(__file__).parent
