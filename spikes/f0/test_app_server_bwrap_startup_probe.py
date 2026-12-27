@@ -1,4 +1,6 @@
+import sys
 import unittest
+from unittest.mock import patch
 
 import app_server_bwrap_startup_probe as probe
 
@@ -63,6 +65,13 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
 
     def test_child_report_rejects_incomplete_control_arguments(self):
         self.assertIsNone(probe._child_boundary_report("mcp-child", ["synthetic-only"]))
+
+    def test_builtin_child_option_dispatches_to_host_mode(self):
+        with patch.object(probe, "_host", return_value=0) as host, patch.object(
+            sys, "argv", ["app_server_bwrap_startup_probe.py", "--builtin-child"],
+        ):
+            self.assertEqual(probe.main(), 0)
+        host.assert_called_once_with()
 
 
 if __name__ == "__main__":

@@ -795,6 +795,8 @@ def main() -> int:
         return _inside()
     if sys.argv[1:] == ["--inside", "--builtin-child"]:
         return _inside()
+    if sys.argv[1:] == ["--builtin-child"]:
+        return _host()
     if sys.argv[1:]:
         raise SystemExit("unexpected arguments")
     return _host()
