@@ -18,6 +18,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_codex_native_x64_bwrap_mcp_probe:
+        description: Run the pinned App Server with a synthetic Bubblewrap MCP child and descendant checks
+        required: false
+        type: boolean
+        default: false
       run_codex_stable_x64_mcp_probe:
         description: Compare stable Codex 0.180.0 with the synthetic MCP wrapper on native x64
         required: false
@@ -231,8 +236,9 @@ jobs:
 
       - uses: actions/setup-node@v7.1.0
         if: >-
-          github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_stable_x64_mcp_probe)
+          (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
+          (github.event_name == 'workflow_dispatch' &&
+          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe))
         with:
           node-version: 24.20.0
           check-latest: false
@@ -240,8 +246,9 @@ jobs:
 
       - name: Verify native target tools for App Server probes
         if: >-
-          github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_stable_x64_mcp_probe)
+          (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
+          (github.event_name == 'workflow_dispatch' &&
+          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe))
         shell: bash
         run: |
           set -eu
@@ -252,8 +259,9 @@ jobs:
 
       - name: Install pinned App Server package in runner temp
         if: >-
-          github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe)
+          (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
+          (github.event_name == 'workflow_dispatch' &&
+          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe))
         shell: bash
         run: |
           set -eu
@@ -383,6 +391,7 @@ jobs:
               "failure_os_errno": result.get("failure_os_errno"),
               "app_server_process_returncode": result.get("app_server_process_returncode"),
               "runtime_version": result.get("codex_runtime"),
+              "bubblewrap_version": boundary.get("bubblewrap_version"),
               "authenticated": result.get("authenticated", False),
               "model_turn_started": result.get("model_turn_started", False),
               "mcp_runtime_status": result.get("mcp_runtime_status"),
@@ -459,6 +468,76 @@ jobs:
               raise SystemExit("Landlock/seccomp MCP child probe did not pass")
           PY
 
+      - name: Probe App Server MCP child with Bubblewrap and descendant checks
+        if: >-
+          (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
+          (github.event_name == 'workflow_dispatch' && inputs.run_codex_native_x64_bwrap_mcp_probe)
+        shell: bash
+        run: |
+          set -eu
+          node_dir="$(dirname "$(command -v node)")"
+          bwrap_path="$(command -v bwrap)"
+          test -x "$bwrap_path"
+          set +e
+          HABITAT_F0_CODEX="$RUNNER_TEMP/codex-f0-x64/node_modules/.bin/codex" \
+          HABITAT_F0_SAFE_PATH="$node_dir:/usr/local/bin:/usr/bin:/bin" \
+          HABITAT_F0_BWRAP_PATH="$bwrap_path" \
+          HABITAT_F0_MCP_REPORT="$RUNNER_TEMP/f0-mcp-bwrap-result.json" \
+            python3 spikes/f0/app_server_mcp_bwrap_probe.py > "$RUNNER_TEMP/f0-mcp-bwrap-stdout.json"
+          probe_status=$?
+          set -e
+          python3 - "$RUNNER_TEMP/f0-mcp-bwrap-result.json" "$probe_status" <<'PY'
+          import json
+          import sys
+
+          try:
+              with open(sys.argv[1], encoding="utf-8") as result_file:
+                  result = json.load(result_file)
+          except (OSError, json.JSONDecodeError):
+              print(json.dumps({
+                  "result": "no_sanitized_report",
+                  "authenticated": False,
+                  "model_turn_started": False,
+                  "probe_exit_code": int(sys.argv[2]),
+              }, sort_keys=True))
+              raise SystemExit("Bubblewrap MCP probe failed before writing its sanitized report")
+          checks = result.get("checks", {})
+          boundary = result.get("mcp_child_boundary", {})
+          print(json.dumps({
+              "result": result.get("result"),
+              "failure_stage": result.get("failure_stage"),
+              "failure_category": result.get("failure_category"),
+              "failure_exception_type": result.get("failure_exception_type"),
+              "failure_os_errno": result.get("failure_os_errno"),
+              "runtime_version": result.get("codex_runtime"),
+              "authenticated": result.get("authenticated", False),
+              "model_selected": result.get("model_selected", False),
+              "model_turn_started": result.get("model_turn_started", False),
+              "mcp_runtime_status": result.get("mcp_runtime_status"),
+              "tool_names": result.get("tool_names"),
+              "mcp_child_report_observed": result.get("mcp_child_report_observed", False),
+              "mcp_child_boundary_checks": boundary.get("checks"),
+              "mcp_child_security_checks": {
+                  key: checks.get(key)
+                  for key in (
+                      "mcp_child_auth_storage_denied",
+                      "mcp_child_filesystem_denied",
+                      "mcp_child_process_signal_denied",
+                      "mcp_child_network_denied",
+                      "mcp_child_ipc_denied",
+                      "mcp_child_descendant_isolated",
+                      "mcp_child_net_admin_absent",
+                      "mcp_child_docker_socket_absent",
+                      "mcp_child_ha_token_names_absent",
+                      "synthetic_control_endpoints_used_only_before_sandbox",
+                  )
+              },
+              "probe_exit_code": int(sys.argv[2]),
+          }, sort_keys=True))
+          if result.get("result") != "pass" or sys.argv[2] != "0":
+              raise SystemExit("Bubblewrap MCP child isolation probe did not pass")
+          PY
+
       - name: Probe stable Codex 0.180.0 MCP child with Landlock/seccomp
         if: github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_mcp_probe
         shell: bash
@@ -528,7 +607,8 @@ jobs:
       - name: Remove temporary runtime and synthetic state
         if: >-
           always() &&
-          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_stable_x64_mcp_probe)
+          ((github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
+          inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe)
         shell: bash
         run: |
           set -eu
@@ -548,5 +628,7 @@ jobs:
             "$RUNNER_TEMP/f0-mcp-sandbox-stdout.json" \
             "$RUNNER_TEMP/f0-mcp-landlock-result.json" \
             "$RUNNER_TEMP/f0-mcp-landlock-stdout.json" \
+            "$RUNNER_TEMP/f0-mcp-bwrap-result.json" \
+            "$RUNNER_TEMP/f0-mcp-bwrap-stdout.json" \
             "$RUNNER_TEMP/f0-mcp-stable-landlock-result.json" \
             "$RUNNER_TEMP/f0-mcp-stable-landlock-stdout.json"

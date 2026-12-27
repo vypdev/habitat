@@ -5,6 +5,7 @@ import unittest
 from app_server_mcp_probe import (
     AppServerRpcError,
     _app_server_log_diagnostics,
+    _bwrap_child_report_complete,
     _classify_mcp_tools_error,
     _landlock_child_report_complete,
     _read_child_report,
@@ -172,6 +173,43 @@ class ChildReportTests(unittest.TestCase):
         self.assertFalse(_landlock_child_report_complete({**complete, "result": "fail"}))
         self.assertFalse(_landlock_child_report_complete({**complete, "checks": {}}))
         self.assertFalse(_landlock_child_report_complete({
+            **complete,
+            "checks": {**complete["checks"], "unknown_check": True},
+        }))
+
+    def test_bwrap_report_requires_all_descendant_and_network_checks(self):
+        required_checks = {
+            "synthetic_auth_denied",
+            "parent_environment_denied",
+            "parent_process_signal_denied",
+            "filesystem_write_denied",
+            "descendant_in_same_sandbox",
+            "http_control_reachable_then_denied",
+            "unix_control_reachable_then_denied",
+            "ipv4_and_ipv6_egress_unavailable",
+            "dns_configuration_hidden",
+            "docker_socket_absent",
+            "ha_token_names_absent",
+            "net_admin_capability_absent",
+        }
+        complete = {
+            "schema_version": 1,
+            "phase": "mcp_stdio_starting",
+            "bubblewrap_active": True,
+            "bubblewrap_version": "bubblewrap 0.11.1",
+            "result": "pass",
+            "checks": {name: True for name in required_checks},
+        }
+
+        self.assertTrue(_bwrap_child_report_complete(complete))
+        self.assertFalse(_bwrap_child_report_complete({**complete, "phase": "bwrap_starting"}))
+        self.assertFalse(_bwrap_child_report_complete({**complete, "schema_version": True}))
+        self.assertFalse(_bwrap_child_report_complete({**complete, "bubblewrap_active": False}))
+        self.assertFalse(_bwrap_child_report_complete({
+            **complete,
+            "checks": {**complete["checks"], "net_admin_capability_absent": False},
+        }))
+        self.assertFalse(_bwrap_child_report_complete({
             **complete,
             "checks": {**complete["checks"], "unknown_check": True},
         }))

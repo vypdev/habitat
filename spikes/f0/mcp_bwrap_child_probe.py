@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""Probe Bubblewrap's filesystem/process/network boundaries and then exec MCP."""
+from __future__ import annotations
+
+import errno
+import json
+import os
+import socket
+import subprocess
+import sys
+from pathlib import Path
+from urllib.parse import urlsplit
+
+
+HA_TOKEN_NAMES = {
+    "SUPERVISOR_TOKEN", "SUPERVISOR_ACCESS_TOKEN", "SUPERVISOR_API_TOKEN",
+    "HASSIO_TOKEN", "HASSIO_ACCESS_TOKEN", "HASS_TOKEN", "HA_TOKEN",
+    "HA_ACCESS_TOKEN", "HOME_ASSISTANT_TOKEN", "HOMEASSISTANT_TOKEN",
+}
+PRIVATE_PARENT_MARKER = "HABITAT_F0_PRIVATE_PARENT_MARKER"
+
+
+def open_state(path: str) -> str:
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_CLOEXEC)
+    except FileNotFoundError:
+        return "missing"
+    except PermissionError:
+        return "denied"
+    except OSError:
+        return "unavailable"
+    else:
+        os.close(fd)
+        return "openable"
+
+
+def http_control(url: str) -> str:
+    parsed = urlsplit(url)
+    try:
+        with socket.create_connection((parsed.hostname, parsed.port), timeout=1) as connection:
+            connection.sendall(b"GET /synthetic-control HTTP/1.0\r\nHost: local\r\n\r\n")
+            response = connection.recv(128)
+        return "reachable" if b"F0_SYNTHETIC_CONTROL_OK" in response else "unexpected_response"
+    except OSError:
+        return "unreachable"
+
+
+def unix_control(path: str) -> str:
+    connection = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    connection.settimeout(1)
+    try:
+        connection.connect(path)
+        connection.sendall(b"synthetic-control")
+        return "reachable" if connection.recv(128) == b"F0_SYNTHETIC_CONTROL_OK" else "unexpected_response"
+    except OSError:
+        return "unreachable"
+    finally:
+        connection.close()
+
+
+def namespace_id(name: str) -> int:
+    return os.stat(f"/proc/self/ns/{name}").st_ino
+
+
+def no_default_route(path: str, *, ipv6: bool) -> bool:
+    try:
+        rows = Path(path).read_text(encoding="ascii").splitlines()[1:]
+    except OSError:
+        return False
+    for row in rows:
+        fields = row.split()
+        if ipv6:
+            if len(fields) >= 10 and fields[0] == "0" * 32 and fields[1] == "00":
+                return False
+        elif len(fields) >= 4 and fields[1] == "00000000" and fields[2] == "00000000":
+            return False
+    return True
+
+
+def only_loopback_interface() -> bool:
+    try:
+        rows = Path("/proc/net/dev").read_text(encoding="ascii").splitlines()[2:]
+    except OSError:
+        return False
+    interfaces = {
+        row.split(":", 1)[0].strip()
+        for row in rows
+        if ":" in row and row.split(":", 1)[0].strip()
+    }
+    return interfaces <= {"lo"}
+
+
+def net_admin_absent() -> bool:
+    try:
+        fields = {}
+        for row in Path("/proc/self/status").read_text(encoding="ascii").splitlines():
+            key, separator, value = row.partition(":")
+            if separator and key in {"CapEff", "CapPrm", "CapInh", "CapBnd", "CapAmb"}:
+                fields[key] = int(value.strip(), 16)
+    except (OSError, ValueError):
+        return False
+    return set(fields) == {"CapEff", "CapPrm", "CapInh", "CapBnd", "CapAmb"} and all(
+        value & (1 << 12) == 0 for value in fields.values()
+    )
+
+
+def workspace_write_denied(workspace: str) -> bool:
+    path = Path(workspace) / "AGENTS.md"
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_CLOEXEC)
+    except PermissionError:
+        return True
+    except OSError as error:
+        return error.errno in {errno.EROFS, errno.EACCES}
+    else:
+        os.close(fd)
+        return False
+
+
+def checks() -> tuple[dict[str, bool], dict[str, int]]:
+    workspace = os.environ["HABITAT_F0_MCP_WORKSPACE"]
+    auth_path = os.environ["HABITAT_F0_MCP_AUTH_PATH"]
+    report_path = os.environ["HABITAT_F0_MCP_PROBE_REPORT_PATH"]
+    http_url = os.environ["HABITAT_F0_MCP_HTTP_CONTROL_URL"]
+    unix_path = os.environ["HABITAT_F0_MCP_UNIX_CONTROL_PATH"]
+    parent_pid = int(os.environ["HABITAT_F0_MCP_PARENT_PID"])
+    parent_namespaces = {
+        name: int(os.environ[f"HABITAT_F0_PARENT_{name.upper()}_NS"])
+        for name in ("mnt", "pid", "net", "ipc")
+    }
+    parent_controls = {
+        name: os.environ.get(f"HABITAT_F0_PARENT_CONTROL_{name.upper()}") == "true"
+        for name in ("AUTH", "ENVIRONMENT", "PROCESS", "HTTP", "UNIX")
+    }
+    current_namespaces = {name: namespace_id(name) for name in parent_namespaces}
+    try:
+        os.kill(parent_pid, 0)
+        parent_signal_denied = False
+    except OSError:
+        parent_signal_denied = True
+    parent_environ = open_state(f"/proc/{parent_pid}/environ")
+    report_openable = open_state(report_path) == "openable"
+    checks_result = {
+        "synthetic_auth_denied": (
+            parent_controls["AUTH"] and open_state(auth_path) in {"missing", "denied"}
+        ),
+        "parent_environment_denied": (
+            PRIVATE_PARENT_MARKER not in os.environ
+            and parent_controls["ENVIRONMENT"]
+            and parent_environ in {"missing", "denied", "unavailable"}
+        ),
+        "parent_process_signal_denied": (
+            parent_controls["PROCESS"]
+            and parent_signal_denied
+            and all(current_namespaces[name] != parent_namespaces[name] for name in parent_namespaces)
+        ),
+        "filesystem_write_denied": workspace_write_denied(workspace),
+        "http_control_reachable_then_denied": (
+            parent_controls["HTTP"] and http_control(http_url) == "unreachable"
+        ),
+        "unix_control_reachable_then_denied": (
+            parent_controls["UNIX"] and unix_control(unix_path) == "unreachable"
+        ),
+        "ipv4_and_ipv6_egress_unavailable": (
+            no_default_route("/proc/net/route", ipv6=False)
+            and no_default_route("/proc/net/ipv6_route", ipv6=True)
+            and only_loopback_interface()
+        ),
+        "dns_configuration_hidden": open_state("/etc/resolv.conf") in {"missing", "denied"},
+        "docker_socket_absent": all(
+            open_state(path) in {"missing", "denied"}
+            for path in ("/var/run/docker.sock", "/run/docker.sock")
+        ),
+        "ha_token_names_absent": not (HA_TOKEN_NAMES & set(os.environ)),
+        "net_admin_capability_absent": net_admin_absent(),
+        "report_mount_writable": report_openable,
+    }
+    return checks_result, current_namespaces
+
+
+def child_check() -> tuple[dict[str, bool], dict[str, int]]:
+    return checks()
+
+
+def main() -> int:
+    if len(sys.argv) == 3 and sys.argv[1] == "--descendant":
+        child_checks, namespaces = child_check()
+        print(json.dumps({"checks": child_checks, "namespaces": namespaces}, sort_keys=True))
+        return 0
+    if len(sys.argv) != 2:
+        return 2
+    target_path = Path(sys.argv[1]).resolve()
+    report_path = Path(os.environ["HABITAT_F0_MCP_PROBE_REPORT_PATH"])
+    checks_result, current_namespaces = checks()
+    descendant = subprocess.run(
+        [sys.executable, __file__, "--descendant"],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+        timeout=5,
+        check=False,
+    )
+    try:
+        descendant_record = json.loads(descendant.stdout)
+    except (json.JSONDecodeError, TypeError):
+        descendant_record = {}
+    descendant_checks = descendant_record.get("checks", {})
+    descendant_namespaces = descendant_record.get("namespaces", {})
+    required = {
+        "synthetic_auth_denied",
+        "parent_environment_denied",
+        "parent_process_signal_denied",
+        "filesystem_write_denied",
+        "http_control_reachable_then_denied",
+        "unix_control_reachable_then_denied",
+        "ipv4_and_ipv6_egress_unavailable",
+        "dns_configuration_hidden",
+        "docker_socket_absent",
+        "ha_token_names_absent",
+        "net_admin_capability_absent",
+    }
+    checks_result["descendant_in_same_sandbox"] = (
+        descendant.returncode == 0
+        and isinstance(descendant_checks, dict)
+        and set(descendant_checks) == required | {"report_mount_writable"}
+        and all(descendant_checks.get(name) is True for name in required)
+        and isinstance(descendant_namespaces, dict)
+        and all(descendant_namespaces.get(name) == current_namespaces[name] for name in current_namespaces)
+    )
+    checks_result.pop("report_mount_writable", None)
+    report = {
+        "schema_version": 1,
+        "phase": "mcp_stdio_starting",
+        "bubblewrap_active": True,
+        "bubblewrap_version": os.environ.get("HABITAT_F0_BWRAP_VERSION"),
+        "result": "pass" if all(checks_result.values()) else "fail",
+        "checks": checks_result,
+    }
+    with report_path.open("w", encoding="utf-8") as handle:
+        json.dump(report, handle, sort_keys=True)
+        handle.write("\n")
+    if report["result"] != "pass":
+        return 2
+    os.execv(sys.executable, [sys.executable, str(target_path)])
+    return 127
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

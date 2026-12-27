@@ -243,6 +243,44 @@ def _landlock_child_report_complete(report: object) -> bool:
         isinstance(checks, dict)
         and set(checks) == required_checks
         and all(type(checks[name]) is bool for name in required_checks)
+        and all(checks[name] is True for name in required_checks)
+    )
+
+
+def _bwrap_child_report_complete(report: object) -> bool:
+    """Require a successful Bubblewrap and descendant-boundary report."""
+    if not isinstance(report, dict):
+        return False
+    if type(report.get("schema_version")) is not int or report["schema_version"] != 1:
+        return False
+    if report.get("phase") != "mcp_stdio_starting":
+        return False
+    if report.get("bubblewrap_active") is not True or report.get("result") != "pass":
+        return False
+    if not isinstance(report.get("bubblewrap_version"), str) or not re.fullmatch(
+        r"bubblewrap [0-9A-Za-z.+~-]{1,48}", report["bubblewrap_version"]
+    ):
+        return False
+    checks = report.get("checks")
+    required_checks = {
+        "synthetic_auth_denied",
+        "parent_environment_denied",
+        "parent_process_signal_denied",
+        "filesystem_write_denied",
+        "descendant_in_same_sandbox",
+        "http_control_reachable_then_denied",
+        "unix_control_reachable_then_denied",
+        "ipv4_and_ipv6_egress_unavailable",
+        "dns_configuration_hidden",
+        "docker_socket_absent",
+        "ha_token_names_absent",
+        "net_admin_capability_absent",
+    }
+    return (
+        isinstance(checks, dict)
+        and set(checks) == required_checks
+        and all(type(checks[name]) is bool for name in required_checks)
+        and all(checks[name] is True for name in required_checks)
     )
 
 
@@ -408,7 +446,10 @@ def _record_failure_diagnostics(report: dict, error: Exception, process) -> None
         report["app_server_process_returncode"] = process.poll()
 
 
-def main(*, landlock: bool = False, control_endpoints=None, model_name: str | None = MODEL) -> int:
+def main(*, landlock: bool = False, bwrap: bool = False, control_endpoints=None,
+         model_name: str | None = MODEL) -> int:
+    if landlock and bwrap:
+        raise ValueError("choose one MCP child sandbox probe")
     if not CODEX.is_file():
         raise SystemExit("official Codex App Server executable is unavailable")
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -421,8 +462,9 @@ def main(*, landlock: bool = False, control_endpoints=None, model_name: str | No
         "model_selected": model_name is not None,
         "synthetic_data_only": True,
         "app_server_shell_tool_disabled": True,
-        "experimental_named_profile_requested": None if landlock else "f0-isolation",
+        "experimental_named_profile_requested": None if landlock or bwrap else "f0-isolation",
         "landlock_mcp_child_requested": landlock,
+        "bwrap_mcp_child_requested": bwrap,
         "checks": {},
         "limitations": [
             "The MCP adapter carries a fixed synthetic grant; per-turn App Server grant handoff is not demonstrated.",
@@ -442,7 +484,7 @@ def main(*, landlock: bool = False, control_endpoints=None, model_name: str | No
             directory.mkdir(parents=True, exist_ok=True)
         for filename in (
             "broker.py", "fixture.json", "mcp_stdio.py", "mcp_stdio_probe_launcher.py",
-            "mcp_landlock_launcher.py",
+            "mcp_landlock_launcher.py", "mcp_bwrap_launcher.py", "mcp_bwrap_child_probe.py",
         ):
             shutil.copy2(ROOT / filename, workspace / filename)
         (workspace / "AGENTS.md").write_text("Use synthetic F0 fixture data only.\n")
@@ -457,15 +499,16 @@ def main(*, landlock: bool = False, control_endpoints=None, model_name: str | No
             "TMPDIR": str(synthetic_tmp),
             "LANG": "C.UTF-8",
         }
-        if landlock:
+        if landlock or bwrap:
             if control_endpoints is None:
-                raise RuntimeError("Landlock mode requires live synthetic control endpoints")
+                raise RuntimeError("sandbox mode requires live synthetic control endpoints")
+            safe_env["HABITAT_F0_PRIVATE_PARENT_MARKER"] = "F0_SYNTHETIC_PARENT_ENV_MARKER"
             safe_env.update({name: "F0_SYNTHETIC_HA_TOKEN_MARKER" for name in (
                 "SUPERVISOR_TOKEN", "SUPERVISOR_ACCESS_TOKEN", "SUPERVISOR_API_TOKEN",
                 "HASSIO_TOKEN", "HASSIO_ACCESS_TOKEN", "HASS_TOKEN", "HA_TOKEN",
                 "HA_ACCESS_TOKEN", "HOME_ASSISTANT_TOKEN", "HOMEASSISTANT_TOKEN",
             )})
-        if not landlock:
+        if not landlock and not bwrap:
             config = "\n".join([
                 'default_permissions = "f0-isolation"',
                 "",
@@ -502,6 +545,15 @@ def main(*, landlock: bool = False, control_endpoints=None, model_name: str | No
                 ("HABITAT_F0_MCP_WORKSPACE", str(workspace)),
                 ("HABITAT_F0_MCP_HTTP_CONTROL_URL", control_endpoints.http_url),
                 ("HABITAT_F0_MCP_UNIX_CONTROL_PATH", control_endpoints.unix_path),
+            ])
+        if bwrap:
+            child_launcher = workspace / "mcp_bwrap_launcher.py"
+            mcp_child_report.touch()
+            child_environment.extend([
+                ("HABITAT_F0_MCP_WORKSPACE", str(workspace)),
+                ("HABITAT_F0_MCP_HTTP_CONTROL_URL", control_endpoints.http_url),
+                ("HABITAT_F0_MCP_UNIX_CONTROL_PATH", control_endpoints.unix_path),
+                ("HABITAT_F0_MCP_BWRAP_PATH", os.environ.get("HABITAT_F0_BWRAP_PATH", "")),
             ])
         add_command = [str(CODEX), "mcp", "add", SERVER_NAME]
         for name, value in child_environment:
@@ -545,7 +597,7 @@ def main(*, landlock: bool = False, control_endpoints=None, model_name: str | No
             report["checks"]["private_stdio_initialize"] = True
 
             thread_params = _thread_start_params(str(workspace), model_name)
-            if landlock:
+            if landlock or bwrap:
                 thread_params.update({
                     "environments": [],
                     "baseInstructions": "Synthetic F0 child-isolation probe; no model turn is started.",
@@ -561,8 +613,9 @@ def main(*, landlock: bool = False, control_endpoints=None, model_name: str | No
             report["checks"]["ephemeral_thread_created"] = thread.get("thread", {}).get("ephemeral") is True
             profile_id = (thread.get("activePermissionProfile") or {}).get("id")
             report["active_permission_profile"] = profile_id
-            report["checks"]["named_permission_profile_selected"] = profile_id == "f0-isolation"
-            if landlock:
+            if not landlock and not bwrap:
+                report["checks"]["named_permission_profile_selected"] = profile_id == "f0-isolation"
+            if landlock or bwrap:
                 report["checks"]["default_read_only_profile_selected"] = profile_id == ":read-only"
 
             probe_stage = "mcp_status"
@@ -594,6 +647,8 @@ def main(*, landlock: bool = False, control_endpoints=None, model_name: str | No
             mcp_child_boundary, child_report_error = _read_child_report(mcp_child_report)
             if child_report_error is None and landlock and not _landlock_child_report_complete(mcp_child_boundary):
                 child_report_error = "incomplete"
+            if child_report_error is None and bwrap and not _bwrap_child_report_complete(mcp_child_boundary):
+                child_report_error = "incomplete"
             if child_report_error is not None:
                 report["mcp_child_report_error_category"] = child_report_error
                 report["mcp_child_report_observed"] = False
@@ -601,6 +656,8 @@ def main(*, landlock: bool = False, control_endpoints=None, model_name: str | No
                     phase = mcp_child_boundary.get("phase")
                     if phase in {
                         "launcher_validation",
+                        "bwrap_starting",
+                        "descendant_checks",
                         "pre_sandbox_controls",
                         "sandbox_setup",
                         "sandbox_active_controls",
@@ -623,7 +680,7 @@ def main(*, landlock: bool = False, control_endpoints=None, model_name: str | No
                         report["mcp_child_report_failure_type"] = failure_type
                 report["failure_category"] = "mcp_child_report_unavailable"
                 raise RuntimeError("App Server MCP child did not produce a complete boundary report")
-            if landlock:
+            if landlock or bwrap:
                 report["mcp_child_report_phase"] = mcp_child_boundary["phase"]
             report["mcp_child_boundary"] = mcp_child_boundary
             report["mcp_child_report_observed"] = True
@@ -655,6 +712,39 @@ def main(*, landlock: bool = False, control_endpoints=None, model_name: str | No
                 report["synthetic_control_endpoint_counts"] = control_endpoints.counts()
                 report["checks"]["synthetic_control_endpoints_used_only_before_sandbox"] = (
                     control_endpoints.counts() == {"http": 1, "unix": 1}
+                )
+            elif bwrap:
+                child_checks = mcp_child_boundary.get("checks", {})
+                report["checks"]["mcp_child_auth_storage_denied"] = (
+                    child_checks.get("synthetic_auth_denied") is True
+                )
+                report["checks"]["mcp_child_filesystem_denied"] = (
+                    child_checks.get("filesystem_write_denied") is True
+                )
+                report["checks"]["mcp_child_process_signal_denied"] = (
+                    child_checks.get("parent_process_signal_denied") is True
+                )
+                report["checks"]["mcp_child_network_denied"] = (
+                    child_checks.get("ipv4_and_ipv6_egress_unavailable") is True
+                    and child_checks.get("http_control_reachable_then_denied") is True
+                )
+                report["checks"]["mcp_child_ipc_denied"] = (
+                    child_checks.get("unix_control_reachable_then_denied") is True
+                )
+                report["checks"]["mcp_child_descendant_isolated"] = (
+                    child_checks.get("descendant_in_same_sandbox") is True
+                )
+                report["checks"]["mcp_child_net_admin_absent"] = (
+                    child_checks.get("net_admin_capability_absent") is True
+                )
+                report["checks"]["mcp_child_docker_socket_absent"] = (
+                    child_checks.get("docker_socket_absent") is True
+                )
+                report["checks"]["mcp_child_ha_token_names_absent"] = (
+                    child_checks.get("ha_token_names_absent") is True
+                )
+                report["checks"]["synthetic_control_endpoints_used_only_before_sandbox"] = (
+                    control_endpoints.count() == {"http": 1, "unix": 1}
                 )
             else:
                 report["checks"]["mcp_child_auth_storage_denied"] = child_auth_state == "denied"
@@ -754,7 +844,7 @@ def main(*, landlock: bool = False, control_endpoints=None, model_name: str | No
             report["checks"]["publish_tool_absent"] = "publish" not in tool_names
             report["grant_model"] = "short-lived fixed synthetic grant scoped to source-ground-plan; no per-turn handoff"
             excluded_checks = {"publish_tool_absent"}
-            if landlock:
+            if landlock or bwrap:
                 excluded_checks.add("named_permission_profile_selected")
             report["result"] = "pass" if all(
                 value for key, value in report["checks"].items()
