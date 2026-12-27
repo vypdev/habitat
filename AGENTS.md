@@ -245,6 +245,13 @@ code, and includes the auth-copy inspection phase. It does not record raw
 Docker output. Synthetic regressions cover empty output, missing containers,
 permission errors, and the post-turn phase label; the original failure remains
 unresolved without another authorized turn.
+The Darwin ARM64 standard-library suite now has 157 tests: 156 pass and the
+Linux-only kernel-enforcement test is skipped. A synthetic SQLite online
+backup/restore test covers the broker and job databases, restores an orphaned
+job as `recovery_required`, revokes its broker grant, checks mode `0600`, and
+confirms the synthetic MCP session token is absent from both backups. Product
+backup packaging, artifacts, worker keys, Codex auth, HA credentials, and
+integrated restore remain unqualified; see `docs/f0-validation.md`.
 The workflow bootstrap is in open PR #2 and absent from `master`. Manual
 dispatches have run on the feature branch, including native x64 unit and
 runtime probes; the latest stable MCP runtime probe failed before child

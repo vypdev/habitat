@@ -220,7 +220,10 @@ remain follow-up decisions.
   deterministic compilation as requirements.
 - **Backup and restore timing (F1–F3).** Confirm the minimum backup and
   restore slice required before F1 exposes reset. H8 describes the full
-  revision, artifact restore, and private acceptance workflow in F3.
+  revision, artifact restore, and private acceptance workflow in F3. The
+  synthetic F0 SQLite test now exercises broker/job snapshot and restore with
+  orphaned-grant revocation, but it contains no product artifacts or worker
+  credentials and does not qualify the product backup or restore path.
 - **Hosted identity and tenant eligibility (F0/F5).** Verify Ingress
   identity and administrator mapping, Codex account eligibility and
   official authentication flows, and the least-privilege alternatives
