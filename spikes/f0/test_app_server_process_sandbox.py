@@ -31,11 +31,17 @@ class AppServerProcessSandboxTests(unittest.TestCase):
         self.assertNotIn(221, arm_denied)  # execve replaces this process; it cannot fork.
         self.assertNotIn(59, x86_denied)
 
-    def test_rpc_error_retains_only_method_and_numeric_code(self):
-        error = sandbox.RpcError("thread/archive", -32601)
-        self.assertEqual(error.method, "thread/archive")
-        self.assertEqual(error.code, -32601)
-        self.assertEqual(str(error), "App Server RPC thread/archive failed with code -32601")
+    def test_rpc_error_does_not_echo_message_in_exception_text(self):
+        error = sandbox.RpcError("command/exec", -32603, "operation not permitted")
+        self.assertEqual(error.method, "command/exec")
+        self.assertEqual(error.code, -32603)
+        self.assertEqual(error.message, "operation not permitted")
+        self.assertEqual(str(error), "App Server RPC command/exec failed with code -32603")
+
+    def test_command_exec_error_category_discards_message_text(self):
+        self.assertEqual(sandbox.command_exec_error_category("operation not permitted"), "permission_denied")
+        self.assertEqual(sandbox.command_exec_error_category("bubblewrap user namespace unavailable"), "sandbox_setup_failure")
+        self.assertEqual(sandbox.command_exec_error_category("unexpected response"), "other")
 
 
 if __name__ == "__main__":

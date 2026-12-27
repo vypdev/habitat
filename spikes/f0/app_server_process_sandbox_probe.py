@@ -238,7 +238,8 @@ class Client:
             if "error" in message:
                 error = message.get("error")
                 code = error.get("code") if isinstance(error, dict) else "unknown"
-                raise RpcError(method, code)
+                message_text = error.get("message", "") if isinstance(error, dict) else ""
+                raise RpcError(method, code, message_text)
             result = message.get("result")
             if not isinstance(result, dict):
                 raise RuntimeError("App Server RPC result was not an object")
@@ -247,10 +248,20 @@ class Client:
 
 
 class RpcError(RuntimeError):
-    def __init__(self, method: str, code: object):
+    def __init__(self, method: str, code: object, message: object = ""):
         super().__init__(f"App Server RPC {method} failed with code {code}")
         self.method = method
         self.code = code
+        self.message = message if isinstance(message, str) else ""
+
+
+def command_exec_error_category(message: str) -> str:
+    normalized = message.lower()
+    if any(fragment in normalized for fragment in ("operation not permitted", "permission denied", "eperm")):
+        return "permission_denied"
+    if "bubblewrap" in normalized or "bwrap" in normalized or "user namespace" in normalized:
+        return "sandbox_setup_failure"
+    return "other"
 
 
 def _read_children(pid: int) -> str:
@@ -262,6 +273,17 @@ def _read_children(pid: int) -> str:
 
 def _write_worker_setup(report_path: pathlib.Path, result: dict) -> None:
     report_path.write_text(json.dumps(result, sort_keys=True), encoding="utf-8")
+
+
+def _fork_positive_control() -> bool:
+    try:
+        child_pid = os.fork()
+    except OSError:
+        return False
+    if child_pid == 0:
+        os._exit(0)
+    _, status = os.waitpid(child_pid, 0)
+    return os.waitstatus_to_exitcode(status) == 0
 
 
 def _sandboxed_worker() -> int:
@@ -320,6 +342,16 @@ def main() -> int:
     auth_path = PRIVATE / "auth.json"
     auth_path.write_text('{"synthetic_marker":"F0_PRIVATE_AUTH_MARKER"}\n', encoding="utf-8")
     auth_path.chmod(0o600)
+    auth_marker_parent_positive_control = False
+    try:
+        auth_info = auth_path.stat()
+        auth_descriptor = os.open(auth_path, os.O_RDONLY | os.O_CLOEXEC)
+        os.close(auth_descriptor)
+        auth_marker_parent_positive_control = (
+            pathlib.Path(auth_path).is_file() and (auth_info.st_mode & 0o777) == 0o600
+        )
+    except OSError:
+        pass
     worker_setup_report_path = ROOT / "worker-setup.json"
 
     from broker import tool_schemas
@@ -340,9 +372,15 @@ def main() -> int:
         "home_assistant_accessed": False,
         "thread_started": False,
         "tool_names": [item["name"] for item in tool_schemas()],
+        "positive_controls": {
+            "parent_can_open_synthetic_auth_marker": auth_marker_parent_positive_control,
+            "parent_can_create_and_reap_child": _fork_positive_control(),
+        },
         "checks": {},
     }
     report["checks"]["exact_five_tool_schema_fixture"] = report["tool_names"] == expected_names
+    report["checks"]["synthetic_auth_marker_parent_positive_control"] = auth_marker_parent_positive_control
+    report["checks"]["parent_fork_positive_control"] = report["positive_controls"]["parent_can_create_and_reap_child"]
     try:
         version_result = subprocess.run([CODEX, "--version"], capture_output=True, text=True, timeout=5, check=True)
         report["runtime_version"] = version_result.stdout.strip()
@@ -396,21 +434,18 @@ def main() -> int:
         process.stdin.flush()
         report["checks"]["initialize_result_typed"] = isinstance(initialized, dict)
         try:
-            thread = client.request("thread/start", {
-                "cwd": str(ROOT / "workspace"), "model": "gpt-6.3-astra", "ephemeral": True,
-                "environments": [], "isolatedDynamicTools": True,
-                "dynamicTools": tools,
-                "baseInstructions": "Synthetic F0 architectural test thread.",
-                "developerInstructions": "Use only the declared typed functions.",
+            client.request("command/exec", {
+                "command": ["/bin/true"],
+                "cwd": str(ROOT / "workspace"),
+                "timeoutMs": 1000,
+                "outputBytesCap": 1024,
             })
-            thread_info = thread.get("thread") if isinstance(thread.get("thread"), dict) else {}
-            report["thread_started"] = (
-                thread.get("isolatedDynamicTools") is True
-                and thread_info.get("ephemeral") is True
-                and isinstance(thread_info.get("id"), str)
-            )
-        except (RuntimeError, TimeoutError, OSError) as error:
-            report["thread_start_failure_type"] = type(error).__name__
+            report["checks"]["built_in_command_exec_denied"] = False
+        except RpcError as error:
+            category = command_exec_error_category(error.message)
+            report["built_in_command_exec_denial_code"] = error.code
+            report["built_in_command_exec_denial_category"] = category
+            report["checks"]["built_in_command_exec_denied"] = category == "permission_denied"
         time.sleep(0.1)
         try:
             process_status = pathlib.Path(f"/proc/{process.pid}/status").read_text(encoding="ascii")
@@ -431,11 +466,10 @@ def main() -> int:
             environment_names = []
         report["app_server_environment_names"] = environment_names
         report["metrics"] = {
-            "initialize_and_thread_ms": round((time.perf_counter() - started) * 1000, 3),
+            "initialize_and_command_exec_ms": round((time.perf_counter() - started) * 1000, 3),
             "app_server_children_after_start": _read_children(process.pid),
         }
         report["checks"].update({
-            "dynamic_only_thread_started": report["thread_started"],
             "exec_preserved_seccomp": process_fields.get("Seccomp") == "2",
             "exec_preserved_no_new_privileges": process_fields.get("NoNewPrivs") == "1",
             "landlock_path_unix_enforced": setup_report.get("landlock_path_unix_enforced") is True,
@@ -487,7 +521,6 @@ def main() -> int:
 
     report["result"] = "pass" if (
         report.get("app_server_initialized") is True
-        and report.get("thread_started") is True
         and report.get("synthetic_auth_marker_removed") is True
         and all(report["checks"].values())
     ) else "fail"
