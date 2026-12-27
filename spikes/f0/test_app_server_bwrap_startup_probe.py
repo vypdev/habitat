@@ -1,6 +1,8 @@
 import io
 import json
+import pathlib
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -47,6 +49,28 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
     def test_exception_projection_keeps_only_safe_type_name(self):
         self.assertEqual(probe.safe_exception_name(NameError("private path")), "NameError")
         self.assertEqual(probe.safe_exception_name(KeyboardInterrupt("private path")), "KeyboardInterrupt")
+
+    def test_probe_config_excludes_secret_named_child_environment_variables(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            path = probe._write_probe_config(pathlib.Path(temporary_directory))
+            self.assertEqual(path.read_text(encoding="utf-8"),
+                             '[shell_environment_policy]\ninherit = "all"\nignore_default_excludes = false\n')
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+
+    def test_process_environment_probe_emits_names_without_values(self):
+        with patch.object(probe.os, "getppid", return_value=123) as get_parent, patch.object(
+            probe.pathlib.Path, "read_bytes", return_value=b"PATH=/bin\0ACCESS_TOKEN=synthetic-secret\0",
+        ):
+            readable, names = probe._process_environment_names(get_parent.return_value)
+        self.assertTrue(readable)
+        self.assertEqual(names, {"PATH", "ACCESS_TOKEN"})
+        self.assertNotIn("synthetic-secret", repr(names))
+
+    def test_process_environment_probe_fails_closed_when_proc_is_unreadable(self):
+        with patch.object(probe.pathlib.Path, "read_bytes", side_effect=PermissionError):
+            readable, names = probe._process_environment_names(123)
+        self.assertFalse(readable)
+        self.assertEqual(names, set())
 
     def test_inside_exception_emits_no_exception_text(self):
         output = io.StringIO()

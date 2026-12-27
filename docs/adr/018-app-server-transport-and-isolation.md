@@ -334,3 +334,13 @@ cannot be attributed to a kernel setting or seccomp from this observation.
 No policy or privilege was relaxed, and Linux sandbox qualification remains
 blocked. See the [diagnostic record](../f0-validation.md#linux-app-server-dynamic-only-smoke)
 and [sanitized artifact](../../spikes/f0/artifacts/app-server-linux-userns-diagnostic-arm64.json).
+
+A later native x64 stable `0.180.0` outer-Bubblewrap probe confirmed another
+independent failure. The direct built-in `command/exec` child inherited a
+synthetic `ACCESS_TOKEN` marker supplied to App Server, and its grandchild did
+not return a typed report. The synthetic MCP child and grandchild omitted the
+marker and passed their selected checks. An environment filter can be tested
+as a candidate mitigation, but it does not establish that children cannot
+inspect a parent process environment or access the auth file. Keep the
+Agent Worker disabled until all child paths pass the complete isolation gate.
+See the [sanitized x64 result](../../spikes/f0/artifacts/app-server-outer-bwrap-builtin-stable-x64-52188851418.json).

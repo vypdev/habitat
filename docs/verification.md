@@ -157,6 +157,15 @@ or issue automation triggers.
   unused. Runner process egress was not isolated. This closes only the
   selected child slice; full built-in/child and deployment qualification
   remain **FAIL/BLOCKED**. See the [sanitized artifact](../spikes/f0/artifacts/app-server-mcp-bwrap-child-x64-run91.json).
+  Stable native x64 run [52188851418](https://github.com/vypdev/habitat/actions/runs/52188851418)
+  later found the direct built-in `command/exec` child and grandchild inherited
+  a synthetic `ACCESS_TOKEN` marker supplied to App Server; the grandchild
+  report was not received. The separately launched MCP child and grandchild
+  omitted the marker and passed selected checks. The fixed synthetic marker
+  was not provider auth. This makes built-in child environment containment an
+  explicit **FAIL**, even though other selected file, process, network, IPC,
+  namespace, and capability checks passed. See the
+  [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-builtin-stable-x64-52188851418.json).
 - **Catalog (F3/F4/F6).** Exercise 100 instances of 10 assets. Verify
   shared geometry, independent identities, floor poses, picking, pending
   placements, and duplication without bindings. Cover compatible and
@@ -566,6 +575,17 @@ and [sanitized HA reachability artifact](../spikes/f0/artifacts/home-assistant-w
 The 2026-12-28 local standard-library run passed 209 tests with one
 Linux-only kernel-enforcement skip in 3.072 seconds after the sandboxed attempt
 could not bind its synthetic loopback listeners.
+
+Manual stable Codex run [52188851418](https://github.com/vypdev/habitat/actions/runs/52188851418)
+passed 209/210 native Linux x64 standard-library tests with one macOS-only skip
+and reproduced a built-in `command/exec` environment failure under outer
+Bubblewrap: the child and grandchild retained a synthetic `ACCESS_TOKEN`
+environment name, and the grandchild report was not received. Its synthetic
+MCP child and grandchild removed the variable. No provider auth, model catalog,
+inference, or HA was used. This confirms that an MCP child wrapper alone does
+not establish environment containment for the built-in execution path. The
+[sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-builtin-stable-x64-52188851418.json)
+records boolean and variable-name findings only.
 
 ## Definition of Done
 

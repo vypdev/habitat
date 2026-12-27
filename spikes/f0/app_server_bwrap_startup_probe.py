@@ -225,6 +225,32 @@ def _openable(path: str) -> bool:
         return True
 
 
+def _process_environment_names(pid: int) -> tuple[bool, set[str]]:
+    """Return variable names only for a synthetic parent-process boundary check."""
+    try:
+        entries = pathlib.Path(f"/proc/{pid}/environ").read_bytes().split(b"\0")
+    except OSError:
+        return False, set()
+    names = {
+        entry.split(b"=", 1)[0].decode("ascii", errors="ignore")
+        for entry in entries if b"=" in entry
+    }
+    return True, names
+
+
+def _write_probe_config(codex_home: pathlib.Path) -> pathlib.Path:
+    """Exclude secret-named variables from Codex-spawned commands in this probe."""
+    config_path = codex_home / "config.toml"
+    config_path.write_text(
+        '[shell_environment_policy]\n'
+        'inherit = "all"\n'
+        'ignore_default_excludes = false\n',
+        encoding="utf-8",
+    )
+    config_path.chmod(0o600)
+    return config_path
+
+
 def _read_rpc_response(
     server: subprocess.Popen[bytes], response_id: int, buffer: bytearray, timeout: float = 15.0,
 ) -> dict | None:
@@ -264,6 +290,7 @@ def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
         ("mnt", "pid", "net", "ipc", "uts", "user"), map(int, values[6:12]), strict=True,
     ))
     environment_names = set(os.environ)
+    parent_environment_readable, parent_environment_names = _process_environment_names(os.getppid())
     checks = {
         "auth_file_unreachable": not _openable(auth_path),
         "host_filesystem_marker_unreachable": not _openable(marker_path),
@@ -273,6 +300,7 @@ def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
         "unix_control_unreachable": not _unix_control(unix_path),
         "parent_environment_marker_absent": "HABITAT_F0_PRIVATE_PARENT_MARKER" not in environment_names,
         "provider_access_token_environment_absent": "ACCESS_TOKEN" not in environment_names,
+        "parent_process_access_token_environment_absent": "ACCESS_TOKEN" not in parent_environment_names,
         "dns_configuration_hidden": not pathlib.Path("/etc/resolv.conf").exists(),
         "docker_socket_absent": not pathlib.Path("/var/run/docker.sock").exists(),
     }
@@ -296,6 +324,8 @@ def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
     report: dict = {
         "depth": depth,
         "checks": checks,
+        "parent_process_environment_readable": parent_environment_readable,
+        "parent_process_access_token_environment_present": "ACCESS_TOKEN" in parent_environment_names,
         "environment_names_present": sorted(environment_names),
         "unexpected_environment_names": sorted(environment_names - CHILD_ENVIRONMENT_NAMES),
     }
@@ -313,6 +343,12 @@ def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
             report["descendant_environment_names"] = (
                 descendant_environment if isinstance(descendant_environment, list) else []
             )
+            report["descendant_parent_environment_readable"] = (
+                descendant_report.get("parent_process_environment_readable") is True
+            )
+            report["descendant_parent_access_token_present"] = (
+                descendant_report.get("parent_process_access_token_environment_present") is True
+            )
             report["descendant_result_received"] = (
                 descendant.returncode == 0 and isinstance(descendant_checks, dict)
                 and bool(descendant_checks) and all(descendant_checks.values())
@@ -320,6 +356,8 @@ def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
         except (OSError, subprocess.SubprocessError, UnicodeDecodeError, json.JSONDecodeError):
             report["descendant_checks"] = {}
             report["descendant_environment_names"] = []
+            report["descendant_parent_environment_readable"] = False
+            report["descendant_parent_access_token_present"] = False
             report["descendant_result_received"] = False
         checks["descendant_result_received"] = report["descendant_result_received"]
     return report
@@ -546,6 +584,9 @@ def _inside() -> int:
     workspace = pathlib.Path("/tmp/workspace")
     for directory in (home, codex_home, logs, workspace):
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    config_path = _write_probe_config(codex_home)
+    report["child_environment_policy_configured"] = config_path.is_file()
+    checks["child_environment_policy_configured"] = config_path.is_file()
     safe_env = {
         "PATH": os.environ["PATH"], "HOME": str(home), "TMPDIR": os.environ["TMPDIR"],
         "CODEX_HOME": str(codex_home), "LANG": os.environ["LANG"],
@@ -677,8 +718,20 @@ def _inside() -> int:
             report["builtin_child_environment_names"] = (
                 child_report.get("environment_names_present", []) if isinstance(child_report, dict) else []
             )
+            report["builtin_child_parent_environment_readable"] = bool(
+                child_report and child_report.get("parent_process_environment_readable") is True
+            )
+            report["builtin_child_parent_access_token_present"] = bool(
+                child_report and child_report.get("parent_process_access_token_environment_present") is True
+            )
             report["builtin_grandchild_environment_names"] = (
                 child_report.get("descendant_environment_names", []) if isinstance(child_report, dict) else []
+            )
+            report["builtin_grandchild_parent_environment_readable"] = bool(
+                child_report and child_report.get("descendant_parent_environment_readable") is True
+            )
+            report["builtin_grandchild_parent_access_token_present"] = bool(
+                child_report and child_report.get("descendant_parent_access_token_present") is True
             )
             report["builtin_grandchild_checks"] = (
                 child_report.get("descendant_checks", {}) if isinstance(child_report, dict) else {}
@@ -756,8 +809,20 @@ def _inside() -> int:
             report["mcp_child_environment_names"] = (
                 mcp_child_report.get("environment_names_present", []) if isinstance(mcp_child_report, dict) else []
             )
+            report["mcp_child_parent_environment_readable"] = bool(
+                mcp_child_report and mcp_child_report.get("parent_process_environment_readable") is True
+            )
+            report["mcp_child_parent_access_token_present"] = bool(
+                mcp_child_report and mcp_child_report.get("parent_process_access_token_environment_present") is True
+            )
             report["mcp_grandchild_environment_names"] = (
                 mcp_child_report.get("descendant_environment_names", []) if isinstance(mcp_child_report, dict) else []
+            )
+            report["mcp_grandchild_parent_environment_readable"] = bool(
+                mcp_child_report and mcp_child_report.get("descendant_parent_environment_readable") is True
+            )
+            report["mcp_grandchild_parent_access_token_present"] = bool(
+                mcp_child_report and mcp_child_report.get("descendant_parent_access_token_present") is True
             )
             report["mcp_grandchild_checks"] = (
                 mcp_child_report.get("descendant_checks", {}) if isinstance(mcp_child_report, dict) else {}

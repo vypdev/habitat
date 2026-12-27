@@ -533,3 +533,15 @@ perform Core host-key pinning, or qualify an installed Worker. HAOS external
 Worker deployment remains open. See
 the [sanitized x64 artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52183814778.json)
 and [HA reachability artifact](../../spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json).
+
+Manual stable `0.180.0` run [52188851418](https://github.com/vypdev/habitat/actions/runs/52188851418)
+supersedes the earlier selected x64 built-in environment pass for the tested
+case. With a fixed synthetic `ACCESS_TOKEN` marker supplied to App Server, the
+built-in `command/exec` child inherited that variable, and the attempted
+grandchild did not return a typed report. The MCP child and grandchild omitted
+the variable and passed their selected checks. Other reported process,
+filesystem, network, IPC, namespace, and capability checks passed under the
+outer test Bubblewrap boundary. No provider auth, model, inference, or HA was
+used. The x64 built-in environment gate is **FAIL**; the earlier unwrapped
+auth-file exposure remains unresolved, so no deployment passes F0. See the
+[sanitized failure artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-builtin-stable-x64-52188851418.json).

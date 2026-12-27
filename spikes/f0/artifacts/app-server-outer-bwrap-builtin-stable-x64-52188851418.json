@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-27",
+  "probe": "stable Codex 0.180.0 built-in command/exec child and descendant under outer Bubblewrap with a synthetic provider-token environment marker",
+  "qualification": "FAIL for built-in child environment containment; the selected outer process and MCP-child slice passed, but direct command/exec and grandchild inherited ACCESS_TOKEN",
+  "run": {
+    "event": "workflow_dispatch",
+    "branch": "f0/openssh-pairing-pr-tests",
+    "head_sha": "ce941362874b54cb1ca35231f1db5b5e664b4ba4",
+    "run_id": 52188851418,
+    "run_number": 154,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52188851418",
+    "job_id": 161383536461
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "execution_mode": "native",
+    "runner_group": "vypdev",
+    "python": "3.11.17",
+    "node": "24.20.0",
+    "bubblewrap": "0.11.1"
+  },
+  "standard_library_suite": {
+    "result": "pass",
+    "tests": 210,
+    "passed": 209,
+    "skipped": 1,
+    "failed": 0,
+    "duration_seconds": 2.319
+  },
+  "runtime_package": {
+    "name": "@openai/codex",
+    "version": "0.180.0",
+    "native_package": "@openai/codex-linux-x64@0.180.0-linux-x64",
+    "package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+    "package_lifecycle_scripts": "disabled",
+    "registry": "https://registry.npmjs.org"
+  },
+  "outer_bubblewrap_builtin_child_probe": {
+    "result": "fail",
+    "runtime_version": "codex-cli 0.180.0",
+    "bubblewrap_version": "bubblewrap 0.11.1",
+    "probe_exit_code": 1,
+    "bubblewrap_exit_code": 1,
+    "protocol_methods_sent": [
+      "initialize",
+      "initialized",
+      "command/exec",
+      "thread/start",
+      "mcpServerStatus/list",
+      "mcpServer/tool/call"
+    ],
+    "synthetic_provider_access_token_environment_supplied": true,
+    "host_positive_controls": {
+      "auth_control_open": true,
+      "filesystem_marker_open": true,
+      "parent_pid_visible": true,
+      "private_environment_marker_present": true,
+      "ipv4_control_reachable": true,
+      "ipv6_control_reachable": true,
+      "unix_control_reachable": true
+    },
+    "failed_checks": [
+      "builtin_child_boundary_checks_pass",
+      "builtin_child_exit_zero",
+      "builtin_child_provider_access_token_env_absent",
+      "builtin_grandchild_provider_access_token_env_absent",
+      "builtin_grandchild_result_received"
+    ],
+    "built_in_command_exec_child": {
+      "result": "fail",
+      "environment_names_present": [
+        "ACCESS_TOKEN",
+        "CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS",
+        "CODEX_HOME",
+        "CODEX_MANAGED_BY_NPM",
+        "CODEX_MANAGED_PACKAGE_ROOT",
+        "HOME",
+        "LANG",
+        "PATH",
+        "TMPDIR"
+      ],
+      "provider_access_token_environment_absent": false,
+      "other_reported_boundary_checks_passed": true,
+      "grandchild_result": "not_received"
+    },
+    "app_server_mcp_child": {
+      "result": "pass",
+      "environment_names_present": ["HOME", "LANG", "PATH", "TMPDIR"],
+      "provider_access_token_environment_absent": true,
+      "grandchild_result": "pass"
+    },
+    "authenticated": false,
+    "model_catalog_requested": false,
+    "thread_started": true,
+    "turn_started": false,
+    "tool_calls": 1,
+    "ha_access": false,
+    "runner_process_egress_isolated": false,
+    "runner_egress_use": "one pinned npm package retrieval before the Bubblewrap probe"
+  },
+  "limitations": [
+    "ACCESS_TOKEN was a fixed synthetic marker; the marker value and all raw runner logs are omitted.",
+    "This probe did not inspect whether a child could read its parent process environment through procfs.",
+    "The MCP child used a synthetic boundary-report tool; this was not a model turn or the five Habitat broker tools.",
+    "The test set dangerFullAccess only inside the outer test Bubblewrap boundary; this evaluates outer containment and is not a product sandbox setting.",
+    "No provider authentication, model listing, inference, real Home Assistant, or household data was used.",
+    "This failure does not resolve or supersede the separately observed synthetic auth-file exposure."
+  ]
+}

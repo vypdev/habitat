@@ -104,18 +104,26 @@ uses the exact npm registry only to retrieve the pinned stable package. This
 startup slice does not establish isolation of every App Server built-in or
 tool/MCP descendant, production egress policy, or deployment qualification.
 
-A sixth manual-dispatch-only input extends that stable `0.180.0` outer
-Bubblewrap probe to a direct `command/exec` child and one App Server-launched
+A sixth manual-dispatch input extends that stable `0.180.0` outer Bubblewrap
+probe to a direct `command/exec` child and one App Server-launched
 synthetic stdio MCP child. Each child starts a descendant. The probe uses
 host-positive synthetic auth/file/PID/IPv4/IPv6/Unix controls and checks their
 denial in both child paths, along with DNS and Docker-socket absence, empty
 effective capabilities, environment allowlists, and inherited namespaces.
+It also supplies an `ACCESS_TOKEN` marker only to the synthetic App Server,
+configures Codex to exclude secret-named variables from child environments,
+and checks whether each child can read the immediate parent's environment
+through procfs. The report retains booleans and variable names, never values.
 The direct command's `dangerFullAccess` request is made only inside the outer
 test boundary. The MCP server exposes one synthetic boundary-report tool; the
 probe sends one direct synthetic tool-call RPC and no model turn. It does not
 test every built-in or MCP implementation, Habitat's five broker tools, the
-product network guard, or deployment qualification. See the
-[sanitized run record](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52168106368.json).
+product network guard, or deployment qualification. This probe now runs on PR
+events and remains available through its manual-dispatch input. It installs
+stable `0.180.0` from the exact npm lock before the Bubblewrap boundary; runner
+process egress is not isolated. See the
+[sanitized run record](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52168106368.json)
+and the [later built-in environment failure](../spikes/f0/artifacts/app-server-outer-bwrap-builtin-stable-x64-52188851418.json).
 
 A seventh manual-dispatch-only input compares an Ed25519 host-key fingerprint
 observed from the user-provided Home Assistant Green terminal with the local

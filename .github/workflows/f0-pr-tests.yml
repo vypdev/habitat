@@ -403,7 +403,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: >-
-          (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
+          github.event_name == 'pull_request' ||
           (github.event_name == 'workflow_dispatch' &&
           (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe))
         with:
@@ -413,7 +413,7 @@ jobs:
 
       - name: Verify native target tools for App Server probes
         if: >-
-          (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
+          github.event_name == 'pull_request' ||
           (github.event_name == 'workflow_dispatch' &&
           (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe))
         shell: bash
@@ -454,8 +454,9 @@ jobs:
 
       - name: Install stable Codex 0.180.0 in runner temp
         if: >-
-          github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe)
+          github.event_name == 'pull_request' ||
+          (github.event_name == 'workflow_dispatch' &&
+          (inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe))
         shell: bash
         run: |
           set -eu
@@ -537,7 +538,9 @@ jobs:
           PY
 
       - name: Probe stable Codex built-in child containment under outer Bubblewrap
-        if: github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_bwrap_builtin_probe
+        if: >-
+          github.event_name == 'pull_request' ||
+          (github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_bwrap_builtin_probe)
         shell: bash
         run: |
           set -eu
@@ -562,15 +565,24 @@ jobs:
               "runtime_version": report.get("runtime_version"),
               "bubblewrap_version": report.get("bubblewrap_version"),
               "protocol_methods_sent": report.get("protocol_methods_sent"),
+              "child_environment_policy_configured": report.get("child_environment_policy_configured"),
               "builtin_child_checks": report.get("builtin_child_checks"),
               "builtin_child_environment_names": report.get("builtin_child_environment_names"),
+              "builtin_child_parent_environment_readable": report.get("builtin_child_parent_environment_readable"),
+              "builtin_child_parent_access_token_present": report.get("builtin_child_parent_access_token_present"),
               "builtin_grandchild_checks": report.get("builtin_grandchild_checks"),
               "builtin_grandchild_environment_names": report.get("builtin_grandchild_environment_names"),
+              "builtin_grandchild_parent_environment_readable": report.get("builtin_grandchild_parent_environment_readable"),
+              "builtin_grandchild_parent_access_token_present": report.get("builtin_grandchild_parent_access_token_present"),
               "builtin_grandchild_result_received": report.get("builtin_grandchild_result_received"),
               "mcp_child_checks": report.get("mcp_child_checks"),
               "mcp_child_environment_names": report.get("mcp_child_environment_names"),
+              "mcp_child_parent_environment_readable": report.get("mcp_child_parent_environment_readable"),
+              "mcp_child_parent_access_token_present": report.get("mcp_child_parent_access_token_present"),
               "mcp_grandchild_checks": report.get("mcp_grandchild_checks"),
               "mcp_grandchild_environment_names": report.get("mcp_grandchild_environment_names"),
+              "mcp_grandchild_parent_environment_readable": report.get("mcp_grandchild_parent_environment_readable"),
+              "mcp_grandchild_parent_access_token_present": report.get("mcp_grandchild_parent_access_token_present"),
               "mcp_grandchild_result_received": report.get("mcp_grandchild_result_received"),
               "authenticated": report.get("authenticated"),
               "model_catalog_requested": report.get("model_catalog_requested"),
@@ -1008,7 +1020,7 @@ jobs:
       - name: Remove temporary runtime and synthetic state
         if: >-
           always() &&
-          ((github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
+          (github.event_name == 'pull_request' ||
           inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe)
         shell: bash
         run: |

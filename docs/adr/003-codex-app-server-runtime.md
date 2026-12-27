@@ -122,3 +122,12 @@ local HTTP and Unix-socket controls. This does not resolve the earlier
 unwrapped auth-file leak or qualify all built-ins, descendants, or a Habitat
 deployment, and it does not change this ADR's proposed status or runtime pin.
 See the [sanitized x64 result](../../spikes/f0/artifacts/app-server-mcp-landlock-child-x64-run83.json).
+
+Manual stable `0.180.0` run [52188851418](https://github.com/vypdev/habitat/actions/runs/52188851418)
+then tested a fixed synthetic `ACCESS_TOKEN` marker in the App Server
+environment. The direct built-in `command/exec` child and its attempted
+grandchild retained that environment name; the grandchild report was not
+received. The separately launched MCP child and grandchild omitted the marker
+and passed their selected checks. This is a concrete built-in environment
+containment failure and does not change the proposed runtime status or pin.
+See the [sanitized result](../../spikes/f0/artifacts/app-server-outer-bwrap-builtin-stable-x64-52188851418.json).
