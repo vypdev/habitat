@@ -97,15 +97,19 @@ a version-specific cause. The project pin remains unchanged. See the
 A later no-model run,
 [52077828227](https://github.com/vypdev/habitat/actions/runs/52077828227),
 observed `runtimeStatus=failed`, zero tools, an empty child report after a
-bounded wait, and a sanitized MCP handshake/transport error. The latest stable
-x64 run [52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226)
+bounded wait, and a sanitized MCP handshake/transport error. The previous
+stable x64 run [52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226)
 used the structured-field diagnostic on PR #1 head
-`3b8cced50af2a579287472fb764d44ea74684934`. It passed 158 of 159 tests, with
-one macOS-only skip, and stable `0.180.0` failed MCP handshake after initialize
-and ephemeral thread startup but before child evidence. Four log files and
-132,978 bytes were inspected; no diagnostic categories were retained. No
-provider authentication, model selection, turn, inference, or HA was used, and
-the probe was not repeated. The cause remains unproven.
+`3b8cced50af2a579287472fb764d44ea74684934`. The single approved follow-up
+[52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886)
+tested head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e`. It passed 161 of 162
+tests, with one macOS-only skip; stable `0.180.0` failed before child evidence
+with no tools and an empty child report. Its safe categories were
+`mcp_child_report_unavailable` and `mcp_handshake_transport`. Two log files and
+50,738 bytes were inspected; no diagnostic categories were retained. No
+provider authentication, model selection, turn, inference, or HA was used. No
+retry followed, and the cause remains unproven. See the
+[sanitized retest](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64-retest.json).
 
 On 2026-12-27, native Linux x64 run
 [52068805617](https://github.com/vypdev/habitat/actions/runs/52068805617)
@@ -150,12 +154,14 @@ can run the workflow.
 
 Current repository check: PR #2 was merged, placing the F0 workflow on `master`.
 The workflow supports only `pull_request` opened/reopened/ready-for-review and
-`workflow_dispatch`; it has no `push` trigger. One authorized stable probe ran
-[52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226) on
-PR #1 head `3b8cced50af2a579287472fb764d44ea74684934`. The native Linux x64 suite
-passed 158 of 159 tests with one macOS-only skip, then stable `0.180.0` failed
-MCP handshake before child evidence. The JSON-field-separated projection found
-no categories. No auth, model selection, turn, inference, HA, or retry occurred.
+`workflow_dispatch`; it has no `push` trigger. The latest one-off stable probe
+ran [52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886)
+on PR #1 head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e`. The native Linux x64
+suite passed 161 of 162 tests with one macOS-only skip, then stable `0.180.0`
+failed before child evidence. Its safe categories were
+`mcp_child_report_unavailable` and `mcp_handshake_transport`; no log categories
+were found. No auth, model selection, turn, inference, or HA was used, and no
+retry followed. See the [sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64-retest.json).
 
 Future packaging and publishing may require locked dependencies, SBOM,
 provenance, an image published by digest, verified smoke checks, and rollback

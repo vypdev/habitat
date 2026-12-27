@@ -450,16 +450,20 @@ handshake/transport error. See
 the [stable x64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json)
 and the separate [stable ARM64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json).
 The bounded log projection and handshake regression passed the latest full
-Darwin ARM64 suite. Native x64 run
+Darwin ARM64 suite. Earlier native x64 run
 [52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226)
-also used classifier v2: it inspected four temporary files and 132,978 bytes
-and found no diagnostic categories. Stable `0.180.0` completed initialize and
-ephemeral thread startup, then failed MCP handshake with zero tools and an
-empty child report; no child denial was observed. A standalone host bubblewrap
-marker control passed but does not prove runtime child isolation. This one
-probe did not use auth, model selection, turn, inference, or HA and was not
-repeated. The cause remains unproven, and the full child-isolation gate remains
-failed.
+used classifier v2 and found no diagnostic categories in four files / 132,978
+bytes. The single approved retest
+[52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886)
+ran on head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e`; 161/162 tests passed,
+with one macOS skip. Stable `0.180.0` failed before child evidence with no
+tools, an empty child report, and safe categories `mcp_child_report_unavailable`
+and `mcp_handshake_transport`. Two files / 50,738 bytes yielded no diagnostic
+categories. No child denial was observed. The host bubblewrap marker control
+passed but does not prove runtime child isolation. This retest used no auth,
+model selection, turn, inference, or HA, and was not retried. The cause remains
+unproven, and the full child-isolation gate remains failed. See the
+[sanitized retest](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64-retest.json).
 
 A no-auth OpenSSH prototype later passed selected channel checks on OrbStack
 ARM64: host-key pinning, public-key authentication, forced App Server stdio,

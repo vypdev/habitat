@@ -27,13 +27,13 @@ MCP-child slice with exact typed broker tools and selected Landlock/seccomp
 denials. This is target-specific evidence and does not resolve the x64
 failure, the earlier unwrapped auth-copy exposure, or full isolation. The
 stable protocol startup also logged that bubblewrap cannot create user
-namespaces in the test container. The latest no-model x64 diagnostic recorded
+namespaces in the test container. The earlier no-model x64 diagnostic recorded
 a failed runtime, an empty child report, and a sanitized MCP handshake/transport
 error without evidence of child denial. See
 [`codex-stable-0.180.0-mcp-x64.json`](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json)
 and the separate
 [`codex-stable-0.180.0-mcp-arm64.json`](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json).
-The latest native Linux x64 stable run
+The previous native Linux x64 stable run
 [52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226)
 used the bounded JSON-field diagnostic: four temporary files and 132,978 bytes
 were inspected, with no categories retained. It completed initialize and
@@ -41,7 +41,16 @@ ephemeral thread startup, then failed the MCP handshake with zero tools and no
 child report. No child denial was observed, and the exact cause remains
 unproven. A separate host bubblewrap marker control passed but does not show
 that the runtime child used bubblewrap. The probe used no provider auth, model
-selection, turn, inference, or HA and has not been repeated.
+selection, turn, inference, or HA. The one authorized retest
+[52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886)
+tested head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e`, passed 161 of 162 unit
+tests with one macOS skip, then failed stable `0.180.0` with no tools or child
+report. The safe categories were `mcp_child_report_unavailable` and
+`mcp_handshake_transport`; two log files / 50,738 bytes yielded no categories.
+Neither run observed child denial. The retest used no provider auth, model
+selection, turn, inference, or HA; no retry was made. The exact cause remains
+unproven. See the
+[`x64 retest artifact`](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64-retest.json).
 An OrbStack follow-up ran the stable runtime in emulated Linux x86_64 userspace
 and successfully registered the exact five synthetic MCP tools with protocol
 networking disabled. It used Node `24.21.0`, did not use the F0 Worker wrapper,
@@ -275,17 +284,17 @@ The current 119-test synthetic suite passed on OrbStack ARM64: 118 passed and
 the macOS raster test was skipped. Earlier native Linux x64 run
 [52063815419](https://github.com/vypdev/habitat/actions/runs/52063815419)
 passed 132 of 133 tests with one macOS raster skip. Latest native Linux x64 run
-[52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226)
-tested PR #1 head `3b8cced50af2a579287472fb764d44ea74684934`: 158 of 159
-standard-library tests passed, with one macOS-only skip. The same job's stable
-Codex `0.180.0` MCP probe failed after initialize and ephemeral thread startup,
-before child-boundary evidence. The standalone bubblewrap 0.11.1 marker probe
-passed; that host control does not qualify runtime child isolation. The runner
-was native Linux x86_64 on an AMD Ryzen 7 7730U and exposed no cgroup resource
-limits. This does not resolve the runtime MCP failure, qualify every
-built-in/MCP child, or qualify a deployment. See the [sanitized x64 suite
-record](../../spikes/f0/artifacts/f0-unit-suite-linux-x64.json) and [stable
-runtime result](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json).
+[52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886)
+tested PR #1 head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e`: 161 of 162
+standard-library tests passed, with one macOS-only skip. Stable Codex `0.180.0`
+failed before child evidence with no tools, an empty child report, and safe
+categories `mcp_child_report_unavailable` / `mcp_handshake_transport`. The
+standalone bubblewrap 0.11.1 marker probe passed; direct `unshare` exited 1.
+The host controls do not establish that the runtime child used bubblewrap. The
+runner was native Linux x86_64 on an AMD Ryzen 7 7730U and exposed no cgroup
+resource limits. This does not resolve the runtime MCP failure, qualify every
+built-in/MCP child, or qualify a deployment. See the [x64 retest artifact]
+(../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64-retest.json).
 
 A separate native x64 probe installed the exact pinned alpha from the
 committed npm lock in runner temp and passed stdio `initialize`/`initialized`

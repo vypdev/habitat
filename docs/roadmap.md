@@ -152,11 +152,12 @@ remain follow-up decisions.
   now projects bounded categories from structured log fields, with local
   sanitizer tests passing. PR #2 has been merged, so the PR/manual-only workflow
   is present on `master` and still has no `push` trigger. Latest native x64 run
-  [52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226)
-  passed the 159-test unit suite (158 passed, one macOS skip), then failed stable
-  MCP handshake after initialize and ephemeral thread startup but before child
-  evidence. The bounded diagnostic found no categories; a separate host
-  bubblewrap marker test passed but does not establish runtime child isolation.
+  [52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886)
+  passed 161 of 162 unit tests with one macOS skip, then stable `0.180.0`
+  failed before child evidence with `mcp_child_report_unavailable` and
+  `mcp_handshake_transport`; its bounded diagnostic found no categories. A
+  separate host bubblewrap marker test passed but does not establish runtime
+  child isolation. No retry was run.
   PR #1 remains open.
   See the sanitized [stable x64
   comparison](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json) and

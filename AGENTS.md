@@ -146,13 +146,18 @@ skipped. Earlier native Linux x64 run
 passed 132 of 133 tests, with one macOS raster skip; its selected test-only
 child wrapper passed with Landlock ABI 8. The runner recorded an AMD Ryzen 7
 7730U with SSE2, SSE4.2, AVX, AVX2, BMI1, BMI2, FMA, and AES flags and exposed
-no cgroup resource limits. The latest native Linux x64 run
+no cgroup resource limits. Earlier native Linux x64 run
 [52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226)
 passed 158 of 159 tests, with one macOS-only skip, then stable Codex `0.180.0`
-failed MCP handshake after initialize and ephemeral thread startup, before any
-child report. Its bounded JSON-field diagnostic found no categories; the
-standalone bubblewrap marker control does not prove runtime child isolation.
-No auth, model, inference, or HA was used. This high-ISA sample does not
+failed MCP handshake before child evidence. The latest native run
+[52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886)
+tested head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e`, passed 161 of 162
+tests with one macOS-only skip, then failed stable `0.180.0` with no tools or
+child report. The safe failure categories were `mcp_child_report_unavailable`
+and `mcp_handshake_transport`; two log files / 50,738 bytes yielded no
+categories. No auth, model, inference, or HA was used and cleanup succeeded.
+The host bubblewrap marker control does not prove runtime child isolation.
+This high-ISA sample does not
 establish a low-ISA x86_64 baseline. An earlier separate startup run installed
 the exact committed npm lock and completed only App Server
 `initialize`/`initialized` in 188.618 ms on Python 3.11.17 / Node 24.20.0;
@@ -270,10 +275,12 @@ broker/HTTP/lifecycle run passed 42/42 on that same image and recorded its
 digest in `spikes/f0/artifacts/durable-broker-arm64.json`.
 PR #2 was merged, placing the F0 workflow on `master`. It runs only on
 `pull_request` opened/reopened/ready-for-review events and `workflow_dispatch`;
-it has no `push` trigger. One authorized stable x64 probe on head
+it has no `push` trigger. The first authorized stable x64 probe on head
 `3b8cced50af2a579287472fb764d44ea74684934` passed 158 of 159 unit tests, then
-failed at MCP handshake before child-boundary evidence. It used no provider
-auth, model selection, inference, or HA. Report each x64 run with its exact
-head and scope.
+failed at MCP handshake before child-boundary evidence. The one authorized
+follow-up on head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e` passed 161 of 162
+tests and failed with the same empty-child-report/handshake categories. Both
+used no provider auth, model selection, inference, or HA. Do not retry the
+latest failed stable probe without a new explicit approval.
 See [F0 validation](docs/f0-validation.md) and
 [ADR-027](docs/adr/027-independent-agent-worker.md).

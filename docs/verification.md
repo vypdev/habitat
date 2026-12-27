@@ -89,12 +89,13 @@ or issue automation triggers.
   only the test wrapper. The bounded log projection has synthetic coverage for
   structured-field separation and compact candidate detection, and classifier
   v2 passed on ARM64. The latest native x64 run
-  [52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226)
-  ran head `3b8cced50af2a579287472fb764d44ea74684934`, passed 158 of 159 unit
-  tests with one macOS raster skip, and failed the stable MCP probe after
-  initialize and ephemeral thread startup but before child evidence. The
-  JSON-field-separated diagnostic found no categories. A separate host
-  bubblewrap marker control passed, but does not prove runtime child isolation.
+  [52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886)
+  ran head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e`, passed 161 of 162 unit
+  tests with one macOS raster skip, and failed the stable MCP probe before
+  child evidence. The safe categories were `mcp_child_report_unavailable` and
+  `mcp_handshake_transport`; two log files / 50,738 bytes yielded no categories.
+  A separate host bubblewrap marker control passed, but does not prove runtime
+  child isolation. See the [retest artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64-retest.json).
   Neither target supplies complete built-in/descendant isolation or deployment evidence.
   A later OrbStack run of the same stable runtime under emulated Linux x86_64
   userspace did register the exact synthetic five-tool MCP catalog with runtime
@@ -224,14 +225,14 @@ cleanup found zero leftover containers and networks. See the
 
 PR #2 has been merged, placing the PR/manual-only F0 workflow on `master`; it has
 no `push` trigger. The latest native x64 dispatch
-[52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226) ran
-head `3b8cced50af2a579287472fb764d44ea74684934` from PR #1. Its native Linux
-x86_64 / Python 3.11.17 suite passed 158 of 159 tests with one macOS raster skip.
-Stable Codex `0.180.0` completed initialize and ephemeral thread startup, then
-failed MCP handshake with zero tools and no child report. It used no auth, model
-selection, turn, inference, or HA; no child denial was observed. Bounded log
-diagnostics found no categories. The host bubblewrap marker probe passed, but
-does not prove runtime MCP-child isolation.
+[52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886) ran
+head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e` from PR #1. Its native Linux
+x86_64 / Python 3.11.17 suite passed 161 of 162 tests with one macOS raster skip.
+Stable Codex `0.180.0` failed before child evidence with zero tools and an empty
+child report. It used no auth, model selection, turn, inference, or HA; no child
+denial was observed. Two log files / 50,738 bytes yielded no categories. The
+host bubblewrap marker probe passed, but does not prove runtime MCP-child
+isolation. No retry followed.
 
 On 2026-12-27, the updated MCP diagnostic and Landlock launcher modules passed
 23/23 tests in a networkless OrbStack Linux ARM64 container using image
