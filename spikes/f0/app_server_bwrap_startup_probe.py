@@ -426,6 +426,7 @@ def build_command(
 
 
 def _inside() -> int:
+    builtin_child_mode = "--builtin-child" in sys.argv
     parent_pid = int(os.environ["HABITAT_F0_PARENT_PID"])
     auth_path = os.environ["HABITAT_F0_PARENT_AUTH_PATH"]
     marker_path = os.environ["HABITAT_F0_PARENT_MARKER_PATH"]
@@ -549,7 +550,6 @@ def _inside() -> int:
     }
     codex_js = os.environ["HABITAT_F0_CODEX_JS"]
     node = "/runtime/node/node"
-    builtin_child_mode = "--builtin-child" in sys.argv
     server: subprocess.Popen[bytes] | None = None
     stdout_buffer = bytearray()
     try:
