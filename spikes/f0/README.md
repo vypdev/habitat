@@ -253,6 +253,22 @@ architecture, but lifecycle and deployment gates remain open. See the
 [sanitized result](artifacts/openssh-app-server-transport-arm64.json) and
 [F0 validation](../../docs/f0-validation.md#deployment-qualification-matrix).
 
+On commit `fcbce95`, the no-auth/no-model preflight was repeated after the
+turn-result normalizer and Linux x64 runner selector changed. OrbStack Linux
+ARM64, Docker 29.8.2, and Codex CLI `0.180.0-alpha.5.1` passed 107/107
+checks; protocol initialize took 266.614 ms, the dynamic-only thread exposed
+the exact five typed broker tools, and no turn or callback ran. It used no
+provider auth, provider egress, HA data, or package download. All temporary
+containers, networks, image, and key directory were removed. Reproduce from
+the repository root with:
+
+```sh
+env -u HABITAT_F0_AUTH_SOURCE \
+  python3 spikes/f0/openssh_app_server_protocol_probe.py
+```
+
+See the [sanitized preflight artifact](artifacts/openssh-app-server-preflight-arm64.json).
+
 ### One authenticated synthetic turn over the SSH worker
 
 The one-turn runner exercises the final forced-command Worker, its process
