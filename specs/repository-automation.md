@@ -144,13 +144,16 @@ registry host. A locked ARM64 no-network initialize-only run passed after
 protocol sample qualifies egress isolation or deployment. The automatic PR
 trigger is not active until the workflow bootstrap reaches `master`.
 
-Current repository check: the workflow bootstrap is open as PR #2 and the
-default branch has no workflow file. GitHub returned no `pull_request` run for
-the current F0 branch head, and the Actions UI offered no dispatch control for
-this workflow. The native x64 diagnostics therefore remain blocked until the
-bootstrap is merged into `master`; no merge has been performed. The workflow
-still has no `push` trigger, so merging it will make PR and explicitly
-dispatched jobs available without scheduling checks on ordinary pushes.
+Current repository check: the workflow bootstrap remains open as PR #2 and the
+default branch has no workflow file. Automatic `pull_request` events are
+therefore inactive. Manual dispatches have run on the feature branch. Latest
+run [52077828227](https://github.com/vypdev/habitat/actions/runs/52077828227)
+passed 146 of 147 native Linux x64 tests with one macOS-only skip, then failed the
+stable `0.180.0` MCP child probe at MCP status without a child report. Its run
+head was `e464e9a5d59648801ef9986adce7d3ef7ebd620a`, different from PR #1's
+current head. No merge has been performed. The workflow still has no `push`
+trigger; merging the bootstrap will activate the configured PR events without
+scheduling checks on ordinary pushes.
 
 Future packaging and publishing may require locked dependencies, SBOM,
 provenance, an image published by digest, verified smoke checks, and rollback

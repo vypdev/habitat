@@ -436,18 +436,22 @@ On OrbStack ARM64, a no-auth/no-model stable `0.180.0` probe passed selected
 MCP-child auth, process, network, IPC, and typed-tool checks under
 Landlock/seccomp, with reachable positive controls. A later batched
 initialize/initialized attempt exited with zero JSON messages. The probe now
-waits for the initialize response before sending `initialized`; the sequenced
-rerun passed the same slice and a synthetic regression verifies the order.
-This suggests a probe-sequencing issue but does not prove cause or repeatability.
+waits for the initialize response before sending `initialized`; three
+sequenced runs passed the same slice and a synthetic regression verifies the
+order. This supports probe sequencing as a factor but does not prove a
+specific runtime cause. Two earlier passing runs emitted an uncorroborated
+`mcp_spawn_failure` label from a broad whole-line classifier. The latest ARM64
+run used JSON-field-separated classifier v2 and found no categories; raw logs
+from the earlier runs were discarded, so their label remains unresolved.
 This does not resolve the x64 result, cover every built-in or descendant, or
 qualify a deployment. The latest x64 run had no child report and a sanitized
 handshake/transport error. See
 the [stable x64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json)
 and the separate [stable ARM64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json).
-The probe now retains only bounded log categories for a future diagnosis; that
-projection and handshake regression passed the 152-test Darwin ARM64 suite
-(151 passed, one Linux-only kernel test skipped) but have not yet been run on
-native x64.
+The bounded log projection and handshake regression passed the latest full
+Darwin ARM64 suite; classifier v2 also ran on ARM64. Native x64 still fails at
+MCP status before child evidence, and its latest workflow run did not use this
+classifier version.
 The full child-isolation gate remains failed.
 
 A no-auth OpenSSH prototype later passed selected channel checks on OrbStack

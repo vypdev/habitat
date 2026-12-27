@@ -220,11 +220,16 @@ On OrbStack ARM64, an initial stable 0.180.0 run completed the no-model
 five-tool MCP slice under the selected test-only Landlock/seccomp wrapper. A
 later batched initialize/initialized attempt exited with zero JSON messages.
 The probe now waits for the initialize response before sending `initialized`,
-and a sequenced rerun passed the same slice. A synthetic regression verifies
+and three sequenced runs passed the same slice. A synthetic regression verifies
 the order. Probe sequencing may have contributed to the earlier failure, but
-the cause is unproven and the corrected probe still needs a repeatability run.
-The workflow bootstrap is in open PR #2 and is absent from `master`; its PR
-checks and manual dispatch are not active until merge. Do not report x64
-workflow results for the current branch until an actual runner run completes.
+the exact runtime cause remains unproven. Two passing runs reported
+`mcp_spawn_failure` only through a legacy broad whole-line classifier; the
+latest run with JSON-field-separated classifier v2 found no categories. Raw
+logs from the earlier runs were discarded, so those labels remain unresolved.
+The workflow bootstrap is in open PR #2 and absent from `master`. Manual
+dispatches have run on the feature branch, including native x64 unit and
+runtime probes; the latest stable MCP runtime probe failed before child
+evidence. Automatic PR checks remain inactive until the workflow reaches
+`master`. Report each x64 run with its exact head and scope.
 See [F0 validation](docs/f0-validation.md) and
 [ADR-027](docs/adr/027-independent-agent-worker.md).

@@ -74,17 +74,23 @@ or issue automation triggers.
   report, or child Landlock ABI. Stable `0.180.0` previously passed a no-auth,
   no-model synthetic MCP-child slice on ARM64 with selected Landlock/seccomp
   denials. A later batched handshake attempt exited without an initialize
-  response; one subsequent run using a sequenced initialize/response/initialized
+  response. Three subsequent runs using a sequenced initialize/response/initialized
   exchange passed the same slice. A synthetic regression verifies that the
   notification follows the response. This supports a probe-sequencing issue
-  as a possible cause but does not prove it or establish repeatability. The
-  latest x64 comparison still observed `runtimeStatus=failed`, zero tools, and
-  an empty child report after a bounded wait. The sanitized error
-  indicated MCP startup handshaking failed with a transport send error. The
-  ARM64 startup check also logged that built-in bubblewrap lacked user-namespace
-  access, so the passing child boundary is only the test wrapper. A bounded
-  category-only log projection now has synthetic unit coverage but remains
-  unverified in a native x64 runtime. Neither
+  as a possible cause but does not prove a specific runtime cause. Two earlier
+  passing runs had an uncorroborated `mcp_spawn_failure` label from the legacy
+  whole-line classifier; the latest ARM64 rerun used JSON-field-separated
+  classifier v2 and found no categories. Prior raw logs were discarded, so
+  that diagnostic remains unresolved. The latest x64 comparison still
+  observed `runtimeStatus=failed`, zero tools, and an empty child report after
+  a bounded wait. The sanitized error indicated MCP startup handshaking failed
+  with a transport send error. The ARM64 startup check also logged that built-in
+  bubblewrap lacked user-namespace access, so the passing child boundary is
+  only the test wrapper. The bounded log projection has synthetic coverage for
+  structured-field separation and compact candidate detection, and classifier
+  v2 passed on ARM64. Latest native x64 run 52077828227 passed the unit suite
+  but failed the stable MCP probe before child evidence; it used the earlier
+  classifier. Neither
   target supplies complete built-in/descendant isolation or deployment evidence.
   See the [current F0 record](f0-validation.md) and its sanitized
   [named-profile](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64.json),
@@ -163,7 +169,7 @@ after revocation. An existing SSH session survived pairing-registry revocation
 when only its authorized key was removed. The latest test-only pairing
 coordinator removed new-session authorization, persisted revocation, and closed
 registered active channels; product Core integration and streamed-turn
-cancellation remain open. The latest native Linux x64 manual dispatch,
+cancellation remain open. An earlier native Linux x64 manual dispatch,
 [52065655728](https://github.com/vypdev/habitat/actions/runs/52065655728),
 tested branch head `b4206291cd9ca9c644b0fc7d54827b060fa65574`: 134 of 135
 tests passed, zero failed, and one macOS raster test skipped in 2.528 seconds
@@ -175,12 +181,22 @@ resource limits were reported. See the [sanitized x64 suite record]
 (../spikes/f0/artifacts/f0-unit-suite-linux-x64.json). This does not qualify
 all App Server tool children or deployment.
 The latest local standard-library suite ran on Darwin arm64, macOS 27.2.1,
-and Python 3.14.6: 151 of 152 tests passed and the Linux-only kernel
-enforcement test was skipped in 2.673 seconds. It tested the current worktree
-diagnostic and sequenced-protocol changes on base commit
-`fe15b499c08399865cc1f93d0671643c329ed5cf`.
-The rerun used local bind permission for synthetic loopback controls. See the
-[sanitized Darwin suite record](../spikes/f0/artifacts/f0-unit-suite-darwin-arm64.json).
+and Python 3.14.6: 153 of 154 tests passed and the Linux-only kernel
+enforcement test was skipped. It tested the JSON-field-separated classifier
+and its synthetic regressions on base commit
+`b15ec4280ef5fa12895e140b0a8adca31f1dd47c`. Local bind permission was granted
+for synthetic loopback controls. See the [sanitized Darwin suite record]
+(../spikes/f0/artifacts/f0-unit-suite-darwin-arm64.json).
+
+Latest native x64 dispatch
+[52077828227](https://github.com/vypdev/habitat/actions/runs/52077828227) ran
+on run head `e464e9a5d59648801ef9986adce7d3ef7ebd620a`, which differs from
+PR #1 current head. Its native Linux x86_64 / Python 3.11.17 unit suite passed
+146 of 147 tests with one macOS raster skip. Stable Codex `0.180.0` then failed at
+MCP status with zero tools and no child report. It used no authentication,
+model turn, inference, or HA; no child denial was observed. Manual dispatch is
+working on the feature branch, while automatic PR events remain inactive
+because the workflow is absent from `master`.
 The latest OrbStack ARM64 standard-library suite ran 119 tests: 118 passed
 and one macOS raster test was skipped. A separate direct App Server process
 probe on that target confirmed Landlock ABI 10 and seccomp after `exec`,

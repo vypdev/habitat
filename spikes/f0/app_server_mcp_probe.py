@@ -219,6 +219,55 @@ def _read_child_report(path: pathlib.Path, *, timeout: float = 1.0) -> tuple[dic
 
 def _app_server_log_diagnostics(log_dir: pathlib.Path, stderr_path: pathlib.Path) -> dict:
     """Return bounded categories from private runtime logs without retaining text."""
+    def text_segments(line: str) -> list[str]:
+        """Keep structured log fields separate so unrelated values cannot combine."""
+        candidate = line
+        object_start = line.find("{")
+        if object_start >= 0:
+            try:
+                candidate = json.loads(line[object_start:])
+            except json.JSONDecodeError:
+                pass
+        if isinstance(candidate, str):
+            return [candidate]
+        if isinstance(candidate, (dict, list)):
+            segments: list[str] = []
+
+            def collect(value: object) -> None:
+                if isinstance(value, str):
+                    segments.append(value)
+                elif isinstance(value, dict):
+                    for child in value.values():
+                        collect(child)
+                elif isinstance(value, list):
+                    for child in value:
+                        collect(child)
+
+            collect(candidate)
+            return segments or [line]
+        return [line]
+
+    def has_nearby_terms(text: str, *terms: re.Pattern[str], max_span: int = 180) -> bool:
+        """Require all diagnostic terms to describe one compact log message."""
+        matches = [
+            [(match.start(), match.end()) for match in term.finditer(text)]
+            for term in terms
+        ]
+        if any(not positions for positions in matches):
+            return False
+        for first in matches[0]:
+            low, high = first
+            for positions in matches[1:]:
+                nearest = min(
+                    positions,
+                    key=lambda position: max(high, position[1]) - min(low, position[0]),
+                )
+                low = min(low, nearest[0])
+                high = max(high, nearest[1])
+            if high - low <= max_span:
+                return True
+        return False
+
     signatures = {
         "bwrap_user_namespace": re.compile(
             r"(?=.*\b(?:bubblewrap|bwrap)\b)(?=.*\buser[- ]?namespace\b)"
@@ -229,11 +278,6 @@ def _app_server_log_diagnostics(log_dir: pathlib.Path, stderr_path: pathlib.Path
             r"(?=.*\b(?:sandbox|landlock|seccomp|bubblewrap|bwrap)\b)"
             r"(?=.*\b(?:setup|create|install|initialize|start)\b)"
             r"(?=.*\b(?:failed|failure|error|denied|unavailable|not permitted|eperm)\b).+",
-            re.IGNORECASE,
-        ),
-        "mcp_spawn_failure": re.compile(
-            r"(?=.*\b(?:mcp|server)\b)(?=.*\b(?:spawn|launch|start|exec)\b)"
-            r"(?=.*\b(?:failed|failure|error|denied|unavailable)\b).+",
             re.IGNORECASE,
         ),
         "mcp_handshake_transport": re.compile(
@@ -249,6 +293,11 @@ def _app_server_log_diagnostics(log_dir: pathlib.Path, stderr_path: pathlib.Path
             re.IGNORECASE,
         ),
     }
+    mcp_target = re.compile(r"\b(?:mcp|model context protocol)\b", re.IGNORECASE)
+    mcp_spawn_action = re.compile(r"\b(?:spawn|launch|start|exec)\b", re.IGNORECASE)
+    mcp_spawn_failure = re.compile(
+        r"\b(?:failed|failure|error|denied|unavailable)\b", re.IGNORECASE
+    )
     categories: set[str] = set()
     files_seen = 0
     bytes_read = 0
@@ -286,13 +335,21 @@ def _app_server_log_diagnostics(log_dir: pathlib.Path, stderr_path: pathlib.Path
             bytes_read += len(content)
             text = content.decode("utf-8", errors="replace")
             for line in text.splitlines():
-                categories.update(
-                    name for name, signature in signatures.items() if signature.search(line)
-                )
+                for segment in text_segments(line):
+                    categories.update(
+                        name
+                        for name, signature in signatures.items()
+                        if signature.search(segment)
+                    )
+                    if has_nearby_terms(
+                        segment, mcp_target, mcp_spawn_action, mcp_spawn_failure
+                    ):
+                        categories.add("mcp_spawn_failure_candidate")
         except OSError:
             continue
 
     return {
+        "classifier_version": "json-fields-near-terms-v2",
         "files_seen": files_seen,
         "bytes_read": bytes_read,
         "truncated": truncated,

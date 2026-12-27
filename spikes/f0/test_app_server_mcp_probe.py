@@ -168,10 +168,11 @@ class RuntimeLogDiagnosticTests(unittest.TestCase):
 
         self.assertIn("bwrap_user_namespace", result["categories"])
         self.assertIn("sandbox_setup_failure", result["categories"])
-        self.assertIn("mcp_spawn_failure", result["categories"])
+        self.assertIn("mcp_spawn_failure_candidate", result["categories"])
         self.assertIn("mcp_executable_missing", result["categories"])
         self.assertIn("mcp_handshake_transport", result["categories"])
         self.assertEqual(result["files_seen"], 2)
+        self.assertEqual(result["classifier_version"], "json-fields-near-terms-v2")
         self.assertNotIn("secret-marker", repr(result))
         self.assertNotIn("/private/test/path", repr(result))
 
@@ -189,6 +190,35 @@ class RuntimeLogDiagnosticTests(unittest.TestCase):
             result = _app_server_log_diagnostics(log_dir, root / "stderr.log")
 
         self.assertEqual(result["categories"], [])
+
+    def test_log_projection_does_not_combine_unrelated_json_fields(self):
+        with TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            log_dir = root / "logs"
+            log_dir.mkdir()
+            (log_dir / "runtime.log").write_text(
+                '{"component":"MCP server","status":"started",'
+                '"detail":"unrelated helper spawn failed"}\n',
+                encoding="utf-8",
+            )
+
+            result = _app_server_log_diagnostics(log_dir, root / "stderr.log")
+
+        self.assertEqual(result["categories"], [])
+
+    def test_log_projection_marks_compact_mcp_spawn_failure_as_candidate(self):
+        with TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            log_dir = root / "logs"
+            log_dir.mkdir()
+            (log_dir / "runtime.log").write_text(
+                '{"component":"codex","message":"failed to spawn MCP server"}\n',
+                encoding="utf-8",
+            )
+
+            result = _app_server_log_diagnostics(log_dir, root / "stderr.log")
+
+        self.assertEqual(result["categories"], ["mcp_spawn_failure_candidate"])
 
     def test_log_projection_skips_symlinks(self):
         with TemporaryDirectory() as temp_dir:

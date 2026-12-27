@@ -39,16 +39,21 @@ An initial stable `0.180.0` no-auth/no-model MCP-child probe passed selected
 typed-tool and Landlock/seccomp checks on OrbStack ARM64. A later batched
 initialize/initialized attempt exited with zero JSON messages. The probe now
 waits for the initialize response before sending `initialized`, and a
-synthetic regression verifies this order. A subsequent run passed startup and
-the five-tool MCP-child slice. This suggests probe sequencing may have
-contributed to the earlier failure but does not prove causation; repeatability
-of the corrected probe still needs another run.
+synthetic regression verifies this order. Three corrected runs passed startup
+and the five-tool MCP-child slice; the older batched method had both a pass
+and a failure. This supports probe sequencing as a factor but does not prove a
+specific runtime cause. These remain selected no-model probes, not complete
+built-in or deployment qualification.
+Two passing runs reported `mcp_spawn_failure` only through a legacy broad
+whole-line classifier. The latest run used JSON-field-separated classifier v2
+and found no diagnostic categories; because prior raw logs were discarded,
+the legacy labels remain uncorroborated and unresolved.
 The native x64 comparison still fails at MCP status before a child report, and
 the unwrapped child probe previously opened a synthetic auth copy. The latest
 x64 diagnostic reported a failed runtime, no tools, an empty child report,
-and a sanitized handshake/transport error. A category-only log projection now
-has local unit coverage, including tests against combining unrelated log
-lines, but has not been rerun on native x64. The ARM64 result does not qualify
+and a sanitized handshake/transport error. A bounded log projection now has
+local unit coverage for JSON field separation and compact candidate detection;
+classifier v2 has been rerun on ARM64 but not native x64. The ARM64 result does not qualify
 all built-ins, descendants, or a Habitat deployment, so it does not change the
 provisional runtime pin. See the
 [stable ARM64 result](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json)

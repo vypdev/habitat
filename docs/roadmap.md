@@ -139,18 +139,22 @@ remain follow-up decisions.
   synthetic MCP-child slice with selected auth, process, network, and IPC
   denials under Landlock/seccomp. A later batched initialize/initialized
   attempt exited with zero JSON messages. The probe now waits for the
-  initialize response before sending `initialized`; a sequenced rerun passed
+  initialize response before sending `initialized`; three sequenced runs passed
   startup and the MCP-child slice, and a synthetic regression checks this
-  order. This suggests a probe-sequencing issue but does not prove cause or
-  repeatability. It does not resolve the x64 failure or prove every child
-  boundary.
+  order. This supports probe sequencing as a factor but does not prove a
+  specific runtime cause. Two earlier passing runs reported an uncorroborated
+  MCP spawn candidate through a broad whole-line classifier; classifier v2
+  found no categories in the latest ARM64 run. The old raw logs are gone, so
+  that label remains unresolved. It does not resolve the x64 failure or prove
+  every child boundary.
   The latest x64 no-model diagnostic observed a failed runtime, no tools, an
   empty child report, and a sanitized MCP handshake/transport error.
-  The probe now projects bounded categories from temporary runtime logs, with
-  local sanitizer tests passing; native x64 has not rerun this instrumentation.
-  The workflow bootstrap is currently in open PR #2; `master` has no workflow
-  file, so PR checks and manual dispatch are not available until that bootstrap
-  is merged. No merge has been performed.
+  The probe now projects bounded categories from structured log fields, with
+  local sanitizer tests passing. The workflow bootstrap remains open in PR #2
+  and absent from `master`; manual dispatches have run on the feature branch.
+  Latest native x64 run 52077828227 passed the unit suite but failed at stable
+  MCP status without a child report. Automatic PR events remain unavailable
+  until the bootstrap reaches `master`. No merge has been performed.
   See the sanitized [stable x64
   comparison](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json) and
   [ARM64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json).

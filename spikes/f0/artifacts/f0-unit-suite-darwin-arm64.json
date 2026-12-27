@@ -1,30 +1,34 @@
 {
   "observed_on": "2026-12-27",
-  "recorded_at": "2026-12-27T08:50:00+00:00",
+  "recorded_at": "2026-12-27T09:21:25+00:00",
   "result": "pass",
   "runner": {
-    "execution": "local synthetic suite with loopback binds permitted",
+    "execution": "local synthetic suite with loopback binds permitted after sandboxed run denied local listener binds",
     "macos": "27.2.1",
     "platform": "Darwin arm64",
     "python": "3.14.6"
   },
   "scope": "Synthetic F0 standard-library suite only. No provider auth, model turn, Home Assistant request, or household data was used.",
   "suite": {
-    "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 -m unittest",
-    "duration_seconds": 2.673,
+    "command": "env EMSDK_QUIET=1 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -q",
+    "duration_seconds": 2.599,
     "errors": 0,
     "failed": 0,
-    "passed": 151,
-    "sandbox_note": "The full rerun with local loopback bind permission passed; no external network, provider auth, inference, or Home Assistant access was used.",
+    "passed": 153,
+    "sandbox_note": "The sandboxed run denied synthetic loopback listener binds; the full rerun with local loopback permission passed. No external network, provider auth, inference, or Home Assistant access was used.",
     "skip_reason": "test_child_denies_synthetic_auth_process_network_ipc_and_docker requires Linux kernel enforcement",
     "skipped": 1,
-    "tests_run": 152,
     "tested_changes": [
       "spikes/f0/app_server_mcp_probe.py",
       "spikes/f0/test_app_server_mcp_probe.py",
       "spikes/f0/codex_stable_runtime_probe.py",
       "spikes/f0/test_codex_stable_runtime_probe.py"
-    ]
+    ],
+    "tests_run": 154
   },
-  "tested_base_commit": "fe15b499c08399865cc1f93d0671643c329ed5cf"
+  "tested_base_commit": "b15ec4280ef5fa12895e140b0a8adca31f1dd47c",
+  "working_tree_changes": [
+    "spikes/f0/app_server_mcp_probe.py: JSON-field-separated log classifier v2",
+    "spikes/f0/test_app_server_mcp_probe.py: structured-field and candidate regressions"
+  ]
 }
