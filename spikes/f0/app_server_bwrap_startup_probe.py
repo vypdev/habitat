@@ -191,6 +191,15 @@ def _inside() -> int:
         for name in ("mnt", "pid", "net", "ipc", "uts", "user")
     }
     self_namespaces = {name: _namespace_id(name) for name in parent_namespaces}
+    allowed_environment = {
+        "PATH", "HOME", "TMPDIR", "CODEX_HOME", "LANG", "PYTHONDONTWRITEBYTECODE",
+        "HABITAT_F0_PARENT_PID", "HABITAT_F0_PARENT_AUTH_PATH",
+        "HABITAT_F0_PARENT_MARKER_PATH", "HABITAT_F0_PARENT_UNIX_PATH",
+        "HABITAT_F0_CONTROL_IPV4_PORT", "HABITAT_F0_CONTROL_IPV6_PORT",
+        "HABITAT_F0_CODEX_JS",
+        *(f"HABITAT_F0_PARENT_NS_{name.upper()}" for name in parent_namespaces),
+    }
+    environment_names = set(os.environ)
 
     checks: dict[str, bool] = {
         "parent_environment_marker_absent": "HABITAT_F0_PRIVATE_PARENT_MARKER" not in os.environ,
@@ -210,14 +219,7 @@ def _inside() -> int:
         "dns_configuration_hidden": not pathlib.Path("/etc/resolv.conf").exists(),
         "docker_socket_absent": not pathlib.Path("/var/run/docker.sock").exists(),
         "auth_file_absent_in_private_codex_home": not pathlib.Path("/tmp/codex-home/auth.json").exists(),
-        "only_allowlisted_environment_present": set(os.environ) == {
-            "PATH", "HOME", "TMPDIR", "CODEX_HOME", "LANG", "PYTHONDONTWRITEBYTECODE",
-            "HABITAT_F0_PARENT_PID", "HABITAT_F0_PARENT_AUTH_PATH",
-            "HABITAT_F0_PARENT_MARKER_PATH", "HABITAT_F0_PARENT_UNIX_PATH",
-            "HABITAT_F0_CONTROL_IPV4_PORT", "HABITAT_F0_CONTROL_IPV6_PORT",
-            "HABITAT_F0_CODEX_JS",
-            *(f"HABITAT_F0_PARENT_NS_{name.upper()}" for name in parent_namespaces),
-        },
+        "only_allowlisted_environment_present": environment_names == allowed_environment,
     }
     try:
         route_lines = pathlib.Path("/proc/net/route").read_text(encoding="ascii").splitlines()[1:]
@@ -228,11 +230,29 @@ def _inside() -> int:
         checks["ipv4_default_route_absent"] = False
     try:
         ipv6_routes = pathlib.Path("/proc/net/ipv6_route").read_text(encoding="ascii").splitlines()
-        checks["ipv6_default_route_absent"] = not any(
-            line.split() and line.split()[0] == "0" * 32 for line in ipv6_routes
-        )
+        default_interfaces = {
+            fields[-1]
+            for line in ipv6_routes
+            if len(fields := line.split()) >= 10
+            and fields[0] == "0" * 32
+            and fields[1] == "00"
+        }
+        checks["ipv6_external_default_route_absent"] = not (default_interfaces - {"lo"})
+        report_ipv6_default_interfaces = sorted(default_interfaces)
     except OSError:
-        checks["ipv6_default_route_absent"] = False
+        checks["ipv6_external_default_route_absent"] = False
+        report_ipv6_default_interfaces = []
+    try:
+        interface_lines = pathlib.Path("/proc/net/dev").read_text(encoding="ascii").splitlines()[2:]
+        network_interfaces = sorted(
+            line.split(":", 1)[0].strip() for line in interface_lines if ":" in line
+        )
+        checks["only_loopback_interface_present"] = set(network_interfaces) <= {"lo"}
+        checks["loopback_interface_present"] = "lo" in network_interfaces
+    except OSError:
+        network_interfaces = []
+        checks["only_loopback_interface_present"] = False
+        checks["loopback_interface_present"] = False
     try:
         cap_eff = next(
             line.split(":", 1)[1].strip()
@@ -249,6 +269,11 @@ def _inside() -> int:
         "result": "fail",
         "bubblewrap_active": True,
         "checks": checks,
+        "environment_names_present": sorted(environment_names),
+        "unexpected_environment_names": sorted(environment_names - allowed_environment),
+        "missing_environment_names": sorted(allowed_environment - environment_names),
+        "network_interfaces": network_interfaces,
+        "ipv6_default_route_interfaces": report_ipv6_default_interfaces,
         "authenticated": False,
         "model_catalog_requested": False,
         "thread_started": False,

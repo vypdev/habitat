@@ -365,6 +365,11 @@ jobs:
               "ha_access": report.get("ha_access"),
               "host_positive_controls": report.get("host_positive_controls"),
               "checks": report.get("checks"),
+              "environment_names_present": report.get("environment_names_present"),
+              "unexpected_environment_names": report.get("unexpected_environment_names"),
+              "missing_environment_names": report.get("missing_environment_names"),
+              "network_interfaces": report.get("network_interfaces"),
+              "ipv6_default_route_interfaces": report.get("ipv6_default_route_interfaces"),
               "failure_category": report.get("failure_category"),
               "probe_exit_code": int(sys.argv[2]),
           }, sort_keys=True))
