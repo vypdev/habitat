@@ -328,6 +328,7 @@ def run_probe(bwrap_path: str) -> dict:
                 "HABITAT_F0_MCP_WORKSPACE": str(workspace),
                 "HABITAT_F0_MCP_HTTP_CONTROL_URL": controls.http_url,
                 "HABITAT_F0_MCP_UNIX_CONTROL_PATH": controls.unix_path,
+                "HABITAT_F0_MCP_BWRAP_PATH": bwrap_path,
                 "HABITAT_F0_BWRAP_PATH": bwrap_path,
             }
             python_library_dir = _selected_python_library_dir(sys.executable)
