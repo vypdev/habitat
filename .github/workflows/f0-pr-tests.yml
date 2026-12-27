@@ -70,12 +70,12 @@ jobs:
       labels: [self-hosted, codex, Linux, X64]
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.11"
           check-latest: false
@@ -352,7 +352,7 @@ jobs:
               raise SystemExit("native Linux x64 OpenSSH transport probe did not pass")
           PY
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: >-
           (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
           (github.event_name == 'workflow_dispatch' &&

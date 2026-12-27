@@ -32,6 +32,13 @@ do not execute source on the persistent self-hosted runner. Do not configure
 workflows or issue forms. Existing references to Copilot's specification
 layout describe documentation format only.
 
+Every external GitHub Action in this workflow is pinned to an immutable commit
+SHA. The selected `actions/checkout`, `actions/setup-python`, and
+`actions/setup-node` revisions were resolved by recent `vypdev` runs and their
+GitHub commit signatures verified before pinning. Node, Python, the Codex
+package graph, and its npm registry host are independently versioned or
+integrity-checked below.
+
 The PR-triggered standard-library suite uses synthetic fixtures and makes no
 external network requests. The OpenSSH probe uses synthetic keys and binds
 only to loopback. If OpenSSH tools are missing, the workflow installs the
