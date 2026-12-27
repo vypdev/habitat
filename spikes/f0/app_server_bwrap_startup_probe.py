@@ -91,16 +91,8 @@ def summarize_bwrap_stderr(stderr: bytes) -> dict[str, int | str | None | list[s
 
 
 def safe_exception_name(error: BaseException) -> str:
-    allowed = {
-        "AssertionError", "AttributeError", "CalledProcessError", "EOFError",
-        "FileNotFoundError", "ImportError", "IndexError", "KeyError",
-        "ModuleNotFoundError", "NameError", "NotImplementedError", "OSError",
-        "OverflowError", "PermissionError", "RuntimeError", "StopIteration",
-        "SubprocessError", "SyntaxError", "TimeoutError", "TimeoutExpired",
-        "TypeError", "UnicodeDecodeError", "ValueError", "ZeroDivisionError",
-    }
     name = type(error).__name__
-    return name if name in allowed else "other_exception"
+    return name if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", name) else "other_exception"
 
 
 class _Listener:

@@ -44,9 +44,9 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
             "diagnostic_markers": [],
         })
 
-    def test_exception_projection_keeps_only_allowlisted_type(self):
+    def test_exception_projection_keeps_only_safe_type_name(self):
         self.assertEqual(probe.safe_exception_name(NameError("private path")), "NameError")
-        self.assertEqual(probe.safe_exception_name(KeyboardInterrupt("private path")), "other_exception")
+        self.assertEqual(probe.safe_exception_name(KeyboardInterrupt("private path")), "KeyboardInterrupt")
 
     def test_inside_exception_emits_no_exception_text(self):
         output = io.StringIO()
