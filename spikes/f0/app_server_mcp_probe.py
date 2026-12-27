@@ -6,6 +6,7 @@ minimal temporary environment and the synthetic F0 fixture.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import pathlib
@@ -866,4 +867,11 @@ def main(*, landlock: bool = False, bwrap: bool = False, control_endpoints=None,
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    parser = argparse.ArgumentParser(description="Run the synthetic App Server MCP probe.")
+    parser.add_argument(
+        "--no-model",
+        action="store_true",
+        help="omit the model field from App Server thread/start",
+    )
+    args = parser.parse_args()
+    raise SystemExit(main(model_name=None if args.no_model else MODEL))

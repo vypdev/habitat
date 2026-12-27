@@ -362,7 +362,7 @@ jobs:
           HABITAT_F0_CODEX="$RUNNER_TEMP/codex-f0-x64/node_modules/.bin/codex" \
           HABITAT_F0_SAFE_PATH="$node_dir:/usr/local/bin:/usr/bin:/bin" \
           HABITAT_F0_MCP_REPORT="$RUNNER_TEMP/f0-mcp-sandbox-result.json" \
-            python3 spikes/f0/app_server_mcp_probe.py > "$RUNNER_TEMP/f0-mcp-sandbox-stdout.json"
+            python3 spikes/f0/app_server_mcp_probe.py --no-model > "$RUNNER_TEMP/f0-mcp-sandbox-stdout.json"
           probe_status=$?
           set -e
           python3 - "$RUNNER_TEMP/f0-mcp-sandbox-result.json" "$probe_status" <<'PY'
