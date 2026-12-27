@@ -14,7 +14,6 @@
     "app_server_environment_allowlisted": true,
     "child_process_spawn_denied": true,
     "dynamic_only_thread_started": true,
-    "ephemeral_thread_archived": false,
     "exact_five_tool_schema_fixture": true,
     "exec_preserved_no_new_privileges": true,
     "exec_preserved_seccomp": true,
@@ -27,14 +26,13 @@
     "synthetic_auth_marker_denied_by_landlock": true,
     "synthetic_private_paths_removed_from_environment": true
   },
-  "ephemeral_thread_archived": false,
   "home_assistant_accessed": false,
   "metrics": {
     "app_server_children_after_start": "",
-    "initialize_and_thread_ms": 213.012
+    "initialize_and_thread_ms": 194.798
   },
   "model_turn_started": false,
-  "observed_at": "2026-12-27T00:59:51.054403+00:00",
+  "observed_at": "2026-12-27T01:13:30.462159+00:00",
   "probe": "App Server process-tree Landlock/seccomp smoke",
   "process_probe": {
     "NoNewPrivs": "1",
@@ -77,8 +75,7 @@
     "architecture": "aarch64",
     "os": "Linux"
   },
-  "tested_commit": "94e4319a376cebb6fdf742c601e5a400fe2a7b70",
-  "thread_archive_rpc_error_code": -32600,
+  "tested_commit": "7aa6abbf138e35815fe0f75fc0f958c66c8a9dd8",
   "thread_started": true,
   "tool_names": [
     "list_sources",

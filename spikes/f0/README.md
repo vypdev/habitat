@@ -35,8 +35,8 @@ docker run --rm --pull=never --platform linux/arm64 --network=none \
 ```
 
 The 2026-12-27 native OrbStack ARM64 run on commit
-`94e4319a376cebb6fdf742c601e5a400fe2a7b70` ran 108 tests: 107 passed and
-only the macOS `sips` raster test was skipped, in 1.990 seconds. It used the
+`7aa6abbf138e35815fe0f75fc0f958c66c8a9dd8` ran 108 tests: 107 passed and
+only the macOS `sips` raster test was skipped, in 1.947 seconds. It used the
 local image digest `sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d`,
 Docker Engine 29.8.2, no network, a read-only root and source mount, and
 dropped all capabilities. See

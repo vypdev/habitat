@@ -49,10 +49,10 @@ listener tests passed there, as did the Linux Landlock/seccomp child
 enforcement test. The sanitized run record is
 [`f0-unit-suite-arm64.json`](../spikes/f0/artifacts/f0-unit-suite-arm64.json).
 The same documented command was repeated on 2026-12-27 against commit
-`94e4319a376cebb6fdf742c601e5a400fe2a7b70` with the local image digest
+`7aa6abbf138e35815fe0f75fc0f958c66c8a9dd8` with the local image digest
 `sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d`
 and Docker Engine 29.8.2. It ran 108 tests: 107 passed, none failed, and one
-macOS-only raster test was skipped, in 1.990 seconds. The command used the
+macOS-only raster test was skipped, in 1.947 seconds. The command used the
 same offline and read-only container restrictions; the refreshed sanitized
 record identifies it as the latest run.
 The current macOS tool sandbox denied loopback binds, so its repeated listener
