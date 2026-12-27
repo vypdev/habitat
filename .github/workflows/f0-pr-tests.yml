@@ -31,7 +31,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on:
       group: vypdev
-      labels: [self-hosted, codex, Linux]
+      labels: [self-hosted, codex, Linux, X64]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
