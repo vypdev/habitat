@@ -175,6 +175,14 @@ cleanup. The sanitized artifact is
 This raises native x64 transport evidence only; it does not integrate the
 product Core/Worker pair or establish SSH as an isolation boundary.
 
+PR synchronize runs [52177392195](https://github.com/vypdev/habitat/actions/runs/52177392195)
+and [52178314364](https://github.com/vypdev/habitat/actions/runs/52178314364)
+repeated all 31 native x64 transport checks against OpenSSH
+`10.2p1-2ubuntu3.8`; the latter also verified the PR workflow after its
+external Actions were pinned to immutable commit SHAs. The transport result
+remains a test-only slice: it does not validate product pairing, durable key
+recovery, worker isolation, provider egress, or either deployment topology.
+
 The OrbStack ARM64 OpenSSH prototype validates the selected transport shape:
 Core opens one non-interactive SSH connection to the paired worker, verifies a
 pinned worker host key, and authenticates with an installation-specific client

@@ -528,6 +528,13 @@ descendant evidence only; it does not close complete child isolation, product
 egress, or either deployment topology. F0 remains **NO-GO**. See the
 [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52176244994.json).
 
+PR synchronize run [52178314364](https://github.com/vypdev/habitat/actions/runs/52178314364)
+then passed the immutable-SHA-pinned PR workflow on native Linux x64: 209/210
+standard-library tests, one macOS-only skip, and all 31 synthetic OpenSSH
+transport checks. This validates the PR test path; it adds no authenticated
+runtime, worker isolation, egress, or deployment evidence. The workflow remains
+limited to PR and manual dispatch events.
+
 A local ARM64 OpenSSH/App Server rerun on commit
 `41df35688890b2e79fc3e6f6e5600453349bb500` passed 109/109 no-auth checks for
 the SSH channel, pairing and key rotation/revocation, guard failure/restart,

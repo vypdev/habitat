@@ -520,6 +520,21 @@ OpenSSH `10.2p1-2ubuntu3.8`. Its optional Codex runtime probes were skipped,
 so this confirms the PR test path and transport slice, not App Server child
 isolation or a supported deployment.
 
+After pinning checkout, setup-python, and setup-node to immutable commit SHAs,
+PR synchronize run [52178314364](https://github.com/vypdev/habitat/actions/runs/52178314364)
+passed the same 209/210 standard-library suite and all 31 native x64 OpenSSH
+checks on head `47d60add632faa8eaf66bb04c57e4a84edc22bab`. Its optional Codex
+runtime probes remained skipped. The workflow has only `pull_request` and
+`workflow_dispatch` triggers; it has no `push` trigger.
+
+The same standard-library suite command,
+`python3 -m unittest discover -s spikes/f0 -p 'test_*.py'`, passed locally on
+Darwin arm64 / macOS 27.2.1 / Python 3.14.6 on 2026-12-27: 209 passed, one
+Linux-only kernel-enforcement skip, 2.928 seconds. The first sandboxed run
+could not bind synthetic loopback listeners; after the execution environment
+granted local test binds, the complete suite passed. No external provider,
+model turn, Home Assistant request, or household data was used.
+
 ## Definition of Done
 
 A capability is ready for its phase only after its owning SDD and versioned
