@@ -1,4 +1,5 @@
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -209,7 +210,10 @@ print(json.dumps({
         process = subprocess.Popen(
             [sys.executable, "-c", source],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"},
+            env={
+                "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8",
+                **({"LD_LIBRARY_PATH": os.environ["LD_LIBRARY_PATH"]} if os.environ.get("LD_LIBRARY_PATH") else {}),
+            },
         )
         try:
             response = response_for(process, 9, 3, self.dispatcher.handle)
@@ -285,7 +289,10 @@ print(json.dumps({
 '''
         process = subprocess.Popen(
             [sys.executable, "-c", source], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE, env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"},
+            stderr=subprocess.PIPE, env={
+                "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8",
+                **({"LD_LIBRARY_PATH": os.environ["LD_LIBRARY_PATH"]} if os.environ.get("LD_LIBRARY_PATH") else {}),
+            },
         )
         try:
             terminal = wait_for_turn_terminal(

@@ -1,4 +1,5 @@
 import json
+import os
 import pathlib
 import secrets
 import subprocess
@@ -38,6 +39,8 @@ class McpHttpTests(unittest.TestCase):
                 "HABITAT_F0_MCP_SOURCE_IDS": "source-ground-plan",
                 "HABITAT_F0_MCP_STATE_PATH": str(temp / "synthetic-broker-state.sqlite"),
             }
+            if os.environ.get("LD_LIBRARY_PATH"):
+                env["LD_LIBRARY_PATH"] = os.environ["LD_LIBRARY_PATH"]
             process = subprocess.Popen(
                 [sys.executable, str(ROOT / "mcp_http_server.py"), "--port-file", str(port_file)],
                 cwd=ROOT, env=env, stdin=subprocess.DEVNULL,

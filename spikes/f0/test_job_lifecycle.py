@@ -47,7 +47,11 @@ os._exit(0)
         result = subprocess.run(
             [sys.executable, "-c", code, str(self.path)],
             cwd=pathlib.Path(__file__).parent,
-            env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "PYTHONDONTWRITEBYTECODE": "1"},
+            env={
+                "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                "PYTHONDONTWRITEBYTECODE": "1",
+                **({"LD_LIBRARY_PATH": os.environ["LD_LIBRARY_PATH"]} if os.environ.get("LD_LIBRARY_PATH") else {}),
+            },
             capture_output=True, check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr.decode(errors="replace"))
@@ -71,7 +75,11 @@ os._exit(0)
         result = subprocess.run(
             [sys.executable, "-c", code, str(self.path), str(state_path), str(fixture_path)],
             cwd=pathlib.Path(__file__).parent,
-            env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "PYTHONDONTWRITEBYTECODE": "1"},
+            env={
+                "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                "PYTHONDONTWRITEBYTECODE": "1",
+                **({"LD_LIBRARY_PATH": os.environ["LD_LIBRARY_PATH"]} if os.environ.get("LD_LIBRARY_PATH") else {}),
+            },
             capture_output=True, check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr.decode(errors="replace"))

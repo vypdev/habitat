@@ -172,6 +172,8 @@ class McpLandlockLauncherTests(unittest.TestCase):
                 "HABITAT_F0_MCP_HTTP_CONTROL_URL": f"http://127.0.0.1:{http_server.server_port}/synthetic",
                 "HABITAT_F0_MCP_UNIX_CONTROL_PATH": str(unix_path),
             }
+            if os.environ.get("LD_LIBRARY_PATH"):
+                env["LD_LIBRARY_PATH"] = os.environ["LD_LIBRARY_PATH"]
             try:
                 completed = subprocess.run(
                     [sys.executable, str(launcher_path), str(target_path)],

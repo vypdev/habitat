@@ -1,4 +1,5 @@
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -156,6 +157,8 @@ class McpStdioTests(unittest.TestCase):
             {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {**META, "name": "list_sources", "arguments": {}}},
         ]
         env = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "PYTHONDONTWRITEBYTECODE": "1"}
+        if os.environ.get("LD_LIBRARY_PATH"):
+            env["LD_LIBRARY_PATH"] = os.environ["LD_LIBRARY_PATH"]
         p = subprocess.run([sys.executable, str(root / "mcp_stdio.py")], input="\n".join(map(json.dumps, messages)) + "\n",
                            text=True, capture_output=True, env=env, cwd=root, timeout=5, check=True)
         results = [json.loads(line) for line in p.stdout.splitlines()]
