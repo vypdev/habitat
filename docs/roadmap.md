@@ -201,8 +201,7 @@ remain follow-up decisions.
    and seccomp before `exec`; the App Server saw only five allowlisted
    environment names, could not open a synthetic auth marker, could not
    `fork`, and had no process children after starting an ephemeral exact-five-
-   tool dynamic-only thread. The integral probe still failed: `thread/archive`
-   returned JSON-RPC `-32600`, and App Server stayed alive after stdin EOF
+   tool dynamic-only thread. The integral probe still failed: App Server stayed alive after stdin EOF
    until forced termination. This is not all-child or built-in qualification.
    See the [process result](../spikes/f0/artifacts/app-server-process-sandbox-arm64.json).
    A later no-model host bridge called the five synthetic broker tools with

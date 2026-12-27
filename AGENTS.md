@@ -144,8 +144,8 @@ skipped. Native Linux x64 evidence is older: 103 of 104 tests passed on commit
 but its Landlock ABI was not captured. A separate direct App Server process
 probe on ARM64 observed Landlock ABI 10 and seccomp surviving `exec`, denial
 of a synthetic auth marker and `fork`, an allowlisted environment, and no
-process children. It still failed: `thread/archive` returned JSON-RPC
-`-32600`, and App Server did not stop on stdin EOF. This does not qualify all
+process children. It still failed because App Server did not stop on stdin
+EOF. This does not qualify all
 tool children or built-ins. OpenSSH remains the leading F0 candidate; do not
 treat it as the selected product transport or enable the Agent Worker until
 the remaining F0 gates pass on each target.

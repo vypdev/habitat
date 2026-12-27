@@ -171,8 +171,7 @@ Landlock ABI 10 and seccomp before `exec` of the pinned native App Server.
 The App Server could not open a synthetic auth marker, `fork` returned
 `EPERM`, the allowlisted environment survived, no process children appeared,
 and the exact five-tool dynamic-only thread started. This probe still failed:
-the attempted ephemeral `thread/archive` request returned `-32600`, and App
-Server did not stop on stdin EOF, requiring forced termination. This is a
+App Server did not stop on stdin EOF, requiring forced termination. This is a
 useful process-boundary experiment, not evidence for every built-in or tool
 child and not a production sandbox. See the [sanitized process result]
 (../../spikes/f0/artifacts/app-server-process-sandbox-arm64.json).

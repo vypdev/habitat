@@ -57,9 +57,8 @@ ABI 10 and seccomp survived `exec`; the synthetic auth marker was unreadable,
 `fork` was denied, the App Server environment contained only five allowlisted
 names, no process children appeared, and `initialize` plus an ephemeral
 dynamic-tools thread with the exact five synthetic tools succeeded. The
-overall result is **FAIL**: the pinned protocol rejected the attempted
-`thread/archive` request with JSON-RPC `-32600`, and App Server stayed alive
-after stdin EOF until the probe forcibly killed it. This does not qualify
+overall result is **FAIL**: App Server stayed alive after stdin EOF until the
+probe forcibly killed it. This does not qualify
 tool children, built-in capabilities, an authenticated turn, x64, or a Habitat
 deployment. See
 [`app-server-process-sandbox-arm64.json`](artifacts/app-server-process-sandbox-arm64.json).

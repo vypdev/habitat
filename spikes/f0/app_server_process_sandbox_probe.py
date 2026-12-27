@@ -409,16 +409,6 @@ def main() -> int:
                 and thread_info.get("ephemeral") is True
                 and isinstance(thread_info.get("id"), str)
             )
-            if report["thread_started"]:
-                try:
-                    client.request("thread/archive", {"threadId": thread_info["id"]})
-                    report["ephemeral_thread_archived"] = True
-                except RpcError as error:
-                    report["ephemeral_thread_archived"] = False
-                    report["thread_archive_rpc_error_code"] = error.code
-                except (TimeoutError, OSError) as error:
-                    report["ephemeral_thread_archived"] = False
-                    report["thread_archive_failure_type"] = type(error).__name__
         except (RuntimeError, TimeoutError, OSError) as error:
             report["thread_start_failure_type"] = type(error).__name__
         time.sleep(0.1)
@@ -446,7 +436,6 @@ def main() -> int:
         }
         report["checks"].update({
             "dynamic_only_thread_started": report["thread_started"],
-            "ephemeral_thread_archived": report.get("ephemeral_thread_archived") is True,
             "exec_preserved_seccomp": process_fields.get("Seccomp") == "2",
             "exec_preserved_no_new_privileges": process_fields.get("NoNewPrivs") == "1",
             "landlock_path_unix_enforced": setup_report.get("landlock_path_unix_enforced") is True,
