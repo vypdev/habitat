@@ -48,11 +48,19 @@ suite still makes no external requests; the optional startup path uses
 `setup-node` and exact npm registry package retrieval and does not enforce
 process egress.
 
+A separate manual-dispatch-only diagnostic checks whether the native x64
+runner already has `bwrap` and whether unprivileged user namespaces work. If
+`bwrap` exists, it attempts user, PID, network, IPC, and UTS namespaces with
+read-only `/usr` and library binds, then verifies that a temporary synthetic
+marker outside the sandbox is not visible. The step records only availability,
+version, exit codes, and a visibility boolean. It installs no packages and
+does not qualify the Agent Worker or prove all App Server child boundaries.
+
 On 2026-12-27, manual dispatch
-[52063815419](https://github.com/vypdev/habitat/actions/runs/52063815419)
-tested branch head `33e72b5142531ee6892c058e9452a2a870a21673` on native Linux
-`x86_64` with Python 3.11.17: 133 tests, 132 passed, zero failed, and one
-macOS-only raster skip in 2.152 seconds. The selected synthetic child-boundary
+[52065655728](https://github.com/vypdev/habitat/actions/runs/52065655728)
+tested branch head `b4206291cd9ca9c644b0fc7d54827b060fa65574` on native Linux
+`x86_64` with Python 3.11.17: 135 tests, 134 passed, zero failed, and one
+macOS-only raster skip in 2.528 seconds. The selected synthetic child-boundary
 test passed through the Landlock/seccomp wrapper with ABI 8. The observed CPU
 was an AMD Ryzen 7 7730U with SSE2, SSE4.2, AVX, AVX2, BMI1, BMI2, FMA, and
 AES; no cgroup CPU or memory limits were reported. The workflow asserts

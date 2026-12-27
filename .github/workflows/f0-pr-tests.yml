@@ -61,6 +61,85 @@ jobs:
               raise SystemExit("F0 PR suite requires Python 3.11")
           PY
 
+      - name: Inspect bubblewrap and user namespace support
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import shutil
+          import subprocess
+          import tempfile
+
+          bwrap = shutil.which("bwrap")
+          unshare = shutil.which("unshare")
+          with tempfile.TemporaryDirectory(prefix="habitat-f0-bwrap-", dir=os.environ["RUNNER_TEMP"]) as temp:
+              marker = pathlib.Path(temp) / "synthetic-marker"
+              marker.write_text("synthetic-only", encoding="ascii")
+              host_can_read_marker = marker.is_file() and os.access(marker, os.R_OK)
+
+              userns_result = None
+              if unshare:
+                  try:
+                      userns = subprocess.run(
+                          [unshare, "--user", "--map-root-user", "--", "/usr/bin/true"],
+                          stdout=subprocess.DEVNULL,
+                          stderr=subprocess.DEVNULL,
+                          timeout=5,
+                          check=False,
+                      )
+                      userns_result = userns.returncode
+                  except subprocess.TimeoutExpired:
+                      userns_result = 124
+
+              bwrap_result = None
+              bwrap_version = None
+              if bwrap:
+                  try:
+                      version = subprocess.run(
+                          [bwrap, "--version"], capture_output=True, text=True, timeout=5, check=False
+                      )
+                      bwrap_version = version.stdout.strip()[:80] if version.returncode == 0 else None
+                  except subprocess.TimeoutExpired:
+                      bwrap_version = None
+                  command = [
+                      bwrap,
+                      "--unshare-user", "--unshare-pid", "--unshare-net", "--unshare-ipc", "--unshare-uts",
+                      "--ro-bind", "/usr", "/usr",
+                  ]
+                  for source in ("/lib", "/lib64"):
+                      if pathlib.Path(source).exists():
+                          command.extend(["--ro-bind", source, source])
+                  command.extend([
+                      "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
+                      "/usr/bin/test", "!", "-e", str(marker),
+                  ])
+                  try:
+                      sandbox = subprocess.run(
+                          command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10, check=False
+                      )
+                      bwrap_result = sandbox.returncode
+                  except subprocess.TimeoutExpired:
+                      bwrap_result = 124
+
+              record = {
+                  "schema_version": 1,
+                  "target": {"os": "Linux", "architecture": "x86_64"},
+                  "bwrap_available": bwrap is not None,
+                  "bwrap_version": bwrap_version,
+                  "bwrap_namespace_and_marker_probe_exit_code": bwrap_result,
+                  "unshare_available": unshare is not None,
+                  "unprivileged_user_namespace_probe_exit_code": userns_result,
+                  "synthetic_marker_host_readable": host_can_read_marker,
+                  "synthetic_marker_unavailable_in_bwrap_probe": bwrap_result == 0 if bwrap else None,
+                  "probe_effect": "read-only availability and namespace probes; synthetic marker only; no dependency installation, auth, model, Home Assistant, or external network",
+              }
+              print(json.dumps(record, sort_keys=True, separators=(",", ":")))
+          PY
+
       - name: Record native x64 kernel and CPU capabilities
         if: github.event_name == 'workflow_dispatch'
         shell: bash
