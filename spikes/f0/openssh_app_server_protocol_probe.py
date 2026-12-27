@@ -20,7 +20,7 @@ import subprocess
 import tempfile
 import time
 
-from broker import BrokerError
+from broker import BrokerError, tool_schemas
 from durable_broker import DurableScopedBroker
 from job_lifecycle import F0JobLedger, LifecycleError
 from worker_pairing import (
@@ -36,6 +36,13 @@ SSH_BASE = "moby/buildkit@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e2
 WORKER_IMAGE_REPOSITORY = "habitat-f0-openssh-app-server"
 EXPECTED_CODEX_VERSION = "codex-cli 0.180.0-alpha.5.1"
 EXPECTED_SSHD_VERSION = "OpenSSH_10.3p1"
+EXPECTED_BROKER_TOOLS = [
+    "list_sources",
+    "get_home_model",
+    "propose_patch",
+    "validate_model",
+    "request_clarification",
+]
 EXPECTED_SETTINGS = {
     "authenticationmethods": "publickey",
     "passwordauthentication": "no",
@@ -326,7 +333,10 @@ def dns_resolution_probe(
     )
 
 
-def response_for(process: subprocess.Popen[bytes], request_id: int, timeout: float) -> dict:
+def response_for(
+    process: subprocess.Popen[bytes], request_id: int, timeout: float,
+    server_request_handler=None,
+) -> dict:
     if process.stdout is None:
         raise ProbeError("ssh_stdout_missing")
     selector = selectors.DefaultSelector()
@@ -350,6 +360,20 @@ def response_for(process: subprocess.Popen[bytes], request_id: int, timeout: flo
                 except (UnicodeDecodeError, json.JSONDecodeError):
                     if line:
                         observed.append(line.decode("utf-8", errors="replace")[:240])
+                    continue
+                if (isinstance(message, dict) and isinstance(message.get("method"), str)
+                        and "id" in message):
+                    if server_request_handler is None:
+                        response = {
+                            "jsonrpc": "2.0", "id": message.get("id"),
+                            "error": {"code": -32601, "message": "Core tool callback is unavailable"},
+                        }
+                    else:
+                        response = server_request_handler(message)
+                    if process.stdin is None:
+                        raise ProbeError("ssh_stdin_missing_for_server_request")
+                    process.stdin.write((json.dumps(response, separators=(",", ":")) + "\n").encode())
+                    process.stdin.flush()
                     continue
                 if isinstance(message, dict) and message.get("id") == request_id:
                     return message
@@ -470,6 +494,78 @@ def close_stdio_session(process: subprocess.Popen[bytes], *, timeout: float = 8)
         process.kill()
         process.wait(timeout=3)
         raise ProbeError("active_ssh_session_close_timeout")
+
+
+def dynamic_tool_specs(schemas: list[dict] | None = None) -> list[dict]:
+    """Project only the five typed broker schemas into the dynamic-tool contract."""
+    rows = tool_schemas() if schemas is None else schemas
+    return [{
+        "type": "function",
+        "name": item["name"],
+        "description": item["description"],
+        "inputSchema": item["inputSchema"],
+        "outputSchema": {"type": "object"},
+    } for item in rows]
+
+
+class CoreDynamicToolDispatcher:
+    """Handle App Server dynamic-tool requests in Core under one durable grant."""
+
+    def __init__(self, broker: DurableScopedBroker, *, grant_id: str, thread_id: str, turn_id: str):
+        self.broker = broker
+        self.grant_id = grant_id
+        self.thread_id = thread_id
+        self.turn_id = turn_id
+        self.call_names: list[str] = []
+
+    def handle(self, message: dict) -> dict:
+        request_id = message.get("id")
+        params = message.get("params") if isinstance(message.get("params"), dict) else None
+        if message.get("method") != "item/tool/call" or params is None:
+            return {
+                "jsonrpc": "2.0", "id": request_id,
+                "error": {"code": -32601, "message": "Core accepts only the typed broker callback"},
+            }
+        tool = params.get("tool")
+        arguments = params.get("arguments")
+        if isinstance(arguments, str):
+            try:
+                arguments = json.loads(arguments)
+            except json.JSONDecodeError:
+                arguments = None
+        valid = (
+            (type(request_id) is int or (isinstance(request_id, str) and bool(request_id)))
+            and isinstance(params.get("callId"), str) and bool(params["callId"])
+            and tool in EXPECTED_BROKER_TOOLS
+            and isinstance(arguments, dict)
+            and params.get("threadId") == self.thread_id
+            and params.get("turnId") == self.turn_id
+        )
+        if not valid:
+            return {
+                "jsonrpc": "2.0", "id": request_id,
+                "result": {"success": False, "errorMessage": "tool request is outside the scoped Core grant"},
+            }
+        try:
+            result = self.broker.call(
+                tool, arguments, grant_id=self.grant_id,
+                thread_id=self.thread_id, turn_id=self.turn_id,
+            )
+        except BrokerError:
+            return {
+                "jsonrpc": "2.0", "id": request_id,
+                "result": {"success": False, "errorMessage": "broker denied the scoped tool call"},
+            }
+        if not isinstance(result, dict):
+            return {
+                "jsonrpc": "2.0", "id": request_id,
+                "result": {"success": False, "errorMessage": "broker returned an invalid typed result"},
+            }
+        self.call_names.append(tool)
+        return {
+            "jsonrpc": "2.0", "id": request_id,
+            "result": {"success": True, "structuredContent": result},
+        }
 
 
 def main() -> int:
@@ -1123,7 +1219,7 @@ def main() -> int:
             "method": "initialize",
             "params": {
                 "clientInfo": {"name": "habitat-f0-openssh-probe", "version": "0.1.0"},
-                "capabilities": {},
+                "capabilities": {"experimentalApi": True},
             },
         }
         if process.stdin is None:
@@ -1203,10 +1299,52 @@ def main() -> int:
             and any(fragment in str(command_exec_message).lower() for fragment in ("operation not permitted", "permission denied", "eperm"))
         )
         report["tool_rpc_requests"] = 1
-        report["checks"]["no_account_auth_model_or_thread_turn_started"] = (
+        schemas = tool_schemas()
+        dynamic_tools = dynamic_tool_specs(schemas)
+        tool_names = [item["name"] for item in schemas]
+        report["dynamic_tool_names"] = tool_names
+        thread_start_request = {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "thread/start",
+            "params": {
+                "cwd": "/run/f0/app",
+                "ephemeral": True,
+                "environments": [],
+                "isolatedDynamicTools": True,
+                "dynamicTools": dynamic_tools,
+                "baseInstructions": "Synthetic F0 protocol check. No inference is started.",
+                "developerInstructions": "Use only the supplied synthetic architectural tools.",
+            },
+        }
+        if process.stdin is None:
+            raise ProbeError("ssh_stdin_missing_for_dynamic_thread")
+        process.stdin.write((json.dumps(thread_start_request, separators=(",", ":")) + "\n").encode())
+        process.stdin.flush()
+        thread_start_response = response_for(process, 3, 10)
+        thread_start_result = thread_start_response.get("result") if isinstance(thread_start_response, dict) else None
+        thread = thread_start_result.get("thread") if isinstance(thread_start_result, dict) else None
+        thread_id = thread.get("id") if isinstance(thread, dict) else None
+        report["thread_id_present"] = isinstance(thread_id, str) and bool(thread_id)
+        report["thread_started"] = report["thread_id_present"]
+        report["isolated_dynamic_tools_confirmed"] = (
+            isinstance(thread_start_result, dict)
+            and thread_start_result.get("isolatedDynamicTools") is True
+        )
+        report["checks"]["exact_five_dynamic_tool_schemas_supplied"] = tool_names == EXPECTED_BROKER_TOOLS
+        report["checks"]["dynamic_only_thread_started_without_inference"] = (
+            "error" not in thread_start_response and report["thread_id_present"]
+        )
+        report["checks"]["isolated_dynamic_tool_policy_confirmed"] = report["isolated_dynamic_tools_confirmed"]
+        report["checks"]["dynamic_tool_contract_registered_for_core_callbacks"] = (
+            report["checks"]["exact_five_dynamic_tool_schemas_supplied"]
+            and report["checks"]["isolated_dynamic_tool_policy_confirmed"]
+            and report["thread_id_present"]
+        )
+        report["checks"]["no_auth_model_catalog_or_turn_started"] = (
             report["provider_authenticated"] is False
             and report["model_selected"] is False
-            and report["thread_started"] is False
+            and report["model_catalog_requested"] is False
             and report["turn_started"] is False
         )
         process_probe = docker_must(
@@ -1262,7 +1400,7 @@ def main() -> int:
                 "pids": sample[3],
             }
         report["resource_sample"] = {
-            "state": "after_initialize_before_stdin_eof",
+            "state": "after_dynamic_thread_start_before_stdin_eof",
             "containers": resource_sample,
         }
         report["checks"]["runtime_resource_sampled"] = set(resource_sample) == {"core", "worker"}
@@ -1298,7 +1436,7 @@ def main() -> int:
         report["network_directionality_gate"]["core_initiated_ssh_passed"] = report["checks"][
             "core_initiated_ssh_channel_works_with_egress_policy"
         ]
-        report["protocol_methods_sent"] = ["initialize", "command/exec", "initialized"]
+        report["protocol_methods_sent"] = ["initialize", "command/exec", "thread/start", "initialized"]
         report["checks"]["no_ha_or_household_data_used"] = True
         report["checks"]["auth_file_absent_after_worker_session"] = (
             docker_must(["exec", worker, "/bin/sh", "-c", "test ! -e /run/f0/app/codex/auth.json && printf absent"]).stdout.strip()
@@ -1789,11 +1927,13 @@ def main() -> int:
         "Before the App Server binary exec, the forced-command launcher applied Landlock ABI 10 and "
         "seccomp; a synthetic auth marker outside the worker runtime tree was denied, process creation "
         "was denied, and a synthetic command/exec RPC failed with permission denied. The runtime "
-        "environment was allowlisted and no HA token names were present. This does not yet prove broker "
-        "MCP child execution or all built-in isolation: the process policy blocks child creation, so a "
-        "typed Core broker channel still needs an integrated contract. No provider auth, model inference, "
-        "actual HA, household data, package download, external provider egress, or "
-        "integrated deployment was tested."
+        "environment was allowlisted and no HA token names were present. A dynamic-only thread "
+        "registered exactly five typed broker tools and confirmed the isolatedDynamicTools policy; "
+        "no model inference or App Server-originated item/tool/call request was observed. Core's "
+        "dispatcher has separate unit coverage for scoped, expired, and revoked grants, but the live "
+        "callback over SSH remains unqualified. Child creation is denied, so this path intentionally "
+        "does not launch MCP or built-in command children. No provider auth, actual HA, household data, "
+        "package download, external provider egress, or integrated deployment was tested."
     )
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0 if report["result"] == "pass" else 1
