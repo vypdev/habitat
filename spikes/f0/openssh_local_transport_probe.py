@@ -459,12 +459,12 @@ def run_probe() -> dict:
                 common + ["-tt", "-i", str(client_key), "-o", f"UserKnownHostsFile={known_hosts}", "127.0.0.1", "id"],
                 env,
             )
-            report["checks"]["pty_request_denied_and_forcecommand_retained"] = (
-                pty is not None
-                and pty.returncode == 0
-                and pty.stdout == FORCED_MARKER
-                and b"pty allocation request failed" in pty.stderr.lower()
-            )
+            pty_stderr = pty.stderr.lower() if pty is not None else b""
+            pty_stdout = pty.stdout.replace(b"\r\n", b"\n") if pty is not None else b""
+            report["checks"]["pty_client_completed"] = pty is not None
+            report["checks"]["pty_forced_command_exit_zero"] = pty is not None and pty.returncode == 0
+            report["checks"]["pty_forced_command_marker_observed"] = FORCED_MARKER in pty_stdout
+            report["checks"]["pty_request_denial_reported"] = b"pty allocation request failed" in pty_stderr
 
             forwarding = _run_client(
                 common + ["-W", f"127.0.0.1:{control.port}", "-i", str(client_key), "-o", f"UserKnownHostsFile={known_hosts}", "127.0.0.1"],
