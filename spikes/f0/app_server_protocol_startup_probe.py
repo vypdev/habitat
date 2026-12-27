@@ -10,6 +10,7 @@ import datetime as dt
 import json
 import os
 import pathlib
+import platform
 import selectors
 import signal
 import subprocess
@@ -21,9 +22,12 @@ CODEX_HOME = pathlib.Path(os.environ.get("CODEX_HOME", "/run/f0-protocol/codex-h
 HOME = pathlib.Path(os.environ.get("HOME", "/run/f0-protocol/home"))
 TMPDIR = pathlib.Path(os.environ.get("TMPDIR", "/run/f0-protocol/tmp"))
 LOG_DIR = pathlib.Path(os.environ.get("HABITAT_F0_LOG_DIR", "/run/f0-protocol/logs"))
-WORKSPACE = pathlib.Path("/workspace")
+WORKSPACE = pathlib.Path(os.environ.get("HABITAT_F0_WORKSPACE", "/workspace"))
 SAFE_ENV = {
-    "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "PATH": os.environ.get(
+        "HABITAT_F0_SAFE_PATH",
+        "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    ),
     "HOME": str(HOME),
     "TMPDIR": str(TMPDIR),
     "LANG": "C.UTF-8",
@@ -86,6 +90,7 @@ def main() -> int:
     HOME.mkdir(mode=0o700, parents=True, exist_ok=True)
     TMPDIR.mkdir(mode=0o700, parents=True, exist_ok=True)
     LOG_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+    WORKSPACE.mkdir(mode=0o700, parents=True, exist_ok=True)
 
     report: dict = {
         "observed_at": dt.datetime.now(dt.timezone.utc).isoformat(),
@@ -225,8 +230,9 @@ def main() -> int:
     report["result"] = "pass" if protocol_ok else "fail"
     report["checks"]["protocol_startup_passed"] = protocol_ok
     report["scope"] = (
-        "Linux ARM64 no-network protocol startup only. No auth, account read, model selection/list, "
-        "thread, turn, tool, Home Assistant request, or household data."
+        f"Linux {platform.machine()} protocol startup only. No auth, account read, model selection/list, "
+        "thread, turn, tool, Home Assistant request, or household data. This probe does not enforce "
+        "process-level network isolation."
     )
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0 if protocol_ok else 1
