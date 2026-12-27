@@ -447,3 +447,13 @@ remain follow-up decisions.
 5. Keep F1 blocked until the evidence and required maintainer approvals are
    complete. The [F0 validation record](f0-validation.md) lists the observed
    results and exact remaining qualification gaps.
+
+The latest native x64 Bubblewrap retest, [run 52144642652](https://github.com/vypdev/habitat/actions/runs/52144642652),
+passed the App Server-launched synthetic MCP-child slice and all 12 child
+checks, including same-sandbox descendant isolation. A parent-side check
+confirmed the HTTP and Unix positive controls were used only before
+confinement. It used no auth, model listing, inference, or HA; runner process
+egress was not isolated. Treat this as a test-only child
+PASS. Full built-in/child coverage, production egress and both deployment
+topologies remain open, so F0 stays **NO-GO**. See the
+[sanitized result](../spikes/f0/artifacts/app-server-mcp-bwrap-child-x64-run91.json).

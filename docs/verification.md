@@ -149,6 +149,14 @@ or issue automation triggers.
   macOS-only skip; cleanup completed. This confirms the handshake failure is
   independent of model configuration but leaves the child-isolation gate failed.
   See the [sanitized follow-up](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64-followup.json).
+  Manual native x64 run [52144642652](https://github.com/vypdev/habitat/actions/runs/52144642652)
+  then passed the test-only Bubblewrap MCP-child integration with all 12
+  boundary checks, including same-sandbox descendant isolation. A parent-side
+  check confirmed both local positive controls were used only before
+  confinement. The exact five synthetic tools connected, while authentication, model listing, inference, and HA were
+  unused. Runner process egress was not isolated. This closes only the
+  selected child slice; full built-in/child and deployment qualification
+  remain **FAIL/BLOCKED**. See the [sanitized artifact](../spikes/f0/artifacts/app-server-mcp-bwrap-child-x64-run91.json).
 - **Catalog (F3/F4/F6).** Exercise 100 instances of 10 assets. Verify
   shared geometry, independent identities, floor poses, picking, pending
   placements, and duplication without bindings. Cover compatible and

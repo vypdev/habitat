@@ -402,3 +402,15 @@ the unwrapped auth-file leak or the distinct nested Bubblewrap failure, and
 does not qualify the production Worker policy, all built-ins/descendants, or
 either deployment topology. See the
 [stable x64 artifact](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-x64-run85.json).
+
+Manual native x64 run [52144642652](https://github.com/vypdev/habitat/actions/runs/52144642652)
+then passed the test-only Bubblewrap MCP-child integration: App Server
+connected the exact five synthetic tools, and the child report passed all 12
+recorded boundary checks, including same-sandbox descendant isolation. The
+parent-side report also confirmed both local positive controls were used only
+before confinement. This supports Bubblewrap
+as a viable test-only MCP-child launcher on that runner. It does not validate
+OpenSSH with Bubblewrap in a product Worker, prove all built-ins or children,
+constrain runner egress, or qualify HAOS or standalone Compose. The full F0
+isolation gate remains **FAIL**. See the
+[sanitized x64 artifact](../../spikes/f0/artifacts/app-server-mcp-bwrap-child-x64-run91.json).

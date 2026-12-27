@@ -351,3 +351,11 @@ interpreter-path cause for the earlier wrapped stable handshake failure in
 this probe configuration; it does not explain the separate nested Bubblewrap
 failure or close deployment gates. See
 `spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-x64-run85.json`.
+The later native x64 run 52144642652 passed the test-only App Server-launched
+Bubblewrap MCP-child probe: exact five-tool catalog and all 12 child checks,
+including same-sandbox descendant isolation, plus the parent-side check that
+the HTTP and Unix positive controls were used only before confinement. It used no provider auth, model listing,
+inference, or HA. The runner's process egress was not isolated, and this does
+not qualify every built-in/child or either deployment. The complete F0 gate
+remains **FAIL**; keep the Agent Worker disabled. See
+`spikes/f0/artifacts/app-server-mcp-bwrap-child-x64-run91.json`.

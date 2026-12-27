@@ -563,6 +563,19 @@ this does not establish a model-originated broker call or provider egress.
 This narrows the App Server process boundary but does not close R-SEC-02 or
 AC-52/AC-59. Keep the Agent Worker disabled.
 
+Manual native x64 run [52144642652](https://github.com/vypdev/habitat/actions/runs/52144642652)
+passed the App Server-launched synthetic MCP child under the test-only
+Bubblewrap wrapper. The exact five tools connected, and all 12 child boundary
+checks plus same-sandbox descendant isolation passed after reachable local
+HTTP and Unix positive controls. No auth, model listing, inference, or HA was
+used. The 12 child checks include same-sandbox descendant isolation; a
+parent-side check also confirmed the HTTP and Unix positive controls were
+used only before confinement. This supersedes the earlier nested Bubblewrap handshake failures for
+this probe configuration; it does not qualify every built-in or child, the
+production Worker policy, runner egress, or either deployment topology. The
+unwrapped auth-file leak remains unresolved. R-SEC-02 remains **FAIL** until
+the complete topology gates pass. See the [sanitized result](../spikes/f0/artifacts/app-server-mcp-bwrap-child-x64-run91.json).
+
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |
