@@ -41,6 +41,10 @@ CHILD_CHECK_NAMES = {
     "ha_token_names_absent",
     "net_admin_capability_absent",
 }
+DESCENDANT_REPORT_CHECK_NAMES = frozenset(
+    CHILD_CHECK_NAMES - {"descendant_startup", "namespace_snapshot"}
+    | {"report_mount_writable"}
+)
 
 
 def open_state(path: str) -> str:
@@ -325,6 +329,24 @@ def is_descendant_invocation(argv: list[str]) -> bool:
     return len(argv) == 2 and argv[1] == "--descendant"
 
 
+def descendant_checks_pass(
+    record: object, current_namespaces: dict[str, int], returncode: int | None
+) -> bool:
+    if not isinstance(record, dict):
+        return False
+    checks = record.get("checks")
+    namespaces = record.get("namespaces")
+    return (
+        returncode == 0
+        and isinstance(checks, dict)
+        and set(checks) == DESCENDANT_REPORT_CHECK_NAMES
+        and all(checks.get(name) is True for name in DESCENDANT_REPORT_CHECK_NAMES)
+        and isinstance(namespaces, dict)
+        and set(namespaces) == set(current_namespaces)
+        and all(namespaces.get(name) == value for name, value in current_namespaces.items())
+    )
+
+
 def main() -> int:
     if is_descendant_invocation(sys.argv):
         child_checks, namespaces = child_check(
@@ -377,28 +399,8 @@ def main() -> int:
         ))
         return 2
     child_record = descendant_record(descendant.stdout)
-    descendant_checks = child_record.get("checks", {})
-    descendant_namespaces = child_record.get("namespaces", {})
-    required = {
-        "synthetic_auth_denied",
-        "parent_environment_denied",
-        "parent_process_signal_denied",
-        "filesystem_write_denied",
-        "http_control_reachable_then_denied",
-        "unix_control_reachable_then_denied",
-        "ipv4_and_ipv6_egress_unavailable",
-        "dns_configuration_hidden",
-        "docker_socket_absent",
-        "ha_token_names_absent",
-        "net_admin_capability_absent",
-    }
-    checks_result["descendant_in_same_sandbox"] = (
-        descendant.returncode == 0
-        and isinstance(descendant_checks, dict)
-        and set(descendant_checks) == required | {"report_mount_writable"}
-        and all(descendant_checks.get(name) is True for name in required)
-        and isinstance(descendant_namespaces, dict)
-        and all(descendant_namespaces.get(name) == current_namespaces[name] for name in current_namespaces)
+    checks_result["descendant_in_same_sandbox"] = descendant_checks_pass(
+        child_record, current_namespaces, descendant.returncode
     )
     checks_result.pop("report_mount_writable", None)
     checks_result.pop("ipv4_no_external_default_route", None)

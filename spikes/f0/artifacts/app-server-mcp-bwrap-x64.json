@@ -766,6 +766,90 @@
       },
       "cleanup_completed": true,
       "interpretation": "The synthetic suite passed 181 of 182 tests with one macOS-only skip. The standalone Bubblewrap marker and four isolated launch diagnostics passed. All four parent sandbox controls passed: no external IPv4 or IPv6 default route and only loopback was visible. The descendant process still timed out before its first progress marker, after 15 seconds. The command invokes Python with two script arguments, while the child dispatcher required three argv entries; a focused test exposed this mismatch and the next change fixes it. App Server MCP was skipped. No auth, model, inference, or HA was used and cleanup completed."
+    },
+    {
+      "run": {
+        "event": "workflow_dispatch",
+        "head_sha": "2692cf87ac18e310c12d8be09a0adf74f5220c20",
+        "run_id": 52132277019,
+        "run_url": "https://github.com/vypdev/habitat/actions/runs/52132277019",
+        "job_id": 161201714069
+      },
+      "target": {
+        "os": "Linux",
+        "architecture": "x86_64",
+        "kernel": "7.0.0-48-generic",
+        "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+        "python": "3.11.17",
+        "node": "24.20.0",
+        "bubblewrap": "0.11.1"
+      },
+      "standard_library_suite": {
+        "result": "pass",
+        "tests": 183,
+        "passed": 182,
+        "skipped": 1,
+        "failed": 0,
+        "duration_seconds": 2.281,
+        "skip_reason": "macOS-only sips raster test"
+      },
+      "standalone_bubblewrap_control": {
+        "result": "pass",
+        "host_marker_readable": true,
+        "marker_hidden_in_probe": true,
+        "namespace_and_marker_probe_exit_code": 0,
+        "unprivileged_user_namespace_probe_exit_code": 1
+      },
+      "direct_launcher_probe": {
+        "result": "fail",
+        "launcher_returncode": 2,
+        "phase": "mcp_stdio_starting",
+        "failure_category": "launcher_nonzero_exit",
+        "bubblewrap_active": true,
+        "child_report_observed": false,
+        "synthetic_positive_controls_passed": true,
+        "checks": {
+          "descendant_in_same_sandbox": false,
+          "dns_configuration_hidden": true,
+          "docker_socket_absent": true,
+          "filesystem_write_denied": true,
+          "http_control_reachable_then_denied": true,
+          "ipv4_and_ipv6_egress_unavailable": true,
+          "net_admin_capability_absent": true,
+          "parent_environment_denied": true,
+          "parent_process_signal_denied": true,
+          "synthetic_auth_denied": true,
+          "unix_control_reachable_then_denied": true,
+          "ha_token_names_absent": true
+        },
+        "diagnostic_stages": {
+          "minimal_namespace": "pass",
+          "workspace_mounts": "pass",
+          "python_payload_exec": "pass",
+          "full_launch_config_exec": "pass"
+        },
+        "raw_stderr_retained": false,
+        "stderr_bytes": 0,
+        "probe_exit_code": 2
+      },
+      "app_server_mcp_child_probe": {
+        "result": "skipped",
+        "reason": "direct launcher probe failed",
+        "authenticated": false,
+        "model_selected": false,
+        "model_turn_started": false,
+        "probe_started": false,
+        "mcp_child_report_observed": false
+      },
+      "external_requests": {
+        "npm_registry_package_retrieval": true,
+        "provider_authentication": false,
+        "model_selection": false,
+        "inference": false,
+        "home_assistant": false
+      },
+      "cleanup_completed": true,
+      "interpretation": "The synthetic suite passed 182 of 183 tests with one macOS-only skip. Bubblewrap 0.11.1 hid the host-readable synthetic marker, and all four isolated launch diagnostics passed. The child reached its descendant probe and its parent checks reported the synthetic auth, environment, process, filesystem, HTTP, Unix-socket, DNS, Docker socket, HA-token, network, and capability boundaries as passing; the aggregate descendant result was false. Inspection found the exact-key-set check rejected three expected route detail fields returned by the child (IPv4 route, IPv6 route, and loopback interface). Since the descendant details were not emitted, this run does not establish that every descendant check passed. The App Server MCP step was skipped. No auth, model, inference, or HA was used and cleanup completed."
     }
   ],
   "target": {

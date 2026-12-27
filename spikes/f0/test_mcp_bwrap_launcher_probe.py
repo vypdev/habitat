@@ -7,6 +7,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from mcp_bwrap_child_probe import (
+    DESCENDANT_REPORT_CHECK_NAMES,
+    descendant_checks_pass,
     descendant_record,
     is_descendant_invocation,
     last_descendant_check,
@@ -195,6 +197,44 @@ class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
         )
         self.assertEqual(descendant_record(output), record)
         self.assertEqual(descendant_record(b"not-json\n"), {})
+
+    def test_descendant_report_accepts_route_diagnostics_and_requires_exact_isolation_checks(
+        self,
+    ):
+        namespaces = {"mnt": 11, "pid": 12, "net": 13, "ipc": 14}
+        record = {
+            "checks": {name: True for name in DESCENDANT_REPORT_CHECK_NAMES},
+            "namespaces": namespaces.copy(),
+        }
+
+        self.assertIn("ipv4_no_external_default_route", DESCENDANT_REPORT_CHECK_NAMES)
+        self.assertIn("ipv6_no_external_default_route", DESCENDANT_REPORT_CHECK_NAMES)
+        self.assertIn("only_loopback_interface", DESCENDANT_REPORT_CHECK_NAMES)
+        self.assertTrue(descendant_checks_pass(record, namespaces, 0))
+
+        failed_check = {
+            **record,
+            "checks": {**record["checks"], "ipv6_no_external_default_route": False},
+        }
+        missing_check = {
+            **record,
+            "checks": {
+                name: value for name, value in record["checks"].items()
+                if name != "only_loopback_interface"
+            },
+        }
+        extra_check = {**record, "checks": {**record["checks"], "unexpected": True}}
+        namespace_mismatch = {**record, "namespaces": {**namespaces, "pid": 99}}
+
+        for invalid, returncode in (
+            (failed_check, 0),
+            (missing_check, 0),
+            (extra_check, 0),
+            (namespace_mismatch, 0),
+            (record, 2),
+        ):
+            with self.subTest(returncode=returncode, checks=sorted(invalid["checks"])):
+                self.assertFalse(descendant_checks_pass(invalid, namespaces, returncode))
 
     def test_descendant_argv_matches_python_script_invocation_shape(self):
         self.assertTrue(
