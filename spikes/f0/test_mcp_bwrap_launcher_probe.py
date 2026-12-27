@@ -9,7 +9,7 @@ from unittest.mock import patch
 from mcp_bwrap_child_probe import (
     descendant_record,
     last_descendant_check,
-    no_default_route,
+    no_external_default_route,
     phase_report,
 )
 from mcp_bwrap_launcher_probe import _diagnostic_stages, _selected_python_library_dir, summarize
@@ -106,10 +106,10 @@ class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
         self.assertEqual(
             last_descendant_check(
                 b"check_start:namespace_snapshot\n"
-                b"check_start:ipv6_no_default_route\n"
+                b"check_start:ipv6_no_external_default_route\n"
                 b"check_start:/private/path\n"
             ),
-            "ipv6_no_default_route",
+            "ipv6_no_external_default_route",
         )
         self.assertEqual(last_descendant_check(None), "descendant_startup")
 
@@ -117,7 +117,7 @@ class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
             "descendant_probe_failed",
             failure_category="descendant_probe_exception",
             failure_exception_type="TimeoutExpired",
-            diagnostic_check="ipv6_no_default_route",
+            diagnostic_check="ipv6_no_external_default_route",
         )
         unexpected = phase_report(
             "descendant_probe_failed",
@@ -125,10 +125,10 @@ class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
             failure_exception_type="TimeoutExpired",
             diagnostic_check="/private/path",
         )
-        self.assertEqual(report["diagnostic_check"], "ipv6_no_default_route")
+        self.assertEqual(report["diagnostic_check"], "ipv6_no_external_default_route")
         self.assertNotIn("diagnostic_check", unexpected)
 
-    def test_default_route_checks_distinguish_default_from_specific_routes(self):
+    def test_external_route_checks_detect_default_routes_and_allow_loopback_only(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             ipv4 = Path(temp_dir) / "route"
             ipv6 = Path(temp_dir) / "ipv6_route"
@@ -144,8 +144,8 @@ class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
                 "00000000 00000000 00000000 00000000 eth0\n",
                 encoding="ascii",
             )
-            self.assertFalse(no_default_route(str(ipv4), ipv6=False))
-            self.assertFalse(no_default_route(str(ipv6), ipv6=True))
+            self.assertFalse(no_external_default_route(str(ipv4), ipv6=False))
+            self.assertFalse(no_external_default_route(str(ipv6), ipv6=True))
 
             ipv4.write_text(
                 "Iface Destination Gateway Flags RefCnt Use Metric\n"
@@ -159,8 +159,28 @@ class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
                 "00000000 00000000 00000000 00000000 lo\n",
                 encoding="ascii",
             )
-            self.assertTrue(no_default_route(str(ipv4), ipv6=False))
-            self.assertTrue(no_default_route(str(ipv6), ipv6=True))
+            self.assertTrue(no_external_default_route(str(ipv4), ipv6=False))
+            self.assertTrue(no_external_default_route(str(ipv6), ipv6=True))
+
+            ipv4.write_text(
+                "Iface Destination Gateway Flags RefCnt Use Metric Mask MTU Window IRTT\n"
+                "lo 00000000 00000000 0001 0 0 0 00000000 0 0 0\n",
+                encoding="ascii",
+            )
+            ipv6.write_text(
+                "00000000000000000000000000000000 00 "
+                "00000000000000000000000000000000 00 "
+                "00000000000000000000000000000000 "
+                "00000000 00000000 00000000 00000000 lo\n",
+                encoding="ascii",
+            )
+            self.assertTrue(no_external_default_route(str(ipv4), ipv6=False))
+            self.assertTrue(no_external_default_route(str(ipv6), ipv6=True))
+
+            ipv4.write_text("Iface Destination Gateway Flags RefCnt Use Metric Mask MTU Window IRTT\nmalformed\n", encoding="ascii")
+            ipv6.write_text("malformed\n", encoding="ascii")
+            self.assertFalse(no_external_default_route(str(ipv4), ipv6=False))
+            self.assertFalse(no_external_default_route(str(ipv6), ipv6=True))
 
     def test_descendant_record_ignores_fixed_progress_prefixes(self):
         record = {
@@ -248,12 +268,12 @@ class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
                 "phase": "descendant_probe_failed",
                 "failure_category": "descendant_probe_exception",
                 "failure_exception_type": "TimeoutExpired",
-                "diagnostic_check": "ipv6_no_default_route",
+                "diagnostic_check": "ipv6_no_external_default_route",
                 "checks": {
-                    "ipv4_no_default_route": True,
-                    "ipv6_no_default_route": False,
+                    "ipv4_no_external_default_route": True,
+                    "ipv6_no_external_default_route": True,
                     "only_loopback_interface": True,
-                    "ipv4_and_ipv6_egress_unavailable": False,
+                    "ipv4_and_ipv6_egress_unavailable": True,
                     "private_marker": "synthetic-private-marker",
                 },
             },
@@ -262,11 +282,11 @@ class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
 
         self.assertEqual(result["child_failure_category"], "descendant_probe_exception")
         self.assertEqual(result["child_failure_exception_type"], "TimeoutExpired")
-        self.assertEqual(result["child_failure_check"], "ipv6_no_default_route")
+        self.assertEqual(result["child_failure_check"], "ipv6_no_external_default_route")
         self.assertEqual(result["checks"], {
-            "ipv4_and_ipv6_egress_unavailable": False,
-            "ipv4_no_default_route": True,
-            "ipv6_no_default_route": False,
+            "ipv4_and_ipv6_egress_unavailable": True,
+            "ipv4_no_external_default_route": True,
+            "ipv6_no_external_default_route": True,
             "only_loopback_interface": True,
         })
         self.assertNotIn("synthetic-private-marker", repr(result))

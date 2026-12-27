@@ -244,8 +244,8 @@ def summarize(
         "http_control_reachable_then_denied",
         "unix_control_reachable_then_denied",
         "ipv4_and_ipv6_egress_unavailable",
-        "ipv4_no_default_route",
-        "ipv6_no_default_route",
+        "ipv4_no_external_default_route",
+        "ipv6_no_external_default_route",
         "only_loopback_interface",
         "dns_configuration_hidden",
         "docker_socket_absent",
@@ -353,8 +353,8 @@ def summarize(
                 "descendant_startup", "namespace_snapshot", "synthetic_auth_denied",
                 "parent_environment_denied", "parent_process_signal_denied",
                 "filesystem_write_denied", "http_control_reachable_then_denied",
-                "unix_control_reachable_then_denied", "ipv4_no_default_route",
-                "ipv6_no_default_route", "only_loopback_interface",
+                "unix_control_reachable_then_denied", "ipv4_no_external_default_route",
+                "ipv6_no_external_default_route", "only_loopback_interface",
                 "ipv4_and_ipv6_egress_unavailable", "dns_configuration_hidden",
                 "docker_socket_absent", "ha_token_names_absent", "net_admin_capability_absent",
             }
@@ -425,7 +425,7 @@ def run_probe(bwrap_path: str) -> dict:
                         stdin=subprocess.DEVNULL,
                         stdout=subprocess.DEVNULL,
                         stderr=stderr_file,
-                        timeout=20,
+                        timeout=65,
                         check=False,
                     )
                 returncode: int | None = process.returncode

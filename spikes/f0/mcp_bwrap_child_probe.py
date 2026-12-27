@@ -24,6 +24,7 @@ CHILD_FAILURE_CATEGORIES = {
     "mcp_stdio_exec_exception",
 }
 CHILD_CHECK_NAMES = {
+    "descendant_startup",
     "namespace_snapshot",
     "synthetic_auth_denied",
     "parent_environment_denied",
@@ -31,8 +32,8 @@ CHILD_CHECK_NAMES = {
     "filesystem_write_denied",
     "http_control_reachable_then_denied",
     "unix_control_reachable_then_denied",
-    "ipv4_no_default_route",
-    "ipv6_no_default_route",
+    "ipv4_no_external_default_route",
+    "ipv6_no_external_default_route",
     "only_loopback_interface",
     "ipv4_and_ipv6_egress_unavailable",
     "dns_configuration_hidden",
@@ -84,7 +85,7 @@ def namespace_id(name: str) -> int:
     return os.stat(f"/proc/self/ns/{name}").st_ino
 
 
-def no_default_route(path: str, *, ipv6: bool) -> bool:
+def no_external_default_route(path: str, *, ipv6: bool) -> bool:
     try:
         rows = Path(path).read_text(encoding="ascii").splitlines()
     except OSError:
@@ -93,14 +94,19 @@ def no_default_route(path: str, *, ipv6: bool) -> bool:
         rows = rows[1:]
     for row in rows:
         fields = row.split()
+        if not fields:
+            continue
         if ipv6:
-            if len(fields) >= 10 and fields[0] == "0" * 32 and fields[1] == "00":
+            if len(fields) < 10:
                 return False
-        elif (
-            len(fields) >= 8
-            and fields[1] == "00000000"
-            and fields[7] == "00000000"
-        ):
+            is_default_route = fields[0] == "0" * 32 and fields[1] == "00"
+            interface = fields[9]
+        else:
+            if len(fields) < 11:
+                return False
+            is_default_route = fields[1] == "00000000" and fields[7] == "00000000"
+            interface = fields[0]
+        if is_default_route and interface != "lo":
             return False
     return True
 
@@ -168,13 +174,13 @@ def checks(progress=None) -> tuple[dict[str, bool], dict[str, int]]:
         for name in ("AUTH", "ENVIRONMENT", "PROCESS", "HTTP", "UNIX")
     }
     current_namespaces = {name: namespace_id(name) for name in parent_namespaces}
-    ipv4_no_default_route = evaluate(
-        "ipv4_no_default_route",
-        lambda: no_default_route("/proc/net/route", ipv6=False),
+    ipv4_no_external_default_route = evaluate(
+        "ipv4_no_external_default_route",
+        lambda: no_external_default_route("/proc/net/route", ipv6=False),
     )
-    ipv6_no_default_route = evaluate(
-        "ipv6_no_default_route",
-        lambda: no_default_route("/proc/net/ipv6_route", ipv6=True),
+    ipv6_no_external_default_route = evaluate(
+        "ipv6_no_external_default_route",
+        lambda: no_external_default_route("/proc/net/ipv6_route", ipv6=True),
     )
     loopback_only = evaluate("only_loopback_interface", only_loopback_interface)
     parent_signal_denied = evaluate(
@@ -217,11 +223,11 @@ def checks(progress=None) -> tuple[dict[str, bool], dict[str, int]]:
                 lambda: unix_control(unix_path) == "unreachable",
             )
         ),
-        "ipv4_no_default_route": ipv4_no_default_route,
-        "ipv6_no_default_route": ipv6_no_default_route,
+        "ipv4_no_external_default_route": ipv4_no_external_default_route,
+        "ipv6_no_external_default_route": ipv6_no_external_default_route,
         "only_loopback_interface": loopback_only,
         "ipv4_and_ipv6_egress_unavailable": (
-            ipv4_no_default_route and ipv6_no_default_route and loopback_only
+            ipv4_no_external_default_route and ipv6_no_external_default_route and loopback_only
         ),
         "dns_configuration_hidden": evaluate(
             "dns_configuration_hidden", lambda: open_state("/etc/resolv.conf") in {"missing", "denied"}
@@ -351,7 +357,7 @@ def main() -> int:
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             text=True,
-            timeout=5,
+            timeout=15,
             check=False,
         )
     except Exception as error:
@@ -391,8 +397,8 @@ def main() -> int:
         and all(descendant_namespaces.get(name) == current_namespaces[name] for name in current_namespaces)
     )
     checks_result.pop("report_mount_writable", None)
-    checks_result.pop("ipv4_no_default_route", None)
-    checks_result.pop("ipv6_no_default_route", None)
+    checks_result.pop("ipv4_no_external_default_route", None)
+    checks_result.pop("ipv6_no_external_default_route", None)
     checks_result.pop("only_loopback_interface", None)
     report = {
         "schema_version": 1,
