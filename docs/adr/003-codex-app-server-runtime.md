@@ -38,7 +38,10 @@ status of this ADR.
 A stable `0.180.0` no-auth/no-model MCP-child probe later passed selected
 typed-tool and Landlock/seccomp checks on OrbStack ARM64. The native x64
 comparison still fails at MCP status before a child report, and the unwrapped
-child probe previously opened a synthetic auth copy. The ARM64 result does
+child probe previously opened a synthetic auth copy. The latest x64 diagnostic
+reported a failed runtime, no tools, an empty child report, and a sanitized
+handshake/transport error. A new category-only log projection has local unit
+coverage but has not yet been rerun on native x64. The ARM64 result does
 not qualify all built-ins, descendants, or a Habitat deployment, so it does
 not change the provisional runtime pin. See the
 [stable ARM64 result](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json)

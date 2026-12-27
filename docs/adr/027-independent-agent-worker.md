@@ -33,6 +33,9 @@ error without evidence of child denial. See
 [`codex-stable-0.180.0-mcp-x64.json`](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json)
 and the separate
 [`codex-stable-0.180.0-mcp-arm64.json`](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json).
+The probe now projects only bounded diagnostic categories from temporary
+App Server logs, but this code has not been exercised by another x64 runtime
+run. No cause has been established.
 The HAOS Supervisor app contract provides a shared app
 network and one container per app; another app does not create the required
 network boundary. A local agent in the same HAOS app as the trusted Home

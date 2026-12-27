@@ -73,7 +73,9 @@ outside Git. CI and tooling are deferred.
   tools, and an empty child report after a bounded wait. The sanitized error
   indicated MCP startup handshaking failed with a transport send error. The
   ARM64 startup check also logged that built-in bubblewrap lacked user-namespace
-  access, so the passing child boundary is only the test wrapper. Neither
+  access, so the passing child boundary is only the test wrapper. A bounded
+  category-only log projection now has synthetic unit coverage but remains
+  unverified in a native x64 runtime. Neither
   target supplies complete built-in/descendant isolation or deployment evidence.
   See the [current F0 record](f0-validation.md) and its sanitized
   [named-profile](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64.json),
@@ -164,9 +166,9 @@ resource limits were reported. See the [sanitized x64 suite record]
 (../spikes/f0/artifacts/f0-unit-suite-linux-x64.json). This does not qualify
 all App Server tool children or deployment.
 The latest local standard-library suite ran on commit
-`b08a1f0edc806109589ddd9caa0596fa6c721643` with Darwin arm64, macOS 27.2.1,
-and Python 3.14.6: 147 of 148 tests passed and the Linux-only kernel
-enforcement test was skipped in 2.559 seconds. The rerun used local bind
+`2968201033547a0653551a2ba9bb75f546c30ea7` with Darwin arm64, macOS 27.2.1,
+and Python 3.14.6: 149 of 150 tests passed and the Linux-only kernel
+enforcement test was skipped in 2.541 seconds. The rerun used local bind
 permission for synthetic loopback controls. See the [sanitized Darwin suite
 record](../spikes/f0/artifacts/f0-unit-suite-darwin-arm64.json).
 The latest OrbStack ARM64 standard-library suite ran 119 tests: 118 passed

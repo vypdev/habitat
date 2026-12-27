@@ -94,6 +94,16 @@ was observed. Alpha and stable failed at the same stage, which does not isolate
 a version-specific cause. The project pin remains unchanged. See the
 [sanitized result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json).
 
+A later no-model run,
+[52077828227](https://github.com/vypdev/habitat/actions/runs/52077828227),
+observed `runtimeStatus=failed`, zero tools, an empty child report after a
+bounded wait, and a sanitized MCP handshake/transport error. It used no
+authentication, model selection, turn, inference, or HA. The probe now
+projects bounded diagnostic categories from temporary App Server log and
+stderr files without retaining text. Local tests cover those categories and
+symlink rejection; the x64 runtime has not been rerun with the projection, so
+the failure cause remains unproven.
+
 On 2026-12-27, native Linux x64 run
 [52068805617](https://github.com/vypdev/habitat/actions/runs/52068805617)
 passed the 135-test suite (134 passed; one macOS raster skip) and the

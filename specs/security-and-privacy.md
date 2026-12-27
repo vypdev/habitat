@@ -441,6 +441,8 @@ latest x64 run had no child report and a sanitized handshake/transport error.
 See
 the [stable x64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json)
 and the separate [stable ARM64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json).
+The probe now retains only bounded log categories for a future diagnosis; that
+projection passed synthetic unit tests but has not yet been run on native x64.
 The full child-isolation gate remains failed.
 
 A no-auth OpenSSH prototype later passed selected channel checks on OrbStack

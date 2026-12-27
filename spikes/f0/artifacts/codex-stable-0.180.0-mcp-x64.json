@@ -112,5 +112,15 @@
     "model_selected_latest_x64_run": false,
     "model_turn_started": false
   },
+  "diagnostic_follow_up": {
+    "code_commit": "2968201033547a0653551a2ba9bb75f546c30ea7",
+    "status": "not_yet_run_native_x64",
+    "projection": "bounded category names, file count, byte count, and truncation state from temporary App Server log and stderr files; raw text is not retained",
+    "local_tests": {
+      "result": "pass",
+      "tests": 2,
+      "scope": "synthetic diagnostic classification and symlink rejection"
+    }
+  },
   "interpretation": "Stable 0.180.0 continues to fail before any child-boundary report on native x64. The latest no-model probe observed runtimeStatus failed, an empty child report after a bounded wait, zero tools, and a sanitized MCP startup/handshake transport error. Earlier x64 probes supplied a model identifier to thread/start, but no model turn or inference started. No probe used provider auth or HA. The result is consistent with the MCP child failing before its launcher report is written; a bubblewrap user-namespace warning was observed in the separate ARM64 protocol-startup check, but that does not prove the x64 cause. Stable ARM64 has a separate test-only Landlock/seccomp pass. No x64 child-isolation result exists and the project pin remains unchanged."
 }
