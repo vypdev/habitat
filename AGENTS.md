@@ -233,6 +233,13 @@ instead of the native runner's `24.20.0`, did not use the F0 Worker wrapper,
 and did not call tools. This does not explain the native failure or qualify
 AMD64; see
 [`codex-stable-0.180.0-mcp-emulated-x64.json`](spikes/f0/artifacts/codex-stable-0.180.0-mcp-emulated-x64.json).
+An offline ARM64 smoke ran the same auth-copy status command as the synthetic
+authenticated-turn probe against a mode 0600 synthetic file and then after
+removal. It passed in a disposable network-none Worker container with a
+read-only root and all capabilities dropped. This confirms that narrow command
+path only; it does not explain the prior post-turn Docker exec failure or
+change the failed authenticated-turn result. See
+[`openssh-auth-copy-status-smoke-arm64.json`](spikes/f0/artifacts/openssh-auth-copy-status-smoke-arm64.json).
 The workflow bootstrap is in open PR #2 and absent from `master`. Manual
 dispatches have run on the feature branch, including native x64 unit and
 runtime probes; the latest stable MCP runtime probe failed before child

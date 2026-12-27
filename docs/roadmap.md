@@ -163,6 +163,11 @@ remain follow-up decisions.
   used Node `24.21.0`, did not use the F0 wrapper, and did not call tools; it
   neither explains the native failure nor counts as native AMD64 support. See
   the [emulated comparison](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-emulated-x64.json).
+  The local offline auth-copy smoke passed the `private` and `absent` synthetic
+  labels with the same status command as the authenticated-turn probe. The
+  original post-turn Docker exec error remains unexplained; the smoke does not
+  change that turn's failed result. See the
+  [smoke artifact](../spikes/f0/artifacts/openssh-auth-copy-status-smoke-arm64.json).
 - **Agent Worker channel and pairing (F0).** ADR-027 selects the trust
   topology, OpenSSH transport, and Core-initiated private authenticated
   encrypted typed RPC. The pairing wire format,

@@ -43,6 +43,11 @@ and did not call tools. The result shows one environment where the handshake
 works but does not establish native x64 compatibility, child isolation, or the
 native runner's failure cause. See
 [`codex-stable-0.180.0-mcp-emulated-x64.json`](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-emulated-x64.json).
+An offline synthetic ARM64 smoke also passed the auth-copy status command for
+private and absent file states with the cached Worker image. It did not
+reproduce or explain the post-turn Docker exec failure, so the authenticated
+turn remains failed at finalization. See
+[`openssh-auth-copy-status-smoke-arm64.json`](../../spikes/f0/artifacts/openssh-auth-copy-status-smoke-arm64.json).
 The HAOS Supervisor app contract provides a shared app
 network and one container per app; another app does not create the required
 network boundary. A local agent in the same HAOS app as the trusted Home

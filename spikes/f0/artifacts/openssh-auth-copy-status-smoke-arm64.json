@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-27T10:07:46.571478+00:00",
+  "probe": "offline synthetic auth-copy status command smoke",
+  "result": "pass",
+  "image": "habitat-f0-openssh-app-server:prototype",
+  "image_platform": "linux/arm64",
+  "image_id": "sha256:4159f056b91a88771c92f179b5dd37b3cd0890bc3c87902b731ba7f069dd9cc8",
+  "docker_version": "29.8.2",
+  "network": "none",
+  "provider_authentication": false,
+  "model_turn": false,
+  "home_assistant": false,
+  "synthetic_auth_copy_state_before_cleanup": "private",
+  "synthetic_auth_copy_state_after_cleanup": "absent",
+  "container_removed": true,
+  "checks": {
+    "network_disabled": true,
+    "rootfs_read_only": true,
+    "capabilities_dropped": true,
+    "private_status_observed": true,
+    "absent_status_observed": true
+  },
+  "command": "cd spikes/f0 && python3 run_auth_copy_status_smoke.py",
+  "interpretation": "The same allowlisted auth-copy status command used by the authenticated-turn probe returned private for a synthetic UID 1001 mode 0600 file and absent after the synthetic file was removed. It ran in a disposable network-none container with a read-only root and all capabilities dropped. This validates the command and Docker exec path on this local image, but does not reproduce or explain the prior post-turn docker_failed:exec: result. The authenticated-turn probe remains failed and this smoke used no provider auth or inference."
+}

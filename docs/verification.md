@@ -98,6 +98,11 @@ or issue automation triggers.
   24.20.0, did not use the F0 wrapper, and did not call tools. This comparison
   does not explain the native failure or qualify AMD64; see the [emulated x64
   artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-emulated-x64.json).
+  A no-auth offline smoke also passed the same auth-copy status command for
+  synthetic `private` and `absent` states on the cached ARM64 Worker image.
+  It does not explain the separate post-turn Docker exec failure or change the
+  authenticated-turn result; see
+  [the smoke artifact](../spikes/f0/artifacts/openssh-auth-copy-status-smoke-arm64.json).
   See the [current F0 record](f0-validation.md) and its sanitized
   [named-profile](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64.json),
   [alpha wrapper](../spikes/f0/artifacts/app-server-mcp-landlock-linux-x64.json),
