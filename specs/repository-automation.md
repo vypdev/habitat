@@ -56,6 +56,14 @@ marker outside the sandbox is not visible. The step records only availability,
 version, exit codes, and a visibility boolean. It installs no packages and
 does not qualify the Agent Worker or prove all App Server child boundaries.
 
+A second manual-dispatch-only input can install the same locked App Server
+package and run the existing synthetic stdio MCP probe. That probe registers
+and calls the five broker tools directly without a model turn, while a positive
+control confirms the App Server parent can open a synthetic auth marker and
+the MCP child reports whether it can open that marker. It sends no provider
+authentication, inference, or Home Assistant requests. This tests one runtime
+and policy on the runner; it is not deployment or all-child qualification.
+
 On 2026-12-27, manual dispatch
 [52065655728](https://github.com/vypdev/habitat/actions/runs/52065655728)
 tested branch head `b4206291cd9ca9c644b0fc7d54827b060fa65574` on native Linux
