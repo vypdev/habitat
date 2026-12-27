@@ -1,0 +1,9 @@
+{
+  "name": "habitat-f0-codex-runtime",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Exact F0 Codex App Server runtime package lock",
+  "dependencies": {
+    "@openai/codex": "0.180.0-alpha.5.1"
+  }
+}
