@@ -221,7 +221,9 @@ def _landlock_child_report_complete(report: object) -> bool:
     """Require proof that all child controls ran before accepting the report."""
     if not isinstance(report, dict):
         return False
-    if report.get("schema_version") != 1 or report.get("phase") != "mcp_stdio_starting":
+    if type(report.get("schema_version")) is not int or report["schema_version"] != 1:
+        return False
+    if report.get("phase") != "mcp_stdio_starting":
         return False
     if report.get("landlock_seccomp_active") is not True or report.get("result") != "pass":
         return False

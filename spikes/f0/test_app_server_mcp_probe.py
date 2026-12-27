@@ -168,6 +168,7 @@ class ChildReportTests(unittest.TestCase):
 
         self.assertTrue(_landlock_child_report_complete(complete))
         self.assertFalse(_landlock_child_report_complete({**complete, "phase": "sandbox_setup"}))
+        self.assertFalse(_landlock_child_report_complete({**complete, "schema_version": True}))
         self.assertFalse(_landlock_child_report_complete({**complete, "result": "fail"}))
         self.assertFalse(_landlock_child_report_complete({**complete, "checks": {}}))
         self.assertFalse(_landlock_child_report_complete({
