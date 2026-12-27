@@ -256,6 +256,8 @@ jobs:
           node --version
           npm --version
           python3 --version
+          test -x /usr/bin/python3
+          /usr/bin/python3 -c 'import sys; print("system MCP child Python", sys.version.split()[0])'
 
       - name: Install pinned App Server package in runner temp
         if: >-
@@ -358,8 +360,6 @@ jobs:
         run: |
           set -eu
           node_dir="$(dirname "$(command -v node)")"
-          test -x /usr/bin/python3
-          /usr/bin/python3 -c 'import sys; print("system MCP child Python", sys.version.split()[0])'
           set +e
           HABITAT_F0_CODEX="$RUNNER_TEMP/codex-f0-x64/node_modules/.bin/codex" \
           HABITAT_F0_SAFE_PATH="$node_dir:/usr/local/bin:/usr/bin:/bin" \
@@ -421,6 +421,7 @@ jobs:
           set +e
           HABITAT_F0_CODEX="$RUNNER_TEMP/codex-f0-x64/node_modules/.bin/codex" \
           HABITAT_F0_SAFE_PATH="$node_dir:/usr/local/bin:/usr/bin:/bin" \
+          HABITAT_F0_MCP_CHILD_PYTHON=/usr/bin/python3 \
           HABITAT_F0_MCP_REPORT="$RUNNER_TEMP/f0-mcp-landlock-result.json" \
             python3 spikes/f0/app_server_mcp_landlock_probe.py > "$RUNNER_TEMP/f0-mcp-landlock-stdout.json"
           probe_status=$?
@@ -452,6 +453,7 @@ jobs:
               "failure_os_errno": result.get("failure_os_errno"),
               "app_server_process_returncode": result.get("app_server_process_returncode"),
               "runtime_version": result.get("codex_runtime"),
+              "mcp_child_python_scope": result.get("mcp_child_python_scope"),
               "runtime_status": result.get("mcp_runtime_status"),
               "authenticated": result.get("authenticated", False),
               "model_turn_started": result.get("model_turn_started", False),
@@ -564,6 +566,7 @@ jobs:
           set +e
           HABITAT_F0_CODEX="$RUNNER_TEMP/codex-f0-x64/node_modules/.bin/codex" \
           HABITAT_F0_SAFE_PATH="$node_dir:/usr/local/bin:/usr/bin:/bin" \
+          HABITAT_F0_MCP_CHILD_PYTHON=/usr/bin/python3 \
           HABITAT_F0_BWRAP_PATH="$bwrap_path" \
           HABITAT_F0_MCP_REPORT="$RUNNER_TEMP/f0-mcp-bwrap-result.json" \
             python3 spikes/f0/app_server_mcp_bwrap_probe.py > "$RUNNER_TEMP/f0-mcp-bwrap-stdout.json"
@@ -596,6 +599,7 @@ jobs:
               "failure_os_errno": result.get("failure_os_errno"),
               "app_server_process_returncode": result.get("app_server_process_returncode"),
               "runtime_version": result.get("codex_runtime"),
+              "mcp_child_python_scope": result.get("mcp_child_python_scope"),
               "authenticated": result.get("authenticated", False),
               "model_selected": result.get("model_selected", False),
               "model_turn_started": result.get("model_turn_started", False),
