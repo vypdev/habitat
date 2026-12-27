@@ -1,6 +1,6 @@
 {
   "observed_on": "2026-12-27",
-  "recorded_at": "2026-12-27T01:24:01.310070+00:00",
+  "recorded_at": "2026-12-27T02:15:50.254044+00:00",
   "result": "pass",
   "runner": {
     "capabilities": "all dropped",
@@ -21,14 +21,14 @@
   "suite": {
     "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
     "container_command": "docker run --rm --pull=never --platform linux/arm64 --network=none --read-only --cap-drop=ALL --security-opt no-new-privileges:true --pids-limit 96 --memory 768m --cpus 2.0 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=1770 --mount type=bind,src=<repository>/spikes/f0,dst=/workspace,readonly --workdir /workspace --env PYTHONDONTWRITEBYTECODE=1 --entrypoint /usr/bin/python3 habitat-f0-codex-security:0.180.0-alpha.5.1-arm64 -m unittest -v",
-    "duration_seconds": 1.946,
+    "duration_seconds": 1.947,
     "errors": 0,
     "failed": 0,
-    "passed": 108,
+    "passed": 118,
     "skip_reason": "test_raster_calibration_and_result_artifacts requires macOS sips",
     "skipped": 1,
-    "stability_note": "Native OrbStack ARM64, no network, read-only source/root, all capabilities dropped. The direct App Server process smoke passed initialize, synthetic built-in command/exec denial, auth-marker denial, fork denial, and clean stdin-EOF shutdown. It remains a narrow process-boundary experiment, not complete built-in/MCP-child or deployment qualification.",
-    "tests_run": 109
+    "stability_note": "Native OrbStack ARM64, no network, read-only source/root, all capabilities dropped. Five Codex npm lock tests verify exact versions, six platform aliases, SHA-512 SRI, registry host, and no JS dependencies; five APK inventory tests verify exact-match and fail-closed mismatch behavior.",
+    "tests_run": 119
   },
-  "tested_commit": "34609ca4036de09b11bdd520c0722a3ed8f6344d"
+  "tested_commit": "2fba78a290ac370654e912d6d496bd5e6aad698a"
 }

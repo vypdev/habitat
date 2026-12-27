@@ -186,7 +186,7 @@ This narrow smoke passes, but does not qualify every built-in or tool child,
 model-originated calls, or a production sandbox. See the
 [sanitized process result](../../spikes/f0/artifacts/app-server-process-sandbox-arm64.json).
 
-The current 113-test synthetic suite passed on OrbStack ARM64: 112 passed and
+The current 119-test synthetic suite passed on OrbStack ARM64: 118 passed and
 the macOS raster test was skipped. Native Linux x64 evidence remains an older
 104-test revision: 103
 passed, zero failed, and one macOS raster test skipped. The test-only child

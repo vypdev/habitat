@@ -35,8 +35,8 @@ docker run --rm --pull=never --platform linux/arm64 --network=none \
 ```
 
 The 2026-12-27 native OrbStack ARM64 run on commit
-`093ee3ef4761a8dafc1baec8b7cc37418fe5b61c` ran 113 tests: 112 passed and
-only the macOS `sips` raster test was skipped, in 1.917 seconds. It used the
+`2fba78a290ac370654e912d6d496bd5e6aad698a` ran 119 tests: 118 passed and
+only the macOS `sips` raster test was skipped, in 1.947 seconds. It used the
 local image digest `sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d`,
 Docker Engine 29.8.2, no network, a read-only root and source mount, and
 dropped all capabilities. See
@@ -160,11 +160,11 @@ existing image inventory, then starts App Server in the pinned image with
 network disabled and read-only mounts. It sends only `initialize` and
 `initialized`, then EOF.
 
-On 2026-12-27 this locked ARM64 startup passed on commit
-`093ee3ef4761a8dafc1baec8b7cc37418fe5b61c`; the pinned image ID was
+On 2026-12-27 the locked ARM64 startup passed on commit
+`2fba78a290ac370654e912d6d496bd5e6aad698a`; the pinned image ID was
 `sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d`.
-The handshake took 89.329 ms. No auth, account, model, thread, turn, tool, or
-HA RPC was sent. See
+The latest handshake took 106.030 ms (an earlier run took 89.329 ms). No auth,
+account, model, thread, turn, tool, or HA RPC was sent. See
 [`app-server-protocol-startup-locked-arm64.json`](artifacts/app-server-protocol-startup-locked-arm64.json).
 
 The pinned image's installed APK database has a separate exact inventory of

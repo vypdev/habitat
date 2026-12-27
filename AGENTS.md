@@ -138,7 +138,7 @@ storage failed, the channel still closed and the ledger kept a
 cancellation during a streaming turn remain unqualified. The spike did not
 test durable key recovery, external provider egress, complete tool-child
 isolation, or an integrated deployment. The latest recorded native OrbStack
-ARM64 synthetic suite ran 113 tests: 112 passed and one macOS raster test was
+ARM64 synthetic suite ran 119 tests: 118 passed and one macOS raster test was
 skipped. Native Linux x64 evidence is older: 103 of 104 tests passed on commit
 `8a29558b33eb56847a93a55f0746b4d2043434b9`; the selected child wrapper passed,
 but its Landlock ABI was not captured. A separate direct App Server process

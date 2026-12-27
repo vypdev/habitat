@@ -234,7 +234,7 @@ marker in the serialized response, and scope and schema failures return typed
 errors without echoing the untrusted source data. This verifies the F0
 transport DTO and authorization boundary only. No model was invoked, so it
 does not prove what a live inference request receives. The latest offline
-OrbStack ARM64 suite ran 113 tests: 112 passed, zero failed, and the one macOS
+OrbStack ARM64 suite ran 119 tests: 118 passed, zero failed, and the one macOS
 `sips` raster test was skipped. The latest recorded native Linux x64 run is an
 older 104-test revision: 103 passed, zero failed, and one macOS `sips` test
 was skipped. The

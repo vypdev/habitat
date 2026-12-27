@@ -67,7 +67,7 @@ recorded. This single protocol result does not qualify egress, transitive
 dependency reproducibility, or deployment. See the [sanitized result]
 (../spikes/f0/artifacts/app-server-protocol-startup-linux-x64.json).
 
-The latest OrbStack ARM64 F0 suite revision contains 113 tests: 112 pass and
+The latest OrbStack ARM64 F0 suite revision contains 119 tests: 118 pass and
 the macOS-only raster test is skipped. The lock metadata tests cover exact
 package versions, six optional platform aliases, SHA-512 integrity, and
 registry host. A locked ARM64 no-network initialize-only run passed after

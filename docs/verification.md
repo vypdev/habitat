@@ -147,7 +147,7 @@ entries were added. An intervening successful run checked out a stale SHA and
 is excluded. See the [sanitized x64 suite record]
 (../spikes/f0/artifacts/f0-unit-suite-linux-x64.json). This does not qualify
 all App Server tool children or deployment.
-The latest OrbStack ARM64 standard-library suite ran 113 tests: 112 passed
+The latest OrbStack ARM64 standard-library suite ran 119 tests: 118 passed
 and one macOS raster test was skipped. A separate direct App Server process
 probe on that target confirmed Landlock ABI 10 and seccomp after `exec`,
 synthetic auth-marker denial, `fork` denial, a five-name environment allowlist,

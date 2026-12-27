@@ -36,10 +36,10 @@
     "platformOs",
     "userAgent"
   ],
-  "initialize_round_trip_ms": 89.329,
+  "initialize_round_trip_ms": 106.03,
   "model_catalog_requested": false,
   "model_selected": false,
-  "observed_at": "2026-12-27T01:53:37.397407+00:00",
+  "observed_at": "2026-12-27T02:16:32.890138+00:00",
   "package_lock": {
     "install_command": "npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org --fetch-retries=0 --fetch-timeout=20000 --os=linux --cpu=arm64",
     "installed_codex_manifest_sha256": {
@@ -112,7 +112,7 @@
     "initialize",
     "initialized"
   ],
-  "recorded_at_utc": "2026-12-27T01:53:37.855640+00:00",
+  "recorded_at_utc": "2026-12-27T02:16:33.447477+00:00",
   "result": "pass",
   "runner": {
     "capabilities": "all dropped",
@@ -134,7 +134,7 @@
   "scope": "Linux aarch64 protocol startup only. No auth, account read, model selection/list, thread, turn, tool, Home Assistant request, or household data. This probe does not enforce process-level network isolation.",
   "shutdown_method": "stdin_eof",
   "startup_pid_observed": true,
-  "tested_commit": "093ee3ef4761a8dafc1baec8b7cc37418fe5b61c",
+  "tested_commit": "2fba78a290ac370654e912d6d496bd5e6aad698a",
   "thread_started": false,
   "tool_calls": 0,
   "turn_started": false,
