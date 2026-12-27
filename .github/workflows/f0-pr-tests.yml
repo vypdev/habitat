@@ -468,7 +468,23 @@ jobs:
               raise SystemExit("Landlock/seccomp MCP child probe did not pass")
           PY
 
+      - name: Probe Bubblewrap launcher directly with synthetic child controls
+        id: bwrap_direct
+        if: >-
+          (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
+          (github.event_name == 'workflow_dispatch' && inputs.run_codex_native_x64_bwrap_mcp_probe)
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -eu
+          bwrap_path="$(command -v bwrap)"
+          test -x "$bwrap_path"
+          HABITAT_F0_BWRAP_PATH="$bwrap_path" \
+          HABITAT_F0_SAFE_PATH="$(dirname "$(command -v python3)"):/usr/bin:/bin" \
+            python3 spikes/f0/mcp_bwrap_launcher_probe.py
+
       - name: Probe App Server MCP child with Bubblewrap and descendant checks
+        id: bwrap_appserver
         if: >-
           (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
           (github.event_name == 'workflow_dispatch' && inputs.run_codex_native_x64_bwrap_mcp_probe)
@@ -508,14 +524,24 @@ jobs:
               "failure_stage": result.get("failure_stage"),
               "failure_category": result.get("failure_category"),
               "failure_exception_type": result.get("failure_exception_type"),
+              "failure_rpc_error_code": result.get("failure_rpc_error_code"),
+              "failure_detail_category": result.get("failure_detail_category"),
               "failure_os_errno": result.get("failure_os_errno"),
+              "app_server_process_returncode": result.get("app_server_process_returncode"),
               "runtime_version": result.get("codex_runtime"),
               "authenticated": result.get("authenticated", False),
               "model_selected": result.get("model_selected", False),
               "model_turn_started": result.get("model_turn_started", False),
               "mcp_runtime_status": result.get("mcp_runtime_status"),
               "tool_names": result.get("tool_names"),
+              "mcp_tools_error_present": result.get("mcp_tools_error_present", False),
+              "mcp_tools_error_category": result.get("mcp_tools_error_category"),
+              "mcp_tools_error_shape": result.get("mcp_tools_error_shape"),
+              "mcp_tools_error_summary": result.get("mcp_tools_error_summary"),
+              "app_server_log_diagnostics": result.get("app_server_log_diagnostics"),
               "mcp_child_report_observed": result.get("mcp_child_report_observed", False),
+              "mcp_child_report_error_category": result.get("mcp_child_report_error_category"),
+              "mcp_child_report_phase": result.get("mcp_child_report_phase"),
               "mcp_child_boundary_checks": boundary.get("checks"),
               "mcp_child_security_checks": {
                   key: checks.get(key)
@@ -537,6 +563,21 @@ jobs:
           if result.get("result") != "pass" or sys.argv[2] != "0":
               raise SystemExit("Bubblewrap MCP child isolation probe did not pass")
           PY
+
+      - name: Require direct and App Server Bubblewrap checks
+        if: >-
+          always() && (
+            (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
+            (github.event_name == 'workflow_dispatch' && inputs.run_codex_native_x64_bwrap_mcp_probe)
+          )
+        env:
+          DIRECT_OUTCOME: ${{ steps.bwrap_direct.outcome }}
+          APPSERVER_OUTCOME: ${{ steps.bwrap_appserver.outcome }}
+        shell: bash
+        run: |
+          set -eu
+          test "$DIRECT_OUTCOME" = success
+          test "$APPSERVER_OUTCOME" = success
 
       - name: Probe stable Codex 0.180.0 MCP child with Landlock/seccomp
         if: github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_mcp_probe

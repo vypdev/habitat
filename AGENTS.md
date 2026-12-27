@@ -239,12 +239,14 @@ ephemeral thread startup, then failed at MCP status without a runtime status,
 tools, or child report. It did not observe child Landlock ABI or auth denial;
 this comparison does not isolate a version-specific cause. See the
 [sanitized result](spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json).
-The PR branch also includes a manual-only Bubblewrap launcher input that runs
-the pinned alpha App Server with synthetic MCP controls and descendant checks.
-Run `52116610229` exercised only that input: the standalone namespace test
-passed, but App Server failed before producing a child report. No inference,
-auth, or HA was used, and runner egress was not isolated. Treat the result as
-failure, not production isolation.
+The PR branch's updated manual-only Bubblewrap input first runs the exact
+launcher with reachable synthetic HTTP/Unix controls and fake HA-token markers,
+then runs the pinned alpha App Server probe. Both checks must pass. The workflow
+projects only fixed categories, numeric codes, allowlisted tool names, and the
+path-redacted MCP error summary. Earlier run `52116610229` used the prior form:
+its standalone namespace test passed, but App Server failed before producing a
+child report. No inference, auth, or HA was used, and runner egress was not
+isolated. Treat that result as failure, not production isolation.
 See [`app-server-mcp-bwrap-x64.json`](spikes/f0/artifacts/app-server-mcp-bwrap-x64.json).
 On OrbStack ARM64, an initial stable 0.180.0 run completed the no-model
 five-tool MCP slice under the selected test-only Landlock/seccomp wrapper. A
