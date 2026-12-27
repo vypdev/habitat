@@ -137,15 +137,18 @@ storage failed, the channel still closed and the ledger kept a
 `cancel_requested` barrier that rejected retry. Product Core integration and
 cancellation during a streaming turn remain unqualified. The spike did not
 test durable key recovery, external provider egress, complete tool-child
-isolation, or an integrated deployment. The current 104-test synthetic suite
-also passed on native Linux x64 (103 passed, zero failed, one macOS raster
-skip); the test-only child wrapper passed, though that runner's Landlock ABI
-was not captured. A prior x64 run recorded ABI 8 on the earlier wrapper
-version, before the last two socket-syscall denial entries were added. This
-covers one wrapped child path and does not qualify every App Server tool
-child. OpenSSH remains the leading F0
-candidate; do not treat it as the selected product transport or enable the
-Agent Worker until the remaining F0 gates pass on each target.
+isolation, or an integrated deployment. The latest recorded native OrbStack
+ARM64 synthetic suite ran 108 tests: 107 passed and one macOS raster test was
+skipped. Native Linux x64 evidence is older: 103 of 104 tests passed on commit
+`8a29558b33eb56847a93a55f0746b4d2043434b9`; the selected child wrapper passed,
+but its Landlock ABI was not captured. A separate direct App Server process
+probe on ARM64 observed Landlock ABI 10 and seccomp surviving `exec`, denial
+of a synthetic auth marker and `fork`, an allowlisted environment, and no
+process children. It still failed: `thread/archive` returned JSON-RPC
+`-32600`, and App Server did not stop on stdin EOF. This does not qualify all
+tool children or built-ins. OpenSSH remains the leading F0 candidate; do not
+treat it as the selected product transport or enable the Agent Worker until
+the remaining F0 gates pass on each target.
 The PR workflow may run the standard synthetic suite and, only when manually
 requested, set up Node 24.20.0, install the exact existing F0 alpha package in
 runner temp, and send only App Server `initialize`/`initialized`. That manual

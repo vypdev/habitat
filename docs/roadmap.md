@@ -112,8 +112,8 @@ remain follow-up decisions.
   `vypdev` runners. A Habitat PR-only workflow now runs the standard-library
   synthetic suite on the `vypdev` Linux runner group, asserts native `x86_64`
   plus Python 3.11 or newer, and checks that checkout `HEAD` equals the event
-  SHA. This provides unit-test evidence only; a manual dispatch of the current
-  104-test revision passed 103 tests with no failures in 2.091 seconds and
+  SHA. This provides unit-test evidence only; a historical manual dispatch of
+  the 104-test x64 revision passed 103 tests with no failures in 2.091 seconds and
   skipped only macOS raster rendering. The selected synthetic child-boundary
   test passed through the Landlock/seccomp wrapper with the complete socket
   syscall deny range; ABI was not captured on that runner. A prior x64 run
@@ -197,6 +197,14 @@ remain follow-up decisions.
    the pinned protocol schema: stdin EOF left the process alive, and SIGINT
    ended it with nonzero status `-2`. The smoke remains failed for clean
    shutdown and sandbox qualification. A later no-model probe wrapped an actual App Server-launched MCP child in the test-only Landlock/seccomp wrapper; selected synthetic auth, parent-process, process-creation/exec, loopback HTTP, and pathname Unix-socket denials passed after positive controls. It does not qualify the standard sandbox, all built-in tools, live inference, HAOS, or a Habitat deployment. See the [child result](../spikes/f0/artifacts/app-server-mcp-landlock-child-arm64.json).
+   On 2026-12-27, a direct App Server process probe applied Landlock ABI 10
+   and seccomp before `exec`; the App Server saw only five allowlisted
+   environment names, could not open a synthetic auth marker, could not
+   `fork`, and had no process children after starting an ephemeral exact-five-
+   tool dynamic-only thread. The integral probe still failed: `thread/archive`
+   returned JSON-RPC `-32600`, and App Server stayed alive after stdin EOF
+   until forced termination. This is not all-child or built-in qualification.
+   See the [process result](../spikes/f0/artifacts/app-server-process-sandbox-arm64.json).
    A later no-model host bridge called the five synthetic broker tools with
    scoped grants and passed on OrbStack. A corrected no-model remote-MCP
    probe also connected to the separate broker over `/mcp`, listed and called

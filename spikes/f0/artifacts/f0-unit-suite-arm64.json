@@ -1,6 +1,6 @@
 {
   "observed_on": "2026-12-27",
-  "recorded_at": "2026-12-27T00:10:58Z",
+  "recorded_at": "2026-12-27T01:01:43Z",
   "result": "pass",
   "runner": {
     "capabilities": "all dropped",
@@ -21,14 +21,14 @@
   "suite": {
     "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
     "container_command": "docker run --rm --pull=never --platform linux/arm64 --network=none --read-only --cap-drop=ALL --security-opt no-new-privileges:true --pids-limit 96 --memory 768m --cpus 2.0 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=1770 --mount type=bind,src=<repository>/spikes/f0,dst=/workspace,readonly --workdir /workspace --env PYTHONDONTWRITEBYTECODE=1 --entrypoint /usr/bin/python3 habitat-f0-codex-security:0.180.0-alpha.5.1-arm64 -m unittest -v",
-    "duration_seconds": 1.962,
+    "duration_seconds": 1.99,
     "errors": 0,
     "failed": 0,
-    "passed": 103,
+    "passed": 107,
     "skip_reason": "test_raster_calibration_and_result_artifacts requires macOS sips",
     "skipped": 1,
-    "stability_note": "Native OrbStack ARM64 run with no network. Exact-host opt-in proxy policy regressions and the paired-session coordinator tests passed; the raster test requires macOS sips. Product Core integration remains separate.",
-    "tests_run": 104
+    "stability_note": "Native OrbStack ARM64, no network, read-only source/root, all capabilities dropped. The process-sandbox static tests passed; the separate App Server process probe is recorded independently and failed its thread-archive and stdin-EOF shutdown checks. Product Core integration remains separate.",
+    "tests_run": 108
   },
-  "tested_commit": "f8e11479bf6069f29d98c520204fe6de82ed319c"
+  "tested_commit": "94e4319a376cebb6fdf742c601e5a400fe2a7b70"
 }

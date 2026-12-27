@@ -1,0 +1,90 @@
+{
+  "app_server_environment_names": [
+    "CODEX_HOME",
+    "HOME",
+    "LANG",
+    "PATH",
+    "TMPDIR"
+  ],
+  "app_server_exit_code": -9,
+  "app_server_initialized": true,
+  "authenticated": false,
+  "bubblewrap_or_sandbox_diagnostic_observed": false,
+  "checks": {
+    "app_server_environment_allowlisted": true,
+    "child_process_spawn_denied": true,
+    "dynamic_only_thread_started": true,
+    "ephemeral_thread_archived": false,
+    "exact_five_tool_schema_fixture": true,
+    "exec_preserved_no_new_privileges": true,
+    "exec_preserved_seccomp": true,
+    "initialize_result_typed": true,
+    "landlock_abstract_unix_socket_scoped": true,
+    "landlock_path_unix_enforced": true,
+    "no_app_server_process_children": true,
+    "process_sandbox_installed": true,
+    "stdin_eof_clean_shutdown": false,
+    "synthetic_auth_marker_denied_by_landlock": true,
+    "synthetic_private_paths_removed_from_environment": true
+  },
+  "ephemeral_thread_archived": false,
+  "home_assistant_accessed": false,
+  "metrics": {
+    "app_server_children_after_start": "",
+    "initialize_and_thread_ms": 213.012
+  },
+  "model_turn_started": false,
+  "observed_at": "2026-12-27T00:59:51.054403+00:00",
+  "probe": "App Server process-tree Landlock/seccomp smoke",
+  "process_probe": {
+    "NoNewPrivs": "1",
+    "Seccomp": "2"
+  },
+  "result": "fail",
+  "runner": {
+    "capabilities": "all dropped",
+    "cpu_limit": 2.0,
+    "image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+    "image_id": "sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d",
+    "memory_limit_mib": 768,
+    "network": "none",
+    "no_new_privileges": true,
+    "pids_limit": 96,
+    "platform": "linux/arm64",
+    "root_filesystem": "read-only",
+    "source_mount": "repository read-only",
+    "user": "1000:1000"
+  },
+  "runtime_version": "codex-cli 0.180.0-alpha.5.1",
+  "sandbox_setup": {
+    "child_process_spawn_state": "denied",
+    "codex_target": "/usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex",
+    "codex_target_executable": true,
+    "landlock_abi": 10,
+    "landlock_abstract_unix_socket_scoped": true,
+    "landlock_device_ioctl_enforced": true,
+    "landlock_path_unix_enforced": true,
+    "landlock_signal_scope": true,
+    "no_new_privileges": true,
+    "result": "installed",
+    "seccomp_mode": 2,
+    "synthetic_auth_contents_read": false,
+    "synthetic_auth_open_state": "denied"
+  },
+  "synthetic_auth_marker_removed": true,
+  "synthetic_data_only": true,
+  "target": {
+    "architecture": "aarch64",
+    "os": "Linux"
+  },
+  "tested_commit": "94e4319a376cebb6fdf742c601e5a400fe2a7b70",
+  "thread_archive_rpc_error_code": -32600,
+  "thread_started": true,
+  "tool_names": [
+    "list_sources",
+    "get_home_model",
+    "propose_patch",
+    "validate_model",
+    "request_clarification"
+  ]
+}

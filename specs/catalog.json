@@ -112,7 +112,9 @@
         "spikes/f0/test_registry_connect_proxy.py",
         "spikes/f0/test_restricted_connect_proxy.py",
         "spikes/f0/test_codex_stable_runtime_probe.py",
+        "spikes/f0/test_app_server_process_sandbox.py",
         "spikes/f0/supervisor-harness/run.py",
+        "spikes/f0/app_server_process_sandbox_probe.py",
         "spikes/f0/openssh_app_server_protocol_probe.py"
       ],
       "documentation": [
@@ -148,6 +150,7 @@
         "spikes/f0/artifacts/codex-stable-0.180.0-arm64-384m.json",
         "spikes/f0/artifacts/runtime-license-inventory-arm64.json",
         "spikes/f0/artifacts/app-server-mcp-landlock-child-arm64.json",
+        "spikes/f0/artifacts/app-server-process-sandbox-arm64.json",
         "spikes/f0/artifacts/f0-unit-suite-arm64.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64.json",
         "spikes/f0/openssh-prototype.Dockerfile",
@@ -161,6 +164,7 @@
         "spikes/f0/run_app_server_protocol_startup_arm64.sh",
         "spikes/f0/artifacts/app-server-protocol-startup-arm64.json",
         "spikes/f0/artifacts/app-server-protocol-startup-linux-x64.json",
+        "spikes/f0/run_app_server_process_sandbox_arm64.sh",
         "docs/adr/027-independent-agent-worker.md",
         "specs/agent-contract.md"
       ]

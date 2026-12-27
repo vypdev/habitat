@@ -35,12 +35,34 @@ docker run --rm --pull=never --platform linux/arm64 --network=none \
 ```
 
 The 2026-12-27 native OrbStack ARM64 run on commit
-`f8e11479bf6069f29d98c520204fe6de82ed319c` ran 104 tests: 103 passed and
-only the macOS `sips` raster test was skipped, in 1.962 seconds. It used the
+`94e4319a376cebb6fdf742c601e5a400fe2a7b70` ran 108 tests: 107 passed and
+only the macOS `sips` raster test was skipped, in 1.990 seconds. It used the
 local image digest `sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d`,
 Docker Engine 29.8.2, no network, a read-only root and source mount, and
 dropped all capabilities. See
 [`f0-unit-suite-arm64.json`](artifacts/f0-unit-suite-arm64.json).
+
+## App Server process sandbox probe on OrbStack ARM64
+
+To run the no-auth, no-model, no-network process-boundary probe against the
+same locally cached image, run:
+
+```sh
+sh spikes/f0/run_app_server_process_sandbox_arm64.sh
+```
+
+The probe executes the pinned native Codex binary directly after installing
+Landlock and seccomp in the App Server process. On the recorded run, Landlock
+ABI 10 and seccomp survived `exec`; the synthetic auth marker was unreadable,
+`fork` was denied, the App Server environment contained only five allowlisted
+names, no process children appeared, and `initialize` plus an ephemeral
+dynamic-tools thread with the exact five synthetic tools succeeded. The
+overall result is **FAIL**: the pinned protocol rejected the attempted
+`thread/archive` request with JSON-RPC `-32600`, and App Server stayed alive
+after stdin EOF until the probe forcibly killed it. This does not qualify
+tool children, built-in capabilities, an authenticated turn, x64, or a Habitat
+deployment. See
+[`app-server-process-sandbox-arm64.json`](artifacts/app-server-process-sandbox-arm64.json).
 
 ## Native Linux AMD64 standard-library suite
 
