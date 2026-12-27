@@ -108,6 +108,21 @@ def _call(server: AppServer, thread_id: str, tool: str, arguments: dict) -> dict
     return structured
 
 
+def _classify_mcp_tools_error(value: object) -> str:
+    message = str(value or "").lower()
+    if any(token in message for token in ("sandbox", "bubblewrap", "bwrap", "landlock", "seccomp")):
+        return "sandbox_setup"
+    if any(token in message for token in ("permission denied", "operation not permitted", "eacces")):
+        return "permission_denied"
+    if any(token in message for token in ("no such file", "not found", "enoent")):
+        return "executable_not_found"
+    if any(token in message for token in ("timed out", "timeout")):
+        return "startup_timeout"
+    if any(token in message for token in ("spawn", "exec", "process exited", "transport closed")):
+        return "process_or_transport"
+    return "other_or_unspecified"
+
+
 def main(*, landlock: bool = False, control_endpoints=None) -> int:
     if not CODEX.is_file():
         raise SystemExit("official Codex App Server executable is unavailable")
@@ -273,6 +288,8 @@ def main(*, landlock: bool = False, control_endpoints=None) -> int:
             expected = ["get_home_model", "list_sources", "propose_patch", "request_clarification", "validate_model"]
             report["checks"]["app_server_connected_to_stdio_mcp"] = entry.get("runtimeStatus") == "connected"
             report["mcp_tools_error_present"] = bool(entry.get("toolsError"))
+            if entry.get("toolsError"):
+                report["mcp_tools_error_category"] = _classify_mcp_tools_error(entry.get("toolsError"))
             parent_auth_probe = os.open(synthetic_auth_path, os.O_RDONLY)
             os.close(parent_auth_probe)
             mcp_child_boundary = json.loads(mcp_child_report.read_text()) if mcp_child_report.exists() else {}
@@ -319,7 +336,11 @@ def main(*, landlock: bool = False, control_endpoints=None) -> int:
             report["tool_names"] = tool_names
             report["mcp_runtime_status"] = entry.get("runtimeStatus")
             if tool_names != expected:
-                report["failure_category"] = "mcp_catalog_mismatch"
+                report["failure_category"] = (
+                    "mcp_server_tools_unavailable"
+                    if entry.get("toolsError")
+                    else "mcp_catalog_mismatch"
+                )
                 raise RuntimeError("App Server MCP catalog differed from the five expected synthetic tools")
 
             call_started = time.perf_counter()
