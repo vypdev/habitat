@@ -4,6 +4,7 @@ import unittest
 
 from app_server_mcp_probe import (
     AppServerRpcError,
+    _classify_mcp_tools_error,
     _read_child_report,
     _record_failure_diagnostics,
     _safe_error_shape,
@@ -23,6 +24,14 @@ class _Process:
 
 
 class FailureDiagnosticTests(unittest.TestCase):
+    def test_mcp_handshake_transport_error_uses_safe_category(self):
+        self.assertEqual(
+            _classify_mcp_tools_error(
+                "MCP startup failed: handshaking failed: Transport error"
+            ),
+            "mcp_handshake_transport",
+        )
+
     def test_error_shape_never_exposes_values(self):
         self.assertEqual(_safe_error_shape({"detail": "synthetic private data"}), "object")
         self.assertEqual(_safe_error_shape("synthetic private data"), "string")

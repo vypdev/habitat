@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "probe": "stable Codex 0.180.0 native Linux x86_64 synthetic MCP child comparison",
-  "observed_at": "2026-12-27T06:54:00Z",
+  "observed_at": "2026-12-27T07:56:50Z",
   "run": {
     "event": "workflow_dispatch",
     "head_sha": "e8b4bd9cd5b72be973cb3476d1f1cf235e91f209",
@@ -46,13 +46,71 @@
     "child_landlock_abi": "not_observed",
     "child_auth_denial_observed": false,
     "authenticated": false,
-    "model_turn_started": false
+    "model_turn_started": false,
+    "model_selected": true,
+    "follow_up_runs": [
+      {
+        "run_id": 52073991254,
+        "head_sha": "08744abfa7d98abe349252c5af24546d162db9b2",
+        "runtime_version": "codex-cli 0.180.0",
+        "model_selected": true,
+        "model_turn_started": false,
+        "authenticated": false,
+        "result": "fail",
+        "failure_stage": "mcp_status",
+        "failure_category": "app_server_mcp_probe_error",
+        "runtime_status": "not_observed",
+        "child_report_observed": false,
+        "diagnostic_fields_printed": false
+      },
+      {
+        "run_id": 52076008967,
+        "head_sha": "a20c088c5d9a9150a5a95a669470cc8bfbd777c4",
+        "runtime_version": "codex-cli 0.180.0",
+        "model_selected": false,
+        "model_turn_started": false,
+        "authenticated": false,
+        "result": "fail",
+        "failure_stage": "mcp_status",
+        "failure_category": "app_server_mcp_probe_error",
+        "failure_exception_type": "JSONDecodeError",
+        "mcp_tools_error_present": true,
+        "mcp_tools_error_category": "other_or_unspecified",
+        "child_report_observed": false
+      },
+      {
+        "run_id": 52077828227,
+        "head_sha": "e464e9a5d59648801ef9986adce7d3ef7ebd620a",
+        "job_id": 161027231068,
+        "run_url": "https://github.com/vypdev/habitat/actions/runs/52077828227",
+        "runtime_version": "codex-cli 0.180.0",
+        "model_selected": false,
+        "model_turn_started": false,
+        "authenticated": false,
+        "result": "fail",
+        "failure_stage": "mcp_status",
+        "failure_category": "mcp_child_report_unavailable",
+        "failure_exception_type": "RuntimeError",
+        "runtime_status": "failed",
+        "tool_names": [],
+        "mcp_tools_error_present": true,
+        "mcp_tools_error_shape": "string",
+        "mcp_tools_error_category": "other_or_unspecified",
+        "mcp_tools_error_summary": "MCP startup failed: handshaking with MCP server failed: Send message error Transport [codex_rmcp_client::tool_list_changes::ToolListChanges<codex_rmcp_client::ordered_byte_transpor",
+        "child_report_error_category": "empty",
+        "child_report_observed": false,
+        "probe_exit_code": 2
+      }
+    ]
   },
   "external_requests": {
     "npm_registry_package_retrieval": true,
     "provider_authentication": false,
     "model_or_inference": false,
-    "home_assistant": false
+    "home_assistant": false,
+    "model_selected_initial_x64_run": true,
+    "model_selected_latest_x64_run": false,
+    "model_turn_started": false
   },
-  "interpretation": "Stable 0.180.0 completed CLI version, App Server initialize, and ephemeral thread startup, but the MCP status request failed before a child report. The alpha.5.1 run on this same native x64 target also failed at MCP status. This comparison does not isolate a version-specific cause and is not child-isolation evidence. Raw App Server error text was not retained; the project runtime pin was not changed."
+  "interpretation": "Stable 0.180.0 continues to fail before any child-boundary report on native x64. The latest no-model probe observed runtimeStatus failed, an empty child report after a bounded wait, zero tools, and a sanitized MCP startup/handshake transport error. Earlier x64 probes supplied a model identifier to thread/start, but no model turn or inference started. No probe used provider auth or HA. The result is consistent with the MCP child failing before its launcher report is written; a bubblewrap user-namespace warning was observed in the separate ARM64 protocol-startup check, but that does not prove the x64 cause. Stable ARM64 has a separate test-only Landlock/seccomp pass. No x64 child-isolation result exists and the project pin remains unchanged."
 }

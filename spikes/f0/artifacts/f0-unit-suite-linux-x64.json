@@ -98,6 +98,62 @@
     }
   },
   "latest_run": {
+    "child_boundary_test": "not run in this workflow; stable 0.180.0 MCP probe failed before child report",
+    "completed_at": "2026-12-27T07:54:33Z",
+    "event": "workflow_dispatch",
+    "git_head_sha": "e464e9a5d59648801ef9986adce7d3ef7ebd620a",
+    "job_id": 161027231068,
+    "job_url": "https://github.com/vypdev/habitat/actions/runs/52077828227/job/161027231068",
+    "limitations": [
+      "The standard-library suite passed, but the selected App Server MCP probe failed before child-boundary evidence.",
+      "No provider authentication, model selection, model turn, inference, or Home Assistant access was used.",
+      "The runner does not have Docker; no integrated Compose deployment was run.",
+      "One native x64 sample does not establish a low-ISA x86_64 baseline or workload CPU/RAM budgets."
+    ],
+    "observed_at": "2026-12-27T07:54:33Z",
+    "run_id": 52077828227,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52077828227",
+    "target": {
+      "available_cpu_affinity_count": 8,
+      "cgroup_limits_reported": {},
+      "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics",
+      "instruction_flags_observed": [
+        "sse2",
+        "sse4_2",
+        "avx",
+        "avx2",
+        "bmi1",
+        "bmi2",
+        "fma",
+        "aes"
+      ],
+      "kernel_release": "7.0.0-48-generic",
+      "logical_cpu_count": 8
+    },
+    "test_run_duration_seconds": 2.127,
+    "tests": {
+      "failed": 0,
+      "passed": 146,
+      "skip_reasons": [
+        "Raster rendering requires macOS sips."
+      ],
+      "skipped": 1,
+      "total": 147
+    },
+    "stable_mcp_probe": {
+      "result": "fail",
+      "runtime_version": "codex-cli 0.180.0",
+      "model_selected": false,
+      "model_turn_started": false,
+      "authenticated": false,
+      "runtime_status": "failed",
+      "tool_names": [],
+      "child_report_error_category": "empty",
+      "mcp_tools_error_category": "other_or_unspecified",
+      "mcp_tools_error_summary": "MCP startup failed: handshaking with MCP server failed: Send message error Transport [codex_rmcp_client::tool_list_changes::ToolListChanges<codex_rmcp_client::ordered_byte_transpor"
+    }
+  },
+  "previous_run": {
     "child_boundary_test": "passed on native x86_64; selected test-only Landlock/seccomp wrapper denied synthetic auth, process, network, IPC, and Docker controls; ABI 8 used seccomp for the complete socket syscall denial path",
     "completed_at": "2026-12-27T05:58:33Z",
     "event": "workflow_dispatch",
@@ -141,53 +197,6 @@
       ],
       "skipped": 1,
       "total": 135
-    }
-  },
-  "previous_run": {
-    "child_boundary_test": "passed on native x86_64; selected test-only Landlock/seccomp wrapper denied synthetic auth, process, network, IPC, and Docker controls; ABI 8 used seccomp for the complete socket syscall denial path",
-    "completed_at": "2026-12-27T05:38:02Z",
-    "event": "workflow_dispatch",
-    "git_head_sha": "33e72b5142531ee6892c058e9452a2a870a21673",
-    "job_id": 160982721926,
-    "job_url": "https://github.com/vypdev/habitat/actions/runs/52063815419/job/160982721926",
-    "landlock_abi": 8,
-    "limitations": [
-      "The workflow ran the standard-library suite only; the optional Codex initialize-only startup was skipped.",
-      "No Docker, Home Assistant, secrets, provider authentication, model listing, or inference was used.",
-      "The passing child-boundary result is from the test-only Landlock/seccomp wrapper, not the Codex App Server complete built-in or MCP child boundary.",
-      "The standard-library suite does not qualify App Server startup or either integrated deployment topology.",
-      "One native x64 runner sample does not establish a low-ISA x86_64 baseline or workload CPU/RAM budgets."
-    ],
-    "observed_at": "2026-12-27T05:37:50Z",
-    "run_id": 52063815419,
-    "run_url": "https://github.com/vypdev/habitat/actions/runs/52063815419",
-    "runner_name": "ubuntu-runner-1",
-    "target": {
-      "available_cpu_affinity_count": 8,
-      "cgroup_limits_reported": {},
-      "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics",
-      "instruction_flags_observed": [
-        "sse2",
-        "sse4_2",
-        "avx",
-        "avx2",
-        "bmi1",
-        "bmi2",
-        "fma",
-        "aes"
-      ],
-      "kernel_release": "7.0.0-48-generic",
-      "logical_cpu_count": 8
-    },
-    "test_run_duration_seconds": 2.152,
-    "tests": {
-      "failed": 0,
-      "passed": 132,
-      "skip_reasons": [
-        "Raster rendering requires macOS sips."
-      ],
-      "skipped": 1,
-      "total": 133
     }
   },
   "result": "pass",

@@ -125,6 +125,10 @@ def _call(server: AppServer, thread_id: str, tool: str, arguments: dict) -> dict
 
 def _classify_mcp_tools_error(value: object) -> str:
     message = str(value or "").lower()
+    if "handshak" in message and "transport" in message:
+        return "mcp_handshake_transport"
+    if "handshak" in message:
+        return "mcp_handshake"
     if any(token in message for token in ("sandbox", "bubblewrap", "bwrap", "landlock", "seccomp")):
         return "sandbox_setup"
     if any(token in message for token in ("permission denied", "operation not permitted", "eacces")):
@@ -135,6 +139,8 @@ def _classify_mcp_tools_error(value: object) -> str:
         return "startup_timeout"
     if any(token in message for token in ("spawn", "exec", "process exited", "transport closed")):
         return "process_or_transport"
+    if "transport" in message:
+        return "mcp_transport"
     return "other_or_unspecified"
 
 
