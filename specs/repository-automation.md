@@ -48,20 +48,22 @@ suite still makes no external requests; the optional startup path uses
 `setup-node` and exact npm registry package retrieval and does not enforce
 process egress.
 
-On 2026-12-27, a manual dispatch tested current branch head
-`f48ffb80e678c6ddda9ad6a8079f3f8ca45727e0` on native Linux `x86_64` with
-Python 3.11.17: 131 tests, 130 passed, zero failed, and one macOS-only raster
-skip in 2.112 seconds. The selected synthetic child-boundary test passed
-through the Landlock/seccomp wrapper with ABI 8. The observed CPU was an AMD
-Ryzen 7 7730U with SSE2, SSE4.2, AVX, AVX2, BMI1, BMI2, FMA, and AES; no
-cgroup CPU or memory limits were reported. The workflow asserts checkout
-`HEAD` against the event SHA. The
+On 2026-12-27, manual dispatch
+[52062746804](https://github.com/vypdev/habitat/actions/runs/52062746804)
+tested branch head `5132066824a72bf164827c71cd89a9590d3d2bf5` on native Linux
+`x86_64` with Python 3.11.17: 133 tests, 132 passed, zero failed, and one
+macOS-only raster skip in 2.276 seconds. The selected synthetic child-boundary
+test passed through the Landlock/seccomp wrapper with ABI 8. The observed CPU
+was an AMD Ryzen 7 7730U with SSE2, SSE4.2, AVX, AVX2, BMI1, BMI2, FMA, and
+AES; no cgroup CPU or memory limits were reported. The workflow asserts
+checkout `HEAD` against the event SHA. The
 [sanitized run record](../spikes/f0/artifacts/f0-unit-suite-linux-x64.json)
 is unit-suite and selected wrapper evidence only. Automatic PR events remain
 inactive until the workflow is merged into `master`.
 
-Run [52060255199](https://github.com/vypdev/habitat/actions/runs/52060255199)
-also enabled the manual startup input on current branch head. On
+An earlier run,
+[52060255199](https://github.com/vypdev/habitat/actions/runs/52060255199),
+enabled the manual startup input on branch head `f48ffb80e678c6ddda9ad6a8079f3f8ca45727e0`. On
 `ubuntu-runner-4`, Codex `0.180.0-alpha.5.1` installed from the committed npm
 lock, completed `initialize`/`initialized` in 188.618 ms, and exited 0 on
 stdin EOF. Node 24.20.0, npm 11.19.0, and Python 3.11.17 were recorded. This

@@ -92,8 +92,9 @@ the group’s Linux runners and fails unless the process reports native Linux
 `push` event. Although the workflow is still absent from the default branch,
 an earlier manual run was accepted for commit
 `8a29558b33eb56847a93a55f0746b4d2043434b9`. The latest manual dispatch
-checked out current branch head `f48ffb80e678c6ddda9ad6a8079f3f8ca45727e0`; its result is
-recorded below and in the sanitized artifact. Automatic PR events remain
+([52062746804](https://github.com/vypdev/habitat/actions/runs/52062746804))
+checked out current branch head `5132066824a72bf164827c71cd89a9590d3d2bf5`;
+its result is recorded in the sanitized artifact. Automatic PR events remain
 inactive while the workflow is absent from the default branch. The 2026-12-27
 [native run](https://github.com/vypdev/habitat/actions/runs/52021816785)
 checked out event SHA `8a29558b33eb56847a93a55f0746b4d2043434b9` exactly, used
@@ -106,17 +107,15 @@ and passed the earlier wrapper version, before the final `getsockname` and
 because its runner checked out a stale SHA; the workflow now pins
 `${{ github.sha }}` and fails if `HEAD` differs. The sanitized record is
 [`f0-unit-suite-linux-x64.json`](artifacts/f0-unit-suite-linux-x64.json).
-The latest manual dispatch (run
-[52060255199](https://github.com/vypdev/habitat/actions/runs/52060255199))
-checked out current branch head `f48ffb80e678c6ddda9ad6a8079f3f8ca45727e0`
-on native Linux x86_64 / Python 3.11.17. It passed 130 of 131 tests in 2.112
-seconds;
-the only skip was macOS raster rendering. The selected test-only
-Landlock/seccomp child-boundary test passed with Landlock ABI 8, using seccomp
-for the complete socket-syscall denial path. The observed CPU was an AMD Ryzen
-7 7730U with SSE2, SSE4.2, AVX, AVX2, BMI1, BMI2, FMA, and AES; no cgroup
-resource limits were reported. This is unit and selected wrapper
-evidence, not Codex child or deployment qualification.
+The latest manual dispatch,
+[52062746804](https://github.com/vypdev/habitat/actions/runs/52062746804),
+tested branch head `5132066824a72bf164827c71cd89a9590d3d2bf5` on native Linux
+x86_64 / Python 3.11.17. It passed 132 of 133 tests in 2.276 seconds; only
+macOS raster rendering was skipped. The selected test-only Landlock/seccomp
+child-boundary test passed with Landlock ABI 8 and complete socket-syscall
+denial. The observed CPU was an AMD Ryzen 7 7730U with SSE2, SSE4.2, AVX, AVX2,
+BMI1, BMI2, FMA, and AES; no cgroup resource limits were reported. This is
+unit and selected wrapper evidence, not Codex child or deployment qualification.
 This establishes tested-revision unit-suite and selected wrapper evidence; it
 does not qualify all child isolation, App Server startup, Agent Worker
 isolation, or a deployment.
@@ -150,12 +149,14 @@ temporary Codex home. The probe sends only `initialize` and `initialized`,
 checks the documented response fields, and stops on stdin EOF. It sends no
 account, model, thread, turn, or tool RPC and makes no Home Assistant request.
 
-The latest native x64 run, [52060255199](https://github.com/vypdev/habitat/actions/runs/52060255199),
-tested current branch head on `ubuntu-runner-4`. It installed from the
+The protocol-startup sample,
+[52060255199](https://github.com/vypdev/habitat/actions/runs/52060255199),
+tested branch head `f48ffb80e678c6ddda9ad6a8079f3f8ca45727e0` on `ubuntu-runner-4`. It installed from the
 committed npm lock, completed the handshake in 188.618 ms, and exited 0. Node
 was 24.20.0, npm 11.19.0, and
-Python 3.11.17. The workflow also ran the 131-test suite: 130 passed and only
-macOS `sips` raster rendering was skipped. See the [sanitized x64 protocol
+Python 3.11.17. That run also ran the 131-test suite: 130 passed and only
+macOS `sips` raster rendering was skipped. The later suite-only run passed 132
+of 133 tests. See the [sanitized x64 protocol
 result](artifacts/app-server-protocol-startup-linux-x64.json) and [suite
 record](artifacts/f0-unit-suite-linux-x64.json).
 

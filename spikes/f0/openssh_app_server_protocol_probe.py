@@ -634,8 +634,8 @@ def auth_copy_state(output: str) -> str:
 AUTH_COPY_STATUS_COMMAND = (
     'if [ ! -e /run/f0/app/codex/auth.json ]; then printf absent; '
     'elif [ -f /run/f0/app/codex/auth.json ]; then '
-    'mode=$(stat -c %a /run/f0/app/codex/auth.json 2>/dev/null || true); '
-    'if [ "$mode" = 600 ]; then printf private; else printf invalid; fi; '
+    'mode=$(stat -c %u:%a /run/f0/app/codex/auth.json 2>/dev/null || true); '
+    'if [ "$mode" = 1001:600 ]; then printf private; else printf invalid; fi; '
     'else printf invalid; fi'
 )
 

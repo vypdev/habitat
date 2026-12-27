@@ -235,9 +235,11 @@ errors without echoing the untrusted source data. This verifies the F0
 transport DTO and authorization boundary only. No model was invoked, so it
 does not prove what a live inference request receives. The latest offline
 OrbStack ARM64 suite ran 119 tests: 118 passed, zero failed, and the one macOS
-`sips` raster test was skipped. The latest native Linux x64 suite ran 131
-tests: 130 passed, zero failed, and one macOS `sips` test was skipped. The
-current branch head was tested on an AMD Ryzen 7 7730U with SSE2, SSE4.2, AVX,
+`sips` raster test was skipped. Native Linux x64 run
+[52062746804](https://github.com/vypdev/habitat/actions/runs/52062746804)
+tested branch head `5132066824a72bf164827c71cd89a9590d3d2bf5`: 133 tests, 132
+passed, zero failed, and one macOS `sips` test skipped. The runner was an AMD
+Ryzen 7 7730U with SSE2, SSE4.2, AVX,
 AVX2, BMI1, BMI2, FMA, and AES; no cgroup resource limits were reported. Its
 selected synthetic child-boundary test passed through the Landlock/seccomp
 wrapper with ABI 8 and complete socket-syscall denial. Landlock retained
