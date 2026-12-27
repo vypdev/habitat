@@ -6,6 +6,7 @@ from app_server_mcp_probe import (
     AppServerRpcError,
     _app_server_log_diagnostics,
     _classify_mcp_tools_error,
+    _landlock_child_report_complete,
     _read_child_report,
     _record_failure_diagnostics,
     _safe_error_shape,
@@ -144,6 +145,35 @@ class ChildReportTests(unittest.TestCase):
 
         self.assertIsNone(report)
         self.assertEqual(error, "malformed")
+
+    def test_landlock_report_requires_completed_checks_and_mcp_start_phase(self):
+        required_checks = {
+            "synthetic_auth_denied",
+            "parent_environment_denied",
+            "parent_process_signal_denied",
+            "child_process_creation_denied",
+            "child_exec_denied",
+            "http_control_reachable_then_denied",
+            "unix_control_reachable_then_denied",
+            "docker_socket_absent",
+            "ha_token_names_absent",
+        }
+        complete = {
+            "schema_version": 1,
+            "phase": "mcp_stdio_starting",
+            "landlock_seccomp_active": True,
+            "result": "pass",
+            "checks": {name: True for name in required_checks},
+        }
+
+        self.assertTrue(_landlock_child_report_complete(complete))
+        self.assertFalse(_landlock_child_report_complete({**complete, "phase": "sandbox_setup"}))
+        self.assertFalse(_landlock_child_report_complete({**complete, "result": "fail"}))
+        self.assertFalse(_landlock_child_report_complete({**complete, "checks": {}}))
+        self.assertFalse(_landlock_child_report_complete({
+            **complete,
+            "checks": {**complete["checks"], "unknown_check": True},
+        }))
 
 
 class RuntimeLogDiagnosticTests(unittest.TestCase):

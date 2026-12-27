@@ -217,6 +217,33 @@ def _read_child_report(path: pathlib.Path, *, timeout: float = 1.0) -> tuple[dic
         time.sleep(0.01)
 
 
+def _landlock_child_report_complete(report: object) -> bool:
+    """Require proof that all child controls ran before accepting the report."""
+    if not isinstance(report, dict):
+        return False
+    if report.get("schema_version") != 1 or report.get("phase") != "mcp_stdio_starting":
+        return False
+    if report.get("landlock_seccomp_active") is not True or report.get("result") != "pass":
+        return False
+    checks = report.get("checks")
+    required_checks = {
+        "synthetic_auth_denied",
+        "parent_environment_denied",
+        "parent_process_signal_denied",
+        "child_process_creation_denied",
+        "child_exec_denied",
+        "http_control_reachable_then_denied",
+        "unix_control_reachable_then_denied",
+        "docker_socket_absent",
+        "ha_token_names_absent",
+    }
+    return (
+        isinstance(checks, dict)
+        and set(checks) == required_checks
+        and all(type(checks[name]) is bool for name in required_checks)
+    )
+
+
 def _app_server_log_diagnostics(log_dir: pathlib.Path, stderr_path: pathlib.Path) -> dict:
     """Return bounded categories from private runtime logs without retaining text."""
     def text_segments(line: str) -> list[str]:
@@ -561,12 +588,41 @@ def main(*, landlock: bool = False, control_endpoints=None, model_name: str | No
                 report["mcp_tools_error_summary"] = _sanitize_mcp_tools_error(entry.get("toolsError"))
             parent_auth_probe = os.open(synthetic_auth_path, os.O_RDONLY)
             os.close(parent_auth_probe)
+            probe_stage = "mcp_child_report"
             mcp_child_boundary, child_report_error = _read_child_report(mcp_child_report)
+            if child_report_error is None and landlock and not _landlock_child_report_complete(mcp_child_boundary):
+                child_report_error = "incomplete"
             if child_report_error is not None:
                 report["mcp_child_report_error_category"] = child_report_error
                 report["mcp_child_report_observed"] = False
+                if isinstance(mcp_child_boundary, dict):
+                    phase = mcp_child_boundary.get("phase")
+                    if phase in {
+                        "launcher_validation",
+                        "pre_sandbox_controls",
+                        "sandbox_setup",
+                        "sandbox_active_controls",
+                        "sandbox_controls_failed",
+                        "mcp_stdio_starting",
+                    }:
+                        report["mcp_child_report_phase"] = phase
+                    failure_stage = mcp_child_boundary.get("failure_stage")
+                    if failure_stage in {
+                        "launcher_validation",
+                        "pre_sandbox_controls",
+                        "sandbox_setup",
+                        "sandbox_active_controls",
+                        "sandbox_controls_failed",
+                        "mcp_stdio_starting",
+                    }:
+                        report["mcp_child_report_failure_stage"] = failure_stage
+                    failure_type = mcp_child_boundary.get("failure_type")
+                    if isinstance(failure_type, str) and failure_type.isidentifier():
+                        report["mcp_child_report_failure_type"] = failure_type
                 report["failure_category"] = "mcp_child_report_unavailable"
                 raise RuntimeError("App Server MCP child did not produce a complete boundary report")
+            if landlock:
+                report["mcp_child_report_phase"] = mcp_child_boundary["phase"]
             report["mcp_child_boundary"] = mcp_child_boundary
             report["mcp_child_report_observed"] = True
             child_auth_state = mcp_child_boundary.get("synthetic_auth_file_state", "missing")

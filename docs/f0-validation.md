@@ -195,6 +195,21 @@ direct `unshare` user-namespace check exited 1. This does not establish that
 the App Server MCP child used bubblewrap successfully or explain the failure.
 Local category projection and symlink rejection tests passed.
 
+After that x64 run, the test-only Landlock launcher gained a sanitized phase
+report from wrapper validation through MCP stdio start. The App Server probe
+now accepts a Landlock child report as boundary evidence only when schema v1
+shows that all nine typed checks passed and the wrapper reached
+`mcp_stdio_starting`. A failed child control stops before the MCP target runs.
+The focused diagnostic tests passed 22 tests on Darwin arm64; the Linux kernel
+enforcement test was skipped there. They validate the report contract, an
+injected sandbox-setup failure path, and stopping before the MCP target when a
+control fails; they do not establish Linux runtime behavior. The complete
+standard-library suite then passed 161 of 162 tests on Darwin arm64 / Python
+3.14.6, with one Linux-only skip. The suite required local loopback binding;
+no external egress, provider auth, inference, or HA was used. The Codex
+0.180.0 native x64 handshake has not been rerun with this instrumentation, so
+the failure cause remains unresolved.
+
 A separate opt-in manual run, 52024326169, installed the exact
 `@openai/codex@0.180.0-alpha.5.1` package in runner temp and completed the
 private stdio `initialize`/`initialized` handshake on native Linux x64. The

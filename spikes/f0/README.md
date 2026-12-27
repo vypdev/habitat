@@ -615,6 +615,17 @@ stable probes failed at the same stage, the comparison does not isolate a
 version-specific cause. The project pin was not changed. See
 `artifacts/codex-stable-0.180.0-mcp-x64.json`.
 
+The follow-up diagnostic harness records a sanitized wrapper phase before
+setup, after Landlock/seccomp activation, and before MCP stdio execution. It
+rejects incomplete reports as boundary evidence and stops before starting the
+MCP target if any of the nine sandbox controls fail. The focused diagnostic
+tests passed 22 cases on Darwin arm64; the Linux kernel enforcement case was
+skipped. The complete standard-library suite passed 161/162 on Darwin arm64 /
+Python 3.14.6, with one Linux-only skip and local loopback test sockets
+permitted. No external egress, auth, inference, or HA was used. No Codex
+runtime was rerun on x64 after this change, so the existing
+0.180.0 handshake failure remains unresolved.
+
 ## Remote Streamable HTTP MCP spike
 
 `mcp_http_server.py` exposes the same synthetic five-tool adapter over a

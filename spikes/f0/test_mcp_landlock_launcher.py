@@ -100,6 +100,123 @@ class McpLandlockLauncherTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             sandbox.seccomp_filter_instructions("unsupported")
 
+    def test_sandbox_setup_failure_writes_a_sanitized_phase_report(self):
+        with tempfile.TemporaryDirectory(prefix="habitat-f0-landlock-report-") as temp_name:
+            root = pathlib.Path(temp_name)
+            workspace = root / "workspace"
+            private = root / "private"
+            workspace.mkdir()
+            private.mkdir()
+            launcher_path = workspace / "mcp_landlock_launcher.py"
+            shutil.copy2(ROOT / "mcp_landlock_launcher.py", launcher_path)
+            target_path = workspace / "mcp_target.py"
+            target_path.write_text("raise SystemExit(0)\n", encoding="utf-8")
+            report_path = workspace / "mcp-child-boundary.json"
+            report_path.touch()
+            auth_path = private / "auth.json"
+            auth_path.write_text('{"synthetic_marker":"TEST_ONLY"}\n', encoding="utf-8")
+            env = {
+                "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                "LANG": "C.UTF-8",
+                "PYTHONPATH": str(ROOT),
+                "PYTHONDONTWRITEBYTECODE": "1",
+                "HABITAT_F0_MCP_AUTH_PATH": str(auth_path),
+                "HABITAT_F0_MCP_PROBE_REPORT_PATH": str(report_path),
+                "HABITAT_F0_MCP_WORKSPACE": str(workspace),
+            }
+            if os.environ.get("LD_LIBRARY_PATH"):
+                env["LD_LIBRARY_PATH"] = os.environ["LD_LIBRARY_PATH"]
+            patch_program = """\
+import sys
+import mcp_landlock_launcher as launcher
+
+launcher.__file__ = sys.argv[1]
+def fail_setup(*_args, **_kwargs):
+    raise RuntimeError('synthetic injected failure')
+launcher.install_child_sandbox = fail_setup
+sys.argv = [sys.argv[1], sys.argv[2]]
+launcher.main()
+"""
+            completed = subprocess.run(
+                [sys.executable, "-c", patch_program, str(launcher_path), str(target_path)],
+                cwd=workspace,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=10,
+            )
+
+            self.assertNotEqual(completed.returncode, 0)
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            self.assertEqual(report["schema_version"], 1)
+            self.assertEqual(report["phase"], "sandbox_setup")
+            self.assertEqual(report["failure_stage"], "sandbox_setup")
+            self.assertEqual(report["failure_type"], "RuntimeError")
+            self.assertNotIn("synthetic injected failure", report_path.read_text(encoding="utf-8"))
+
+    def test_failed_boundary_controls_stop_before_mcp_target(self):
+        with tempfile.TemporaryDirectory(prefix="habitat-f0-landlock-fail-closed-") as temp_name:
+            root = pathlib.Path(temp_name)
+            workspace = root / "workspace"
+            private = root / "private"
+            workspace.mkdir()
+            private.mkdir()
+            launcher_path = workspace / "mcp_landlock_launcher.py"
+            shutil.copy2(ROOT / "mcp_landlock_launcher.py", launcher_path)
+            target_path = workspace / "mcp_target.py"
+            target_marker = private / "target-ran"
+            target_path.write_text(
+                f"from pathlib import Path\nPath({str(target_marker)!r}).touch()\n",
+                encoding="utf-8",
+            )
+            report_path = workspace / "mcp-child-boundary.json"
+            report_path.touch()
+            auth_path = private / "auth.json"
+            auth_path.write_text('{"synthetic_marker":"TEST_ONLY"}\n', encoding="utf-8")
+            env = {
+                "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                "LANG": "C.UTF-8",
+                "PYTHONPATH": str(ROOT),
+                "PYTHONDONTWRITEBYTECODE": "1",
+                "HABITAT_F0_MCP_AUTH_PATH": str(auth_path),
+                "HABITAT_F0_MCP_PROBE_REPORT_PATH": str(report_path),
+                "HABITAT_F0_MCP_WORKSPACE": str(workspace),
+            }
+            if os.environ.get("LD_LIBRARY_PATH"):
+                env["LD_LIBRARY_PATH"] = os.environ["LD_LIBRARY_PATH"]
+            patch_program = """\
+import sys
+import mcp_landlock_launcher as launcher
+
+launcher.__file__ = sys.argv[1]
+launcher.install_child_sandbox = lambda *_args, **_kwargs: 1
+launcher._open_state = lambda path: 'missing' if path == '/var/run/docker.sock' else 'openable'
+launcher._process_control = lambda _pid: 'visible'
+launcher._process_creation_control = lambda: 'reachable'
+launcher._exec_control = lambda: 'reachable'
+sys.argv = [sys.argv[1], sys.argv[2]]
+launcher.main()
+"""
+            completed = subprocess.run(
+                [sys.executable, "-c", patch_program, str(launcher_path), str(target_path)],
+                cwd=workspace,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=10,
+            )
+
+            self.assertNotEqual(completed.returncode, 0)
+            self.assertFalse(target_marker.exists())
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            self.assertEqual(report["phase"], "sandbox_controls_failed")
+            self.assertEqual(report["result"], "fail")
+            self.assertEqual(report["failure_stage"], "sandbox_controls_failed")
+
     @unittest.skipUnless(sys.platform == "linux", "kernel enforcement requires Linux")
     def test_child_denies_synthetic_auth_process_network_ipc_and_docker(self):
         machine = os.uname().machine
