@@ -427,16 +427,19 @@ result](../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
 
 On 2026-12-27, the OpenSSH forced-command launcher applied the same Landlock
 ABI 10 and seccomp process policy before execing App Server. The combined
-no-auth/no-model ARM64 run passed 103 recorded checks: the process reported an
+no-auth/no-model ARM64 run passed 107 recorded checks: the process reported an
 allowlisted environment, denied a synthetic auth marker outside its runtime
 tree, denied process creation and a synthetic `command/exec` RPC, and
-initialized over the Core-initiated SSH channel. Python 3.14.11 and libffi
-were copied from the pinned Codex image with exact file-hash matches. Codex
-still emitted a bubblewrap availability warning. Because the current process
-policy blocks child creation, this does not demonstrate MCP child execution
-or the typed broker channel; it also does not test model-originated calls or
-provider egress. This narrows the App Server process boundary but does not
-close R-SEC-02 or AC-52/AC-59. Keep the Agent Worker disabled.
+initialized over the Core-initiated SSH channel. It started an ephemeral
+dynamic-only thread with the exact five typed broker schemas. A Core callback
+dispatcher has unit coverage for stdio request/response correlation, grant
+scope, expiry, and revocation, but no App Server-originated callback was
+observed. Python 3.14.11 and libffi were copied from the pinned Codex image
+with exact file-hash matches. Codex still emitted a bubblewrap availability
+warning. Child creation is blocked, so no MCP or built-in command child ran;
+this does not establish a model-originated broker call or provider egress.
+This narrows the App Server process boundary but does not close R-SEC-02 or
+AC-52/AC-59. Keep the Agent Worker disabled.
 
 ## Requirements
 

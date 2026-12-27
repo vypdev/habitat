@@ -152,14 +152,18 @@ matched all 45 records in the pinned image digest. These results do not make
 the Dockerfile rebuild reproducible or qualify all tool children or built-ins.
 On 2026-12-27, a further ARM64 prototype applied the same Landlock/seccomp
 launcher from the forced OpenSSH command before replacing the launcher with
-App Server. All 103 recorded OpenSSH checks passed, including denial of an
-out-of-tree synthetic auth marker and a synthetic `command/exec` RPC. The
-launcher copied Python 3.14.11 and libffi from the pinned Codex image and
-recorded exact file hashes. Codex still emitted its bubblewrap availability
-warning. The policy blocks App Server process creation, so a typed broker
-channel over Core's SSH session and broker MCP execution remain unqualified;
-this did not run auth, inference, HA, or household data. The agent remains
-disabled until the remaining F0 gates pass on each target.
+App Server. All 107 recorded OpenSSH checks passed, including denial of an
+out-of-tree synthetic auth marker and a synthetic `command/exec` RPC. It
+started an ephemeral dynamic-only thread with the exact five typed broker
+schemas; no inference or broker callback occurred. A Core callback dispatcher
+has unit coverage for SSH stdio framing, home/thread/turn scope, grant expiry,
+and revocation, but a model-originated callback over the live SSH session
+remains unqualified. The launcher copied Python 3.14.11 and libffi from the
+pinned Codex image and recorded exact file hashes. Codex still emitted its
+bubblewrap availability warning. The policy blocks App Server child
+processes, so this path intentionally launches no MCP or built-in command
+children. It did not use auth, inference, HA, or household data. The agent
+remains disabled until the remaining F0 gates pass on each target.
 OpenSSH is selected as the product transport architecture; do not confuse that
 decision with qualification or enable the Agent Worker until the remaining F0
 gates pass on each target.

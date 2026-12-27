@@ -146,12 +146,14 @@ remain follow-up decisions.
   home, replay, and revoked-key reconnect, but an active channel survived the
   registry revoke and was closed only by probe cleanup. On 2026-12-27, a
   combined OpenSSH forced-command and App Server process-sandbox prototype
-  passed 103 synthetic ARM64 checks, including Landlock ABI 10, seccomp,
-  private-marker denial, process-creation denial, and denial of a `command/exec`
-  RPC. It still emitted a bubblewrap availability warning and cannot launch an
-  MCP child under the current process policy. The typed broker contract and
-  broker-child path remain open. Product pairing, recovery, exact provider
-  egress, and both integrated deployment targets remain unqualified. Qualify
+  passed 107 synthetic ARM64 checks, including Landlock ABI 10, seccomp,
+  private-marker denial, process-creation denial, denial of a `command/exec`
+  RPC, and registration of five typed tools on an isolated dynamic-only thread.
+  It still emitted a bubblewrap availability warning and cannot launch an MCP
+  child under the current process policy. Core's callback dispatcher has unit
+  coverage, but live model-originated tool dispatch over SSH remains open.
+  Product pairing, recovery, exact provider egress, and both integrated
+  deployment targets remain unqualified. Qualify
   integrated Linux standalone first, then HAOS Core with external Worker.
 - **Model structure and deterministic artifacts (F3).** Decide how the
   schema identifies multiple buildings and outdoor spaces within one

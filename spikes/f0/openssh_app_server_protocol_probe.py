@@ -551,7 +551,7 @@ class CoreDynamicToolDispatcher:
                 tool, arguments, grant_id=self.grant_id,
                 thread_id=self.thread_id, turn_id=self.turn_id,
             )
-        except BrokerError:
+        except Exception:
             return {
                 "jsonrpc": "2.0", "id": request_id,
                 "result": {"success": False, "errorMessage": "broker denied the scoped tool call"},

@@ -188,17 +188,21 @@ model-originated calls, or a production sandbox. See the
 
 On 2026-12-27, the ARM64 OpenSSH prototype applied Landlock ABI 10 and seccomp
 in its forced-command launcher, then `exec`'d the pinned native App Server in
-the same process. The combined no-auth/no-model probe passed 103 checks. It
+the same process. The combined no-auth/no-model probe passed 107 checks. It
 observed an allowlisted environment, denied a synthetic auth marker outside
 the runtime tree, denied process creation and a synthetic `command/exec` RPC,
 and preserved the Core-initiated SSH stdio session and network-guard tests.
-Python 3.14.11 and libffi were copied from the exact pinned Codex image with
-matching file hashes. Codex still emitted a bubblewrap availability warning;
-the kernel policy denied the attempted child process. The process policy also
-prevents App Server from launching an MCP child, so this does not demonstrate
-the required typed broker channel, all built-in isolation, model-originated
-broker calls, provider egress, or a supported deployment. It narrows the
-process boundary failure without closing F0. See the
+It also started an ephemeral dynamic-only thread with exactly five typed
+broker schemas. A Core callback dispatcher has unit coverage for the stdio
+request/response path, scoped grants, expiry, and revocation. No App
+Server-originated `item/tool/call` was observed, so live broker dispatch over
+SSH remains unqualified. Python 3.14.11 and libffi were copied from the exact
+pinned Codex image with matching file hashes. Codex still emitted a bubblewrap
+availability warning; the kernel policy denied child process creation. This
+path intentionally does not launch MCP or built-in command children. It does
+not demonstrate a live model-originated broker call, provider egress, or a
+supported deployment. It narrows the process boundary failure without closing
+F0. See the
 [integrated transport and sandbox result](../../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
 
 The current 119-test synthetic suite passed on OrbStack ARM64: 118 passed and

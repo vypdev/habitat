@@ -112,6 +112,17 @@ class CoreDynamicToolDispatcherTests(unittest.TestCase):
         self.assertEqual(self.dispatcher.call_names, [])
         self.assertNotIn("publish_model", json.dumps(unknown_tool))
 
+    def test_broker_failure_is_sanitized(self):
+        def fail(*_args, **_kwargs):
+            raise RuntimeError("synthetic private marker")
+
+        self.broker.call = fail
+        response = self.dispatcher.handle(self.request())
+
+        self.assertFalse(response["result"]["success"])
+        self.assertNotIn("synthetic private marker", json.dumps(response))
+        self.assertEqual(response["result"]["errorMessage"], "broker denied the scoped tool call")
+
     def test_expired_and_revoked_grants_fail_closed_without_echoing_broker_errors(self):
         self.now = 1061.0
         expired = self.dispatcher.handle(self.request())
