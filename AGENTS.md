@@ -149,7 +149,7 @@ child wrapper passed with Landlock ABI 8. The runner recorded an AMD Ryzen 7
 no cgroup resource limits. Earlier native Linux x64 run
 [52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226)
 passed 158 of 159 tests, with one macOS-only skip, then stable Codex `0.180.0`
-failed MCP handshake before child evidence. The latest native run
+failed MCP handshake before child evidence. The latest stable comparison run
 [52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886)
 tested head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e`, passed 161 of 162
 tests with one macOS-only skip, then failed stable `0.180.0` with no tools or
@@ -157,6 +157,14 @@ child report. The safe failure categories were `mcp_child_report_unavailable`
 and `mcp_handshake_transport`; two log files / 50,738 bytes yielded no
 categories. No auth, model, inference, or HA was used and cleanup succeeded.
 The host bubblewrap marker control does not prove runtime child isolation.
+The later manual Bubblewrap-mode run
+[52116610229](https://github.com/vypdev/habitat/actions/runs/52116610229)
+tested head `4f3f2f5ae09c73f00ad3f9ec1599c22dee8cb3c9`: 163 of 164 suite
+tests passed, with one macOS raster skip. The standalone `bubblewrap 0.11.1`
+marker check passed, but the pinned alpha App Server reported `failed`, returned
+no tools, and produced no child report. It used no auth, model selection,
+inference, or HA; cleanup completed. The runner did not enforce process-level
+egress isolation. This is no x64 child-isolation evidence.
 This high-ISA sample does not
 establish a low-ISA x86_64 baseline. An earlier separate startup run installed
 the exact committed npm lock and completed only App Server
@@ -231,6 +239,13 @@ ephemeral thread startup, then failed at MCP status without a runtime status,
 tools, or child report. It did not observe child Landlock ABI or auth denial;
 this comparison does not isolate a version-specific cause. See the
 [sanitized result](spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json).
+The PR branch also includes a manual-only Bubblewrap launcher input that runs
+the pinned alpha App Server with synthetic MCP controls and descendant checks.
+Run `52116610229` exercised only that input: the standalone namespace test
+passed, but App Server failed before producing a child report. No inference,
+auth, or HA was used, and runner egress was not isolated. Treat the result as
+failure, not production isolation.
+See [`app-server-mcp-bwrap-x64.json`](spikes/f0/artifacts/app-server-mcp-bwrap-x64.json).
 On OrbStack ARM64, an initial stable 0.180.0 run completed the no-model
 five-tool MCP slice under the selected test-only Landlock/seccomp wrapper. A
 later batched initialize/initialized attempt exited with zero JSON messages.

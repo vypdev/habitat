@@ -59,6 +59,14 @@ provisional runtime pin. See the
 [stable ARM64 result](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json)
 and [x64 comparison](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json).
 
+A later native x64 test-only Bubblewrap MCP probe repeated the standalone
+`bubblewrap 0.11.1` synthetic marker pass, but the pinned alpha App Server
+failed before returning tools or a child report. It used no authentication,
+model selection, inference, or HA. The runner did not enforce process-level
+egress isolation. This adds no runtime qualification and does not change the
+provisional pin. See the
+[Bubblewrap-mode result](../../spikes/f0/artifacts/app-server-mcp-bwrap-x64.json).
+
 The exact pinned binary generated a focused experimental schema overlay with
 `app-server generate-json-schema --experimental`. It defines a named
 `thread/start.permissions` selector and reports the active permission profile.

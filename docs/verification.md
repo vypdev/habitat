@@ -96,6 +96,14 @@ or issue automation triggers.
   `mcp_handshake_transport`; two log files / 50,738 bytes yielded no categories.
   A separate host bubblewrap marker control passed, but does not prove runtime
   child isolation. See the [retest artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64-retest.json).
+  The latest branch dispatch [52116610229](https://github.com/vypdev/habitat/actions/runs/52116610229)
+  enabled only the test-only Bubblewrap MCP input on head
+  `4f3f2f5ae09c73f00ad3f9ec1599c22dee8cb3c9`. Its standalone
+  `bubblewrap 0.11.1` marker control passed, but the pinned alpha App Server
+  failed before producing tools or a child report. The synthetic suite passed
+  163/164 tests with one macOS raster skip. No auth, model selection, inference,
+  or HA was used; cleanup completed. The runner did not enforce process-level
+  egress isolation. See the [sanitized artifact](../spikes/f0/artifacts/app-server-mcp-bwrap-x64.json).
   Neither target supplies complete built-in/descendant isolation or deployment evidence.
   A later OrbStack run of the same stable runtime under emulated Linux x86_64
   userspace did register the exact synthetic five-tool MCP catalog with runtime

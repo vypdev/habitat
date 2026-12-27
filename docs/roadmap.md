@@ -157,7 +157,15 @@ remain follow-up decisions.
   failed before child evidence with `mcp_child_report_unavailable` and
   `mcp_handshake_transport`; its bounded diagnostic found no categories. A
   separate host bubblewrap marker test passed but does not establish runtime
-  child isolation. No retry was run.
+  child isolation. The subsequent manual Bubblewrap-mode run
+  [52116610229](https://github.com/vypdev/habitat/actions/runs/52116610229)
+  on head `4f3f2f5ae09c73f00ad3f9ec1599c22dee8cb3c9` passed the standalone
+  marker check again, but the pinned alpha App Server failed before tools or a
+  child report; no denial was observed. Its suite passed 163/164 tests with one
+  macOS skip. No auth, model selection, inference, or HA was used, and the
+  temporary state was cleaned. The runner did not enforce process-level egress
+  isolation. No retry was run. See the [Bubblewrap-mode
+  artifact](../spikes/f0/artifacts/app-server-mcp-bwrap-x64.json).
   PR #1 remains open.
   See the sanitized [stable x64
   comparison](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json) and
@@ -297,8 +305,11 @@ remain follow-up decisions.
    checks passed, and the same synthetic marker and command denial held over
    SSH. The prototype copied Python 3.14.11 and libffi from the pinned Codex
    image with exact file hashes. It still does not prove a typed Core broker
-   channel or MCP child execution: this policy blocks child creation, and
-   bubblewrap still logs its availability warning. Keep F0 isolation open.
+   channel or MCP child execution: this policy blocks child creation, and the
+   ARM64 Worker runtime still logs its bubblewrap availability warning. A
+   native x64 test-only Bubblewrap launcher also failed before child evidence;
+   its standalone marker pass does not qualify runtime isolation. Keep F0
+   isolation open.
    A later no-model host bridge called the five synthetic broker tools with
    scoped grants and passed on OrbStack. A corrected no-model remote-MCP
    probe also connected to the separate broker over `/mcp`, listed and called

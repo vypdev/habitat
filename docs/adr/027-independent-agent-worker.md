@@ -51,6 +51,13 @@ Neither run observed child denial. The retest used no provider auth, model
 selection, turn, inference, or HA; no retry was made. The exact cause remains
 unproven. See the
 [`x64 retest artifact`](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64-retest.json).
+The next manual native x64 dispatch enabled only the test-only Bubblewrap MCP
+launcher. `bubblewrap 0.11.1` again hid a host-readable synthetic marker, but
+the pinned alpha App Server failed before returning tools or a child report.
+No child denial was observed, and no authentication, model, inference, or HA
+was used. This confirms that standalone Bubblewrap availability does not
+resolve the App Server MCP-child failure. See the
+[`Bubblewrap-mode artifact`](../../spikes/f0/artifacts/app-server-mcp-bwrap-x64.json).
 An OrbStack follow-up ran the stable runtime in emulated Linux x86_64 userspace
 and successfully registered the exact five synthetic MCP tools with protocol
 networking disabled. It used Node `24.21.0`, did not use the F0 Worker wrapper,

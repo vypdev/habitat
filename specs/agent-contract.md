@@ -229,6 +229,13 @@ in the worker PATH. The result narrows the process boundary failure, but does
 not alter this contract or qualify any deployment. See the
 [integrated F0 result](../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
 
+A later native Linux x64 manual probe used a test-only Bubblewrap launcher for
+the MCP child. Its standalone `bubblewrap 0.11.1` namespace control hid a
+synthetic marker, but the pinned alpha App Server failed before returning tools
+or a child report. This does not qualify the runtime child boundary or change
+the disabled-worker requirement. See the
+[sanitized x64 result](../spikes/f0/artifacts/app-server-mcp-bwrap-x64.json).
+
 A later approved one-turn run used the final OpenSSH Worker with the exact
 twelve-host provider policy. The model completed one turn and called the five
 declared Core broker tools in order. All 18 live-turn checks passed, including

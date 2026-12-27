@@ -465,6 +465,14 @@ model selection, turn, inference, or HA, and was not retried. The cause remains
 unproven, and the full child-isolation gate remains failed. See the
 [sanitized retest](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64-retest.json).
 
+A later native x64 manual probe used the test-only Bubblewrap launcher. The
+standalone `bubblewrap 0.11.1` namespace check hid its synthetic marker, but the
+pinned alpha App Server failed before returning tools or a child report. No
+child-boundary denial was observed. This is a failing diagnostic, not proof
+that the App Server launched its MCP child under Bubblewrap. The Actions runner
+did not enforce process-level egress isolation; see the
+[sanitized result](../spikes/f0/artifacts/app-server-mcp-bwrap-x64.json).
+
 A no-auth OpenSSH prototype later passed selected channel checks on OrbStack
 ARM64: host-key pinning, public-key authentication, forced App Server stdio,
 and denial of mismatched keys, PTY, a remote command, and direct TCP

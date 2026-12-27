@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "probe": "native Linux x86_64 App Server MCP child with test-only Bubblewrap launcher",
+  "launcher": "spikes/f0/mcp_bwrap_launcher.py",
+  "probe_script": "spikes/f0/app_server_mcp_bwrap_probe.py",
+  "observed_on": "2026-12-27",
+  "run": {
+    "event": "workflow_dispatch",
+    "head_sha": "4f3f2f5ae09c73f00ad3f9ec1599c22dee8cb3c9",
+    "run_id": 52116610229,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52116610229",
+    "job_id": 161151576352
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "kernel": "7.0.0-48-generic",
+    "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+    "python": "3.11.17",
+    "node": "24.20.0",
+    "landlock_abi": 8,
+    "bubblewrap": "0.11.1",
+    "unprivileged_user_namespace_probe_exit_code": 1
+  },
+  "standard_library_suite": {
+    "result": "pass",
+    "tests": 164,
+    "passed": 163,
+    "skipped": 1,
+    "failed": 0,
+    "duration_seconds": 2.537,
+    "skip_reason": "macOS-only sips raster test"
+  },
+  "standalone_bubblewrap_control": {
+    "result": "pass",
+    "host_marker_readable": true,
+    "marker_hidden_in_probe": true,
+    "namespace_and_marker_probe_exit_code": 0
+  },
+  "app_server_mcp_child_probe": {
+    "result": "fail",
+    "runtime": "codex-cli 0.180.0-alpha.5.1",
+    "runtime_status": "failed",
+    "tool_names": [],
+    "authenticated": false,
+    "model_selected": false,
+    "model_turn_started": false,
+    "failure_stage": "mcp_child_report",
+    "failure_category": "mcp_child_report_unavailable",
+    "failure_exception_type": "RuntimeError",
+    "mcp_child_report_observed": false,
+    "mcp_child_security_checks": null,
+    "probe_exit_code": 2
+  },
+  "external_requests": {
+    "npm_registry_package_retrieval": true,
+    "provider_authentication": false,
+    "model_selection": false,
+    "inference": false,
+    "home_assistant": false
+  },
+  "limitations": [
+    "The Actions runner did not enforce process-level egress isolation; this run made no provider authentication, model, inference, or Home Assistant request.",
+    "The App Server failed before an MCP child report, so no child-boundary denial or positive control was observed."
+  ],
+  "cleanup_completed": true,
+  "artifact_source": "Sanitized workflow log projection; temporary raw probe reports were removed by cleanup.",
+  "interpretation": "The standalone Bubblewrap control hid a synthetic marker, but the pinned App Server runtime failed before producing tools or an MCP child report. No child-boundary denial was observed. This is a failing x86_64 diagnostic, not an isolation pass."
+}
