@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -42,6 +43,16 @@ EARLY_VALIDATION_CATEGORIES = {
     "bubblewrap_version_unavailable",
     "bubblewrap_version_failed",
     "bubblewrap_version_unexpected",
+}
+CHILD_FAILURE_CATEGORIES = {
+    "child_checks_exception",
+    "descendant_probe_exception",
+    "mcp_stdio_exec_exception",
+    "child_probe_failed",
+}
+SAFE_EXCEPTION_TYPES = {
+    "FileNotFoundError", "KeyError", "OSError", "PermissionError",
+    "RuntimeError", "SubprocessError", "TimeoutExpired", "ValueError", "OtherError",
 }
 
 
@@ -112,6 +123,7 @@ def _run_bwrap_stage(
 
 def _diagnostic_stages(
     *, bwrap_path: str, workspace: Path, report_path: Path, temp: Path,
+    controls: SyntheticControlEndpoints, bwrap_version: str,
 ) -> list[dict]:
     base = [
         bwrap_path,
@@ -180,7 +192,7 @@ def _diagnostic_stages(
         ("workspace_mounts", base + setup + ["--", "/usr/bin/true"]),
         ("python_payload_exec", base + setup + ["--", sys.executable, "-c", "pass"]),
     ]
-    return [
+    stages = [
         _run_bwrap_stage(
             name=name,
             command=command,
@@ -189,6 +201,30 @@ def _diagnostic_stages(
         )
         for index, (name, command) in enumerate(commands, start=1)
     ]
+    if re.fullmatch(r"bubblewrap [0-9A-Za-z.+~-]{1,48}", bwrap_version):
+        parent_ns = {name: os.stat(f"/proc/self/ns/{name}").st_ino for name in ("mnt", "pid", "net", "ipc")}
+        full_command = build_command(
+            bwrap_path=bwrap_path,
+            python_executable="/usr/bin/true",
+            python_prefix="/usr",
+            workspace=str(workspace),
+            report_path=str(report_path),
+            auth_path=str(temp / "private" / "auth.json"),
+            http_url=controls.http_url,
+            unix_path=controls.unix_path,
+            parent_pid=os.getpid(),
+            parent_ns=parent_ns,
+            source_ids="source-ground-plan",
+            bwrap_version=bwrap_version,
+            parent_controls={name: True for name in ("auth", "environment", "process", "http", "unix")},
+        )
+        stages.append(_run_bwrap_stage(
+            name="full_launch_config_exec",
+            command=full_command,
+            env=environment,
+            stderr_path=temp / "bwrap-stage-full-launch-config.stderr",
+        ))
+    return stages
 
 
 def summarize(
@@ -230,7 +266,9 @@ def summarize(
         failure_category = None
     safe_stages = None
     if diagnostic_stages is not None:
-        allowed_stages = {"minimal_namespace", "workspace_mounts", "python_payload_exec"}
+        allowed_stages = {
+            "minimal_namespace", "workspace_mounts", "python_payload_exec", "full_launch_config_exec",
+        }
         allowed_stderr_categories = {
             "bwrap_payload_exec_missing",
             "bwrap_payload_exec_denied",
@@ -276,7 +314,32 @@ def summarize(
             report.get("failure_category")
             if isinstance(report, dict)
             and report.get("phase") == "input_validation"
+            and isinstance(report.get("failure_category"), str)
             and report.get("failure_category") in EARLY_VALIDATION_CATEGORIES
+            else None
+        ),
+        "reported_phase": (
+            report.get("phase")
+            if isinstance(report, dict)
+            and isinstance(report.get("phase"), str)
+            and report.get("phase") in {
+                "input_validation", "bwrap_starting", "child_started", "child_checks_failed",
+                "descendant_probe_failed", "mcp_stdio_starting", "mcp_stdio_exec_failed",
+            }
+            else None
+        ),
+        "child_failure_category": (
+            report.get("failure_category")
+            if isinstance(report, dict)
+            and isinstance(report.get("failure_category"), str)
+            and report.get("failure_category") in CHILD_FAILURE_CATEGORIES
+            else None
+        ),
+        "child_failure_exception_type": (
+            report.get("failure_exception_type")
+            if isinstance(report, dict)
+            and isinstance(report.get("failure_exception_type"), str)
+            and report.get("failure_exception_type") in SAFE_EXCEPTION_TYPES
             else None
         ),
         "checks": safe_checks,
@@ -373,6 +436,12 @@ def run_probe(bwrap_path: str) -> dict:
                     workspace=workspace,
                     report_path=report_path,
                     temp=temp,
+                    controls=controls,
+                    bwrap_version=(
+                        report.get("bubblewrap_version", "")
+                        if isinstance(report, dict)
+                        else ""
+                    ),
                 )
             return summarize(
                 returncode,

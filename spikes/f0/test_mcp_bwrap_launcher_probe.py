@@ -2,6 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from mcp_bwrap_child_probe import phase_report
 from mcp_bwrap_launcher_probe import _selected_python_library_dir, summarize
 
 
@@ -22,6 +23,26 @@ REQUIRED_CHECKS = {
 
 
 class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
+    def test_child_phase_report_keeps_only_fixed_phase_and_exception_categories(self):
+        started = phase_report("child_started")
+        failed = phase_report(
+            "child_checks_failed",
+            failure_category="child_checks_exception",
+            failure_exception_type="FileNotFoundError",
+        )
+        unexpected = phase_report(
+            "child_checks_failed",
+            failure_category="private detail",
+            failure_exception_type="SensitivePathError",
+        )
+
+        self.assertEqual(started["phase"], "child_started")
+        self.assertEqual(failed["failure_category"], "child_checks_exception")
+        self.assertEqual(failed["failure_exception_type"], "FileNotFoundError")
+        self.assertEqual(unexpected["failure_exception_type"], "OtherError")
+        self.assertNotIn("private detail", repr(unexpected))
+        self.assertNotIn("SensitivePathError", repr(unexpected))
+
     def test_selected_python_library_dir_is_derived_from_executable(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             prefix = Path(temp_dir) / "selected-python"
@@ -168,6 +189,13 @@ class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
                     "path": "/private/runner/path",
                 },
                 {
+                    "stage": "full_launch_config_exec",
+                    "result": "fail",
+                    "returncode": 1,
+                    "stderr_category": "bwrap_mount_setup_failed",
+                    "stderr_bytes": 64,
+                },
+                {
                     "stage": "unknown_stage",
                     "result": "pass",
                     "returncode": 0,
@@ -185,6 +213,12 @@ class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
                 "returncode": 1,
                 "stderr_category": "bwrap_namespace_setup_denied",
                 "stderr_bytes": 52,
+            }, {
+                "stage": "full_launch_config_exec",
+                "result": "fail",
+                "returncode": 1,
+                "stderr_category": "bwrap_mount_setup_failed",
+                "stderr_bytes": 64,
             }],
         )
         self.assertNotIn("private runner detail", repr(result))

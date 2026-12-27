@@ -18,6 +18,11 @@ HA_TOKEN_NAMES = {
     "HA_ACCESS_TOKEN", "HOME_ASSISTANT_TOKEN", "HOMEASSISTANT_TOKEN",
 }
 PRIVATE_PARENT_MARKER = "HABITAT_F0_PRIVATE_PARENT_MARKER"
+CHILD_FAILURE_CATEGORIES = {
+    "child_checks_exception",
+    "descendant_probe_exception",
+    "mcp_stdio_exec_exception",
+}
 
 
 def open_state(path: str) -> str:
@@ -182,6 +187,37 @@ def child_check() -> tuple[dict[str, bool], dict[str, int]]:
     return checks()
 
 
+def write_report(report_path: Path, report: dict) -> None:
+    with report_path.open("w", encoding="utf-8") as handle:
+        json.dump(report, handle, sort_keys=True)
+        handle.write("\n")
+
+
+def phase_report(phase: str, *, failure_category: str | None = None,
+                 failure_exception_type: str | None = None, checks_result: dict | None = None) -> dict:
+    report = {
+        "schema_version": 1,
+        "phase": phase,
+        "bubblewrap_active": True,
+        "bubblewrap_version": os.environ.get("HABITAT_F0_BWRAP_VERSION"),
+        "result": "fail",
+        "checks": checks_result if checks_result is not None else {},
+    }
+    if failure_category is not None:
+        report["failure_category"] = (
+            failure_category if failure_category in CHILD_FAILURE_CATEGORIES else "child_probe_failed"
+        )
+    if failure_exception_type is not None:
+        allowed_types = {
+            "FileNotFoundError", "KeyError", "OSError", "PermissionError",
+            "RuntimeError", "SubprocessError", "TimeoutExpired", "ValueError",
+        }
+        report["failure_exception_type"] = (
+            failure_exception_type if failure_exception_type in allowed_types else "OtherError"
+        )
+    return report
+
+
 def main() -> int:
     if len(sys.argv) == 3 and sys.argv[1] == "--descendant":
         child_checks, namespaces = child_check()
@@ -190,17 +226,43 @@ def main() -> int:
     if len(sys.argv) != 2:
         return 2
     target_path = Path(sys.argv[1]).resolve()
-    report_path = Path(os.environ["HABITAT_F0_MCP_PROBE_REPORT_PATH"])
-    checks_result, current_namespaces = checks()
-    descendant = subprocess.run(
-        [sys.executable, __file__, "--descendant"],
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-        text=True,
-        timeout=5,
-        check=False,
-    )
+    workspace_path = Path(os.environ.get("HABITAT_F0_MCP_WORKSPACE", "")).resolve()
+    report_path = Path(os.environ.get("HABITAT_F0_MCP_PROBE_REPORT_PATH", "")).resolve()
+    if (
+        report_path.parent != workspace_path
+        or report_path.name != "mcp-child-boundary.json"
+        or not report_path.is_file()
+        or report_path.is_symlink()
+    ):
+        return 2
+    write_report(report_path, phase_report("child_started"))
+    try:
+        checks_result, current_namespaces = checks()
+    except Exception as error:
+        write_report(report_path, phase_report(
+            "child_checks_failed",
+            failure_category="child_checks_exception",
+            failure_exception_type=type(error).__name__,
+        ))
+        return 2
+    try:
+        descendant = subprocess.run(
+            [sys.executable, __file__, "--descendant"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except Exception as error:
+        write_report(report_path, phase_report(
+            "descendant_probe_failed",
+            failure_category="descendant_probe_exception",
+            failure_exception_type=type(error).__name__,
+            checks_result=checks_result,
+        ))
+        return 2
     try:
         descendant_record = json.loads(descendant.stdout)
     except (json.JSONDecodeError, TypeError):
@@ -237,12 +299,19 @@ def main() -> int:
         "result": "pass" if all(checks_result.values()) else "fail",
         "checks": checks_result,
     }
-    with report_path.open("w", encoding="utf-8") as handle:
-        json.dump(report, handle, sort_keys=True)
-        handle.write("\n")
+    write_report(report_path, report)
     if report["result"] != "pass":
         return 2
-    os.execv(sys.executable, [sys.executable, str(target_path)])
+    try:
+        os.execv(sys.executable, [sys.executable, str(target_path)])
+    except OSError as error:
+        write_report(report_path, phase_report(
+            "mcp_stdio_exec_failed",
+            failure_category="mcp_stdio_exec_exception",
+            failure_exception_type=type(error).__name__,
+            checks_result=checks_result,
+        ))
+        return 127
     return 127
 
 
