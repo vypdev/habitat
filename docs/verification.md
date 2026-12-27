@@ -98,9 +98,11 @@ or issue automation triggers.
   24.20.0, did not use the F0 wrapper, and did not call tools. This comparison
   does not explain the native failure or qualify AMD64; see the [emulated x64
   artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-emulated-x64.json).
-  A no-auth offline smoke also passed the same auth-copy status command for
-  synthetic `private` and `absent` states on the cached ARM64 Worker image.
-  It does not explain the separate post-turn Docker exec failure or change the
+  A no-auth offline smoke reran the same auth-copy status command at 10:50 UTC
+  for synthetic `private` and `absent` states on the cached ARM64 Worker image.
+  The observer now retries one empty read-only Docker exec result and records
+  only fixed attempt labels; 20 focused protocol tests passed. Neither check
+  explains the separate post-turn Docker exec failure or changes the
   authenticated-turn result; see
   [the smoke artifact](../spikes/f0/artifacts/openssh-auth-copy-status-smoke-arm64.json).
   See the [current F0 record](f0-validation.md) and its sanitized
@@ -192,9 +194,9 @@ resource limits were reported. See the [sanitized x64 suite record]
 (../spikes/f0/artifacts/f0-unit-suite-linux-x64.json). This does not qualify
 all App Server tool children or deployment.
 The latest local standard-library suite ran on Darwin arm64, macOS 27.2.1,
-and Python 3.14.6: 156 of 157 tests passed and the Linux-only kernel
-enforcement test was skipped. The added synthetic backup/restore test used
-SQLite's online backup API for broker and job databases, revoked an orphaned
+and Python 3.14.6: 158 of 159 tests passed and the Linux-only kernel
+enforcement test was skipped in 2.665 seconds. The suite includes the synthetic backup/restore test and the added bounded auth-copy status-read regressions. The backup/restore test used
+the SQLite online backup API for broker and job databases, revoked an orphaned
 grant after restore, kept the job in `recovery_required`, checked mode `0600`,
 and confirmed the synthetic MCP session token was not stored in the backup.
 It does not cover product backup packaging, artifacts, worker credentials, or
@@ -257,8 +259,9 @@ clarification, hostile synthetic evidence, and revocation/denial. It took
 17,286.733 ms and recorded no denied CONNECTs under the exact twelve-host
 policy. The full probe is still marked failed because a post-turn Docker exec
 in the auth-copy inspection failed without a classified reason; cleanup
-completed. This is one semantic broker-turn pass, not a complete F0 gate. No
-further inference is authorized. See the
+completed. A later offline smoke and a bounded status-read retry improve
+diagnosis but do not change that result. This is one semantic broker-turn
+pass, not a complete F0 gate. No further inference is authorized. See the
 [corrected-turn artifact](../spikes/f0/artifacts/openssh-app-server-authenticated-turn-arm64-corrected.json),
 [earlier turn artifact](../spikes/f0/artifacts/openssh-app-server-authenticated-turn-arm64.json),
 and [F0 decision](f0-validation.md#deployment-qualification-matrix).

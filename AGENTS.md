@@ -183,8 +183,11 @@ without a classified reason; temporary containers and networks were removed.
 See the sanitized artifact in `docs/f0-validation.md`. The runner now checks
 for a private auth copy before `turn/start`, records only allowlisted status
 labels after the turn, and removes a still-present copy. Fourteen focused
-protocol tests passed; the earlier artifact remains unchanged, and no new
-turn was run. This one turn does not qualify child isolation or any deployment.
+protocol tests passed at that point. The status reader now retries one empty
+read-only Docker exec result and records only fixed attempt labels; the
+expanded focused file passes 20/20. The earlier artifact remains failed and
+unchanged, and no new turn was run. This one turn does not qualify child
+isolation or any deployment.
 OpenSSH is selected as the product transport architecture; do not confuse that
 decision with qualification or enable the Agent Worker until the remaining F0
 gates pass on each target.
@@ -233,23 +236,24 @@ instead of the native runner's `24.20.0`, did not use the F0 Worker wrapper,
 and did not call tools. This does not explain the native failure or qualify
 AMD64; see
 [`codex-stable-0.180.0-mcp-emulated-x64.json`](spikes/f0/artifacts/codex-stable-0.180.0-mcp-emulated-x64.json).
-An offline ARM64 smoke ran the same auth-copy status command as the synthetic
+An offline ARM64 smoke reran the same auth-copy status command as the synthetic
 authenticated-turn probe against a mode 0600 synthetic file and then after
-removal. It passed in a disposable network-none Worker container with a
-read-only root and all capabilities dropped. This confirms that narrow command
-path only; it does not explain the prior post-turn Docker exec failure or
-change the failed authenticated-turn result. See
+removal. It passed at 10:50 UTC in a disposable network-none Worker container
+with a read-only root and all capabilities dropped. This confirms that narrow
+command path only; it does not explain the prior post-turn Docker exec failure
+or change the failed authenticated-turn result. See
 [`openssh-auth-copy-status-smoke-arm64.json`](spikes/f0/artifacts/openssh-auth-copy-status-smoke-arm64.json).
 The OpenSSH probe now emits only a fixed Docker failure category and return
 code, and includes the auth-copy inspection phase. It does not record raw
-Docker output. Synthetic regressions cover empty output, missing containers,
-permission errors, and the post-turn phase label; the original failure remains
-unresolved without another authorized turn.
-The Darwin ARM64 standard-library suite now has 157 tests: 156 pass and the
-Linux-only kernel-enforcement test is skipped. A synthetic SQLite online
-backup/restore test covers the broker and job databases, restores an orphaned
-job as `recovery_required`, revokes its broker grant, checks mode `0600`, and
-confirms the synthetic MCP session token is absent from both backups. Product
+Docker output. Synthetic regressions cover one retry after empty output,
+bounded exhaustion, missing containers, and permission errors; the original
+failure remains unresolved without another authorized turn.
+The latest Darwin ARM64 standard-library suite ran 159 tests: 158 passed and
+the Linux-only kernel-enforcement test was skipped. It includes synthetic
+SQLite online backup/restore coverage. The test covers the broker and job
+databases, restores an orphaned job as `recovery_required`, revokes its broker
+grant, checks mode `0600`, and confirms the synthetic MCP session token is
+absent from both backups. Product
 backup packaging, artifacts, worker keys, Codex auth, HA credentials, and
 integrated restore remain unqualified. The focused lifecycle suite also passed
 10/10 inside the restricted OrbStack ARM64 container on the recorded image

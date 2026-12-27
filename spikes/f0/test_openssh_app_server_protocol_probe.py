@@ -53,14 +53,56 @@ class AuthCopyStatusTests(unittest.TestCase):
             with self.assertRaisesRegex(ProbeError, r"^docker_failed:exec:no_output:exit_1$"):
                 docker_must(["exec", "synthetic-worker"])
 
-    def test_auth_copy_docker_failure_keeps_phase_without_raw_output(self):
+    def test_auth_copy_status_retries_one_empty_docker_exec_and_records_only_labels(self):
         error = ProbeError("docker_failed:exec:no_output:exit_1")
-        with patch("openssh_app_server_protocol_probe.docker_must", side_effect=error):
+        attempts = []
+        success = subprocess.CompletedProcess(
+            ["docker", "exec"], 0, "private", "synthetic auth text must be ignored",
+        )
+        with patch(
+            "openssh_app_server_protocol_probe.docker_must", side_effect=[error, success],
+        ) as docker_call:
+            state = worker_auth_copy_status(
+                "synthetic-worker", phase="after_turn", attempts=attempts,
+            )
+
+        self.assertEqual(state, "private")
+        self.assertEqual(attempts, ["docker_no_output", "private"])
+        self.assertEqual(docker_call.call_count, 2)
+
+    def test_auth_copy_status_stops_after_two_empty_docker_exec_results(self):
+        error = ProbeError("docker_failed:exec:no_output:exit_1")
+        attempts = []
+        with patch(
+            "openssh_app_server_protocol_probe.docker_must", side_effect=[error, error],
+        ) as docker_call:
             with self.assertRaisesRegex(
                 ProbeError,
-                r"^provider_auth_copy_status_after_turn_failed:docker_failed:exec:no_output:exit_1$",
+                r"^provider_auth_copy_status_after_turn_failed:docker_no_output_after_2_reads$",
             ):
-                worker_auth_copy_status("synthetic-worker", phase="after_turn")
+                worker_auth_copy_status(
+                    "synthetic-worker", phase="after_turn", attempts=attempts,
+                )
+
+        self.assertEqual(attempts, ["docker_no_output", "docker_no_output"])
+        self.assertEqual(docker_call.call_count, 2)
+
+    def test_auth_copy_status_does_not_retry_other_docker_failures(self):
+        error = ProbeError("docker_failed:exec:container_missing:exit_1")
+        attempts = []
+        with patch(
+            "openssh_app_server_protocol_probe.docker_must", side_effect=error,
+        ) as docker_call:
+            with self.assertRaisesRegex(
+                ProbeError,
+                r"^provider_auth_copy_status_after_turn_failed:docker_container_missing$",
+            ):
+                worker_auth_copy_status(
+                    "synthetic-worker", phase="after_turn", attempts=attempts,
+                )
+
+        self.assertEqual(attempts, ["docker_container_missing"])
+        self.assertEqual(docker_call.call_count, 1)
 
 
 class SSHChannelEvidenceTests(unittest.TestCase):

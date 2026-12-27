@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "observed_at": "2026-12-27T10:07:46.571478+00:00",
+  "observed_at": "2026-12-27T10:50:13.795879+00:00",
   "probe": "offline synthetic auth-copy status command smoke",
   "result": "pass",
   "image": "habitat-f0-openssh-app-server:prototype",

@@ -1,6 +1,6 @@
 {
   "observed_on": "2026-12-27",
-  "recorded_at": "2026-12-27T10:23:34+00:00",
+  "recorded_at": "2026-12-27T10:55:16+00:00",
   "result": "pass",
   "runner": {
     "execution": "local synthetic suite with loopback binds permitted after sandboxed run denied local listener binds",
@@ -10,22 +10,29 @@
   },
   "scope": "Synthetic F0 standard-library suite only. No provider auth, model turn, Home Assistant request, or household data was used.",
   "suite": {
-    "command": "env EMSDK_QUIET=1 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -q",
-    "duration_seconds": 2.598,
+    "command": "python3 -m unittest discover -q",
+    "duration_seconds": 2.665,
     "errors": 0,
     "failed": 0,
-    "passed": 156,
-    "sandbox_note": "The sandboxed run denied synthetic loopback listener binds; the full rerun with local loopback permission passed. No external network, provider auth, inference, or Home Assistant access was used.",
+    "passed": 158,
+    "sandbox_note": "The suite ran with local loopback permission for synthetic listener tests. No external network, provider auth, inference, or Home Assistant access was used.",
     "skip_reason": "test_child_denies_synthetic_auth_process_network_ipc_and_docker requires Linux kernel enforcement",
     "skipped": 1,
     "tested_changes": [
+      "spikes/f0/openssh_app_server_protocol_probe.py: bounded retry for empty Docker auth-copy status reads with fixed-label reporting",
+      "spikes/f0/test_openssh_app_server_protocol_probe.py: retry, exhaustion, and no-retry regressions",
       "spikes/f0/test_job_lifecycle.py: synthetic SQLite online backup/restore, orphan grant revocation, and auth-token exclusion"
     ],
-    "tests_run": 157,
-    "additional_test": "test_synthetic_sqlite_backup_restore_revokes_orphaned_grant_without_auth_secret"
+    "tests_run": 159,
+    "additional_tests": [
+      "test_auth_copy_status_retries_one_empty_docker_exec_and_records_only_labels",
+      "test_auth_copy_status_stops_after_two_empty_docker_exec_results",
+      "test_auth_copy_status_does_not_retry_other_docker_failures"
+    ]
   },
-  "tested_base_commit": "c0cbc040a1dc16367e8a3aa001071afbd6509dcc",
+  "tested_base_commit": "efd901b",
   "working_tree_changes": [
-    "spikes/f0/test_job_lifecycle.py: synthetic SQLite online backup/restore, orphan grant revocation, and auth-token exclusion"
+    "spikes/f0/openssh_app_server_protocol_probe.py: bounded retry for empty Docker auth-copy status reads with fixed-label reporting",
+    "spikes/f0/test_openssh_app_server_protocol_probe.py: retry, exhaustion, and no-retry regressions"
   ]
 }

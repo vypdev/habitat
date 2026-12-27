@@ -308,6 +308,14 @@ Its clean EOF close was not observed because the post-turn Docker auth-copy
 status command failed first. The overall authenticated probe remains **FAIL**;
 this evidence clarification does not authorize or repeat inference.
 
+The status observer now retries one read-only Docker exec result when both
+stdout and stderr are empty. It records only fixed attempt labels, with a
+two-read maximum; timeouts and classified failures stop immediately. Focused
+protocol tests passed 20/20 on Darwin ARM64, and the offline ARM64 smoke
+reconfirmed `private` and `absent` labels in a disposable network-none
+container. This does not reproduce or resolve the original post-turn failure,
+and it does not authorize another model turn.
+
 ### One authenticated synthetic turn over the SSH worker
 
 The one-turn runner exercises the final forced-command Worker, its process
@@ -347,13 +355,15 @@ Worker `CODEX_HOME` before Landlock is installed. The App Server can open that
 private copy; Landlock denies its source mount, and the App Server cannot
 create a child process. The Worker container was removed after the turn, but
 the artifact's post-turn inspection did not establish whether the copy had
-already disappeared or remained private. The runner now checks for a private
-copy before `turn/start` and accepts only `private` or `absent` after the turn;
-fourteen focused protocol tests passed. No auth value or tool payload is
-retained in the artifact. This tests auth use by the App Server itself, not
-isolation of auth from every child. Bubblewrap remains unavailable; the
-Landlock/seccomp policy stays in force and does not qualify every built-in or
-child path.
+already disappeared or remained private. The runner checks for a private copy
+before `turn/start` and accepts only `private` or `absent` after the turn; the
+observer now retries one empty-output read and keeps a sanitized per-phase
+attempt trail. Twenty focused protocol tests passed, but this observer change
+has not been exercised by another authenticated turn. No auth value or tool
+payload is retained in the artifact. This tests auth use by the App Server
+itself, not isolation of auth from every child. Bubblewrap remains unavailable;
+the Landlock/seccomp policy stays in force and does not qualify every built-in
+or child path.
 
 The first approved run completed over this SSH path and invoked all five Core
 callbacks, but its typed-result assertions were invalid because the probe
