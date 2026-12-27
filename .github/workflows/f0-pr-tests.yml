@@ -890,13 +890,11 @@ jobs:
           HABITAT_F0_SAFE_PATH="$node_dir:/usr/local/bin:/usr/bin:/bin" \
           HABITAT_F0_MCP_CHILD_PYTHON=/usr/bin/python3 \
           HABITAT_F0_MCP_REPORT="$RUNNER_TEMP/f0-mcp-stable-landlock-result.json" \
-          HABITAT_F0_LOCK_SHA256="$candidate_lock_sha256" \
             python3 spikes/f0/app_server_mcp_landlock_probe.py > "$RUNNER_TEMP/f0-mcp-stable-landlock-stdout.json"
           probe_status=$?
           set -e
-          python3 - "$RUNNER_TEMP/f0-mcp-stable-landlock-result.json" "$probe_status" <<'PY'
+          python3 - "$RUNNER_TEMP/f0-mcp-stable-landlock-result.json" "$probe_status" "$candidate_lock_sha256" <<'PY'
           import json
-          import os
           import sys
 
           try:
@@ -922,7 +920,7 @@ jobs:
               "failure_os_errno": result.get("failure_os_errno"),
               "app_server_process_returncode": result.get("app_server_process_returncode"),
               "runtime_version": result.get("codex_runtime"),
-              "candidate_package_lock_sha256": os.environ.get("HABITAT_F0_LOCK_SHA256"),
+              "candidate_package_lock_sha256": sys.argv[3],
               "mcp_child_python_scope": result.get("mcp_child_python_scope"),
               "runtime_status": result.get("mcp_runtime_status"),
               "authenticated": result.get("authenticated", False),
