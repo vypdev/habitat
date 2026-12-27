@@ -484,6 +484,11 @@ launcher exited 127. The probe retained no stderr and projected only
 `bwrap_error_unclassified` plus a 195-byte count; the App Server step was
 skipped, leaving no MCP-child isolation evidence. The native x64 gate remains
 **FAIL**; no auth, model, inference, or HA was used and cleanup completed.
+The next run `52122540332` passed 169/170 tests with one macOS skip, but the
+direct launcher again exited 127 with `bwrap_error_unclassified` and a
+195-byte count. The broader namespace and payload-exec matchers did not identify
+it. App Server was skipped and no child boundary was tested. The native x64
+gate remains **FAIL**; cleanup completed with no auth, model, inference, or HA.
 
 A no-auth OpenSSH prototype later passed selected channel checks on OrbStack
 ARM64: host-key pinning, public-key authentication, forced App Server stdio,

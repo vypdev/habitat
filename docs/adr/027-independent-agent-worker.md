@@ -73,6 +73,12 @@ direct launcher still exited 127. Its 195 stderr bytes were projected to
 child-boundary evidence was produced. It used no auth, model, inference, or
 HA, and cleanup completed. See the same artifact and
 [run 52121501710](https://github.com/vypdev/habitat/actions/runs/52121501710).
+The next dispatch `52122540332` passed 169/170 tests with one macOS skip.
+Bubblewrap 0.11.1 again passed its host marker control, but the direct launcher
+exited 127 with the identical 195-byte `bwrap_error_unclassified` projection.
+The added namespace and payload-exec matchers did not identify the stderr;
+App Server was skipped and no child boundary was observed. It used no auth,
+model, inference, or HA. The failure remains unresolved.
 An OrbStack follow-up ran the stable runtime in emulated Linux x86_64 userspace
 and successfully registered the exact five synthetic MCP tools with protocol
 networking disabled. It used Node `24.21.0`, did not use the F0 Worker wrapper,

@@ -180,6 +180,12 @@ remain follow-up decisions.
   127; the probe emitted `bwrap_error_unclassified` and a 195-byte count, then
   removed stderr. App Server was skipped after the direct failure. No child
   evidence resulted, and runner egress remained unrestricted. F0 stays **NO-GO**.
+  The following manual run [52122540332](https://github.com/vypdev/habitat/actions/runs/52122540332)
+  passed 169/170 tests with one macOS skip. Bubblewrap 0.11.1 passed the marker
+  control, but the launcher again exited 127 with `bwrap_error_unclassified`
+  and a 195-byte count; the added namespace and payload-exec matchers did not
+  identify it. App Server was skipped. No auth, model, inference, or HA was
+  used. The child-isolation gate remains **FAIL**.
   PR #1 remains open.
   See the sanitized [stable x64
   comparison](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json) and

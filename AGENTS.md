@@ -265,6 +265,13 @@ step was skipped after the direct failure; no child report or isolation result
 was produced. No auth, model, inference, or HA was used; cleanup completed.
 See the same artifact and
 [run 52121501710](https://github.com/vypdev/habitat/actions/runs/52121501710).
+The next dispatch `52122540332` passed 169/170 tests with one macOS skip.
+Bubblewrap 0.11.1 passed the standalone marker control; the direct launcher
+still exited 127 with the same 195-byte `bwrap_error_unclassified` projection.
+The new namespace and payload-exec matchers did not identify the stderr, and
+the App Server step was skipped. No auth, model, inference, or HA was used.
+The x64 child-isolation result remains FAIL. See the same artifact and
+[run 52122540332](https://github.com/vypdev/habitat/actions/runs/52122540332).
 On OrbStack ARM64, an initial stable 0.180.0 run completed the no-model
 five-tool MCP slice under the selected test-only Landlock/seccomp wrapper. A
 later batched initialize/initialized attempt exited with zero JSON messages.

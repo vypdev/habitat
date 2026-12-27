@@ -247,6 +247,11 @@ launcher still exited 127, and the 195-byte stderr projection remained
 `bwrap_error_unclassified`. The App Server step was skipped, so no child
 report or boundary result was observed. It used no auth, model, inference, or
 HA; the Worker remains disabled.
+The next run `52122540332` passed 169/170 tests with one macOS skip. Bubblewrap
+0.11.1 passed the standalone control, but the launcher again exited 127 with
+the same 195-byte `bwrap_error_unclassified` projection. The new namespace
+and payload-exec matchers did not identify it. App Server was skipped; no
+child report was observed. The Worker stays disabled.
 
 A later approved one-turn run used the final OpenSSH Worker with the exact
 twelve-host provider policy. The model completed one turn and called the five

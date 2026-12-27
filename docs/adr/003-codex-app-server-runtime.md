@@ -83,6 +83,12 @@ but the direct launcher still exited 127. The probe emitted only
 App Server step was skipped. No auth, model, inference, or HA was used. This
 leaves the native x64 MCP-child boundary unqualified. See the same artifact and
 [run 52121501710](https://github.com/vypdev/habitat/actions/runs/52121501710).
+The next dispatch `52122540332` passed 169/170 tests with one macOS skip, but
+the direct launcher again exited 127 with `bwrap_error_unclassified` and a
+195-byte stderr count. The added namespace and payload-exec matchers did not
+identify it, and App Server was skipped. No auth, model, inference, or HA was
+used. The native x64 child boundary remains unqualified. See the same artifact
+and [run 52122540332](https://github.com/vypdev/habitat/actions/runs/52122540332).
 
 The exact pinned binary generated a focused experimental schema overlay with
 `app-server generate-json-schema --experimental`. It defines a named

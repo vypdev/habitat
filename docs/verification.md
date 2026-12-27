@@ -119,6 +119,11 @@ or issue automation triggers.
   hid the marker in the host control, but the direct launcher exited 127; its
   195 stderr bytes projected to `bwrap_error_unclassified` and were removed.
   The App Server step was skipped, so no child-boundary evidence was observed.
+  The latest manual run [52122540332](https://github.com/vypdev/habitat/actions/runs/52122540332)
+  passed 169/170 tests with one macOS skip. Bubblewrap 0.11.1 hid the marker,
+  but the launcher again exited 127 with `bwrap_error_unclassified` and a
+  195-byte count; the added namespace and payload-exec matchers did not identify
+  it. App Server was skipped and no child result was obtained.
   Neither target supplies complete built-in/descendant isolation or deployment evidence.
   A later OrbStack run of the same stable runtime under emulated Linux x86_64
   userspace did register the exact synthetic five-tool MCP catalog with runtime

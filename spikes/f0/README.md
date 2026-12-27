@@ -645,6 +645,13 @@ process egress was not isolated. This is a failed diagnostic, not x64
 child-isolation evidence. See
 `artifacts/app-server-mcp-bwrap-x64.json` and the
 [workflow run](https://github.com/vypdev/habitat/actions/runs/52121501710).
+The next dispatch `52122540332` ran 170 standard-library tests: 169 passed and
+one macOS raster test was skipped, in 2.477 seconds. Bubblewrap 0.11.1 again
+hid the marker, but the launcher still exited 127. Its 195 stderr bytes again
+projected to `bwrap_error_unclassified`; the additional namespace and
+payload-exec matchers did not identify it. The App Server probe was skipped,
+and the native x64 child-isolation gate remains failed. See the same artifact
+and [workflow run](https://github.com/vypdev/habitat/actions/runs/52122540332).
 
 ## Remote Streamable HTTP MCP spike
 
