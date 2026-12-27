@@ -1,6 +1,6 @@
 {
   "observed_on": "2026-12-27",
-  "recorded_at": "2026-12-27T10:17:41+00:00",
+  "recorded_at": "2026-12-27T10:23:34+00:00",
   "result": "pass",
   "runner": {
     "execution": "local synthetic suite with loopback binds permitted after sandboxed run denied local listener binds",
@@ -11,28 +11,21 @@
   "scope": "Synthetic F0 standard-library suite only. No provider auth, model turn, Home Assistant request, or household data was used.",
   "suite": {
     "command": "env EMSDK_QUIET=1 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -q",
-    "duration_seconds": 2.646,
+    "duration_seconds": 2.598,
     "errors": 0,
     "failed": 0,
-    "passed": 155,
+    "passed": 156,
     "sandbox_note": "The sandboxed run denied synthetic loopback listener binds; the full rerun with local loopback permission passed. No external network, provider auth, inference, or Home Assistant access was used.",
     "skip_reason": "test_child_denies_synthetic_auth_process_network_ipc_and_docker requires Linux kernel enforcement",
     "skipped": 1,
     "tested_changes": [
-      "spikes/f0/openssh_app_server_protocol_probe.py: category-only Docker failure errors and phase-aware auth-copy inspection",
-      "spikes/f0/test_openssh_app_server_protocol_probe.py: sanitized Docker failure and auth-copy phase regressions",
-      "spikes/f0/app_server_mcp_probe.py",
-      "spikes/f0/test_app_server_mcp_probe.py",
-      "spikes/f0/codex_stable_runtime_probe.py",
-      "spikes/f0/test_codex_stable_runtime_probe.py"
+      "spikes/f0/test_job_lifecycle.py: synthetic SQLite online backup/restore, orphan grant revocation, and auth-token exclusion"
     ],
-    "tests_run": 156
+    "tests_run": 157,
+    "additional_test": "test_synthetic_sqlite_backup_restore_revokes_orphaned_grant_without_auth_secret"
   },
-  "tested_base_commit": "1729a22e1ffb3f3d7560c2af3f6b433984e5d02f",
+  "tested_base_commit": "c0cbc040a1dc16367e8a3aa001071afbd6509dcc",
   "working_tree_changes": [
-    "spikes/f0/openssh_app_server_protocol_probe.py: category-only Docker failure errors and phase-aware auth-copy inspection",
-    "spikes/f0/test_openssh_app_server_protocol_probe.py: sanitized Docker failure and auth-copy phase regressions",
-    "spikes/f0/app_server_mcp_probe.py: JSON-field-separated log classifier v2",
-    "spikes/f0/test_app_server_mcp_probe.py: structured-field and candidate regressions"
+    "spikes/f0/test_job_lifecycle.py: synthetic SQLite online backup/restore, orphan grant revocation, and auth-token exclusion"
   ]
 }
