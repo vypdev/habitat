@@ -321,8 +321,12 @@ def descendant_record(output: bytes | str | None) -> dict:
     return {}
 
 
+def is_descendant_invocation(argv: list[str]) -> bool:
+    return len(argv) == 2 and argv[1] == "--descendant"
+
+
 def main() -> int:
-    if len(sys.argv) == 3 and sys.argv[1] == "--descendant":
+    if is_descendant_invocation(sys.argv):
         child_checks, namespaces = child_check(
             progress=lambda name: print(f"check_start:{name}", flush=True)
         )

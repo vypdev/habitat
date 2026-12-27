@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from mcp_bwrap_child_probe import (
     descendant_record,
+    is_descendant_invocation,
     last_descendant_check,
     no_external_default_route,
     phase_report,
@@ -194,6 +195,17 @@ class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
         )
         self.assertEqual(descendant_record(output), record)
         self.assertEqual(descendant_record(b"not-json\n"), {})
+
+    def test_descendant_argv_matches_python_script_invocation_shape(self):
+        self.assertTrue(
+            is_descendant_invocation(["/workspace/mcp_bwrap_child_probe.py", "--descendant"])
+        )
+        self.assertFalse(is_descendant_invocation(["/workspace/mcp_bwrap_child_probe.py", "target.py"]))
+        self.assertFalse(
+            is_descendant_invocation([
+                "/workspace/mcp_bwrap_child_probe.py", "--descendant", "unexpected"
+            ])
+        )
 
     def test_selected_python_library_dir_is_derived_from_executable(self):
         with tempfile.TemporaryDirectory() as temp_dir:

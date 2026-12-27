@@ -690,6 +690,82 @@
       },
       "cleanup_completed": true,
       "interpretation": "The synthetic suite passed 181 of 182 tests with one macOS-only skip. The standalone Bubblewrap marker and four isolated launch diagnostics passed. The direct sandbox process timed out while checking its descendant; the newly added progress field was not allowlisted, so this run could not reveal whether the descendant reached its first check. IPv4 no-default-route passed, IPv6 no-default-route failed, and only-loopback-interface passed. App Server MCP was skipped. No auth, model, inference, or HA was used. The next change exposes a fixed descendant-startup label, treats default routes bound only to loopback as non-external, and increases the diagnostic timeout without relaxing the namespace or network boundary."
+    },
+    {
+      "run": {
+        "event": "workflow_dispatch",
+        "head_sha": "87719eccbdf74b2e891fdf94acc3fd524ff705d6",
+        "run_id": 52131571273,
+        "run_url": "https://github.com/vypdev/habitat/actions/runs/52131571273",
+        "job_id": 161199446500
+      },
+      "target": {
+        "os": "Linux",
+        "architecture": "x86_64",
+        "kernel": "7.0.0-48-generic",
+        "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+        "python": "3.11.17",
+        "node": "24.20.0",
+        "bubblewrap": "0.11.1"
+      },
+      "standard_library_suite": {
+        "result": "pass",
+        "tests": 182,
+        "passed": 181,
+        "skipped": 1,
+        "failed": 0,
+        "duration_seconds": 2.293,
+        "skip_reason": "macOS-only sips raster test"
+      },
+      "standalone_bubblewrap_control": {
+        "result": "pass",
+        "host_marker_readable": true,
+        "marker_hidden_in_probe": true,
+        "namespace_and_marker_probe_exit_code": 0,
+        "unprivileged_user_namespace_probe_exit_code": 1
+      },
+      "direct_launcher_probe": {
+        "result": "fail",
+        "launcher_returncode": 2,
+        "phase": "descendant_probe_failed",
+        "child_failure_category": "descendant_probe_exception",
+        "child_failure_exception_type": "TimeoutExpired",
+        "child_failure_check": "descendant_startup",
+        "synthetic_positive_controls_passed": true,
+        "checks": {
+          "ipv4_and_ipv6_egress_unavailable": true,
+          "ipv4_no_external_default_route": true,
+          "ipv6_no_external_default_route": true,
+          "only_loopback_interface": true
+        },
+        "diagnostic_stages": {
+          "minimal_namespace": "pass",
+          "workspace_mounts": "pass",
+          "python_payload_exec": "pass",
+          "full_launch_config_exec": "pass"
+        },
+        "descendant_wait_timeout_seconds": 15,
+        "raw_stderr_retained": false,
+        "stderr_bytes": 0
+      },
+      "app_server_mcp_child_probe": {
+        "result": "skipped",
+        "reason": "direct launcher probe failed",
+        "authenticated": false,
+        "model_selected": false,
+        "model_turn_started": false,
+        "probe_started": false,
+        "mcp_child_report_observed": false
+      },
+      "external_requests": {
+        "npm_registry_package_retrieval": true,
+        "provider_authentication": false,
+        "model_selection": false,
+        "inference": false,
+        "home_assistant": false
+      },
+      "cleanup_completed": true,
+      "interpretation": "The synthetic suite passed 181 of 182 tests with one macOS-only skip. The standalone Bubblewrap marker and four isolated launch diagnostics passed. All four parent sandbox controls passed: no external IPv4 or IPv6 default route and only loopback was visible. The descendant process still timed out before its first progress marker, after 15 seconds. The command invokes Python with two script arguments, while the child dispatcher required three argv entries; a focused test exposed this mismatch and the next change fixes it. App Server MCP was skipped. No auth, model, inference, or HA was used and cleanup completed."
     }
   ],
   "target": {
