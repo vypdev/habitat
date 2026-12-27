@@ -233,8 +233,11 @@ child report. It used no auth, model selection, turn, inference, or HA; no child
 denial was observed. Two log files / 50,738 bytes yielded no categories. The
 host bubblewrap marker probe passed, but does not prove runtime MCP-child
 isolation. No retry followed. The current PR branch adds
-`pull_request.synchronize` to the bootstrap workflow so new commits run the
-synthetic suite; no `push` event was added. On 2026-12-27, the local Darwin
+`pull_request.synchronize` to the bootstrap workflow; this event becomes active
+after the change reaches `master`. No `push` event was added. Suite-only manual
+run [52111835493](https://github.com/vypdev/habitat/actions/runs/52111835493)
+passed on head `573751f8c8c87c8d4f9cf601e0bd538d0452945a`, with 161 of 162
+tests passing and one raster test skipped. On 2026-12-27, the local Darwin
 arm64 / Python 3.14.6 suite passed 161 of 162 tests in 2.859 seconds with one
 raster skip because `sips` was unavailable. The workflow parsed with Ruby 3.4.7.
 

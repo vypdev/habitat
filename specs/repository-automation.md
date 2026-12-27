@@ -157,8 +157,12 @@ Current repository check: PR #2 was merged, placing the F0 workflow on `master`.
 That bootstrap version supported only `pull_request` opened/reopened/ready-for-review
 and `workflow_dispatch`; it had no `push` trigger and did not check updated
 commits. PR #1 adds the `synchronize` event so subsequent branch updates receive
-the synthetic suite. The workflow still has no `push` trigger. The latest
-one-off stable probe ran
+the synthetic suite after that workflow change reaches `master`. The workflow
+still has no `push` trigger. A suite-only manual run
+[52111835493](https://github.com/vypdev/habitat/actions/runs/52111835493)
+passed on PR #1 head `573751f8c8c87c8d4f9cf601e0bd538d0452945a`: 161 of 162
+tests passed, one raster test was skipped, and all optional Codex steps were
+skipped. The latest one-off stable probe ran
 [52109069886](https://github.com/vypdev/habitat/actions/runs/52109069886)
 on PR #1 head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e`. The native Linux x64
 suite passed 161 of 162 tests with one macOS-only skip, then stable `0.180.0`
