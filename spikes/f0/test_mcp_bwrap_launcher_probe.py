@@ -1,6 +1,8 @@
+import tempfile
 import unittest
+from pathlib import Path
 
-from mcp_bwrap_launcher_probe import summarize
+from mcp_bwrap_launcher_probe import _selected_python_library_dir, summarize
 
 
 REQUIRED_CHECKS = {
@@ -20,6 +22,23 @@ REQUIRED_CHECKS = {
 
 
 class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
+    def test_selected_python_library_dir_is_derived_from_executable(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            prefix = Path(temp_dir) / "selected-python"
+            executable = prefix / "bin" / "python3"
+            library_dir = prefix / "lib"
+            executable.parent.mkdir(parents=True)
+            executable.touch()
+            library_dir.mkdir()
+
+            self.assertEqual(
+                Path(_selected_python_library_dir(str(executable))),
+                library_dir.resolve(),
+            )
+
+            library_dir.rmdir()
+            self.assertIsNone(_selected_python_library_dir(str(executable)))
+
     def test_complete_report_requires_process_success_and_positive_controls(self):
         report = {
             "schema_version": 1,

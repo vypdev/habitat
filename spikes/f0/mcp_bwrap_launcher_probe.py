@@ -52,6 +52,12 @@ def _stderr_category(stderr: bytes) -> str | None:
     return "bwrap_error_unclassified"
 
 
+def _selected_python_library_dir(executable: str) -> str | None:
+    prefix = Path(executable).resolve().parent.parent
+    library_dir = prefix / "lib"
+    return str(library_dir) if library_dir.is_dir() else None
+
+
 def _run_bwrap_stage(
     *, name: str, command: list[str], env: dict[str, str], stderr_path: Path,
 ) -> dict:
@@ -110,9 +116,9 @@ def _diagnostic_stages(
             base.extend(["--ro-bind", source, source])
     if str(python_prefix) != "/usr" and python_prefix.exists():
         base.extend(["--ro-bind", str(python_prefix), str(python_prefix)])
-        python_library_dir = python_prefix / "lib"
-        if python_library_dir.is_dir():
-            base.extend(["--setenv", "LD_LIBRARY_PATH", str(python_library_dir)])
+        python_library_dir = _selected_python_library_dir(sys.executable)
+        if python_library_dir is not None:
+            base.extend(["--setenv", "LD_LIBRARY_PATH", python_library_dir])
     setup = [
         "--proc", "/proc",
         "--dev", "/dev",
@@ -301,6 +307,9 @@ def run_probe(bwrap_path: str) -> dict:
                 "HABITAT_F0_MCP_UNIX_CONTROL_PATH": controls.unix_path,
                 "HABITAT_F0_BWRAP_PATH": bwrap_path,
             }
+            python_library_dir = _selected_python_library_dir(sys.executable)
+            if python_library_dir is not None:
+                env["LD_LIBRARY_PATH"] = python_library_dir
             env.update({name: "F0_SYNTHETIC_HA_TOKEN_MARKER" for name in HA_TOKEN_NAMES})
             try:
                 with stderr_path.open("wb") as stderr_file:
