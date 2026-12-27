@@ -34,10 +34,12 @@ docker run --rm --pull=never --platform linux/arm64 --network=none \
   habitat-f0-codex-security:0.180.0-alpha.5.1-arm64 -m unittest -v
 ```
 
-The 2026-12-26 native OrbStack ARM64 run on commit
-`f96690a22d2df50d8fd07f3ce08055ce7ad673d4` ran 104 tests: 103 passed and
-only the macOS `sips` raster test was skipped. It used no network, a read-only
-root and source mount, and dropped all capabilities. See
+The 2026-12-27 native OrbStack ARM64 run on commit
+`f8e11479bf6069f29d98c520204fe6de82ed319c` ran 104 tests: 103 passed and
+only the macOS `sips` raster test was skipped, in 1.962 seconds. It used the
+local image digest `sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d`,
+Docker Engine 29.8.2, no network, a read-only root and source mount, and
+dropped all capabilities. See
 [`f0-unit-suite-arm64.json`](artifacts/f0-unit-suite-arm64.json).
 
 ## Native Linux AMD64 standard-library suite

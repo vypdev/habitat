@@ -119,9 +119,11 @@ remain follow-up decisions.
   syscall deny range; ABI was not captured on that runner. A prior x64 run
   recorded ABI 8 before the final two deny entries were added. A separate
   manual input installed the exact alpha and passed stdio `initialize` on the
-  native x64 runner. CPU flags, egress isolation, complete built-in isolation,
-  and deployment remain open. See
-  See the [F0 runtime record](f0-validation.md#technology-licensing-and-open-decisions).
+  native x64 runner. Commit `f8e1147` adds read-only CPU, Landlock ABI,
+  seccomp, and cgroup diagnostics to the manual workflow; no result for that
+  step is recorded yet. CPU compatibility, egress isolation, complete built-in
+  isolation, and deployment remain open. See the
+  [F0 runtime record](f0-validation.md#technology-licensing-and-open-decisions).
 - **Agent Worker channel and pairing (F0).** ADR-027 selects the trust
   topology and Core-initiated private authenticated encrypted typed RPC, but
   the transport protocol, cryptographic dependency, pairing wire format,
@@ -271,18 +273,20 @@ remain follow-up decisions.
 4. Measure startup, turn latency, memory, CPU, recovery, extraction, and
    compilation on actual target hardware. The runtime pin under test remains
    `0.180.0-alpha.5.1`; an official registry review found stable `0.180.0`,
-   and a disposable ARM64 check installed it through a proxy limited to
-   `registry.npmjs.org:443`. The CLI version check produced no stdout, so no
-   App Server protocol check ran and the candidate remains unqualified. On the
-   fourth approved attempt, two later authorized repeats, and a further
-   explicitly approved repeat, `codex --version` exited 1; the captured stderr
-   category is unclassified, so no failure cause is inferred. The latest
-   package install took 3,998.112 ms and used two allowed registry CONNECTs
-   with no denials. That check used no auth, model list, turn, inference, or HA
-   access. Do not change the project pin. Finish dependency, licensing,
-   redistribution, and open-contract review with maintainers. The current F0
-   image has no npm lockfile; its 147-manifest inventory is one resolution
-   snapshot, not reproducible transitive-dependency evidence.
+   and a disposable ARM64 probe limited registry egress to
+   `registry.npmjs.org:443`. The first run used a 384 MiB temporary filesystem;
+   npm omitted the ARM64 optional package and the exact-package retry failed
+   with `ENOSPC`. A later run used 1 GiB, installed
+   `@openai/codex-linux-arm64@0.180.0-linux-arm64`, matched `codex --version`,
+   completed stdio `initialize`/`initialized` in 69.620 ms, matched the checked
+   response shape, and exited cleanly. The successful run used three allowed
+   registry CONNECTs and no auth, model list, turn, inference, or HA access.
+   This resolves the startup failure as temporary-storage exhaustion for the
+   optional package; it does not qualify the runtime for deployment or justify
+   changing the project pin. Finish dependency, licensing, redistribution,
+   and open-contract review with maintainers. The current F0 image has no npm
+   lockfile; its 147-manifest inventory is one resolution snapshot, not
+   reproducible transitive-dependency evidence.
 5. Keep F1 blocked until the evidence and required maintainer approvals are
    complete. The [F0 validation record](f0-validation.md) lists the observed
    results and exact remaining qualification gaps.
