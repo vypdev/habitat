@@ -21,6 +21,7 @@ COPY spikes/f0/app_server_process_sandbox_probe.py /usr/local/lib/habitat-f0/app
 COPY spikes/f0/mcp_landlock_launcher.py /usr/local/lib/habitat-f0/mcp_landlock_launcher.py
 COPY spikes/f0/openssh_process_sandbox_launcher.py /usr/local/lib/habitat-f0/openssh_process_sandbox_launcher.py
 COPY spikes/f0/openssh_app_server_launcher.sh /usr/local/bin/habitat-f0-sshd-launcher
+COPY spikes/f0/restricted_connect_proxy.py /usr/local/lib/habitat-f0/restricted_connect_proxy.py
 
 RUN chmod 0555 /usr/local/bin/habitat-f0-sshd-launcher \
     && chmod 0444 /usr/local/lib/habitat-f0/*.py \

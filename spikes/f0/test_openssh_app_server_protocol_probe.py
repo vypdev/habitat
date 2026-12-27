@@ -7,9 +7,12 @@ import unittest
 
 from durable_broker import DurableScopedBroker
 from openssh_app_server_protocol_probe import (
+    CoreTurnCallback,
     CoreDynamicToolDispatcher,
     dynamic_tool_specs,
+    guard_policy_script,
     response_for,
+    wait_for_turn_terminal,
 )
 
 
@@ -52,6 +55,14 @@ class DynamicToolContractTests(unittest.TestCase):
 
         self.assertEqual([item["name"] for item in projected], ["list_sources"])
         self.assertNotIn("publish_model", {item["name"] for item in projected})
+
+    def test_worker_provider_egress_is_only_the_exact_internal_proxy_endpoint(self):
+        script = guard_policy_script("10.0.0.2", "10.0.0.9")
+
+        self.assertIn("iptables -A OUTPUT -d 10.0.0.9 -p tcp --dport 3128 -j ACCEPT", script)
+        self.assertIn("iptables -P OUTPUT DROP", script)
+        self.assertIn("ip6tables -P OUTPUT DROP", script)
+        self.assertNotIn("--dport 443 -j ACCEPT", script)
 
 
 class CoreDynamicToolDispatcherTests(unittest.TestCase):
@@ -162,6 +173,85 @@ print(json.dumps({
             response = response_for(process, 9, 3, self.dispatcher.handle)
             self.assertTrue(response["result"]["core_callback_succeeded"])
             self.assertEqual(self.dispatcher.call_names, ["list_sources"])
+        finally:
+            if process.stdin is not None:
+                process.stdin.close()
+            process.wait(timeout=3)
+            if process.stdout is not None:
+                process.stdout.close()
+            if process.stderr is not None:
+                process.stderr.close()
+
+
+class CoreTurnCallbackTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.broker = DurableScopedBroker(
+            FIXTURE,
+            state_path=pathlib.Path(self.temp.name) / "broker.sqlite3",
+        )
+        self.callback = CoreTurnCallback(
+            self.broker,
+            home_id=FIXTURE["home_id"],
+            thread_id="thread-synth-ssh",
+        )
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_lazy_callback_issues_one_scoped_grant_and_dispatches_tool(self):
+        request = {
+            "jsonrpc": "2.0", "id": "server-call-1", "method": "item/tool/call",
+            "params": {
+                "callId": "call-1", "tool": "list_sources", "arguments": {},
+                "threadId": "thread-synth-ssh", "turnId": "turn-synth-ssh",
+            },
+        }
+
+        response = self.callback.handle(request)
+
+        self.assertTrue(response["result"]["success"])
+        self.assertEqual(self.callback.turn_id, "turn-synth-ssh")
+        self.assertEqual(self.callback.dispatcher.call_names, ["list_sources"])
+
+    def test_wrong_thread_is_rejected_before_a_grant_is_issued(self):
+        response = self.callback.handle({
+            "jsonrpc": "2.0", "id": 1, "method": "item/tool/call",
+            "params": {"tool": "list_sources", "arguments": {},
+                       "threadId": "thread-other", "turnId": "turn-synth-ssh"},
+        })
+
+        self.assertFalse(response["result"]["success"])
+        self.assertIsNone(self.callback.dispatcher)
+        self.assertEqual(self.callback.invalid_requests, 1)
+
+    def test_terminal_reader_answers_tool_callback_over_stdio(self):
+        source = r'''
+import json, sys
+print(json.dumps({
+    "jsonrpc": "2.0", "id": "server-call-2", "method": "item/tool/call",
+    "params": {
+        "callId": "call-2", "tool": "list_sources", "arguments": {},
+        "threadId": "thread-synth-ssh", "turnId": "turn-synth-ssh",
+    },
+}), flush=True)
+json.loads(sys.stdin.readline())
+print(json.dumps({
+    "jsonrpc": "2.0", "method": "turn/completed",
+    "params": {"threadId": "thread-synth-ssh", "turn": {"id": "turn-synth-ssh", "status": "completed"}},
+}), flush=True)
+'''
+        process = subprocess.Popen(
+            [sys.executable, "-c", source], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE, env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"},
+        )
+        try:
+            terminal = wait_for_turn_terminal(
+                process, thread_id="thread-synth-ssh", turn_id="turn-synth-ssh",
+                timeout=3, server_request_handler=self.callback.handle,
+            )
+            self.assertEqual(terminal, {"id": "turn-synth-ssh", "status": "completed"})
+            self.assertEqual(self.callback.dispatcher.call_names, ["list_sources"])
         finally:
             if process.stdin is not None:
                 process.stdin.close()

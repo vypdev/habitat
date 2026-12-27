@@ -253,6 +253,46 @@ architecture, but lifecycle and deployment gates remain open. See the
 [sanitized result](artifacts/openssh-app-server-transport-arm64.json) and
 [F0 validation](../../docs/f0-validation.md#deployment-qualification-matrix).
 
+### One authenticated synthetic turn over the SSH worker
+
+The one-turn runner exercises the final forced-command Worker, its process
+sandbox, and the Core callback over the same SSH stdio session. It supplies
+only the five typed architectural broker tools. Core's temporary durable
+SQLite broker grants the synthetic `floor-ground` source for the live turn;
+the model cannot publish. The prompt includes only `fixtures/malicious-evidence.txt`.
+
+Run it manually on native OrbStack ARM64 after receiving explicit approval for
+one authenticated synthetic turn:
+
+```sh
+HABITAT_F0_AUTH_SOURCE=/path/to/private/auth.json \
+  sh spikes/f0/run_openssh_one_synthetic_turn_arm64.sh
+```
+
+The script refuses to run when its result artifact already exists. It makes
+one `turn/start` call, makes no model-catalog request, and stops if the proxy
+denies a CONNECT. The Worker can connect only to its internal restricted proxy
+at TCP/3128; direct provider connections are denied by the separate network
+guard. The proxy permits exactly these TCP/443 targets:
+
+```text
+auth.openai.com  api.openai.com  chatgpt.com
+sdmntprcentralus.oaiusercontent.com  sdmntprdenmarkeast.oaiusercontent.com
+sdmntpreastus3.oaiusercontent.com  sdmntpritalynorth.oaiusercontent.com
+sdmntprnorthcentralus.oaiusercontent.com  sdmntprnortheu.oaiusercontent.com
+sdmntprsouthcentralus.oaiusercontent.com  sdmntprwestus.oaiusercontent.com
+sdmntprwestus3.oaiusercontent.com
+```
+
+The owner-only auth file is copied from a read-only mount into the private
+Worker `CODEX_HOME` before Landlock is installed. The App Server can open that
+private copy; Landlock denies its source mount, the App Server cannot create a
+child process, and the copy is removed after the SSH session. No auth value or
+tool payload is retained in the artifact. This tests auth use by the App
+Server itself, not isolation of auth from the App Server. The runtime still
+reports bubblewrap unavailable; the separate Landlock/seccomp policy remains
+in force and does not qualify every built-in or child path.
+
 ## Docker bridge directionality options on OrbStack ARM64
 
 The OpenSSH sidecar proved that a plain shared bridge lets Worker connect to
