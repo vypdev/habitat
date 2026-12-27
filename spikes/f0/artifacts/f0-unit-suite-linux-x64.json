@@ -1,204 +1,202 @@
 {
-  "schema_version": 3,
-  "result": "pass",
-  "scope": "standard-library synthetic F0 unit suite only; no App Server startup",
-  "runner": {
-    "group": "vypdev",
-    "os": "Linux",
-    "architecture": "x86_64",
-    "name": "ubuntu-runner-1",
-    "python": "3.11.17"
-  },
   "command": "cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
-  "latest_run": {
-    "observed_at": "2026-12-27T05:37:50Z",
-    "completed_at": "2026-12-27T05:38:02Z",
-    "git_head_sha": "33e72b5142531ee6892c058e9452a2a870a21673",
+  "earlier_previous_run": {
+    "child_boundary_test": "passed on native x86_64; selected test-only Landlock/seccomp wrapper denied synthetic auth, process, network, IPC, and Docker controls",
     "event": "workflow_dispatch",
-    "run_id": 52063815419,
-    "run_url": "https://github.com/vypdev/habitat/actions/runs/52063815419",
-    "job_id": 160982721926,
-    "job_url": "https://github.com/vypdev/habitat/actions/runs/52063815419/job/160982721926",
-    "runner_name": "ubuntu-runner-1",
-    "test_run_duration_seconds": 2.152,
-    "target": {
-      "kernel_release": "7.0.0-48-generic",
-      "logical_cpu_count": 8,
-      "available_cpu_affinity_count": 8,
-      "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics",
-      "instruction_flags_observed": [
-        "sse2",
-        "sse4_2",
-        "avx",
-        "avx2",
-        "bmi1",
-        "bmi2",
-        "fma",
-        "aes"
-      ],
-      "cgroup_limits_reported": {}
-    },
-    "tests": {
-      "total": 133,
-      "passed": 132,
-      "failed": 0,
-      "skipped": 1,
-      "skip_reasons": [
-        "Raster rendering requires macOS sips."
-      ]
-    },
+    "git_head_sha": "1ba580c634e5e4d59d86f9b22ebcde0a0d455d87",
+    "job_id": 160963205696,
     "landlock_abi": 8,
-    "child_boundary_test": "passed on native x86_64; selected test-only Landlock/seccomp wrapper denied synthetic auth, process, network, IPC, and Docker controls; ABI 8 used seccomp for the complete socket syscall denial path",
-    "limitations": [
-      "The workflow ran the standard-library suite only; the optional Codex initialize-only startup was skipped.",
-      "No Docker, Home Assistant, secrets, provider authentication, model listing, or inference was used.",
-      "The passing child-boundary result is from the test-only Landlock/seccomp wrapper, not the Codex App Server complete built-in or MCP child boundary.",
-      "The standard-library suite does not qualify App Server startup or either integrated deployment topology.",
-      "One native x64 runner sample does not establish a low-ISA x86_64 baseline or workload CPU/RAM budgets."
-    ]
-  },
-  "previous_run": {
-    "observed_at": "2026-12-27T05:27:13Z",
-    "completed_at": "2026-12-27T05:27:25Z",
-    "git_head_sha": "5132066824a72bf164827c71cd89a9590d3d2bf5",
-    "event": "workflow_dispatch",
-    "run_id": 52062746804,
-    "run_url": "https://github.com/vypdev/habitat/actions/runs/52062746804",
-    "job_id": 160979339241,
-    "job_url": "https://github.com/vypdev/habitat/actions/runs/52062746804/job/160979339241",
+    "run_id": 52057690097,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52057690097",
     "runner_name": "ubuntu-runner-2",
-    "test_run_duration_seconds": 2.276,
-    "target": {
-      "kernel_release": "7.0.0-48-generic",
-      "logical_cpu_count": 8,
-      "available_cpu_affinity_count": 8,
-      "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics",
-      "instruction_flags_observed": [
-        "sse2",
-        "sse4_2",
-        "avx",
-        "avx2",
-        "bmi1",
-        "bmi2",
-        "fma",
-        "aes"
-      ],
-      "cgroup_limits_reported": {}
-    },
+    "test_run_duration_seconds": 2.105,
     "tests": {
-      "total": 133,
-      "passed": 132,
       "failed": 0,
-      "skipped": 1,
+      "passed": 130,
       "skip_reasons": [
         "Raster rendering requires macOS sips."
-      ]
-    },
-    "landlock_abi": 8,
-    "child_boundary_test": "passed on native x86_64; selected test-only Landlock/seccomp wrapper denied synthetic auth, process, network, IPC, and Docker controls; ABI 8 used seccomp for the complete socket syscall denial path",
-    "limitations": [
-      "The workflow ran the standard-library suite only; the optional Codex initialize-only startup was skipped.",
-      "No Docker, Home Assistant, secrets, provider authentication, model listing, or inference was used.",
-      "The passing child-boundary result is from the test-only Landlock/seccomp wrapper, not the Codex App Server complete built-in or MCP child boundary.",
-      "The standard-library suite does not qualify App Server startup or either integrated deployment topology.",
-      "One native x64 runner sample does not establish a low-ISA x86_64 baseline or workload CPU/RAM budgets."
-    ]
+      ],
+      "skipped": 1,
+      "total": 131
+    }
   },
   "earlier_run": {
-    "observed_at": "2026-12-27T05:02:58Z",
+    "child_boundary_test": "passed on native x86_64; selected test-only Landlock/seccomp wrapper denied synthetic auth, process, network, IPC, and Docker controls; ABI 8 used seccomp for the complete socket syscall denial path",
     "completed_at": "2026-12-27T05:03:16Z",
-    "git_head_sha": "f48ffb80e678c6ddda9ad6a8079f3f8ca45727e0",
     "event": "workflow_dispatch",
-    "run_id": 52060255199,
-    "run_url": "https://github.com/vypdev/habitat/actions/runs/52060255199",
+    "git_head_sha": "f48ffb80e678c6ddda9ad6a8079f3f8ca45727e0",
     "job_id": 160971399112,
     "job_url": "https://github.com/vypdev/habitat/actions/runs/52060255199/job/160971399112",
-    "test_run_duration_seconds": 2.112,
-    "target": {
-      "kernel_release": "7.0.0-48-generic",
-      "logical_cpu_count": 8,
-      "available_cpu_affinity_count": 8,
-      "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics",
-      "instruction_flags_observed": [
-        "sse2",
-        "sse4_2",
-        "avx",
-        "avx2",
-        "bmi1",
-        "bmi2",
-        "fma",
-        "aes"
-      ],
-      "cgroup_limits_reported": {}
-    },
-    "tests": {
-      "total": 131,
-      "passed": 130,
-      "failed": 0,
-      "skipped": 1,
-      "skip_reasons": [
-        "Raster rendering requires macOS sips."
-      ]
-    },
     "landlock_abi": 8,
-    "child_boundary_test": "passed on native x86_64; selected test-only Landlock/seccomp wrapper denied synthetic auth, process, network, IPC, and Docker controls; ABI 8 used seccomp for the complete socket syscall denial path",
     "limitations": [
       "No Codex startup, Docker, Home Assistant, secrets, provider authentication, model listing, or inference was used.",
       "The passing child-boundary result is from the test-only Landlock/seccomp wrapper, not the Codex App Server complete built-in or MCP child boundary.",
       "The standard-library suite does not qualify App Server startup or either integrated deployment topology."
-    ]
-  },
-  "excluded_run": {
-    "run_id": 52021606605,
-    "reported_head_sha": "b1392ddf0b6c3a7a4f350bb0b53858a309138791",
-    "checked_out_sha": "9d7d5e4e8acecab00a4d23a21211f23157fbc9bb",
-    "reason": "Runner checkout was stale despite a successful job; this result is excluded. The workflow now pins github.sha and asserts the checked-out HEAD."
-  },
-  "historical_latest_run": {
-    "observed_at": "2026-12-26T23:00:47Z",
-    "completed_at": "2026-12-26T23:01:02Z",
-    "git_head_sha": "8a29558b33eb56847a93a55f0746b4d2043434b9",
-    "event": "workflow_dispatch",
-    "run_id": 52021816785,
-    "run_url": "https://github.com/vypdev/habitat/actions/runs/52021816785",
-    "job_id": 160847724684,
-    "job_url": "https://github.com/vypdev/habitat/actions/runs/52021816785/job/160847724684",
-    "test_run_duration_seconds": 2.091,
+    ],
+    "observed_at": "2026-12-27T05:02:58Z",
+    "run_id": 52060255199,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52060255199",
+    "target": {
+      "available_cpu_affinity_count": 8,
+      "cgroup_limits_reported": {},
+      "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics",
+      "instruction_flags_observed": [
+        "sse2",
+        "sse4_2",
+        "avx",
+        "avx2",
+        "bmi1",
+        "bmi2",
+        "fma",
+        "aes"
+      ],
+      "kernel_release": "7.0.0-48-generic",
+      "logical_cpu_count": 8
+    },
+    "test_run_duration_seconds": 2.112,
     "tests": {
-      "total": 104,
-      "passed": 103,
       "failed": 0,
-      "skipped": 1,
+      "passed": 130,
       "skip_reasons": [
         "Raster rendering requires macOS sips."
-      ]
-    },
-    "landlock_abi": null,
+      ],
+      "skipped": 1,
+      "total": 131
+    }
+  },
+  "excluded_run": {
+    "checked_out_sha": "9d7d5e4e8acecab00a4d23a21211f23157fbc9bb",
+    "reason": "Runner checkout was stale despite a successful job; this result is excluded. The workflow now pins github.sha and asserts the checked-out HEAD.",
+    "reported_head_sha": "b1392ddf0b6c3a7a4f350bb0b53858a309138791",
+    "run_id": 52021606605
+  },
+  "historical_latest_run": {
     "child_boundary_test": "passed; Landlock/seccomp test-only wrapper denied all socket syscalls; ABI was not logged on this runner",
+    "completed_at": "2026-12-26T23:01:02Z",
+    "event": "workflow_dispatch",
+    "git_head_sha": "8a29558b33eb56847a93a55f0746b4d2043434b9",
+    "job_id": 160847724684,
+    "job_url": "https://github.com/vypdev/habitat/actions/runs/52021816785/job/160847724684",
+    "landlock_abi": null,
     "limitations": [
       "No Docker, Home Assistant, secrets, provider authentication, model listing, or inference was used.",
       "The passing child-boundary result is from the test-only Landlock/seccomp wrapper, not the Codex App Server's complete built-in or MCP child boundary.",
       "This unit suite does not qualify App Server startup or either integrated deployment topology."
-    ]
-  },
-  "earlier_previous_run": {
-    "git_head_sha": "1ba580c634e5e4d59d86f9b22ebcde0a0d455d87",
-    "event": "workflow_dispatch",
-    "run_id": 52057690097,
-    "run_url": "https://github.com/vypdev/habitat/actions/runs/52057690097",
-    "job_id": 160963205696,
-    "runner_name": "ubuntu-runner-2",
-    "landlock_abi": 8,
-    "test_run_duration_seconds": 2.105,
+    ],
+    "observed_at": "2026-12-26T23:00:47Z",
+    "run_id": 52021816785,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52021816785",
+    "test_run_duration_seconds": 2.091,
     "tests": {
-      "total": 131,
-      "passed": 130,
       "failed": 0,
-      "skipped": 1,
+      "passed": 103,
       "skip_reasons": [
         "Raster rendering requires macOS sips."
-      ]
+      ],
+      "skipped": 1,
+      "total": 104
+    }
+  },
+  "latest_run": {
+    "child_boundary_test": "passed on native x86_64; selected test-only Landlock/seccomp wrapper denied synthetic auth, process, network, IPC, and Docker controls; ABI 8 used seccomp for the complete socket syscall denial path",
+    "completed_at": "2026-12-27T05:58:33Z",
+    "event": "workflow_dispatch",
+    "git_head_sha": "b4206291cd9ca9c644b0fc7d54827b060fa65574",
+    "job_id": 160988545312,
+    "job_url": "https://github.com/vypdev/habitat/actions/runs/52065655728/job/160988545312",
+    "landlock_abi": 8,
+    "limitations": [
+      "The workflow ran the standard-library suite only; the optional Codex initialize-only startup was disabled.",
+      "No Docker, Home Assistant, secrets, provider authentication, model listing, or inference was used.",
+      "The passing child-boundary result is from the test-only Landlock/seccomp wrapper, not the Codex App Server complete built-in or MCP child boundary.",
+      "The standard-library suite does not qualify App Server startup or either integrated deployment topology.",
+      "One native x64 runner sample does not establish a low-ISA x86_64 baseline or workload CPU/RAM budgets."
+    ],
+    "observed_at": "2026-12-27T05:56:25Z",
+    "run_id": 52065655728,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52065655728",
+    "target": {
+      "available_cpu_affinity_count": 8,
+      "cgroup_limits_reported": {},
+      "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics",
+      "instruction_flags_observed": [
+        "sse2",
+        "sse4_2",
+        "avx",
+        "avx2",
+        "bmi1",
+        "bmi2",
+        "fma",
+        "aes"
+      ],
+      "kernel_release": "7.0.0-48-generic",
+      "logical_cpu_count": 8
     },
-    "child_boundary_test": "passed on native x86_64; selected test-only Landlock/seccomp wrapper denied synthetic auth, process, network, IPC, and Docker controls"
-  }
+    "test_run_duration_seconds": 2.528,
+    "tests": {
+      "failed": 0,
+      "passed": 134,
+      "skip_reasons": [
+        "Raster rendering requires macOS sips."
+      ],
+      "skipped": 1,
+      "total": 135
+    }
+  },
+  "previous_run": {
+    "child_boundary_test": "passed on native x86_64; selected test-only Landlock/seccomp wrapper denied synthetic auth, process, network, IPC, and Docker controls; ABI 8 used seccomp for the complete socket syscall denial path",
+    "completed_at": "2026-12-27T05:38:02Z",
+    "event": "workflow_dispatch",
+    "git_head_sha": "33e72b5142531ee6892c058e9452a2a870a21673",
+    "job_id": 160982721926,
+    "job_url": "https://github.com/vypdev/habitat/actions/runs/52063815419/job/160982721926",
+    "landlock_abi": 8,
+    "limitations": [
+      "The workflow ran the standard-library suite only; the optional Codex initialize-only startup was skipped.",
+      "No Docker, Home Assistant, secrets, provider authentication, model listing, or inference was used.",
+      "The passing child-boundary result is from the test-only Landlock/seccomp wrapper, not the Codex App Server complete built-in or MCP child boundary.",
+      "The standard-library suite does not qualify App Server startup or either integrated deployment topology.",
+      "One native x64 runner sample does not establish a low-ISA x86_64 baseline or workload CPU/RAM budgets."
+    ],
+    "observed_at": "2026-12-27T05:37:50Z",
+    "run_id": 52063815419,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52063815419",
+    "runner_name": "ubuntu-runner-1",
+    "target": {
+      "available_cpu_affinity_count": 8,
+      "cgroup_limits_reported": {},
+      "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics",
+      "instruction_flags_observed": [
+        "sse2",
+        "sse4_2",
+        "avx",
+        "avx2",
+        "bmi1",
+        "bmi2",
+        "fma",
+        "aes"
+      ],
+      "kernel_release": "7.0.0-48-generic",
+      "logical_cpu_count": 8
+    },
+    "test_run_duration_seconds": 2.152,
+    "tests": {
+      "failed": 0,
+      "passed": 132,
+      "skip_reasons": [
+        "Raster rendering requires macOS sips."
+      ],
+      "skipped": 1,
+      "total": 133
+    }
+  },
+  "result": "pass",
+  "runner": {
+    "architecture": "x86_64",
+    "group": "vypdev",
+    "os": "Linux",
+    "python": "3.11.17"
+  },
+  "schema_version": 3,
+  "scope": "standard-library synthetic F0 unit suite only; no App Server startup"
 }
