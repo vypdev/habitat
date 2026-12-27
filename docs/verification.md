@@ -587,6 +587,16 @@ not establish environment containment for the built-in execution path. The
 [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-builtin-stable-x64-52188851418.json)
 records boolean and variable-name findings only.
 
+PR follow-up [52190720987](https://github.com/vypdev/habitat/actions/runs/52190720987)
+passed 212/213 tests with one macOS-only skip. The temporary Codex environment
+filter removed the synthetic `ACCESS_TOKEN` marker from direct child
+environments and returned a grandchild report, but both built-in and MCP
+children could read the App Server parent environment through procfs. This
+confirms that filtering subprocess environments alone does not isolate a
+secret held in the App Server environment. No auth, model, inference, or HA
+was used. The result is a **FAIL** for that boundary; see the
+[sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-parent-env-stable-x64-52190720987.json).
+
 ## Definition of Done
 
 A capability is ready for its phase only after its owning SDD and versioned

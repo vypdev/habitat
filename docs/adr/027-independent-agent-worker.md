@@ -545,3 +545,13 @@ outer test Bubblewrap boundary. No provider auth, model, inference, or HA was
 used. The x64 built-in environment gate is **FAIL**; the earlier unwrapped
 auth-file exposure remains unresolved, so no deployment passes F0. See the
 [sanitized failure artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-builtin-stable-x64-52188851418.json).
+
+PR follow-up [52190720987](https://github.com/vypdev/habitat/actions/runs/52190720987)
+showed that Codex's temporary environment filter removes the marker from
+child environments but does not hide the App Server parent environment: both
+the direct built-in child and the MCP child read it through procfs. This test
+used the outer Bubblewrap boundary, not the normal Codex child sandbox or an
+independent MCP launcher. It fails the filter-only approach without deciding
+whether those separate boundaries can pass. The independent Worker remains
+disabled pending process and auth-storage isolation for every child path. See
+the [sanitized result](../../spikes/f0/artifacts/app-server-outer-bwrap-parent-env-stable-x64-52190720987.json).

@@ -131,3 +131,13 @@ received. The separately launched MCP child and grandchild omitted the marker
 and passed their selected checks. This is a concrete built-in environment
 containment failure and does not change the proposed runtime status or pin.
 See the [sanitized result](../../spikes/f0/artifacts/app-server-outer-bwrap-builtin-stable-x64-52188851418.json).
+
+PR run [52190720987](https://github.com/vypdev/habitat/actions/runs/52190720987)
+tested a temporary `shell_environment_policy.ignore_default_excludes = false`
+configuration. The policy removed the synthetic token name from the tested
+child and descendant environments, but both the built-in child and the MCP
+child could read App Server's parent environment through procfs and observe
+the marker. The filtering policy therefore does not close the environment
+boundary. The standard runtime pin remains provisional; complete per-child
+process isolation and the unwrapped auth-file exposure remain open. See the
+[sanitized result](../../spikes/f0/artifacts/app-server-outer-bwrap-parent-env-stable-x64-52190720987.json).

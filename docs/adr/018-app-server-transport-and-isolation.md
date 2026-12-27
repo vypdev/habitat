@@ -344,3 +344,13 @@ as a candidate mitigation, but it does not establish that children cannot
 inspect a parent process environment or access the auth file. Keep the
 Agent Worker disabled until all child paths pass the complete isolation gate.
 See the [sanitized x64 result](../../spikes/f0/artifacts/app-server-outer-bwrap-builtin-stable-x64-52188851418.json).
+
+PR follow-up [52190720987](https://github.com/vypdev/habitat/actions/runs/52190720987)
+confirmed that distinction on native Linux x64. `ignore_default_excludes =
+false` removed the synthetic `ACCESS_TOKEN` name from the tested child
+environments, but both the built-in child and MCP child could read the App
+Server parent environment through procfs and observe the marker. The inner
+Codex runtime sandbox and independent MCP Bubblewrap launcher were not enabled
+in that test mode, so this is not evidence that either mechanism fails. It
+does show that environment filtering alone is insufficient. The all-child
+isolation gate remains **FAIL**.

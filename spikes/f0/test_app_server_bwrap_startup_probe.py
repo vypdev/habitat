@@ -124,6 +124,7 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
         ])
 
     def test_builtin_child_mode_is_opt_in(self):
+        self.assertEqual(probe.BUILTIN_CHILD_SANDBOX_POLICY, "readOnly")
         command = probe.build_command(
             bwrap="/usr/bin/bwrap",
             script="/tmp/f0/app_server_bwrap_startup_probe.py",

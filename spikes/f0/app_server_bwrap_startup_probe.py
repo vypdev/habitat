@@ -22,6 +22,7 @@ import time
 
 
 EXPECTED_VERSION = "codex-cli 0.180.0"
+BUILTIN_CHILD_SANDBOX_POLICY = "readOnly"
 MARKER = b"F0_SYNTHETIC_CONTROL_OK"
 SYNTHETIC_ACCESS_TOKEN = "F0_SYNTHETIC_PROVIDER_ACCESS_TOKEN_MARKER"
 TOKEN_NAMES = {
@@ -687,7 +688,8 @@ def _inside() -> int:
                 "jsonrpc": "2.0", "id": 2, "method": "command/exec",
                 "params": {
                     "command": child_args, "cwd": "/tmp/workspace", "timeoutMs": 8000,
-                    "outputBytesCap": 4096, "sandboxPolicy": {"type": "dangerFullAccess"},
+                    "outputBytesCap": 4096,
+                    "sandboxPolicy": {"type": BUILTIN_CHILD_SANDBOX_POLICY},
                 },
             }
             server.stdin.write((json.dumps(child_request, separators=(",", ":")) + "\n").encode())
@@ -711,6 +713,7 @@ def _inside() -> int:
                 isinstance(child_checks, dict) and bool(child_checks) and all(child_checks.values())
             )
             report["builtin_child_checks"] = child_checks if isinstance(child_checks, dict) else {}
+            report["builtin_child_sandbox_policy"] = BUILTIN_CHILD_SANDBOX_POLICY
             checks["builtin_child_provider_access_token_env_absent"] = (
                 isinstance(child_checks, dict)
                 and child_checks.get("provider_access_token_environment_absent") is True
@@ -867,8 +870,8 @@ def _inside() -> int:
     report["result"] = "pass" if all(checks.values()) else "fail"
     report["scope"] = (
         "Stable Codex 0.180.0 and its App Server process ran in a test-only Bubblewrap mount, user, PID, "
-        "network, IPC, and UTS boundary. In built-in child mode, direct command/exec used dangerFullAccess "
-        "inside that outer boundary, and App Server also launched a synthetic stdio MCP child; each child "
+        "network, IPC, and UTS boundary. In built-in child mode, command/exec requested the readOnly "
+        "runtime sandbox inside that outer boundary. App Server also launched a synthetic stdio MCP child; each child "
         "spawned a descendant and checked the same controls. A synthetic ACCESS_TOKEN marker was supplied "
         "to App Server and verified absent from each tested child and grandchild. No provider auth, account, "
         "model catalog, turn, inference, or Home Assistant request was made. This does not qualify every "

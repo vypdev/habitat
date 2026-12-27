@@ -566,6 +566,7 @@ jobs:
               "bubblewrap_version": report.get("bubblewrap_version"),
               "protocol_methods_sent": report.get("protocol_methods_sent"),
               "child_environment_policy_configured": report.get("child_environment_policy_configured"),
+              "builtin_child_sandbox_policy": report.get("builtin_child_sandbox_policy"),
               "builtin_child_checks": report.get("builtin_child_checks"),
               "builtin_child_environment_names": report.get("builtin_child_environment_names"),
               "builtin_child_parent_environment_readable": report.get("builtin_child_parent_environment_readable"),

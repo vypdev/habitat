@@ -114,9 +114,12 @@ It also supplies an `ACCESS_TOKEN` marker only to the synthetic App Server,
 configures Codex to exclude secret-named variables from child environments,
 and checks whether each child can read the immediate parent's environment
 through procfs. The report retains booleans and variable names, never values.
-The direct command's `dangerFullAccess` request is made only inside the outer
-test boundary. The MCP server exposes one synthetic boundary-report tool; the
-probe sends one direct synthetic tool-call RPC and no model turn. It does not
+The first built-in child environment probe used `dangerFullAccess` only inside
+the outer test boundary. The current PR probe requests the Codex `readOnly`
+child sandbox to test whether that runtime boundary hides the parent process;
+its result is recorded separately from the outer-only run. The MCP server
+exposes one synthetic boundary-report tool; the probe sends one direct
+synthetic tool-call RPC and no model turn. It does not
 test every built-in or MCP implementation, Habitat's five broker tools, the
 product network guard, or deployment qualification. This probe now runs on PR
 events and remains available through its manual-dispatch input. It installs
@@ -124,6 +127,14 @@ stable `0.180.0` from the exact npm lock before the Bubblewrap boundary; runner
 process egress is not isolated. See the
 [sanitized run record](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52168106368.json)
 and the [later built-in environment failure](../spikes/f0/artifacts/app-server-outer-bwrap-builtin-stable-x64-52188851418.json).
+PR follow-up [52190720987](https://github.com/vypdev/habitat/actions/runs/52190720987)
+showed that the configured filter removes `ACCESS_TOKEN` from child environments
+but that the built-in and MCP child can read the App Server parent environment
+through procfs. This demonstrates that the filter alone cannot protect a token
+left in the App Server process environment. The probe still uses outer test
+Bubblewrap and does not qualify the runtime's normal child sandbox or an
+independent MCP launcher; see its
+[sanitized result](../spikes/f0/artifacts/app-server-outer-bwrap-parent-env-stable-x64-52190720987.json).
 
 A seventh manual-dispatch-only input compares an Ed25519 host-key fingerprint
 observed from the user-provided Home Assistant Green terminal with the local
