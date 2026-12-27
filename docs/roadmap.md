@@ -490,3 +490,12 @@ occurred. Child creation remains denied and Bubblewrap unavailable, so no MCP
 or built-in children were tested. This is synthetic transport evidence and
 does not close the deployment or isolation gate. See the [run-specific
 artifact](../spikes/f0/artifacts/openssh-app-server-transport-arm64-20261227T185029Z.json).
+
+A read-only check on the real HAOS Green host found its installed `0.1.4`
+Supervisor harness stopped. It was started manually for a health response
+and stopped afterward. The response confirmed the ARM64 ingress/environment
+slice and no forbidden HA token names in the UID-1000 child, with parent token
+name presence retained only as booleans. No token values, entities, or
+services were accessed. The app states it is not the Habitat runtime; this
+does not qualify Core or an external Worker. See the [sanitized UI
+record](../spikes/f0/artifacts/home-assistant-f0-harness-ui-20261227.json).

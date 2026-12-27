@@ -31,6 +31,17 @@ installed or changed no app. It confirms the target platform only; no Habitat
 Core or external Worker was deployed. See the
 [sanitized version record](../spikes/f0/artifacts/home-assistant-green-version-read-only.json).
 
+A later authenticated Chrome UI check found the already-installed Habitat F0
+Supervisor harness `0.1.4` stopped. It was started manually to read its health
+response and stopped again. The response reported ARM64, Node `24.20.0`, UID
+1000, both ingress header-presence checks, and an empty list of forbidden HA
+token names in the child; the parent token-name presence was recorded only as
+booleans. No token values, entity states, or service calls were accessed, and
+no settings changed. The harness explicitly identifies itself as synthetic,
+not the Habitat runtime. This confirms one Supervisor ingress/environment
+slice on the real HAOS host; no Habitat Agent Worker or external Worker was
+qualified. See the [sanitized UI result](../spikes/f0/artifacts/home-assistant-f0-harness-ui-20261227.json).
+
 ## Summary
 
 The named-profile lifecycle run on Darwin arm64 used the pinned runtime and experimental `f0-isolation` profile. Initialization, official ChatGPT auth, eligible `gpt-6.3-astra` inference, six streamed deltas, thread recovery after process restart, and terminal cancellation status `interrupted` all passed. Before inference, built-in `command/exec` could not open the synthetic outside-workspace marker or the temporary auth file; no auth bytes were read. The cancellation turn started, but no delta arrived during the 45-second wait before interruption, so cancellation during streamed output was not observed.

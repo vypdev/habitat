@@ -290,6 +290,16 @@ installed no app. This establishes that a genuine HAOS target is available,
 not an external Worker deployment or F0 pass. See the
 [sanitized version record](../spikes/f0/artifacts/home-assistant-green-version-read-only.json).
 
+A later authenticated Chrome UI check found the installed Habitat F0
+Supervisor harness `0.1.4` stopped, started it manually for a health response,
+then stopped it again. The response reported ARM64, Node `24.20.0`, UID 1000,
+both ingress header-presence checks, and no forbidden HA token names in the
+child; parent token-name presence was retained only as booleans. No token
+values, entity state, or services were accessed and no configuration changed.
+This verifies the harness ingress/environment slice on this HAOS host only;
+the harness is not Habitat Core or an Agent Worker. See the [sanitized UI
+record](../spikes/f0/artifacts/home-assistant-f0-harness-ui-20261227.json).
+
 On 2026-12-27, the updated MCP diagnostic and Landlock launcher modules passed
 23/23 tests in a networkless OrbStack Linux ARM64 container using image
 `sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d`.

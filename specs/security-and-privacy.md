@@ -614,6 +614,15 @@ No provider auth, model listing, inference, HA, provider egress, or package
 download occurred. This narrows transport evidence; it does not close
 R-SEC-02. See the [run-specific artifact](../spikes/f0/artifacts/openssh-app-server-transport-arm64-20261227T185029Z.json).
 
+A read-only UI health check on the real HAOS Green host found the installed
+Supervisor harness `0.1.4` stopped, started it for the response, and stopped
+it again. The response showed both ingress header-presence checks and an
+empty forbidden HA-token-name list in its UID-1000 child. Parent token-name
+presence was recorded only as booleans. No token values, entity states, or
+services were accessed, and no app settings changed. The harness is not the
+Habitat runtime, so this is not Agent Worker isolation evidence and does not
+close R-SEC-02. See the [sanitized UI result](../spikes/f0/artifacts/home-assistant-f0-harness-ui-20261227.json).
+
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |

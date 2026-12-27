@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-27T19:01:52Z",
+  "probe": "authenticated Home Assistant UI read-only F0 harness status check",
+  "target": {
+    "model": "Home Assistant Green",
+    "installation_type": "Home Assistant OS",
+    "os_version": "18.4",
+    "core_version": "2026.12.3",
+    "supervisor_version": "2026.12.4",
+    "frontend_version": "20261125.7"
+  },
+  "harness": {
+    "slug": "local_habitat_f0_supervisor_harness",
+    "name": "Habitat F0 Supervisor harness",
+    "version": "0.1.4",
+    "description": "Synthetic Ingress, environment, storage, and lifecycle probe. Not the Habitat runtime.",
+    "state_before": "stopped",
+    "started_for_health_observation": true,
+    "state_after": "stopped",
+    "start_on_boot": false,
+    "watchdog": false,
+    "auto_update": false,
+    "health_response": {
+      "app": "habitat-f0-supervisor-harness",
+      "version": "0.1.4",
+      "node_arch": "arm64",
+      "node_version": "v24.20.0",
+      "server_uid": 1000,
+      "ingress_prefix_header_present": true,
+      "ingress_user_id_header_present": true,
+      "forbidden_token_names_in_child": [],
+      "parent_token_name_presence": {
+        "SUPERVISOR_TOKEN": true,
+        "HASSIO_TOKEN": true
+      }
+    }
+  },
+  "scope": {
+    "entity_states_read": false,
+    "services_called": false,
+    "habitat_worker_deployed_on_haos": false,
+    "settings_changed": false,
+    "interpretation": "PASS for authenticated UI access and the installed synthetic harness health response on this HAOS host. This does not deploy Habitat Core or an external Worker, test App Server isolation, or close a platform gate."
+  }
+}
