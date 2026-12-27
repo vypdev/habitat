@@ -490,6 +490,14 @@ direct launcher again exited 127 with `bwrap_error_unclassified` and a
 it. App Server was skipped and no child boundary was tested. The native x64
 gate remains **FAIL**; cleanup completed with no auth, model, inference, or HA.
 
+Later native x64 no-wrapper runs reproduced the App Server MCP handshake
+failure. Run `52136652944` used `--no-model`; it returned zero tools, reported
+`mcp_handshake_transport`, and produced no child report. This confirms the
+handshake failure is independent of model configuration but leaves the child
+boundary unproven. No authentication, model listing, inference, or HA request
+occurred; cleanup completed. The runner did not enforce process-level egress
+isolation. Keep the Worker disabled. See the [sanitized follow-up](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64-followup.json).
+
 A no-auth OpenSSH prototype later passed selected channel checks on OrbStack
 ARM64: host-key pinning, public-key authentication, forced App Server stdio,
 and denial of mismatched keys, PTY, a remote command, and direct TCP

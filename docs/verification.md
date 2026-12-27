@@ -143,6 +143,12 @@ or issue automation triggers.
   [alpha wrapper](../spikes/f0/artifacts/app-server-mcp-landlock-linux-x64.json),
   and [stable comparison](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json)
   artifacts for target blockers.
+  The follow-up no-wrapper probe [52136652944](https://github.com/vypdev/habitat/actions/runs/52136652944)
+  ran `--no-model` on native Linux x64 and again received `mcp_handshake_transport`,
+  zero tools, and no child report. Its 184-test suite passed 183 tests with one
+  macOS-only skip; cleanup completed. This confirms the handshake failure is
+  independent of model configuration but leaves the child-isolation gate failed.
+  See the [sanitized follow-up](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64-followup.json).
 - **Catalog (F3/F4/F6).** Exercise 100 instances of 10 assets. Verify
   shared geometry, independent identities, floor poses, picking, pending
   placements, and duplication without bindings. Cover compatible and

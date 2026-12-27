@@ -323,5 +323,10 @@ follow-up on head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e` passed 161 of 162
 tests and failed with the same empty-child-report/handshake categories. Both
 used no provider auth, model selection, inference, or HA. Do not retry the
 latest failed stable probe without a new explicit approval.
+A later native x64 no-wrapper alpha probe on 2026-12-27 used `--no-model` and
+again returned `mcp_handshake_transport`, zero tools, and no child report. It
+used no auth, model listing, inference, or HA; the App Server child-isolation
+gate remains **FAIL** and the Agent Worker stays disabled. See
+`spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64-followup.json`.
 See [F0 validation](docs/f0-validation.md) and
 [ADR-027](docs/adr/027-independent-agent-worker.md).

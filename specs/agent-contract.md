@@ -253,6 +253,13 @@ the same 195-byte `bwrap_error_unclassified` projection. The new namespace
 and payload-exec matchers did not identify it. App Server was skipped; no
 child report was observed. The Worker stays disabled.
 
+A later native x64 no-wrapper probe [52136652944](https://github.com/vypdev/habitat/actions/runs/52136652944)
+used `--no-model` and still received `mcp_handshake_transport`, zero tools,
+and no child report from the pinned App Server. No model selection, auth,
+inference, or HA request occurred. The result shows the failure does not
+depend on the model field; it remains a failed child-isolation probe. See the
+[sanitized follow-up](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64-followup.json).
+
 A later approved one-turn run used the final OpenSSH Worker with the exact
 twelve-host provider policy. The model completed one turn and called the five
 declared Core broker tools in order. All 18 live-turn checks passed, including

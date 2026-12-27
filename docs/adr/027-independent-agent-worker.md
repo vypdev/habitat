@@ -373,5 +373,12 @@ and all HA credentials. Restoring Core revokes active grants and requires
 worker identity verification or re-pairing. Worker credentials are backed up
 and recovered separately under the selected credential policy.
 
+A later native Linux x64 no-wrapper probe [52136652944](https://github.com/vypdev/habitat/actions/runs/52136652944)
+used the pinned `codex-cli 0.180.0-alpha.5.1` with `--no-model` and again
+received `mcp_handshake_transport`, zero tools, and no child report. This
+confirms that the observed handshake failure does not require a model field;
+it does not establish a child boundary. The runtime and deployment decision
+remain unqualified. See the [sanitized follow-up](../../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64-followup.json).
+
 The implementation and all deployment gates remain incomplete. See the
 [F0 validation record](../f0-validation.md), [phase gates](../roadmap.md#decisions-that-require-approval-or-evidence), and [verification matrix](../verification.md).

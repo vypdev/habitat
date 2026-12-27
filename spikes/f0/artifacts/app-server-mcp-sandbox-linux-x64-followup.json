@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "probe": "native Linux x86_64 App Server stdio MCP baseline, including a no-model control, without a sandbox wrapper",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "kernel": "7.0.0-48-generic",
+    "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+    "python": "3.11.17",
+    "node": "24.20.0"
+  },
+  "suite": {
+    "tests": 184,
+    "passed": 183,
+    "skipped": 1,
+    "failed": 0,
+    "skip_reason": "macOS-only raster test"
+  },
+  "runs": [
+    {
+      "run_id": 52135589145,
+      "run_url": "https://github.com/vypdev/habitat/actions/runs/52135589145",
+      "job_id": 161212295437,
+      "head_sha": "3e4df8f17b944dd1a7626986367d6e074b649c84",
+      "suite_duration_seconds": 3.158,
+      "probe_projection": "failed",
+      "projection_error": "NameError: boundary was not defined in the workflow sanitizer",
+      "cleanup_completed": true,
+      "interpretation": "The synthetic probe report was read by the sanitizer, but the workflow failed before emitting its projected result. No runtime conclusion is recorded from this run."
+    },
+    {
+      "run_id": 52136042124,
+      "run_url": "https://github.com/vypdev/habitat/actions/runs/52136042124",
+      "job_id": 161213769802,
+      "head_sha": "aab4813ba2db911f9850e4b9179a7de67b77ea98",
+      "suite_duration_seconds": 2.566,
+      "model_selected": true,
+      "model_turn_started": false,
+      "authenticated": false,
+      "inference": false,
+      "result": "fail",
+      "runtime": "codex-cli 0.180.0-alpha.5.1",
+      "mcp_runtime_status": "failed",
+      "mcp_tools_error_category": "mcp_handshake_transport",
+      "tool_names": [],
+      "failure_stage": "mcp_child_report",
+      "failure_category": "mcp_child_report_unavailable",
+      "mcp_child_report_observed": false,
+      "cleanup_completed": true
+    },
+    {
+      "run_id": 52136652944,
+      "run_url": "https://github.com/vypdev/habitat/actions/runs/52136652944",
+      "job_id": 161215733489,
+      "head_sha": "bffebb7955a65e2d15a94499cd90ce764932d089",
+      "suite_duration_seconds": 2.559,
+      "command": "python3 spikes/f0/app_server_mcp_probe.py --no-model",
+      "model_selected": false,
+      "model_turn_started": false,
+      "authenticated": false,
+      "inference": false,
+      "home_assistant": false,
+      "result": "fail",
+      "runtime": "codex-cli 0.180.0-alpha.5.1",
+      "mcp_runtime_status": "failed",
+      "mcp_tools_error_category": "mcp_handshake_transport",
+      "tool_names": [],
+      "failure_stage": "mcp_child_report",
+      "failure_category": "mcp_child_report_unavailable",
+      "mcp_child_report_observed": false,
+      "cleanup_completed": true,
+      "interpretation": "The pinned App Server reproduced the stdio MCP handshake failure with no model set, no authentication, and no inference. This is a failing runtime probe, not evidence that child isolation passed."
+    }
+  ],
+  "external_requests": {
+    "npm_registry_package_retrieval": true,
+    "provider_authentication": false,
+    "model_listing": false,
+    "inference": false,
+    "home_assistant": false
+  },
+  "runner_process_egress_isolated": false,
+  "f0_gate": "FAIL",
+  "artifact_source": "Sanitized GitHub Actions step projection and job summaries; raw runner temp files were removed by cleanup."
+}

@@ -378,6 +378,11 @@ remain follow-up decisions.
    seccomp profile. User-namespace sysctl paths were unavailable inside the
    container, so the exact cause remains undetermined; no policy was relaxed.
    See the [diagnostic artifact](../spikes/f0/artifacts/app-server-linux-userns-diagnostic-arm64.json).
+   A native x64 no-wrapper App Server probe [52136652944](https://github.com/vypdev/habitat/actions/runs/52136652944)
+   omitted the model field and reproduced the MCP handshake failure with zero
+   tools and no child report. This confirms the failure is independent of
+   model configuration but leaves the child boundary unresolved; see the
+   [follow-up artifact](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64-followup.json).
 3. Qualify genuine Supervisor/HAOS and the maintainer-confirmed standalone
    Habitat Compose host separately. Record native or emulated architecture,
    Ingress identity, storage, lifecycle, runtime versions, and the complete
