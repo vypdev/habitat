@@ -516,6 +516,18 @@ Landlock/seccomp denials. This broadens runtime-package evidence to native
 x64, but leaves full child isolation, process egress, and deployment
 qualification open. See the [sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-lock-x64-52173333264.json).
 
+Manual stable x64 run [52176244994](https://github.com/vypdev/habitat/actions/runs/52176244994)
+then passed the outer Bubblewrap slice for a direct `command/exec` child and
+one App Server-launched synthetic MCP child, including one descendant from
+each. All reachable synthetic auth/file/PID, IPv4/IPv6, and Unix controls were
+denied inside the outer boundary; environment, DNS, Docker socket, HA-token
+names, namespaces, and capabilities were checked. It used the locked stable
+`0.180.0` package with lifecycle scripts disabled and no auth, model, inference,
+or HA. Runner process egress was not isolated. This adds selected built-in and
+descendant evidence only; it does not close complete child isolation, product
+egress, or either deployment topology. F0 remains **NO-GO**. See the
+[sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52176244994.json).
+
 A local ARM64 OpenSSH/App Server rerun on commit
 `41df35688890b2e79fc3e6f6e5600453349bb500` passed 109/109 no-auth checks for
 the SSH channel, pairing and key rotation/revocation, guard failure/restart,

@@ -500,6 +500,19 @@ IPC denial checks passed under test-only Landlock/seccomp ABI 8. This does not
 qualify all built-ins/descendants, process egress, or a Habitat deployment.
 See the [sanitized x64 artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-lock-x64-52173333264.json).
 
+Native x64 run [52176244994](https://github.com/vypdev/habitat/actions/runs/52176244994)
+passed 209/210 tests with one macOS-only skip and passed a stable Codex
+`0.180.0` outer Bubblewrap child slice from the exact committed package lock.
+It checked a direct `command/exec` child, one App Server-launched synthetic
+MCP child, and one descendant from each, with reachable synthetic host
+controls for auth/file/PID, IPv4/IPv6, and Unix IPC denied inside the boundary.
+The probe also checked environment, DNS, Docker socket, HA-token names,
+namespace inheritance, and empty effective capabilities. It sent no model
+catalog or turn request, used no auth or HA, and did not isolate runner process
+egress. This is selected test-only containment evidence, not all built-ins,
+the production guard, or deployment qualification. See the
+[sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52176244994.json).
+
 ## Definition of Done
 
 A capability is ready for its phase only after its owning SDD and versioned

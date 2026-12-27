@@ -644,6 +644,19 @@ built-in, descendant, production policy, or deployment. The runner did not
 enforce process-level egress isolation. See the
 [sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-lock-x64-52173333264.json).
 
+Native x64 run [52176244994](https://github.com/vypdev/habitat/actions/runs/52176244994)
+passed a further test-only outer Bubblewrap slice with stable `0.180.0` from
+the exact committed lock. A direct `command/exec` child and a real
+App Server-launched synthetic MCP child each spawned a descendant. Reachable
+host-positive synthetic auth/file/PID, IPv4/IPv6, and Unix controls were denied
+in the confined processes; environment, DNS, Docker socket, HA-token names,
+namespace inheritance, and empty capabilities also passed. No provider auth,
+model listing, inference, HA, or household data was used. This does not cover
+every built-in/MCP child, the product guard or egress policy, or a deployment;
+the runner itself had no process-level egress isolation. The complete F0
+isolation gate remains **NO-GO**. See the
+[sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52176244994.json).
+
 A later no-auth OpenSSH/App Server rerun on OrbStack ARM64, commit
 `41df35688890b2e79fc3e6f6e5600453349bb500`, passed 109/109 synthetic checks
 for the SSH startup/close path, pairing and key rotation/revocation, guard
