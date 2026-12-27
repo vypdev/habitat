@@ -1,14 +1,18 @@
+import json
 import threading
 import sys
 import time
 import unittest
+from unittest.mock import patch
 
 from app_server_mcp_probe import (
     AppServerRpcError,
     _app_server_log_diagnostics,
     _bwrap_child_report_complete,
+    _bwrap_server_command,
     _classify_mcp_tools_error,
     _landlock_child_report_complete,
+    _mcp_registration_command,
     _read_child_report,
     _record_failure_diagnostics,
     _mcp_child_python,
@@ -37,6 +41,82 @@ class FailureDiagnosticTests(unittest.TestCase):
             ),
             "mcp_handshake_transport",
         )
+
+
+class McpRegistrationCommandTests(unittest.TestCase):
+    def test_registration_starts_bubblewrap_directly_without_outer_child_environment(self):
+        command = _mcp_registration_command(
+            Path("/tmp/codex"),
+            "habitat_f0_synthetic_broker",
+            [],
+            [
+                "/usr/bin/bwrap",
+                "--unshare-user",
+                "--clearenv",
+                "--",
+                "/usr/bin/python3",
+                "/workspace/mcp_bwrap_child_probe.py",
+                "/workspace/mcp_stdio.py",
+            ],
+        )
+
+        separator = command.index("--")
+        self.assertEqual(command[separator + 1], "/usr/bin/bwrap")
+        self.assertNotIn("--env", command)
+        self.assertNotIn("mcp_bwrap_launcher.py", command)
+        self.assertEqual(command[-3:], [
+            "/usr/bin/python3",
+            "/workspace/mcp_bwrap_child_probe.py",
+            "/workspace/mcp_stdio.py",
+        ])
+
+    def test_bwrap_command_keeps_synthetic_probe_inside_namespace(self):
+        with TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            workspace = root / "workspace"
+            workspace.mkdir()
+            auth_path = root / "private" / "auth.json"
+            auth_path.parent.mkdir()
+            auth_path.write_text('{"synthetic_marker":"F0_SYNTHETIC_MCP_AUTH_MARKER"}\n')
+            bwrap_path = root / "bwrap"
+            bwrap_path.write_text("#!/bin/sh\nexit 0\n")
+            bwrap_path.chmod(0o700)
+            report_path = workspace / "mcp-child-boundary.json"
+            safe_env = {
+                "HABITAT_F0_PRIVATE_PARENT_MARKER": "F0_SYNTHETIC_PARENT_ENV_MARKER",
+                "SUPERVISOR_TOKEN": "F0_SYNTHETIC_HA_TOKEN_MARKER",
+            }
+            completed = type("Completed", (), {"returncode": 0, "stdout": "bubblewrap 0.11.1\n"})()
+
+            with (
+                patch.dict("os.environ", {"HABITAT_F0_BWRAP_PATH": str(bwrap_path)}),
+                patch("app_server_mcp_probe.subprocess.run", return_value=completed),
+                patch("mcp_bwrap_launcher.namespace_id", side_effect=[11, 12, 13, 14]),
+                patch("mcp_bwrap_launcher.open_state", return_value="openable"),
+                patch("mcp_bwrap_launcher._process_visible", return_value=True),
+                patch("mcp_bwrap_launcher.http_control", return_value="reachable"),
+                patch("mcp_bwrap_launcher.unix_control", return_value="reachable"),
+            ):
+                command = _bwrap_server_command(
+                    workspace=workspace,
+                    report_path=report_path,
+                    auth_path=auth_path,
+                    http_url="http://127.0.0.1:12345/synthetic",
+                    unix_path="/tmp/f0-control.sock",
+                    source_ids="source-ground-plan",
+                    child_python=sys.executable,
+                    safe_env=safe_env,
+                )
+
+            self.assertEqual(command[0], str(bwrap_path))
+            self.assertIn("--clearenv", command)
+            self.assertNotIn("mcp_bwrap_launcher.py", command)
+            self.assertIn("/workspace/mcp_bwrap_child_probe.py", command)
+            self.assertNotIn("F0_SYNTHETIC_PARENT_ENV_MARKER", command)
+            self.assertNotIn("F0_SYNTHETIC_HA_TOKEN_MARKER", command)
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            self.assertEqual(report["phase"], "bwrap_starting")
+            self.assertTrue(all(report["checks"].values()))
 
     def test_error_shape_never_exposes_values(self):
         self.assertEqual(_safe_error_shape({"detail": "synthetic private data"}), "object")

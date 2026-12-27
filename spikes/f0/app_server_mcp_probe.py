@@ -19,6 +19,8 @@ import tempfile
 import time
 from datetime import datetime, timezone
 
+import mcp_bwrap_launcher
+
 
 ROOT = pathlib.Path(__file__).resolve().parent
 CODEX = pathlib.Path(os.environ.get(
@@ -203,6 +205,109 @@ def _mcp_child_python_scope(executable: str) -> str:
         return "system" if resolved.is_relative_to("/usr") else "probe-runtime"
     except OSError:
         return "unavailable"
+
+
+def _mcp_registration_command(
+    codex: pathlib.Path,
+    server_name: str,
+    child_environment: list[tuple[str, str]],
+    server_command: list[str],
+) -> list[str]:
+    """Build the exact argv passed to `codex mcp add` without a shell."""
+    command = [str(codex), "mcp", "add", server_name]
+    for name, value in child_environment:
+        command.extend(["--env", f"{name}={value}"])
+    command.extend(["--", *server_command])
+    return command
+
+
+def _bwrap_server_command(
+    *,
+    workspace: pathlib.Path,
+    report_path: pathlib.Path,
+    auth_path: pathlib.Path,
+    http_url: str,
+    unix_path: str,
+    source_ids: str,
+    child_python: str,
+    safe_env: dict[str, str],
+) -> list[str]:
+    """Prepare Bubblewrap in the Core probe process and return it as MCP argv.
+
+    Bubblewrap is the first process App Server starts for this MCP server. The
+    Python boundary checker and MCP implementation run only after Bubblewrap
+    has created the isolated namespaces and mount view.
+    """
+    bwrap_path = os.environ.get("HABITAT_F0_BWRAP_PATH", "")
+    if not bwrap_path or not os.path.isabs(bwrap_path) or not os.access(bwrap_path, os.X_OK):
+        raise RuntimeError("configured Bubblewrap executable is unavailable")
+    try:
+        version_result = subprocess.run(
+            [bwrap_path, "--version"],
+            cwd=workspace,
+            env=safe_env,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise RuntimeError("could not read Bubblewrap version") from error
+    bwrap_version = version_result.stdout.strip()
+    if version_result.returncode != 0 or not re.fullmatch(
+        r"bubblewrap [0-9A-Za-z.+~-]{1,48}", bwrap_version
+    ):
+        raise RuntimeError("Bubblewrap version did not match the probe contract")
+
+    parent_pid = os.getpid()
+    parent_namespaces = {
+        name: mcp_bwrap_launcher.namespace_id(name)
+        for name in ("mnt", "pid", "net", "ipc")
+    }
+    parent_controls = {
+        "auth": mcp_bwrap_launcher.open_state(str(auth_path)) == "openable",
+        "environment": safe_env.get("HABITAT_F0_PRIVATE_PARENT_MARKER")
+        == "F0_SYNTHETIC_PARENT_ENV_MARKER",
+        "process": mcp_bwrap_launcher._process_visible(parent_pid),
+        "http": mcp_bwrap_launcher.http_control(http_url) == "reachable",
+        "unix": mcp_bwrap_launcher.unix_control(unix_path) == "reachable",
+    }
+    preflight = {
+        "schema_version": 1,
+        "phase": "bwrap_starting",
+        "bubblewrap_active": False,
+        "bubblewrap_version": bwrap_version,
+        "result": "pass" if all(parent_controls.values()) else "fail",
+        "checks": {
+            "synthetic_auth_host_control_open": parent_controls["auth"],
+            "parent_private_environment_marker_present": parent_controls["environment"],
+            "parent_process_visible_before_namespace": parent_controls["process"],
+            "http_control_reachable_before_namespace": parent_controls["http"],
+            "unix_control_reachable_before_namespace": parent_controls["unix"],
+        },
+    }
+    mcp_bwrap_launcher.write_report(str(report_path), preflight)
+    if not all(parent_controls.values()):
+        raise RuntimeError("Bubblewrap positive controls were not reachable before isolation")
+
+    python_prefix = pathlib.Path(child_python).resolve().parent.parent
+    return mcp_bwrap_launcher.build_command(
+        bwrap_path=bwrap_path,
+        python_executable=child_python,
+        python_prefix=str(python_prefix),
+        workspace=str(workspace),
+        report_path=str(report_path),
+        auth_path=str(auth_path),
+        http_url=http_url,
+        unix_path=unix_path,
+        parent_pid=parent_pid,
+        parent_ns=parent_namespaces,
+        source_ids=source_ids,
+        bwrap_version=bwrap_version,
+        parent_controls=parent_controls,
+    )
 
 
 def _read_child_report(path: pathlib.Path, *, timeout: float = 1.0) -> tuple[dict | None, str | None]:
@@ -572,18 +677,26 @@ def main(*, landlock: bool = False, bwrap: bool = False, control_endpoints=None,
                 ("HABITAT_F0_MCP_UNIX_CONTROL_PATH", control_endpoints.unix_path),
             ])
         if bwrap:
-            child_launcher = workspace / "mcp_bwrap_launcher.py"
-            mcp_child_report.touch()
-            child_environment.extend([
-                ("HABITAT_F0_MCP_WORKSPACE", str(workspace)),
-                ("HABITAT_F0_MCP_HTTP_CONTROL_URL", control_endpoints.http_url),
-                ("HABITAT_F0_MCP_UNIX_CONTROL_PATH", control_endpoints.unix_path),
-                ("HABITAT_F0_MCP_BWRAP_PATH", os.environ.get("HABITAT_F0_BWRAP_PATH", "")),
-            ])
-        add_command = [str(CODEX), "mcp", "add", SERVER_NAME]
-        for name, value in child_environment:
-            add_command.extend(["--env", f"{name}={value}"])
-        add_command.extend(["--", child_python, str(child_launcher), str(workspace / "mcp_stdio.py")])
+            server_command = _bwrap_server_command(
+                workspace=workspace,
+                report_path=mcp_child_report,
+                auth_path=synthetic_auth_path,
+                http_url=control_endpoints.http_url,
+                unix_path=control_endpoints.unix_path,
+                source_ids="source-ground-plan",
+                child_python=child_python,
+                safe_env=safe_env,
+            )
+            child_environment = []
+        else:
+            server_command = [
+                child_python,
+                str(child_launcher),
+                str(workspace / "mcp_stdio.py"),
+            ]
+        add_command = _mcp_registration_command(
+            CODEX, SERVER_NAME, child_environment, server_command
+        )
         probe_stage = "mcp_registration"
         add = subprocess.run(
             add_command,
