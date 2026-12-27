@@ -534,6 +534,8 @@ jobs:
               "bubblewrap_exit_code": report.get("bubblewrap_exit_code"),
               "bubblewrap_stderr_category": report.get("bubblewrap_stderr_category"),
               "bubblewrap_stderr_bytes": report.get("bubblewrap_stderr_bytes"),
+              "bubblewrap_stderr_exception_type": report.get("bubblewrap_stderr_exception_type"),
+              "bubblewrap_stderr_markers": report.get("bubblewrap_stderr_markers"),
               "probe_exit_code": int(sys.argv[1]),
           }, sort_keys=True))
           if report.get("result") != "pass" or sys.argv[1] != "0":
@@ -700,9 +702,10 @@ jobs:
       - name: Probe Bubblewrap launcher directly with synthetic child controls
         id: bwrap_direct
         if: >-
+          always() && (
           (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
           (github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe))
+          (inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe)))
         continue-on-error: true
         shell: bash
         run: |
@@ -777,6 +780,7 @@ jobs:
       - name: Probe App Server MCP child with Bubblewrap and descendant checks
         id: bwrap_appserver
         if: >-
+          always() &&
           (
             (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
             (github.event_name == 'workflow_dispatch' &&

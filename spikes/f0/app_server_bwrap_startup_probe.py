@@ -35,22 +35,59 @@ CHILD_ENVIRONMENT_NAMES = {
 }
 
 
-def summarize_bwrap_stderr(stderr: bytes) -> dict[str, int | str]:
+def summarize_bwrap_stderr(stderr: bytes) -> dict[str, int | str | None | list[str]]:
     """Project a bounded Bubblewrap/runtime diagnostic to fixed safe fields."""
     sample = stderr[:8192].decode("utf-8", errors="replace").casefold()
+    exception_types = (
+        "CalledProcessError", "FileNotFoundError", "ImportError", "ModuleNotFoundError",
+        "OSError", "PermissionError", "RuntimeError", "SyntaxError", "TimeoutExpired",
+        "TypeError", "ValueError",
+    )
+    exception_type = next(
+        (name for name in exception_types if re.search(rf"\b{name.casefold()}\b", sample)),
+        None,
+    )
+    diagnostic_markers = [
+        name for name, pattern in (
+            ("traceback", r"traceback \(most recent call last\)"),
+            ("bwrap", r"\bbwrap\b|\bbubblewrap\b"),
+            ("namespace", r"namespace|uid map"),
+            ("mount", r"mount|proc"),
+            ("filesystem", r"no such file|not found|read-only"),
+            ("permission", r"permission denied|operation not permitted|\beperm\b"),
+            ("exec", r"execve|execvp|executable"),
+            ("pipe", r"broken pipe|failed to sync|connection reset"),
+            ("codex", r"codex|app-server"),
+            ("node", r"\bnode\b|javascript"),
+        )
+        if re.search(pattern, sample)
+    ]
     if not sample.strip():
         category = "empty"
     elif re.search(r"user[- ]namespace|unprivileged namespace|uid map", sample):
         category = "user_namespace_unavailable"
     elif re.search(r"permission denied|operation not permitted|\beperm\b", sample):
         category = "permission_denied"
+    elif "No module named".casefold() in sample or exception_type == "ModuleNotFoundError":
+        category = "python_module_missing"
+    elif exception_type:
+        category = "python_exception"
     elif re.search(r"execvp|no such file|executable.*not found", sample):
         category = "executable_missing"
     elif re.search(r"unknown option|unrecognized option|invalid option", sample):
         category = "unsupported_bwrap_option"
+    elif re.search(r"no space left|out of memory|resource temporarily unavailable", sample):
+        category = "resource_exhausted"
+    elif re.search(r"segmentation fault|signal: (?:9|11)|killed by signal", sample):
+        category = "child_crash"
     else:
         category = "unclassified"
-    return {"category": category, "bytes": len(stderr)}
+    return {
+        "category": category,
+        "bytes": len(stderr),
+        "exception_type": exception_type,
+        "diagnostic_markers": diagnostic_markers,
+    }
 
 
 class _Listener:
@@ -862,6 +899,8 @@ def _host() -> int:
             report["bubblewrap_exit_code"] = returncode
             report["bubblewrap_stderr_category"] = stderr_summary["category"]
             report["bubblewrap_stderr_bytes"] = stderr_summary["bytes"]
+            report["bubblewrap_stderr_exception_type"] = stderr_summary["exception_type"]
+            report["bubblewrap_stderr_markers"] = stderr_summary["diagnostic_markers"]
             report["bubblewrap_stderr_retained"] = False
             report["result"] = "pass" if returncode == 0 and report.get("result") == "pass" else "fail"
             print(json.dumps(report, indent=2, sort_keys=True))

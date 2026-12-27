@@ -13,6 +13,8 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
         self.assertEqual(summary, {
             "category": "user_namespace_unavailable",
             "bytes": 73,
+            "exception_type": None,
+            "diagnostic_markers": ["bwrap", "namespace", "permission"],
         })
         self.assertNotIn("/private/synthetic-host", repr(summary))
 
@@ -23,8 +25,22 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
         self.assertEqual(summary["category"], "executable_missing")
         self.assertNotIn("/private/f0/runtime", repr(summary))
 
+    def test_bubblewrap_stderr_extracts_only_allowlisted_python_exception_type(self):
+        summary = probe.summarize_bwrap_stderr(
+            b"Traceback (most recent call last):\n  File '/private/path/probe.py'\nRuntimeError: private detail\n"
+        )
+        self.assertEqual(summary["category"], "python_exception")
+        self.assertEqual(summary["exception_type"], "RuntimeError")
+        self.assertNotIn("/private/path", repr(summary))
+        self.assertNotIn("private detail", repr(summary))
+
     def test_empty_bubblewrap_stderr_has_fixed_empty_category(self):
-        self.assertEqual(probe.summarize_bwrap_stderr(b""), {"category": "empty", "bytes": 0})
+        self.assertEqual(probe.summarize_bwrap_stderr(b""), {
+            "category": "empty",
+            "bytes": 0,
+            "exception_type": None,
+            "diagnostic_markers": [],
+        })
 
     def test_command_is_fail_closed_and_binds_only_runtime_and_probe(self):
         command = probe.build_command(
