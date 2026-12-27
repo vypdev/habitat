@@ -513,6 +513,13 @@ egress. This is selected test-only containment evidence, not all built-ins,
 the production guard, or deployment qualification. See the
 [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52176244994.json).
 
+PR synchronize run [52177392195](https://github.com/vypdev/habitat/actions/runs/52177392195)
+on the documented head passed 209/210 standard-library tests with one
+macOS-only skip and all 31 synthetic native x64 OpenSSH transport checks using
+OpenSSH `10.2p1-2ubuntu3.8`. Its optional Codex runtime probes were skipped,
+so this confirms the PR test path and transport slice, not App Server child
+isolation or a supported deployment.
+
 ## Definition of Done
 
 A capability is ready for its phase only after its owning SDD and versioned
