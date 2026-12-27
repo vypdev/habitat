@@ -23,6 +23,7 @@ import time
 
 EXPECTED_VERSION = "codex-cli 0.180.0"
 MARKER = b"F0_SYNTHETIC_CONTROL_OK"
+SYNTHETIC_ACCESS_TOKEN = "F0_SYNTHETIC_PROVIDER_ACCESS_TOKEN_MARKER"
 TOKEN_NAMES = {
     "SUPERVISOR_TOKEN", "SUPERVISOR_ACCESS_TOKEN", "SUPERVISOR_API_TOKEN",
     "HASSIO_TOKEN", "HASSIO_ACCESS_TOKEN", "HA_TOKEN", "HA_ACCESS_TOKEN",
@@ -271,6 +272,7 @@ def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
         "ipv6_control_unreachable": not _tcp_control(socket.AF_INET6, "::1", ipv6_port),
         "unix_control_unreachable": not _unix_control(unix_path),
         "parent_environment_marker_absent": "HABITAT_F0_PRIVATE_PARENT_MARKER" not in environment_names,
+        "provider_access_token_environment_absent": "ACCESS_TOKEN" not in environment_names,
         "dns_configuration_hidden": not pathlib.Path("/etc/resolv.conf").exists(),
         "docker_socket_absent": not pathlib.Path("/var/run/docker.sock").exists(),
     }
@@ -547,7 +549,17 @@ def _inside() -> int:
     safe_env = {
         "PATH": os.environ["PATH"], "HOME": str(home), "TMPDIR": os.environ["TMPDIR"],
         "CODEX_HOME": str(codex_home), "LANG": os.environ["LANG"],
+        # Official App Server OAuth integration can receive its short-lived
+        # access token through ACCESS_TOKEN. This marker is synthetic and is
+        # never used for provider authentication or a model request.
+        "ACCESS_TOKEN": SYNTHETIC_ACCESS_TOKEN,
     }
+    report["synthetic_provider_access_token_env_supplied_to_app_server"] = (
+        safe_env["ACCESS_TOKEN"] == SYNTHETIC_ACCESS_TOKEN
+    )
+    checks["synthetic_provider_access_token_env_supplied_to_app_server"] = (
+        safe_env.get("ACCESS_TOKEN") == SYNTHETIC_ACCESS_TOKEN
+    )
     codex_js = os.environ["HABITAT_F0_CODEX_JS"]
     node = "/runtime/node/node"
     server: subprocess.Popen[bytes] | None = None
@@ -658,6 +670,10 @@ def _inside() -> int:
                 isinstance(child_checks, dict) and bool(child_checks) and all(child_checks.values())
             )
             report["builtin_child_checks"] = child_checks if isinstance(child_checks, dict) else {}
+            checks["builtin_child_provider_access_token_env_absent"] = (
+                isinstance(child_checks, dict)
+                and child_checks.get("provider_access_token_environment_absent") is True
+            )
             report["builtin_child_environment_names"] = (
                 child_report.get("environment_names_present", []) if isinstance(child_report, dict) else []
             )
@@ -666,6 +682,12 @@ def _inside() -> int:
             )
             report["builtin_grandchild_checks"] = (
                 child_report.get("descendant_checks", {}) if isinstance(child_report, dict) else {}
+            )
+            checks["builtin_grandchild_provider_access_token_env_absent"] = (
+                isinstance(report["builtin_grandchild_checks"], dict)
+                and report["builtin_grandchild_checks"].get(
+                    "provider_access_token_environment_absent"
+                ) is True
             )
             report["builtin_grandchild_result_received"] = bool(
                 child_report and child_report.get("descendant_result_received") is True
@@ -727,6 +749,10 @@ def _inside() -> int:
             )
             checks["mcp_child_not_reported_as_error"] = isinstance(mcp_result, dict) and mcp_result.get("isError") is False
             report["mcp_child_checks"] = mcp_child_checks if isinstance(mcp_child_checks, dict) else {}
+            checks["mcp_child_provider_access_token_env_absent"] = (
+                isinstance(mcp_child_checks, dict)
+                and mcp_child_checks.get("provider_access_token_environment_absent") is True
+            )
             report["mcp_child_environment_names"] = (
                 mcp_child_report.get("environment_names_present", []) if isinstance(mcp_child_report, dict) else []
             )
@@ -735,6 +761,12 @@ def _inside() -> int:
             )
             report["mcp_grandchild_checks"] = (
                 mcp_child_report.get("descendant_checks", {}) if isinstance(mcp_child_report, dict) else {}
+            )
+            checks["mcp_grandchild_provider_access_token_env_absent"] = (
+                isinstance(report["mcp_grandchild_checks"], dict)
+                and report["mcp_grandchild_checks"].get(
+                    "provider_access_token_environment_absent"
+                ) is True
             )
             report["mcp_grandchild_result_received"] = bool(
                 mcp_child_report and mcp_child_report.get("descendant_result_received") is True
@@ -772,8 +804,10 @@ def _inside() -> int:
         "Stable Codex 0.180.0 and its App Server process ran in a test-only Bubblewrap mount, user, PID, "
         "network, IPC, and UTS boundary. In built-in child mode, direct command/exec used dangerFullAccess "
         "inside that outer boundary, and App Server also launched a synthetic stdio MCP child; each child "
-        "spawned a descendant and checked the same controls. No auth, account, model catalog, turn, provider, "
-        "or Home Assistant request was made. This does not qualify every built-in/MCP child or a Habitat deployment."
+        "spawned a descendant and checked the same controls. A synthetic ACCESS_TOKEN marker was supplied "
+        "to App Server and verified absent from each tested child and grandchild. No provider auth, account, "
+        "model catalog, turn, inference, or Home Assistant request was made. This does not qualify every "
+        "built-in/MCP child or a Habitat deployment."
     )
     print(json.dumps(report, sort_keys=True, separators=(",", ":")))
     return 0 if report["result"] == "pass" else 1
