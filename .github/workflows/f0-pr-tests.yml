@@ -28,6 +28,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_codex_stable_x64_bwrap_mcp_probe:
+        description: Compare stable Codex 0.180.0 with the synthetic Bubblewrap MCP child on native x64
+        required: false
+        type: boolean
+        default: false
   pull_request:
     branches:
       - master
@@ -238,7 +243,7 @@ jobs:
         if: >-
           (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
           (github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe))
+          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe))
         with:
           node-version: 24.20.0
           check-latest: false
@@ -248,7 +253,7 @@ jobs:
         if: >-
           (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
           (github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe))
+          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe))
         shell: bash
         run: |
           set -eu
@@ -286,7 +291,9 @@ jobs:
           test -x "$install_dir/node_modules/.bin/codex"
 
       - name: Install stable Codex 0.180.0 in runner temp
-        if: github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_mcp_probe
+        if: >-
+          github.event_name == 'workflow_dispatch' &&
+          (inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe)
         shell: bash
         run: |
           set -eu
@@ -478,7 +485,8 @@ jobs:
         id: bwrap_direct
         if: >-
           (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
-          (github.event_name == 'workflow_dispatch' && inputs.run_codex_native_x64_bwrap_mcp_probe)
+          (github.event_name == 'workflow_dispatch' &&
+          (inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe))
         continue-on-error: true
         shell: bash
         run: |
@@ -555,16 +563,22 @@ jobs:
         if: >-
           (
             (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
-            (github.event_name == 'workflow_dispatch' && inputs.run_codex_native_x64_bwrap_mcp_probe)
+            (github.event_name == 'workflow_dispatch' &&
+            (inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe))
           ) && steps.bwrap_direct.outcome == 'success'
         shell: bash
         run: |
           set -eu
           node_dir="$(dirname "$(command -v node)")"
           bwrap_path="$(command -v bwrap)"
+          codex_path="$RUNNER_TEMP/codex-f0-x64/node_modules/.bin/codex"
+          if [ "${{ inputs.run_codex_stable_x64_bwrap_mcp_probe }}" = "true" ]; then
+            codex_path="$RUNNER_TEMP/codex-f0-stable-x64/node_modules/.bin/codex"
+          fi
+          test -x "$codex_path"
           test -x "$bwrap_path"
           set +e
-          HABITAT_F0_CODEX="$RUNNER_TEMP/codex-f0-x64/node_modules/.bin/codex" \
+          HABITAT_F0_CODEX="$codex_path" \
           HABITAT_F0_SAFE_PATH="$node_dir:/usr/local/bin:/usr/bin:/bin" \
           HABITAT_F0_MCP_CHILD_PYTHON=/usr/bin/python3 \
           HABITAT_F0_BWRAP_PATH="$bwrap_path" \
@@ -639,7 +653,8 @@ jobs:
         if: >-
           always() && (
             (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
-            (github.event_name == 'workflow_dispatch' && inputs.run_codex_native_x64_bwrap_mcp_probe)
+            (github.event_name == 'workflow_dispatch' &&
+            (inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe))
           )
         env:
           DIRECT_OUTCOME: ${{ steps.bwrap_direct.outcome }}
@@ -722,7 +737,7 @@ jobs:
         if: >-
           always() &&
           ((github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
-          inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe)
+          inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe)
         shell: bash
         run: |
           set -eu
