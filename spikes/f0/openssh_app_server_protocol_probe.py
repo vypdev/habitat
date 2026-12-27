@@ -631,6 +631,17 @@ def auth_copy_state(output: str) -> str:
     return value if value in {"private", "absent", "invalid"} else "unknown"
 
 
+def ssh_channel_evidence(
+    *, initialize_result_typed: bool, clean_close_result: bool | None = None,
+) -> dict[str, bool]:
+    """Keep a successful Core RPC distinct from evidence of a clean EOF close."""
+    return {
+        "round_trip_passed": initialize_result_typed,
+        "clean_close_observed": clean_close_result is not None,
+        "clean_close_passed": initialize_result_typed and clean_close_result is True,
+    }
+
+
 AUTH_COPY_STATUS_COMMAND = (
     'if [ ! -e /run/f0/app/codex/auth.json ]; then printf absent; '
     'elif [ -f /run/f0/app/codex/auth.json ]; then '
@@ -1777,7 +1788,9 @@ def main() -> int:
             "mechanism": "guard installs default-drop input/output/forward rules before Worker creation and on restart",
             "positive_controls": "temporary exact destination exceptions proved Core, HA, LAN, and internal DNS reachability before Worker creation",
             "negative_controls": "new Worker-to-Core/HA/LAN and DNS-resolved SSRF connections stayed blocked before start, after guard kill, and after restart; DNS resolution failed while the guard was down and resumed after restart",
-            "core_initiated_ssh_passed": False,
+            "core_initiated_ssh_round_trip_passed": False,
+            "core_initiated_ssh_clean_close_observed": False,
+            "core_initiated_ssh_clean_close_passed": False,
             "limitation": "No provider egress, actual HAOS, or production topology was tested",
         }
         report["checks"]["network_directionality_gate_passed"] = True
@@ -1835,6 +1848,15 @@ def main() -> int:
         report["initialize_round_trip_ms"] = round((time.perf_counter() - start) * 1000, 3)
         report["initialize_result_keys"] = sorted(result) if isinstance(result, dict) else []
         report["checks"]["initialize_result_typed"] = isinstance(result, dict) and "error" not in response
+        initial_ssh_evidence = ssh_channel_evidence(
+            initialize_result_typed=report["checks"]["initialize_result_typed"],
+        )
+        report["checks"]["core_initiated_ssh_round_trip_passed"] = initial_ssh_evidence[
+            "round_trip_passed"
+        ]
+        report["network_directionality_gate"]["core_initiated_ssh_round_trip_passed"] = (
+            initial_ssh_evidence["round_trip_passed"]
+        )
         report["checks"]["worker_public_key_authenticated"] = report["checks"]["initialize_result_typed"]
         sandbox_report = read_process_sandbox_report(process)
         report["process_sandbox"] = sandbox_report
@@ -2054,15 +2076,24 @@ def main() -> int:
             "uid=" not in stdout_tail and report["checks"]["initialize_result_typed"]
         )
         report["checks"]["app_server_clean_exit_after_stdin_eof"] = exit_code == 0
+        close_ssh_evidence = ssh_channel_evidence(
+            initialize_result_typed=report["checks"]["initialize_result_typed"],
+            clean_close_result=exit_code == 0,
+        )
+        report["checks"]["core_initiated_ssh_clean_close_passed"] = (
+            close_ssh_evidence["clean_close_passed"]
+        )
         report["checks"]["core_initiated_ssh_channel_works_with_egress_policy"] = (
-            exit_code == 0
-            and report["checks"]["initialize_result_typed"]
+            close_ssh_evidence["clean_close_passed"]
             and report["checks"]["worker_uid_cannot_change_egress_policy"]
             and report["checks"]["worker_container_root_cannot_change_egress_policy"]
         )
-        report["network_directionality_gate"]["core_initiated_ssh_passed"] = report["checks"][
-            "core_initiated_ssh_channel_works_with_egress_policy"
-        ]
+        report["network_directionality_gate"]["core_initiated_ssh_clean_close_observed"] = (
+            close_ssh_evidence["clean_close_observed"]
+        )
+        report["network_directionality_gate"]["core_initiated_ssh_clean_close_passed"] = (
+            close_ssh_evidence["clean_close_passed"]
+        )
         report["protocol_methods_sent"] = ["initialize", "command/exec", "thread/start"]
         if authenticated_turn_mode:
             report["protocol_methods_sent"].append("turn/start")

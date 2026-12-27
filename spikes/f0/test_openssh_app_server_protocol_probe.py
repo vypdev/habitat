@@ -17,6 +17,7 @@ from openssh_app_server_protocol_probe import (
     dynamic_tool_specs,
     guard_policy_script,
     response_for,
+    ssh_channel_evidence,
     wait_for_turn_terminal,
 )
 
@@ -33,6 +34,46 @@ class AuthCopyStatusTests(unittest.TestCase):
 
     def test_rejects_unknown_output_without_returning_it(self):
         self.assertEqual(auth_copy_state("auth-secret-bytes\n"), "unknown")
+
+
+class SSHChannelEvidenceTests(unittest.TestCase):
+    def test_round_trip_and_clean_close_are_independent_evidence(self):
+        interrupted_before_close = ssh_channel_evidence(
+            initialize_result_typed=True,
+            clean_close_result=None,
+        )
+        self.assertEqual(interrupted_before_close, {
+            "round_trip_passed": True,
+            "clean_close_observed": False,
+            "clean_close_passed": False,
+        })
+
+        unclean_close = ssh_channel_evidence(
+            initialize_result_typed=True,
+            clean_close_result=False,
+        )
+        self.assertEqual(unclean_close, {
+            "round_trip_passed": True,
+            "clean_close_observed": True,
+            "clean_close_passed": False,
+        })
+
+        clean_close = ssh_channel_evidence(
+            initialize_result_typed=True,
+            clean_close_result=True,
+        )
+        self.assertEqual(clean_close, {
+            "round_trip_passed": True,
+            "clean_close_observed": True,
+            "clean_close_passed": True,
+        })
+
+    def test_failed_initialize_does_not_count_as_round_trip(self):
+        self.assertEqual(ssh_channel_evidence(initialize_result_typed=False), {
+            "round_trip_passed": False,
+            "clean_close_observed": False,
+            "clean_close_passed": False,
+        })
 
 
 class DynamicToolContractTests(unittest.TestCase):
