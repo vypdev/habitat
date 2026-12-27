@@ -43,6 +43,16 @@ on:
         required: false
         type: boolean
         default: false
+      run_ha_runner_ssh_identity_probe:
+        description: Compare the local Linux runner SSH host key with a fingerprint observed from HA Green; no SSH login
+        required: false
+        type: boolean
+        default: false
+      ha_observed_ssh_ed25519_fingerprint:
+        description: SHA256 fingerprint observed from the HA Green terminal; recorded only as a boolean match result
+        required: false
+        type: string
+        default: ""
   pull_request:
     branches:
       - master
@@ -60,6 +70,45 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  ha-runner-ssh-identity:
+    name: Compare HA-observed SSH host identity
+    if: github.event_name == 'workflow_dispatch' && inputs.run_ha_runner_ssh_identity_probe
+    needs: synthetic-unit-suite
+    runs-on:
+      group: vypdev
+      labels: [self-hosted, codex, Linux, X64]
+    timeout-minutes: 3
+    steps:
+      - name: Compare endpoint key without authenticating
+        shell: bash
+        env:
+          EXPECTED_FP: ${{ inputs.ha_observed_ssh_ed25519_fingerprint }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$EXPECTED_FP" =~ ^SHA256:[A-Za-z0-9+/]{43}$ ]]; then
+            echo '{"result":"invalid_fingerprint_input","ssh_auth_attempted":false}'
+            exit 1
+          fi
+          command -v ssh-keyscan >/dev/null
+          command -v ssh-keygen >/dev/null
+
+          local_fingerprint=""
+          local_key_available=false
+          if [[ -r /etc/ssh/ssh_host_ed25519_key.pub ]]; then
+            local_fingerprint="$(ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub 2>/dev/null | awk '{print $2}')"
+          else
+            local_fingerprint="$(ssh-keyscan -T 3 -t ed25519 127.0.0.1 2>/dev/null | ssh-keygen -lf - 2>/dev/null | awk '{print $2}' | sort -u)"
+          fi
+          if [[ -n "$local_fingerprint" ]]; then
+            local_key_available=true
+          fi
+          fingerprint_match=false
+          if [[ "$local_fingerprint" == "$EXPECTED_FP" ]]; then
+            fingerprint_match=true
+          fi
+          printf '{"result":"observed","runner_local_ed25519_host_key_available":%s,"fingerprint_matches_ha_observation":%s,"ssh_auth_attempted":false,"ssh_login_attempted":false}\n' \
+            "$local_key_available" "$fingerprint_match"
+
   synthetic-unit-suite:
     name: Synthetic suite on native Linux x64
     if: >-

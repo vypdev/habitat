@@ -515,3 +515,17 @@ it does not resolve the unwrapped auth-file exposure or qualify every
 built-in/MCP child, product egress, or a supported deployment. The lock's
 Apache-2.0 metadata is not legal review or redistribution approval. See the
 [sanitized ARM64 artifact](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-lock-arm64.json).
+
+Follow-up native x64 run
+[52183814778](https://github.com/vypdev/habitat/actions/runs/52183814778)
+used the exact committed stable `0.180.0` lock and passed selected direct
+`command/exec` and synthetic MCP child/grandchild checks under outer Bubblewrap
+`0.11.1`. It made no authenticated or model RPC and did not isolate runner
+process egress. This does not resolve the unwrapped synthetic auth-file
+exposure or qualify all built-ins and descendants. A read-only probe from the
+user-provided HA Green session found its candidate worker hostname and TCP 22
+reachable and observed a stable Ed25519 key over two scans, but did not pin
+that key against the runner. This is reachability evidence only; HAOS external
+Worker identity, persistence, installation, and deployment remain open. See
+the [sanitized x64 artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52183814778.json)
+and [HA reachability artifact](../../spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json).

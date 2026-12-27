@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-28",
+  "probe": "Read-only SSH endpoint reachability from the authenticated Home Assistant Green Terminal & SSH add-on",
+  "qualification": "PASS for DNS and TCP reachability only; no host identity, SSH authentication, Worker, or deployment qualification",
+  "source": {
+    "home_assistant_target": "user-provided Home Assistant Green session",
+    "hostname_recorded": false,
+    "ip_addresses_recorded": false,
+    "host_key_fingerprint_recorded": false
+  },
+  "checks": {
+    "hostname_resolution_succeeded": true,
+    "tcp_port_22_open": true,
+    "ed25519_host_key_returned": true,
+    "two_sequential_key_scans_matched": true,
+    "ssh_authentication_attempted": false,
+    "ssh_login_attempted": false,
+    "home_assistant_api_accessed": false,
+    "entity_state_read": false,
+    "service_invoked": false,
+    "installation_or_configuration_changed": false
+  },
+  "limitations": [
+    "The SSH host key was stable across two consecutive scans from Home Assistant during this check only; it was not independently pinned.",
+    "The hostname was not correlated with a runner-side interface or key, and host identity and persistence remain unverified.",
+    "No SSH session was opened and no Habitat Worker was installed or deployed."
+  ]
+}

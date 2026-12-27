@@ -373,3 +373,17 @@ inference, or HA. The runner's process egress was not isolated, and this does
 not qualify every built-in/child or either deployment. The complete F0 gate
 remains **FAIL**; keep the Agent Worker disabled. See
 `spikes/f0/artifacts/app-server-mcp-bwrap-child-x64-run91.json`.
+
+Native x64 stable Codex `0.180.0` run
+[52183814778](https://github.com/vypdev/habitat/actions/runs/52183814778)
+passed selected outer-Bubblewrap checks for a direct `command/exec` child and
+one synthetic MCP child, each with a descendant. This no-auth/no-model run
+used the exact committed lock; runner process egress was outside the tested
+boundary. It does not resolve the unwrapped synthetic auth-file exposure or
+qualify every built-in/MCP child. A read-only check from the user-provided HA
+Green session found a local worker hostname resolving, TCP 22 open, and an
+Ed25519 host key stable across two sequential scans. See the [sanitized
+reachability record](spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json).
+No SSH login or Home Assistant API request occurred. The fingerprint was not
+independently pinned, and runner identity/persistence and the external Worker
+deployment remain unverified.

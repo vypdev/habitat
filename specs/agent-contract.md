@@ -395,6 +395,13 @@ is a provisional F0 probe target. See the [runtime
 artifact](../spikes/f0/artifacts/app-server-protocol-startup-locked-arm64.json)
 and [APK check](../spikes/f0/artifacts/apk-installed-package-inventory-check-arm64.json).
 
+The latest native x64 stable `0.180.0` probe passed selected test-only
+`command/exec` and synthetic MCP child/grandchild checks under outer Bubblewrap
+but did not request authentication, a model catalog, or a turn. It does not
+close the recorded unwrapped auth-file exposure or qualify every runtime child.
+See the [run artifact](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52183814778.json)
+and the complete [F0 decision record](../docs/f0-validation.md).
+
 ## Conversation and turn state
 
 Conversation states are `creating, ready, active, interrupted, auth_required, archived, recovery_required`. App Server reports Codex turn state separately from Habitat job state. A successful `turn/completed` report alone grants no permission to publish and supplies no validation evidence.

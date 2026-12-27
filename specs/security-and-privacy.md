@@ -694,6 +694,17 @@ services were accessed, and no app settings changed. The harness is not the
 Habitat runtime, so this is not Agent Worker isolation evidence and does not
 close R-SEC-02. See the [sanitized UI result](../spikes/f0/artifacts/home-assistant-f0-harness-ui-20261227.json).
 
+As of 2026-12-28, a read-only check from the user-provided Home Assistant
+Green session found the candidate external worker hostname resolved and TCP
+port 22 open. Two sequential Ed25519 key scans returned the same fingerprint,
+but no out-of-band pin or runner-side comparison was available in that check.
+No SSH authentication, HA API request, entity read, service call, or
+configuration change occurred. This establishes only network reachability;
+the endpoint identity, persistence, Agent Worker isolation, and complete HAOS
+deployment remain unqualified. See the [sanitized reachability
+record](../spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json)
+and [F0 gate status](../docs/f0-validation.md#deployment-qualification-matrix).
+
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |

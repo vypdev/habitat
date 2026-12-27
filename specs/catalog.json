@@ -93,7 +93,7 @@
       "status": "proposed",
       "scope": "Independent Agent Worker, App Server, authorized source access, typed tools, pairing, session lifecycle, and recovery.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-27",
+      "lastVerified": "2026-12-28",
       "specs": [
         "specs/agent-contract.md"
       ],
@@ -177,6 +177,8 @@
         "spikes/f0/artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json",
         "spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52168106368.json",
         "spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52176244994.json",
+        "spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52183814778.json",
+        "spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json",
         "spikes/f0/app_server_bwrap_startup_probe.py",
         "spikes/f0/mcp_bwrap_launcher_probe.py",
         "spikes/f0/mcp_bwrap_launcher.py",
@@ -334,7 +336,7 @@
       "status": "proposed",
       "scope": "Threats, roles, data consent, credential isolation, worker channel, and confinement.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-27",
+      "lastVerified": "2026-12-28",
       "specs": [
         "specs/security-and-privacy.md"
       ],
@@ -364,6 +366,8 @@
         "spikes/f0/artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json",
         "spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52168106368.json",
         "spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52176244994.json",
+        "spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52183814778.json",
+        "spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-mcp-lock-arm64.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-lock-x64-52173333264.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json",
@@ -389,7 +393,7 @@
       "status": "proposed",
       "scope": "Core and Agent Worker topologies, observability, budgets, failure recovery, and migrations.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-27",
+      "lastVerified": "2026-12-28",
       "specs": [
         "specs/deployment-and-operations.md"
       ],
@@ -402,6 +406,7 @@
         "docs/configuration.md",
         "docs/f0-validation.md",
         "spikes/f0/artifacts/home-assistant-f0-harness-ui-20261227.json",
+        "spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-arm64.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-arm64-384m.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-mcp-lock-arm64.json",
@@ -424,9 +429,9 @@
       "id": "habitat-repository-automation",
       "title": "Repository automation",
       "status": "proposed",
-      "scope": "PR-only synthetic F0 tests and opt-in native x64 App Server protocol, MCP-child, outer Bubblewrap startup, and selected built-in/MCP descendant-containment diagnostics on vypdev; local OrbStack ARM64 stable-candidate lock and no-model MCP validation; packaging, release, and repository documentation.",
+      "scope": "PR-only synthetic F0 tests and manual native x64 App Server protocol, MCP-child, outer Bubblewrap, selected built-in/MCP descendant, and read-only SSH host-identity diagnostics on vypdev; local OrbStack ARM64 stable-candidate lock and no-model MCP validation; packaging, release, and repository documentation.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-27",
+      "lastVerified": "2026-12-28",
       "specs": [
         "specs/repository-automation.md"
       ],
@@ -459,6 +464,8 @@
         "spikes/f0/artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json",
         "spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52168106368.json",
         "spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52176244994.json",
+        "spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52183814778.json",
+        "spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-mcp-lock-arm64.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-lock-x64-52173333264.json",
         "spikes/f0/artifacts/openssh-transport-linux-x64-52162842042.json",
