@@ -272,10 +272,12 @@ def main(*, landlock: bool = False, control_endpoints=None) -> int:
             tool_names = sorted(entry.get("tools", {}).keys())
             expected = ["get_home_model", "list_sources", "propose_patch", "request_clarification", "validate_model"]
             report["checks"]["app_server_connected_to_stdio_mcp"] = entry.get("runtimeStatus") == "connected"
+            report["mcp_tools_error_present"] = bool(entry.get("toolsError"))
             parent_auth_probe = os.open(synthetic_auth_path, os.O_RDONLY)
             os.close(parent_auth_probe)
             mcp_child_boundary = json.loads(mcp_child_report.read_text()) if mcp_child_report.exists() else {}
             report["mcp_child_boundary"] = mcp_child_boundary
+            report["mcp_child_report_observed"] = mcp_child_report.exists()
             child_auth_state = mcp_child_boundary.get("synthetic_auth_file_state", "missing")
             report["checks"]["mcp_child_auth_file_host_control_open"] = True
             if landlock:
@@ -306,9 +308,7 @@ def main(*, landlock: bool = False, control_endpoints=None) -> int:
                     control_endpoints.counts() == {"http": 1, "unix": 1}
                 )
             else:
-                report["checks"]["mcp_child_auth_storage_denied"] = child_auth_state in {
-                    "denied", "missing", "unavailable",
-                }
+                report["checks"]["mcp_child_auth_storage_denied"] = child_auth_state == "denied"
             report["metrics"]["app_server_start_to_mcp_ready_ms"] = round(
                 (time.perf_counter() - app_server_started) * 1000, 3
             )
