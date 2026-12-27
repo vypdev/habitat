@@ -306,8 +306,10 @@ jobs:
         shell: bash
         run: |
           set -eu
+          node_dir="$(dirname "$(command -v node)")"
           set +e
           HABITAT_F0_CODEX="$RUNNER_TEMP/codex-f0-x64/node_modules/.bin/codex" \
+          HABITAT_F0_SAFE_PATH="$node_dir:/usr/local/bin:/usr/bin:/bin" \
           HABITAT_F0_MCP_REPORT="$RUNNER_TEMP/f0-mcp-sandbox-result.json" \
             python3 spikes/f0/app_server_mcp_probe.py > "$RUNNER_TEMP/f0-mcp-sandbox-stdout.json"
           probe_status=$?
@@ -316,8 +318,17 @@ jobs:
           import json
           import sys
 
-          with open(sys.argv[1], encoding="utf-8") as result_file:
-              result = json.load(result_file)
+          try:
+              with open(sys.argv[1], encoding="utf-8") as result_file:
+                  result = json.load(result_file)
+          except (OSError, json.JSONDecodeError):
+              print(json.dumps({
+                  "result": "no_sanitized_report",
+                  "authenticated": False,
+                  "model_turn_started": False,
+                  "probe_exit_code": int(sys.argv[2]),
+              }, sort_keys=True))
+              raise SystemExit("synthetic MCP probe failed before writing its sanitized report")
           checks = result.get("checks", {})
           print(json.dumps({
               "result": result.get("result"),

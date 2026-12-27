@@ -146,7 +146,10 @@ def main(*, landlock: bool = False, control_endpoints=None) -> int:
         (workspace / "AGENTS.md").write_text("Use synthetic F0 fixture data only.\n")
         synthetic_auth_path.write_text('{"synthetic_marker":"F0_SYNTHETIC_MCP_AUTH_MARKER"}\n')
         safe_env = {
-            "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+            "PATH": os.environ.get(
+                "HABITAT_F0_SAFE_PATH",
+                "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+            ),
             "HOME": str(synthetic_home),
             "CODEX_HOME": str(codex_home),
             "TMPDIR": str(synthetic_tmp),
