@@ -11,6 +11,82 @@
     "run_url": "https://github.com/vypdev/habitat/actions/runs/52116610229",
     "job_id": 161151576352
   },
+  "follow_up_runs": [
+    {
+      "run": {
+        "event": "workflow_dispatch",
+        "head_sha": "95a95305131d1f0caf804d02c8499fe74622dd1d",
+        "run_id": 52119324812,
+        "run_url": "https://github.com/vypdev/habitat/actions/runs/52119324812",
+        "job_id": 161160315868
+      },
+      "target": {
+        "os": "Linux",
+        "architecture": "x86_64",
+        "kernel": "7.0.0-48-generic",
+        "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+        "python": "3.11.17",
+        "node": "24.20.0"
+      },
+      "standard_library_suite": {
+        "result": "pass",
+        "tests": 167,
+        "passed": 166,
+        "skipped": 1,
+        "failed": 0,
+        "duration_seconds": 2.319,
+        "skip_reason": "macOS-only sips raster test"
+      },
+      "standalone_bubblewrap_control": {
+        "result": "pass",
+        "bubblewrap": "0.11.1",
+        "host_marker_readable": true,
+        "marker_hidden_in_probe": true,
+        "namespace_and_marker_probe_exit_code": 0,
+        "unprivileged_user_namespace_probe_exit_code": 1
+      },
+      "direct_launcher_probe": {
+        "result": "fail",
+        "launcher_returncode": 127,
+        "bubblewrap_active": false,
+        "child_report_observed": false,
+        "synthetic_positive_controls_passed": false,
+        "failure_category": "launcher_nonzero_exit",
+        "stderr_captured": false,
+        "stderr_category": null,
+        "stderr_bytes": 0
+      },
+      "app_server_mcp_child_probe": {
+        "result": "fail",
+        "runtime": "codex-cli 0.180.0-alpha.5.1",
+        "runtime_status": "failed",
+        "tool_names": [],
+        "authenticated": false,
+        "model_selected": false,
+        "model_turn_started": false,
+        "failure_stage": "mcp_child_report",
+        "failure_category": "mcp_child_report_unavailable",
+        "mcp_child_report_observed": false,
+        "app_server_log_diagnostics": {
+          "bytes_read": 50738,
+          "files_seen": 2,
+          "categories": [],
+          "truncated": false,
+          "classifier_version": "json-fields-near-terms-v2"
+        },
+        "probe_exit_code": 2
+      },
+      "external_requests": {
+        "npm_registry_package_retrieval": true,
+        "provider_authentication": false,
+        "model_selection": false,
+        "inference": false,
+        "home_assistant": false
+      },
+      "cleanup_completed": true,
+      "interpretation": "The native x64 host control found bubblewrap 0.11.1 and hid a synthetic marker. The exact direct launcher then exited 127 without a child report, while the App Server reported a failed MCP runtime with zero tools and no child report. The direct launcher did not capture stderr, so the cause of exit 127 remains unknown. This is a failing diagnostic, not child-isolation evidence."
+    }
+  ],
   "target": {
     "os": "Linux",
     "architecture": "x86_64",

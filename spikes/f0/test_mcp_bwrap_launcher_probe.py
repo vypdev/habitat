@@ -45,6 +45,33 @@ class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
         self.assertFalse(result["child_report_observed"])
         self.assertIsNone(result["checks"])
 
+    def test_bwrap_payload_exec_error_is_classified_without_retaining_stderr(self):
+        result = summarize(
+            127,
+            {"phase": "bwrap_starting", "bubblewrap_version": "bubblewrap 0.11.1"},
+            False,
+            stderr=b"bwrap: execvp /private/path: No such file or directory\n",
+            stderr_bytes=61,
+        )
+
+        self.assertEqual(result["failure_category"], "launcher_nonzero_exit")
+        self.assertEqual(result["launcher_stderr_category"], "bwrap_payload_exec_missing")
+        self.assertEqual(result["launcher_stderr_bytes"], 61)
+        self.assertEqual(result["bubblewrap_version"], "bubblewrap 0.11.1")
+        self.assertNotIn("/private/path", repr(result))
+
+    def test_unrecognized_stderr_is_only_counted_and_not_retained(self):
+        result = summarize(
+            127,
+            None,
+            False,
+            stderr=b"private runtime detail\n",
+        )
+
+        self.assertEqual(result["launcher_stderr_category"], "bwrap_error_unclassified")
+        self.assertEqual(result["launcher_stderr_bytes"], len(b"private runtime detail\n"))
+        self.assertNotIn("private runtime detail", repr(result))
+
     def test_unexpected_report_fields_are_not_projected(self):
         report = {
             "schema_version": 1,

@@ -108,6 +108,12 @@ or issue automation triggers.
   passed 163/164 standard-library tests in 2.480 seconds with one macOS raster
   skip; all optional App Server probes were skipped. This verifies the branch
   suite, not the failed MCP-child boundary.
+  The later manual run [52119324812](https://github.com/vypdev/habitat/actions/runs/52119324812)
+  passed 166/167 tests with one macOS raster skip. Its standalone marker control
+  passed, but the direct Bubblewrap launcher exited 127 without a child report;
+  the alpha App Server returned zero tools and no child report. The direct probe
+  did not capture stderr, so the cause is unknown. No auth, model, inference, or
+  HA was used; cleanup completed. This remains FAIL, not runtime isolation proof.
   Neither target supplies complete built-in/descendant isolation or deployment evidence.
   A later OrbStack run of the same stable runtime under emulated Linux x86_64
   userspace did register the exact synthetic five-tool MCP catalog with runtime

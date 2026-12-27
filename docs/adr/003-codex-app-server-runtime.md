@@ -67,6 +67,16 @@ egress isolation. This adds no runtime qualification and does not change the
 provisional pin. See the
 [Bubblewrap-mode result](../../spikes/f0/artifacts/app-server-mcp-bwrap-x64.json).
 
+A later native x64 manual dispatch passed 166/167 standard-library tests with
+one macOS raster skip. Its standalone Bubblewrap 0.11.1 marker control passed,
+but the exact direct launcher exited 127 without a child report. The pinned
+alpha App Server again failed MCP startup with zero tools and no child report.
+The direct probe did not capture stderr, so the exit cause is unknown. It used
+no authentication, model, inference, or HA; temporary state was cleaned and
+runner process egress was not isolated. This remains failed diagnostic evidence,
+not an App Server or child-isolation pass. See the
+[run 52119324812 result](../../spikes/f0/artifacts/app-server-mcp-bwrap-x64.json).
+
 The exact pinned binary generated a focused experimental schema overlay with
 `app-server generate-json-schema --experimental`. It defines a named
 `thread/start.permissions` selector and reports the active permission profile.

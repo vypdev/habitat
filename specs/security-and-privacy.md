@@ -472,6 +472,12 @@ child-boundary denial was observed. This is a failing diagnostic, not proof
 that the App Server launched its MCP child under Bubblewrap. The Actions runner
 did not enforce process-level egress isolation; see the
 [sanitized result](../spikes/f0/artifacts/app-server-mcp-bwrap-x64.json).
+Follow-up run `52119324812` also passed the host marker control, but the exact
+direct launcher exited 127 without a child report. The alpha App Server again
+reported a failed MCP runtime, zero tools, and no child report. Stderr was not
+captured by that direct probe, so the exit cause is unclassified. The native
+x64 isolation gate remains **FAIL**; cleanup completed, and no auth, model,
+inference, or HA was used.
 
 A no-auth OpenSSH prototype later passed selected channel checks on OrbStack
 ARM64: host-key pinning, public-key authentication, forced App Server stdio,

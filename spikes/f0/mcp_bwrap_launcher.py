@@ -167,6 +167,7 @@ def main() -> int:
         "schema_version": 1,
         "phase": "bwrap_starting",
         "bubblewrap_active": False,
+        "bubblewrap_version": bwrap_version,
         "result": "fail",
         "checks": {},
     }

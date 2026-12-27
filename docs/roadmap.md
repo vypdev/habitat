@@ -166,6 +166,14 @@ remain follow-up decisions.
   temporary state was cleaned. The runner did not enforce process-level egress
   isolation. No retry was run. See the [Bubblewrap-mode
   artifact](../spikes/f0/artifacts/app-server-mcp-bwrap-x64.json).
+  Follow-up manual run [52119324812](https://github.com/vypdev/habitat/actions/runs/52119324812)
+  passed 166/167 tests with one macOS raster skip. Bubblewrap 0.11.1 passed the
+  standalone marker control, but the exact direct launcher exited 127 without
+  a child report; the alpha App Server again returned zero tools and no child
+  report. The direct probe did not capture stderr, so the exit cause is unknown.
+  No auth, model, inference, or HA was used; cleanup completed. The runner did
+  not enforce process-level egress isolation. The latest result is a failing
+  diagnostic, not child-isolation evidence. See the same artifact.
   PR #1 remains open.
   See the sanitized [stable x64
   comparison](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json) and

@@ -248,6 +248,15 @@ its standalone namespace test passed, but App Server failed before producing a
 child report. No inference, auth, or HA was used, and runner egress was not
 isolated. Treat that result as failure, not production isolation.
 See [`app-server-mcp-bwrap-x64.json`](spikes/f0/artifacts/app-server-mcp-bwrap-x64.json).
+Manual run `52119324812` on head `95a95305131d1f0caf804d02c8499fe74622dd1d`
+passed 166 of 167 native x64 tests, with one macOS raster skip. Its standalone
+Bubblewrap 0.11.1 marker control passed, but the exact direct launcher exited
+127 without a child report; the pinned alpha App Server again returned zero
+tools and no child report. The direct probe had stderr capture disabled, so the
+exit cause is unknown. It used no provider auth, model, inference, or HA and
+cleaned temporary state. It did not enforce process-level egress isolation.
+See the same sanitized artifact and
+[run 52119324812](https://github.com/vypdev/habitat/actions/runs/52119324812).
 On OrbStack ARM64, an initial stable 0.180.0 run completed the no-model
 five-tool MCP slice under the selected test-only Landlock/seccomp wrapper. A
 later batched initialize/initialized attempt exited with zero JSON messages.

@@ -58,6 +58,14 @@ No child denial was observed, and no authentication, model, inference, or HA
 was used. This confirms that standalone Bubblewrap availability does not
 resolve the App Server MCP-child failure. See the
 [`Bubblewrap-mode artifact`](../../spikes/f0/artifacts/app-server-mcp-bwrap-x64.json).
+Follow-up manual run `52119324812` passed 166/167 native x64 standard-library
+tests with one macOS skip. Bubblewrap 0.11.1 again passed the standalone marker
+control, while the exact direct launcher exited 127 without a child report and
+the pinned alpha App Server returned zero tools and no MCP child report. The
+direct probe had stderr capture disabled; the exit cause is unknown. No auth,
+model, inference, or HA was used, cleanup completed, and runner process egress
+was not isolated. This remains a failure and does not qualify the Worker. See
+the [sanitized result](../../spikes/f0/artifacts/app-server-mcp-bwrap-x64.json).
 An OrbStack follow-up ran the stable runtime in emulated Linux x86_64 userspace
 and successfully registered the exact five synthetic MCP tools with protocol
 networking disabled. It used Node `24.21.0`, did not use the F0 Worker wrapper,

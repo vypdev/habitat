@@ -486,8 +486,10 @@ jobs:
       - name: Probe App Server MCP child with Bubblewrap and descendant checks
         id: bwrap_appserver
         if: >-
-          (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
-          (github.event_name == 'workflow_dispatch' && inputs.run_codex_native_x64_bwrap_mcp_probe)
+          (
+            (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
+            (github.event_name == 'workflow_dispatch' && inputs.run_codex_native_x64_bwrap_mcp_probe)
+          ) && steps.bwrap_direct.outcome == 'success'
         shell: bash
         run: |
           set -eu

@@ -235,6 +235,12 @@ synthetic marker, but the pinned alpha App Server failed before returning tools
 or a child report. This does not qualify the runtime child boundary or change
 the disabled-worker requirement. See the
 [sanitized x64 result](../spikes/f0/artifacts/app-server-mcp-bwrap-x64.json).
+Follow-up run `52119324812` passed 166/167 native x64 standard-library tests
+with one macOS skip. The standalone marker control passed again, but the exact
+direct launcher exited 127 without a child report and the App Server again
+returned zero tools and no child report. No stderr was captured, so the direct
+exit cause remains unknown. No auth, model, inference, or HA was used. This
+supplies no child-isolation evidence and keeps the Worker disabled.
 
 A later approved one-turn run used the final OpenSSH Worker with the exact
 twelve-host provider policy. The model completed one turn and called the five

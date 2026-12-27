@@ -29,7 +29,27 @@ HA_TOKEN_NAMES = (
 )
 
 
-def summarize(returncode: int | None, report: object, controls_ok: bool) -> dict:
+def _stderr_category(stderr: bytes) -> str | None:
+    normalized = stderr.decode("utf-8", errors="replace").lower()
+    if not normalized.strip():
+        return None
+    if "execvp" in normalized and "no such file or directory" in normalized:
+        return "bwrap_payload_exec_missing"
+    if "execvp" in normalized and "permission denied" in normalized:
+        return "bwrap_payload_exec_denied"
+    if "uid map" in normalized or (
+        "namespace" in normalized and "operation not permitted" in normalized
+    ):
+        return "bwrap_namespace_setup_denied"
+    if "mount" in normalized or "bind" in normalized:
+        return "bwrap_mount_setup_failed"
+    return "bwrap_error_unclassified"
+
+
+def summarize(
+    returncode: int | None, report: object, controls_ok: bool,
+    *, stderr: bytes = b"", stderr_bytes: int | None = None,
+) -> dict:
     complete = _bwrap_child_report_complete(report)
     checks = report.get("checks") if isinstance(report, dict) else None
     allowed_checks = {
@@ -69,6 +89,9 @@ def summarize(returncode: int | None, report: object, controls_ok: bool) -> dict
         "child_report_observed": complete,
         "bubblewrap_active": report.get("bubblewrap_active") is True if isinstance(report, dict) else False,
         "bubblewrap_version": report.get("bubblewrap_version") if isinstance(report, dict) else None,
+        "preflight_phase": report.get("phase") if isinstance(report, dict) else None,
+        "launcher_stderr_category": _stderr_category(stderr),
+        "launcher_stderr_bytes": len(stderr) if stderr_bytes is None else stderr_bytes,
         "checks": safe_checks,
         "synthetic_positive_controls_passed": controls_ok,
     }
@@ -88,6 +111,7 @@ def run_probe(bwrap_path: str) -> dict:
             auth_path = private / "auth.json"
             auth_path.write_text('{"synthetic_marker":"F0_SYNTHETIC_MCP_AUTH_MARKER"}\n', encoding="utf-8")
             report_path = workspace / "mcp-child-boundary.json"
+            stderr_path = temp / "launcher-stderr.txt"
             report_path.touch()
             for name in (
                 "AGENTS.md",
@@ -120,26 +144,36 @@ def run_probe(bwrap_path: str) -> dict:
             }
             env.update({name: "F0_SYNTHETIC_HA_TOKEN_MARKER" for name in HA_TOKEN_NAMES})
             try:
-                process = subprocess.run(
-                    [sys.executable, str(workspace / "mcp_bwrap_launcher.py"), str(workspace / "mcp_stdio.py")],
-                    cwd=workspace,
-                    env=env,
-                    stdin=subprocess.DEVNULL,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    timeout=20,
-                    check=False,
-                )
+                with stderr_path.open("wb") as stderr_file:
+                    process = subprocess.run(
+                        [sys.executable, str(workspace / "mcp_bwrap_launcher.py"), str(workspace / "mcp_stdio.py")],
+                        cwd=workspace,
+                        env=env,
+                        stdin=subprocess.DEVNULL,
+                        stdout=subprocess.DEVNULL,
+                        stderr=stderr_file,
+                        timeout=20,
+                        check=False,
+                    )
                 returncode: int | None = process.returncode
             except subprocess.TimeoutExpired:
                 returncode = None
 
             try:
+                stderr_bytes = stderr_path.stat().st_size
+                with stderr_path.open("rb") as stderr_file:
+                    stderr = stderr_file.read(4096)
+            except OSError:
+                stderr_bytes = 0
+                stderr = b""
+            try:
                 report = json.loads(report_path.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError):
                 report = None
             controls_ok = controls.counts() == {"http": 1, "unix": 1}
-            return summarize(returncode, report, controls_ok)
+            return summarize(
+                returncode, report, controls_ok, stderr=stderr, stderr_bytes=stderr_bytes
+            )
     finally:
         controls.close()
 
