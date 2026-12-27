@@ -190,6 +190,21 @@ def _thread_start_params(cwd: str, model_name: str | None) -> dict:
     return params
 
 
+def _mcp_child_python(environ: dict | None = None) -> str:
+    """Select an optional system interpreter for the isolated MCP child."""
+    values = os.environ if environ is None else environ
+    return values.get("HABITAT_F0_MCP_CHILD_PYTHON") or sys.executable
+
+
+def _mcp_child_python_scope(executable: str) -> str:
+    """Report only whether the child interpreter is in the system tree."""
+    try:
+        resolved = pathlib.Path(executable).resolve(strict=True)
+        return "system" if resolved.is_relative_to("/usr") else "probe-runtime"
+    except OSError:
+        return "unavailable"
+
+
 def _read_child_report(path: pathlib.Path, *, timeout: float = 1.0) -> tuple[dict | None, str | None]:
     """Wait briefly for the child report and return only a safe failure shape."""
     deadline = time.monotonic() + timeout
@@ -533,6 +548,15 @@ def main(*, landlock: bool = False, bwrap: bool = False, control_endpoints=None,
         if version.returncode != 0:
             raise RuntimeError("could not read pinned Codex CLI version")
         report["codex_runtime"] = version.stdout.strip()
+        child_python = _mcp_child_python()
+        child_python_path = pathlib.Path(child_python)
+        if (
+            not child_python_path.is_absolute()
+            or not child_python_path.is_file()
+            or not os.access(child_python, os.X_OK)
+        ):
+            raise RuntimeError("configured MCP child Python executable is unavailable")
+        report["mcp_child_python_scope"] = _mcp_child_python_scope(child_python)
         child_environment = [
             ("HABITAT_F0_MCP_SOURCE_IDS", "source-ground-plan"),
             ("HABITAT_F0_MCP_AUTH_PATH", str(synthetic_auth_path)),
@@ -559,7 +583,7 @@ def main(*, landlock: bool = False, bwrap: bool = False, control_endpoints=None,
         add_command = [str(CODEX), "mcp", "add", SERVER_NAME]
         for name, value in child_environment:
             add_command.extend(["--env", f"{name}={value}"])
-        add_command.extend(["--", sys.executable, str(child_launcher), str(workspace / "mcp_stdio.py")])
+        add_command.extend(["--", child_python, str(child_launcher), str(workspace / "mcp_stdio.py")])
         probe_stage = "mcp_registration"
         add = subprocess.run(
             add_command,

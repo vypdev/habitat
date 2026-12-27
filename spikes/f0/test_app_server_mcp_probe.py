@@ -1,4 +1,5 @@
 import threading
+import sys
 import time
 import unittest
 
@@ -10,6 +11,8 @@ from app_server_mcp_probe import (
     _landlock_child_report_complete,
     _read_child_report,
     _record_failure_diagnostics,
+    _mcp_child_python,
+    _mcp_child_python_scope,
     _safe_error_shape,
     _sanitize_mcp_tools_error,
     _thread_start_params,
@@ -100,6 +103,24 @@ class ThreadStartParameterTests(unittest.TestCase):
     def test_selected_model_is_explicit_in_thread_parameters(self):
         params = _thread_start_params("/synthetic/workspace", "synthetic-model-id")
         self.assertEqual(params["model"], "synthetic-model-id")
+
+
+class McpChildInterpreterTests(unittest.TestCase):
+    def test_child_interpreter_defaults_to_probe_runtime(self):
+        self.assertEqual(_mcp_child_python({}), sys.executable)
+
+    def test_child_interpreter_accepts_an_explicit_system_path(self):
+        self.assertEqual(
+            _mcp_child_python({"HABITAT_F0_MCP_CHILD_PYTHON": "/usr/bin/python3"}),
+            "/usr/bin/python3",
+        )
+
+    def test_interpreter_scope_report_does_not_include_path(self):
+        self.assertIn(_mcp_child_python_scope("/usr/bin/python3"), {"system", "unavailable"})
+        with TemporaryDirectory() as temp_dir:
+            executable = Path(temp_dir) / "python3"
+            executable.touch()
+            self.assertEqual(_mcp_child_python_scope(str(executable)), "probe-runtime")
 
 
 class ChildReportTests(unittest.TestCase):
