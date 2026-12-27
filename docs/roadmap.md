@@ -248,11 +248,11 @@ remain follow-up decisions.
 2. Resolve the App Server child boundary. The synthetic broker now has nested
    DTO allowlists and local grant/consent/CAS/idempotency tests; an opt-in
    SQLite adapter also persists grants, consent, draft CAS, and idempotency
-   across broker restart. Its 41-test broker/HTTP/lifecycle suite passed on
-   OrbStack ARM64 without network; the HTTP test proves grant persistence and
-   revocation after server restart. The authenticated App Server model turn
-   still used the in-memory composition, and the synthetic adapter is not
-   production. The SQLite job ledger has nine regressions, including a real
+   across broker restart. Its latest 42-test broker/HTTP/lifecycle suite
+   passed on OrbStack ARM64 without network; the HTTP test proves grant
+   persistence and revocation after server restart. The authenticated App
+   Server model turn still used the in-memory composition, and the synthetic adapter is not
+   production. The SQLite job ledger has ten regressions, including a real
    persisted broker-grant revocation after child-process restart. Neither
    spike is connected to App Server jobs. The unwrapped stdio child can still read a synthetic auth file; a test-only Landlock/seccomp wrapper on OrbStack ARM64 denied selected child paths but is not the standard App Server policy and does not qualify all built-ins or a deployment. The HTTP host bridge and broker still share the host identity. Evaluate
    separate broker and worker identities, private storage, and narrow IPC,

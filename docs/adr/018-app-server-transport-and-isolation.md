@@ -126,10 +126,11 @@ closed. Local tests also exercise concurrent compare-and-swap, idempotency,
 consent expiry, and revocation. An opt-in SQLite-backed F0 broker now persists
 synthetic grants, consent, draft CAS, idempotency results, and clarifications;
 its HTTP regression survives broker process restart and then denies calls
-after host revocation. The 41/41 broker/HTTP/lifecycle tests passed on OrbStack
-ARM64 with no network. This state adapter is not used by the authenticated App
-Server integration or a Habitat runtime. The durability probe does not change
-the App Server boundary result: the stdio MCP child still opened a synthetic
+after host revocation. The latest 42/42 broker/HTTP/lifecycle tests passed on
+OrbStack ARM64 with no network, including synthetic backup/restore and
+orphan-grant revocation. This state adapter is not used by the authenticated
+App Server integration or a Habitat runtime. The durability probe does not
+change the App Server boundary result: the stdio MCP child still opened a synthetic
 auth file. A later host bridge connects
 experimental dynamic functions to the HTTP broker for one live synthetic
 turn, as described below.

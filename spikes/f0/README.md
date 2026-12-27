@@ -477,10 +477,12 @@ in a child process and reopen the same ledger, then verify grant revocation and
 fail-closed recovery. The ledger stores lifecycle IDs and state only. One
 regression composes it with the durable synthetic broker: a child issues and
 uses a per-turn grant, then the restarted ledger calls the restarted broker's
-real revoke method and the old grant is denied. Neither spike is connected to
-App Server jobs or production jobs. Run the nine lifecycle tests in the pinned
-ARM64 Compose image with `compose/run-job-lifecycle-arm64.sh`; it has no
-network and records a sanitized result artifact.
+real revoke method and the old grant is denied. The 10-test lifecycle suite
+also exercises synthetic SQLite backup/restore with orphan-grant revocation.
+Neither spike is connected to App Server jobs or production jobs. Run the ten
+lifecycle tests in the pinned ARM64 Compose image with
+`compose/run-job-lifecycle-arm64.sh`; it has no network and records a
+sanitized result artifact.
 
 ## SQLite-backed synthetic broker state
 
@@ -503,11 +505,11 @@ confirmed ARM64 target with:
 ./compose/run-durable-broker-arm64.sh
 ```
 
-The recorded no-network OrbStack ARM64 run passed 41/41 tests and removed its
-temporary container and networks. It started no model, used no authentication,
-and did not contact Home Assistant. The durable adapter was not used by an
-authenticated App Server turn and this test does not qualify Habitat or agent
-isolation. See `artifacts/durable-broker-arm64.json`.
+The latest recorded no-network OrbStack ARM64 run passed 42/42 tests and
+removed its temporary container and networks. It started no model, used no
+authentication, and did not contact Home Assistant. The durable adapter was
+not used by an authenticated App Server turn. This test does not qualify
+Habitat or agent isolation. See `artifacts/durable-broker-arm64.json`.
 
 ## Experimental named permission profile
 
