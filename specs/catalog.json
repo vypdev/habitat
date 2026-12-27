@@ -115,6 +115,7 @@
         "spikes/f0/test_app_server_process_sandbox.py",
         "spikes/f0/supervisor-harness/run.py",
         "spikes/f0/app_server_process_sandbox_probe.py",
+        "spikes/f0/openssh_process_sandbox_launcher.py",
         "spikes/f0/openssh_app_server_protocol_probe.py",
         "spikes/f0/test_apk_package_lock.py",
         "spikes/f0/test_codex_runtime_lock.py",

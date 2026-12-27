@@ -157,6 +157,14 @@ and created/reaped a child. App Server initialized, denied synthetic built-in
 model identifier was used. This scoped process smoke passes but does not
 qualify all built-ins, MCP children, or deployment isolation. See the
 [ARM64 process artifact](../spikes/f0/artifacts/app-server-process-sandbox-arm64.json).
+On 2026-12-27, the same policy was moved into the forced OpenSSH launcher and
+tested with App Server over the pinned SSH stdio channel. The integrated
+ARM64 run passed 103 checks, including marker denial, process-creation denial,
+and a denied synthetic `command/exec` RPC. Python 3.14.11 and libffi were
+copied from the pinned Codex image with exact file-hash matches. The runtime
+still logged a bubblewrap availability warning; because process creation is
+blocked, MCP child launch and the typed Core broker channel remain unproven.
+See the [integrated result](../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
 The current branch also carries an exact npm v3 lock for the Codex wrapper and
 six optional platform aliases. Five lock tests passed, and the locked ARM64
 no-network protocol startup matched the installed wrapper and native bundle

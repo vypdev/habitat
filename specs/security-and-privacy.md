@@ -425,6 +425,19 @@ Core integration, typed RPC, durable pairing/recovery, and target qualification
 remain open; see the [sanitized F0
 result](../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
 
+On 2026-12-27, the OpenSSH forced-command launcher applied the same Landlock
+ABI 10 and seccomp process policy before execing App Server. The combined
+no-auth/no-model ARM64 run passed 103 recorded checks: the process reported an
+allowlisted environment, denied a synthetic auth marker outside its runtime
+tree, denied process creation and a synthetic `command/exec` RPC, and
+initialized over the Core-initiated SSH channel. Python 3.14.11 and libffi
+were copied from the pinned Codex image with exact file-hash matches. Codex
+still emitted a bubblewrap availability warning. Because the current process
+policy blocks child creation, this does not demonstrate MCP child execution
+or the typed broker channel; it also does not test model-originated calls or
+provider egress. This narrows the App Server process boundary but does not
+close R-SEC-02 or AC-52/AC-59. Keep the Agent Worker disabled.
+
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |

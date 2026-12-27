@@ -13,9 +13,18 @@ COPY --from=codex /usr/local/bin/node /usr/local/bin/node
 COPY --from=codex /usr/local/lib/node_modules/@openai/codex /usr/local/lib/node_modules/@openai/codex
 COPY --from=codex /usr/lib/libstdc++.so.6 /usr/lib/libstdc++.so.6
 COPY --from=codex /usr/lib/libgcc_s.so.1 /usr/lib/libgcc_s.so.1
+COPY --from=codex /usr/lib/libffi.so.8 /usr/lib/libffi.so.8
+COPY --from=codex /usr/bin/python3.14 /usr/bin/python3.14
+COPY --from=codex /usr/lib/libpython3.14.so.1.0 /usr/lib/libpython3.14.so.1.0
+COPY --from=codex /usr/lib/python3.14 /usr/lib/python3.14
+COPY spikes/f0/app_server_process_sandbox_probe.py /usr/local/lib/habitat-f0/app_server_process_sandbox_probe.py
+COPY spikes/f0/mcp_landlock_launcher.py /usr/local/lib/habitat-f0/mcp_landlock_launcher.py
+COPY spikes/f0/openssh_process_sandbox_launcher.py /usr/local/lib/habitat-f0/openssh_process_sandbox_launcher.py
 COPY spikes/f0/openssh_app_server_launcher.sh /usr/local/bin/habitat-f0-sshd-launcher
 
 RUN chmod 0555 /usr/local/bin/habitat-f0-sshd-launcher \
+    && chmod 0444 /usr/local/lib/habitat-f0/*.py \
+    && ln -sf python3.14 /usr/bin/python3 \
     && ln -s ../lib/node_modules/@openai/codex/bin/codex.js /usr/local/bin/codex
 
 ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin

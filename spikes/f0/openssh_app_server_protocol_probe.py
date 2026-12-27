@@ -360,6 +360,34 @@ def response_for(process: subprocess.Popen[bytes], request_id: int, timeout: flo
     raise ProbeError(f"ssh_initialize_response_timeout:{sample}" if sample else "ssh_initialize_response_timeout")
 
 
+def read_process_sandbox_report(process: subprocess.Popen[bytes], *, timeout: float = 3) -> dict:
+    if process.stderr is None:
+        raise ProbeError("sandbox_report_stderr_missing")
+    selector = selectors.DefaultSelector()
+    selector.register(process.stderr, selectors.EVENT_READ)
+    buffered = bytearray()
+    deadline = time.monotonic() + timeout
+    try:
+        while time.monotonic() < deadline:
+            if not selector.select(min(0.1, deadline - time.monotonic())):
+                continue
+            chunk = os.read(process.stderr.fileno(), 4096)
+            if not chunk:
+                break
+            buffered.extend(chunk)
+            for line in buffered.splitlines():
+                if line.startswith(b"F0_SANDBOX_REPORT="):
+                    value = json.loads(line.split(b"=", 1)[1])
+                    if not isinstance(value, dict):
+                        raise ProbeError("sandbox_report_not_an_object")
+                    process.f0_sandbox_stderr_prefix = bytes(buffered)
+                    return value
+    finally:
+        selector.close()
+    process.f0_sandbox_stderr_prefix = bytes(buffered)
+    raise ProbeError("sandbox_report_missing_from_forced_command")
+
+
 def write_core_file(container: str, path: str, value: str) -> None:
     result = docker_must(
         ["exec", "-i", container, "/bin/sh", "-c", f"cat > {path} && chmod 0600 {path}"],
@@ -467,6 +495,7 @@ def main() -> int:
         "thread_started": False,
         "turn_started": False,
         "tool_calls": 0,
+        "tool_rpc_requests": 0,
         "ha_access": False,
         "checks": {},
     }
@@ -527,8 +556,52 @@ def main() -> int:
         ).stdout.strip()
         if version != EXPECTED_CODEX_VERSION:
             raise ProbeError("pinned_codex_version_mismatch")
+        python_version = docker_must(
+            ["run", "--rm", "--pull=never", "--platform", "linux/arm64", "--network=none",
+             "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges", "--user=1001:1001",
+             "--entrypoint", "/usr/bin/python3", image, "--version"]
+        ).stdout.strip()
+        if python_version != "Python 3.14.11":
+            raise ProbeError("sandbox_python_version_mismatch")
+        apk_inventory = json.loads(
+            (ROOT / "spikes/f0/codex-runtime/apk-installed-package-inventory-arm64.json").read_text(encoding="utf-8")
+        )
+        source_packages = {item["name"]: item for item in apk_inventory["packages"]}
+        python_package = source_packages.get("python3", {})
+        ffi_package = source_packages.get("libffi", {})
+        if python_package.get("version") != "3.14.11-r0" or ffi_package.get("version") != "3.8.3-r0":
+            raise ProbeError("sandbox_python_package_inventory_mismatch")
+        copied_files: dict[str, dict[str, str]] = {}
+        for path in ("/usr/bin/python3.14", "/usr/lib/libpython3.14.so.1.0", "/usr/lib/libffi.so.8"):
+            source_hash = docker_must(
+                ["run", "--rm", "--pull=never", "--platform", "linux/arm64", "--network=none",
+                 "--entrypoint", "/usr/bin/sha256sum", CODEX_IMAGE, path]
+            ).stdout.split()[0]
+            worker_hash = docker_must(
+                ["run", "--rm", "--pull=never", "--platform", "linux/arm64", "--network=none",
+                 "--entrypoint", "/usr/bin/sha256sum", image, path]
+            ).stdout.split()[0]
+            if source_hash != worker_hash:
+                raise ProbeError("sandbox_runtime_copy_hash_mismatch")
+            copied_files[path] = {"sha256": worker_hash, "matches_pinned_codex_image": True}
         report["source_images"]["prototype_image_id"] = image_id
         report["runtime_version"] = version
+        report["sandbox_runtime"] = {
+            "python_version": python_version,
+            "python_package_version": python_package["version"],
+            "python_license": python_package.get("license"),
+            "python_source_image": CODEX_IMAGE,
+            "python_source_image_id": codex_inspect.stdout.split()[0],
+            "python_package_build_commit": python_package.get("build_commit"),
+            "python_package_checksum": python_package.get("checksum"),
+            "libffi_package_version": ffi_package["version"],
+            "libffi_license": ffi_package.get("license"),
+            "libffi_source_image": CODEX_IMAGE,
+            "libffi_package_build_commit": ffi_package.get("build_commit"),
+            "libffi_package_checksum": ffi_package.get("checksum"),
+            "copied_file_hashes": copied_files,
+            "worker_image_copy_only": True,
+        }
 
         host_key = worker_files / "host_ed25519"
         must([ssh_keygen, "-q", "-t", "ed25519", "-N", "", "-C", "habitat-f0-synthetic-worker", "-f", str(host_key)])
@@ -803,7 +876,7 @@ def main() -> int:
                 "--name", worker, "--network", f"container:{guard}",
                 "--read-only", "--cap-drop=ALL", "--cap-add=SETUID", "--cap-add=SETGID", "--cap-add=SYS_CHROOT",
                 "--security-opt=no-new-privileges",
-                "--pids-limit=32", "--memory=512m", "--cpus=1.0",
+                "--pids-limit=96", "--memory=512m", "--cpus=1.0",
                 "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777",
                 "--tmpfs", "/run/sshd:rw,noexec,nosuid,nodev,size=1m,mode=0755",
                 "--tmpfs", "/run/f0:rw,noexec,nosuid,nodev,size=64m,uid=1001,gid=1001,mode=0700",
@@ -1080,13 +1153,61 @@ def main() -> int:
         report["initialize_result_keys"] = sorted(result) if isinstance(result, dict) else []
         report["checks"]["initialize_result_typed"] = isinstance(result, dict) and "error" not in response
         report["checks"]["worker_public_key_authenticated"] = report["checks"]["initialize_result_typed"]
+        sandbox_report = read_process_sandbox_report(process)
+        report["process_sandbox"] = sandbox_report
+        report["checks"]["app_server_landlock_installed"] = (
+            sandbox_report.get("result") == "pass"
+            and isinstance(sandbox_report.get("landlock_abi"), int)
+            and sandbox_report.get("landlock_abi", 0) >= 9
+        )
+        report["checks"]["app_server_landlock_unix_path_restriction"] = (
+            sandbox_report.get("landlock_path_unix_enforced") is True
+        )
+        report["checks"]["app_server_landlock_abstract_socket_scope"] = (
+            sandbox_report.get("landlock_abstract_unix_socket_scoped") is True
+        )
+        report["checks"]["app_server_seccomp_installed"] = (
+            sandbox_report.get("seccomp_mode") == 2
+            and sandbox_report.get("no_new_privileges") is True
+        )
+        report["checks"]["app_server_auth_marker_denied"] = sandbox_report.get("synthetic_auth_marker_denied") is True
+        report["checks"]["app_server_process_creation_denied"] = sandbox_report.get("child_process_creation_denied") is True
         report["checks"]["initialize_contract_matches_v1_schema"] = (
             isinstance(result, dict)
             and result.get("platformFamily") == "unix"
             and result.get("platformOs") == "linux"
-            and result.get("codexHome") == "/run/f0/codex"
+            and result.get("codexHome") == "/run/f0/app/codex"
             and isinstance(result.get("userAgent"), str)
             and bool(result.get("userAgent"))
+        )
+        command_exec_request = {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "command/exec",
+            "params": {
+                "command": ["/bin/true"],
+                "cwd": "/run/f0/app",
+                "timeoutMs": 1000,
+                "outputBytesCap": 1024,
+            },
+        }
+        if process.stdin is None:
+            raise ProbeError("ssh_stdin_missing_for_command_exec")
+        process.stdin.write((json.dumps(command_exec_request, separators=(",", ":")) + "\n").encode())
+        process.stdin.flush()
+        command_exec_response = response_for(process, 2, 8)
+        command_exec_error = command_exec_response.get("error")
+        command_exec_message = command_exec_error.get("message", "") if isinstance(command_exec_error, dict) else ""
+        report["checks"]["built_in_command_exec_denied_by_process_sandbox"] = (
+            isinstance(command_exec_error, dict)
+            and any(fragment in str(command_exec_message).lower() for fragment in ("operation not permitted", "permission denied", "eperm"))
+        )
+        report["tool_rpc_requests"] = 1
+        report["checks"]["no_account_auth_model_or_thread_turn_started"] = (
+            report["provider_authenticated"] is False
+            and report["model_selected"] is False
+            and report["thread_started"] is False
+            and report["turn_started"] is False
         )
         process_probe = docker_must(
             ["exec", "--user=1001:1001", worker, "/bin/sh", "-c",
@@ -1096,25 +1217,31 @@ def main() -> int:
              "[ \"$comm\" = codex ] || continue; "
              "uid=$(awk '/^Uid:/ {print $2}' \"$p/status\"); "
              "names=$(tr '\\000' '\\n' < \"$p/environ\" 2>/dev/null | cut -d= -f1 | sort | tr '\\n' ','); "
-             "printf '%s|%s\\n' \"$uid\" \"$names\"; exit 0; done; exit 1"]
-        ).stdout.strip().split("|", 1)
-        if len(process_probe) != 2:
+             "pid=${p#/proc/}; "
+             "seccomp=$(awk '/^Seccomp:/ {print $2}' \"$p/status\"); "
+             "no_new_privs=$(awk '/^NoNewPrivs:/ {print $2}' \"$p/status\"); "
+             "if [ -r \"$p/task/$pid/children\" ]; then children=$(cat \"$p/task/$pid/children\"); else children=unavailable; fi; "
+             "printf '%s|%s|%s|%s|%s|%s\\n' \"$pid\" \"$uid\" \"$names\" \"$seccomp\" \"$no_new_privs\" \"$children\"; "
+             "exit 0; done; exit 1"]
+        ).stdout.strip().split("|", 5)
+        if len(process_probe) != 6:
             raise ProbeError("app_server_process_identity_unavailable")
-        report["app_server_uid"] = int(process_probe[0])
-        process_env_names = sorted(name for name in process_probe[1].split(",") if name)
+        report["app_server_pid"] = int(process_probe[0])
+        report["app_server_uid"] = int(process_probe[1])
+        process_env_names = sorted(name for name in process_probe[2].split(",") if name)
         report["app_server_environment_names"] = process_env_names
+        report["checks"]["app_server_pid_matches_launcher_report"] = (
+            report["app_server_pid"] == sandbox_report.get("app_server_pid")
+        )
+        report["checks"]["app_server_seccomp_active_in_proc"] = process_probe[3] == "2"
+        report["checks"]["app_server_no_new_privileges_active_in_proc"] = process_probe[4] == "1"
+        report["checks"]["app_server_has_no_process_children"] = process_probe[5] == ""
         report["checks"]["app_server_runs_as_worker_uid"] = report["app_server_uid"] == 1001
         report["checks"]["app_server_environment_allowlisted"] = process_env_names == [
-            "CODEX_HOME",
-            "CODEX_MANAGED_BY_NPM",
-            "CODEX_MANAGED_PACKAGE_ROOT",
-            "HOME",
-            "LANG",
-            "PATH",
-            "TMPDIR",
+            "CODEX_HOME", "HOME", "LANG", "PATH", "TMPDIR",
         ]
         report["checks"]["ha_token_names_absent_from_app_server_environment"] = not bool(HA_TOKEN_NAMES.intersection(process_env_names))
-        auth_before = docker_must(["exec", worker, "/bin/sh", "-c", "test ! -e /run/f0/codex/auth.json && printf absent"]).stdout.strip()
+        auth_before = docker_must(["exec", worker, "/bin/sh", "-c", "test ! -e /run/f0/app/codex/auth.json && printf absent"]).stdout.strip()
         report["checks"]["auth_file_absent_during_worker_session"] = auth_before == "absent"
 
         resource_sample: dict[str, dict[str, str]] = {}
@@ -1149,7 +1276,8 @@ def main() -> int:
             process.kill()
             exit_code = process.wait(timeout=3)
             raise ProbeError("ssh_app_server_stdin_eof_timeout")
-        stderr = process.stderr.read().decode("utf-8", errors="replace") if process.stderr else ""
+        stderr_prefix = getattr(process, "f0_sandbox_stderr_prefix", b"")
+        stderr = (stderr_prefix + process.stderr.read() if process.stderr else stderr_prefix).decode("utf-8", errors="replace")
         stdout_tail = process.stdout.read().decode("utf-8", errors="replace") if process.stdout else ""
         report["app_server_exit_code"] = exit_code
         if "could not find bubblewrap on path" in stderr.lower():
@@ -1170,11 +1298,10 @@ def main() -> int:
         report["network_directionality_gate"]["core_initiated_ssh_passed"] = report["checks"][
             "core_initiated_ssh_channel_works_with_egress_policy"
         ]
-        report["protocol_methods_sent"] = ["initialize", "initialized"]
-        report["checks"]["no_account_model_thread_turn_or_app_server_tool_rpc_sent"] = True
+        report["protocol_methods_sent"] = ["initialize", "command/exec", "initialized"]
         report["checks"]["no_ha_or_household_data_used"] = True
         report["checks"]["auth_file_absent_after_worker_session"] = (
-            docker_must(["exec", worker, "/bin/sh", "-c", "test ! -e /run/f0/codex/auth.json && printf absent"]).stdout.strip()
+            docker_must(["exec", worker, "/bin/sh", "-c", "test ! -e /run/f0/app/codex/auth.json && printf absent"]).stdout.strip()
             == "absent"
         )
         report["core_uid"] = int(docker_must(["exec", core, "/usr/bin/id", "-u"]).stdout.strip())
@@ -1659,8 +1786,13 @@ def main() -> int:
         "revocation storage failed, the SSH session still closed and the ledger kept a cancel_requested "
         "barrier that rejected retry; after storage recovered, the grant was revoked. Remote root login "
         "was rejected. This is not product Core integration or a streaming-turn cancellation test. "
-        "No provider auth, model inference or App Server tool RPC, actual HA, household data, package "
-        "download, external provider egress, or "
+        "Before the App Server binary exec, the forced-command launcher applied Landlock ABI 10 and "
+        "seccomp; a synthetic auth marker outside the worker runtime tree was denied, process creation "
+        "was denied, and a synthetic command/exec RPC failed with permission denied. The runtime "
+        "environment was allowlisted and no HA token names were present. This does not yet prove broker "
+        "MCP child execution or all built-in isolation: the process policy blocks child creation, so a "
+        "typed Core broker channel still needs an integrated contract. No provider auth, model inference, "
+        "actual HA, household data, package download, external provider egress, or "
         "integrated deployment was tested."
     )
     print(json.dumps(report, indent=2, sort_keys=True))

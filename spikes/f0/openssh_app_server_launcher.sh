@@ -1,11 +1,11 @@
 #!/bin/sh
 set -eu
 
-mkdir -p /run/f0/home /run/f0/codex /run/f0/tmp /run/f0/logs
+mkdir -p /run/f0/app/home /run/f0/app/codex /run/f0/app/tmp /run/f0/app/logs /run/f0/private
 exec /usr/bin/env -i \
   PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
-  HOME=/run/f0/home \
-  CODEX_HOME=/run/f0/codex \
-  TMPDIR=/run/f0/tmp \
+  HOME=/run/f0/app/home \
+  CODEX_HOME=/run/f0/app/codex \
+  TMPDIR=/run/f0/app/tmp \
   LANG=C.UTF-8 \
-  /usr/local/bin/codex app-server --disable shell_tool --stdio --log-dir /run/f0/logs
+  /usr/bin/python3 /usr/local/lib/habitat-f0/openssh_process_sandbox_launcher.py

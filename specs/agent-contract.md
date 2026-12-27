@@ -214,6 +214,18 @@ App Server built-in, tool child, or integrated deployment; the Agent Worker
 remains disabled until all F0 gates pass. See the
 [process result](../spikes/f0/artifacts/app-server-process-sandbox-arm64.json).
 
+On 2026-12-27, a combined no-auth/no-model OpenSSH ARM64 probe ran the same
+Landlock/seccomp policy from the forced-command launcher before App Server
+exec. The policy denied a synthetic auth marker outside the runtime tree,
+process creation, and a synthetic `command/exec` RPC while the host-pinned
+SSH stdio session initialized and closed cleanly. All 103 recorded transport,
+network, and sandbox checks passed. This does not demonstrate a typed Core
+broker channel or MCP child execution: the current process policy prevents
+App Server from launching any MCP child. Bubblewrap still reports unavailable
+in the worker PATH. The result narrows the process boundary failure, but does
+not alter this contract or qualify any deployment. See the
+[integrated F0 result](../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
+
 For each authorized modeling turn, Habitat creates a grant bound to its job with source scope, `home_id`, draft or `base_revision`, allowed operations, expiry, quotas, and a fencing token. The broker validates strict schemas, actor and scope, authorization and idempotency, draft version, evidence, and sizes. It denies identity changes, publication, and HA control. Each response records a result code and durable references. `request_clarification` pauses the job. A human response starts or resumes an authorized turn after reconciliation. Agent prose never executes as a command.
 
 | Proposed internal tool | Essential input | Effect or output |

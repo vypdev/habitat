@@ -144,10 +144,15 @@ remain follow-up decisions.
   pairing registry passed nine unit tests for one-time code scope, immutable
   binding, key-generation CAS, and revocation. The ARM64 probe denied wrong
   home, replay, and revoked-key reconnect, but an active channel survived the
-  registry revoke and was closed only by probe cleanup. Product pairing,
-  active-channel revocation, recovery, exact provider egress, child isolation, and both integrated
-  deployment targets remain unqualified. Qualify integrated Linux standalone
-  first, then HAOS Core with external Worker.
+  registry revoke and was closed only by probe cleanup. On 2026-12-27, a
+  combined OpenSSH forced-command and App Server process-sandbox prototype
+  passed 103 synthetic ARM64 checks, including Landlock ABI 10, seccomp,
+  private-marker denial, process-creation denial, and denial of a `command/exec`
+  RPC. It still emitted a bubblewrap availability warning and cannot launch an
+  MCP child under the current process policy. The typed broker contract and
+  broker-child path remain open. Product pairing, recovery, exact provider
+  egress, and both integrated deployment targets remain unqualified. Qualify
+  integrated Linux standalone first, then HAOS Core with external Worker.
 - **Model structure and deterministic artifacts (F3).** Decide how the
   schema identifies multiple buildings and outdoor spaces within one
   home. Define the reproducibility comparison for GLB and manifests
@@ -207,6 +212,13 @@ remain follow-up decisions.
    RPC. This narrow process smoke passes; it does not qualify every built-in,
    tool child, model-originated turn, or deployment. See the [process result]
    (../spikes/f0/artifacts/app-server-process-sandbox-arm64.json).
+   A combined no-auth/no-model OpenSSH run then installed that process policy
+   in the forced-command launcher before App Server exec. All 103 recorded
+   checks passed, and the same synthetic marker and command denial held over
+   SSH. The prototype copied Python 3.14.11 and libffi from the pinned Codex
+   image with exact file hashes. It still does not prove a typed Core broker
+   channel or MCP child execution: this policy blocks child creation, and
+   bubblewrap still logs its availability warning. Keep F0 isolation open.
    A later no-model host bridge called the five synthetic broker tools with
    scoped grants and passed on OrbStack. A corrected no-model remote-MCP
    probe also connected to the separate broker over `/mcp`, listed and called
