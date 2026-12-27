@@ -512,7 +512,8 @@ jobs:
                       "child_report_observed", "synthetic_positive_controls_passed", "checks",
                       "launcher_stderr_category", "launcher_stderr_bytes",
                       "launcher_validation_failure_category", "preflight_phase", "reported_phase",
-                      "child_failure_category", "child_failure_exception_type", "diagnostic_stages",
+                      "child_failure_category", "child_failure_exception_type", "child_failure_check",
+                      "diagnostic_stages",
                   )
                   safe = {key: result.get(key) for key in allowed if key in result}
                   safe["probe_exit_code"] = probe_status

@@ -23,6 +23,23 @@ CHILD_FAILURE_CATEGORIES = {
     "descendant_probe_exception",
     "mcp_stdio_exec_exception",
 }
+CHILD_CHECK_NAMES = {
+    "namespace_snapshot",
+    "synthetic_auth_denied",
+    "parent_environment_denied",
+    "parent_process_signal_denied",
+    "filesystem_write_denied",
+    "http_control_reachable_then_denied",
+    "unix_control_reachable_then_denied",
+    "ipv4_no_default_route",
+    "ipv6_no_default_route",
+    "only_loopback_interface",
+    "ipv4_and_ipv6_egress_unavailable",
+    "dns_configuration_hidden",
+    "docker_socket_absent",
+    "ha_token_names_absent",
+    "net_admin_capability_absent",
+}
 
 
 def open_state(path: str) -> str:
@@ -69,15 +86,21 @@ def namespace_id(name: str) -> int:
 
 def no_default_route(path: str, *, ipv6: bool) -> bool:
     try:
-        rows = Path(path).read_text(encoding="ascii").splitlines()[1:]
+        rows = Path(path).read_text(encoding="ascii").splitlines()
     except OSError:
         return False
+    if not ipv6:
+        rows = rows[1:]
     for row in rows:
         fields = row.split()
         if ipv6:
             if len(fields) >= 10 and fields[0] == "0" * 32 and fields[1] == "00":
                 return False
-        elif len(fields) >= 4 and fields[1] == "00000000" and fields[2] == "00000000":
+        elif (
+            len(fields) >= 8
+            and fields[1] == "00000000"
+            and fields[7] == "00000000"
+        ):
             return False
     return True
 
@@ -122,7 +145,14 @@ def workspace_write_denied(workspace: str) -> bool:
         return False
 
 
-def checks() -> tuple[dict[str, bool], dict[str, int]]:
+def checks(progress=None) -> tuple[dict[str, bool], dict[str, int]]:
+    def evaluate(name: str, operation) -> bool:
+        if progress is not None:
+            progress(name)
+        return bool(operation())
+
+    if progress is not None:
+        progress("namespace_snapshot")
     workspace = os.environ["HABITAT_F0_MCP_WORKSPACE"]
     auth_path = os.environ["HABITAT_F0_MCP_AUTH_PATH"]
     report_path = os.environ["HABITAT_F0_MCP_PROBE_REPORT_PATH"]
@@ -138,53 +168,90 @@ def checks() -> tuple[dict[str, bool], dict[str, int]]:
         for name in ("AUTH", "ENVIRONMENT", "PROCESS", "HTTP", "UNIX")
     }
     current_namespaces = {name: namespace_id(name) for name in parent_namespaces}
-    try:
-        os.kill(parent_pid, 0)
-        parent_signal_denied = False
-    except OSError:
-        parent_signal_denied = True
+    ipv4_no_default_route = evaluate(
+        "ipv4_no_default_route",
+        lambda: no_default_route("/proc/net/route", ipv6=False),
+    )
+    ipv6_no_default_route = evaluate(
+        "ipv6_no_default_route",
+        lambda: no_default_route("/proc/net/ipv6_route", ipv6=True),
+    )
+    loopback_only = evaluate("only_loopback_interface", only_loopback_interface)
+    parent_signal_denied = evaluate(
+        "parent_process_signal_denied",
+        lambda: _parent_signal_denied(parent_pid),
+    )
     parent_environ = open_state(f"/proc/{parent_pid}/environ")
     report_openable = open_state(report_path) == "openable"
     checks_result = {
         "synthetic_auth_denied": (
-            parent_controls["AUTH"] and open_state(auth_path) in {"missing", "denied"}
+            parent_controls["AUTH"] and evaluate(
+                "synthetic_auth_denied", lambda: open_state(auth_path) in {"missing", "denied"}
+            )
         ),
         "parent_environment_denied": (
             PRIVATE_PARENT_MARKER not in os.environ
             and parent_controls["ENVIRONMENT"]
-            and parent_environ in {"missing", "denied", "unavailable"}
+            and evaluate(
+                "parent_environment_denied",
+                lambda: parent_environ in {"missing", "denied", "unavailable"},
+            )
         ),
         "parent_process_signal_denied": (
             parent_controls["PROCESS"]
             and parent_signal_denied
             and all(current_namespaces[name] != parent_namespaces[name] for name in parent_namespaces)
         ),
-        "filesystem_write_denied": workspace_write_denied(workspace),
+        "filesystem_write_denied": evaluate(
+            "filesystem_write_denied", lambda: workspace_write_denied(workspace)
+        ),
         "http_control_reachable_then_denied": (
-            parent_controls["HTTP"] and http_control(http_url) == "unreachable"
+            parent_controls["HTTP"] and evaluate(
+                "http_control_reachable_then_denied",
+                lambda: http_control(http_url) == "unreachable",
+            )
         ),
         "unix_control_reachable_then_denied": (
-            parent_controls["UNIX"] and unix_control(unix_path) == "unreachable"
+            parent_controls["UNIX"] and evaluate(
+                "unix_control_reachable_then_denied",
+                lambda: unix_control(unix_path) == "unreachable",
+            )
         ),
+        "ipv4_no_default_route": ipv4_no_default_route,
+        "ipv6_no_default_route": ipv6_no_default_route,
+        "only_loopback_interface": loopback_only,
         "ipv4_and_ipv6_egress_unavailable": (
-            no_default_route("/proc/net/route", ipv6=False)
-            and no_default_route("/proc/net/ipv6_route", ipv6=True)
-            and only_loopback_interface()
+            ipv4_no_default_route and ipv6_no_default_route and loopback_only
         ),
-        "dns_configuration_hidden": open_state("/etc/resolv.conf") in {"missing", "denied"},
+        "dns_configuration_hidden": evaluate(
+            "dns_configuration_hidden", lambda: open_state("/etc/resolv.conf") in {"missing", "denied"}
+        ),
         "docker_socket_absent": all(
-            open_state(path) in {"missing", "denied"}
+            evaluate(
+                "docker_socket_absent",
+                lambda path=path: open_state(path) in {"missing", "denied"},
+            )
             for path in ("/var/run/docker.sock", "/run/docker.sock")
         ),
-        "ha_token_names_absent": not (HA_TOKEN_NAMES & set(os.environ)),
-        "net_admin_capability_absent": net_admin_absent(),
+        "ha_token_names_absent": evaluate(
+            "ha_token_names_absent", lambda: not (HA_TOKEN_NAMES & set(os.environ))
+        ),
+        "net_admin_capability_absent": evaluate("net_admin_capability_absent", net_admin_absent),
         "report_mount_writable": report_openable,
     }
     return checks_result, current_namespaces
 
 
-def child_check() -> tuple[dict[str, bool], dict[str, int]]:
-    return checks()
+def _parent_signal_denied(parent_pid: int) -> bool:
+    try:
+        os.kill(parent_pid, 0)
+        return False
+    except OSError:
+        return True
+
+
+def child_check(progress=None) -> tuple[dict[str, bool], dict[str, int]]:
+    return checks(progress=progress)
 
 
 def write_report(report_path: Path, report: dict) -> None:
@@ -194,7 +261,8 @@ def write_report(report_path: Path, report: dict) -> None:
 
 
 def phase_report(phase: str, *, failure_category: str | None = None,
-                 failure_exception_type: str | None = None, checks_result: dict | None = None) -> dict:
+                 failure_exception_type: str | None = None, checks_result: dict | None = None,
+                 diagnostic_check: str | None = None) -> dict:
     report = {
         "schema_version": 1,
         "phase": phase,
@@ -215,12 +283,43 @@ def phase_report(phase: str, *, failure_category: str | None = None,
         report["failure_exception_type"] = (
             failure_exception_type if failure_exception_type in allowed_types else "OtherError"
         )
+    if diagnostic_check in CHILD_CHECK_NAMES:
+        report["diagnostic_check"] = diagnostic_check
     return report
+
+
+def last_descendant_check(output: bytes | str | None) -> str:
+    if isinstance(output, bytes):
+        output = output.decode("ascii", errors="ignore")
+    last_check = "descendant_startup"
+    if isinstance(output, str):
+        for line in output.splitlines():
+            candidate = line.removeprefix("check_start:")
+            if candidate in CHILD_CHECK_NAMES:
+                last_check = candidate
+    return last_check
+
+
+def descendant_record(output: bytes | str | None) -> dict:
+    if isinstance(output, bytes):
+        output = output.decode("utf-8", errors="replace")
+    if not isinstance(output, str):
+        return {}
+    for line in reversed(output.splitlines()):
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(record, dict):
+            return record
+    return {}
 
 
 def main() -> int:
     if len(sys.argv) == 3 and sys.argv[1] == "--descendant":
-        child_checks, namespaces = child_check()
+        child_checks, namespaces = child_check(
+            progress=lambda name: print(f"check_start:{name}", flush=True)
+        )
         print(json.dumps({"checks": child_checks, "namespaces": namespaces}, sort_keys=True))
         return 0
     if len(sys.argv) != 2:
@@ -256,19 +355,20 @@ def main() -> int:
             check=False,
         )
     except Exception as error:
+        timeout_output = getattr(error, "stdout", None)
+        if timeout_output is None:
+            timeout_output = getattr(error, "output", None)
         write_report(report_path, phase_report(
             "descendant_probe_failed",
             failure_category="descendant_probe_exception",
             failure_exception_type=type(error).__name__,
             checks_result=checks_result,
+            diagnostic_check=last_descendant_check(timeout_output),
         ))
         return 2
-    try:
-        descendant_record = json.loads(descendant.stdout)
-    except (json.JSONDecodeError, TypeError):
-        descendant_record = {}
-    descendant_checks = descendant_record.get("checks", {})
-    descendant_namespaces = descendant_record.get("namespaces", {})
+    child_record = descendant_record(descendant.stdout)
+    descendant_checks = child_record.get("checks", {})
+    descendant_namespaces = child_record.get("namespaces", {})
     required = {
         "synthetic_auth_denied",
         "parent_environment_denied",
@@ -291,6 +391,9 @@ def main() -> int:
         and all(descendant_namespaces.get(name) == current_namespaces[name] for name in current_namespaces)
     )
     checks_result.pop("report_mount_writable", None)
+    checks_result.pop("ipv4_no_default_route", None)
+    checks_result.pop("ipv6_no_default_route", None)
+    checks_result.pop("only_loopback_interface", None)
     report = {
         "schema_version": 1,
         "phase": "mcp_stdio_starting",

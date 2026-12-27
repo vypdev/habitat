@@ -545,6 +545,76 @@
       },
       "cleanup_completed": true,
       "interpretation": "The standalone Bubblewrap marker control and 177-test standard-library suite passed, but the outer direct-probe diagnostic crashed with a NameError before emitting its sanitized report. The exception came from a missing build_command import in the new full-launch diagnostic. The failed run emitted a Python traceback to the Actions job log; a follow-up workflow wrapper now captures stderr to temporary runner storage, projects only a fixed exception category and byte count, and removes the raw file. No child-isolation result is available. No auth, model, inference, or HA was used; cleanup completed."
+    },
+    {
+      "run": {
+        "event": "workflow_dispatch",
+        "head_sha": "fc8e5588e550f6e7764624af595bea354be35d77",
+        "run_id": 52129139046,
+        "run_url": "https://github.com/vypdev/habitat/actions/runs/52129139046",
+        "job_id": 161191626223
+      },
+      "target": {
+        "os": "Linux",
+        "architecture": "x86_64",
+        "kernel": "7.0.0-48-generic",
+        "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+        "python": "3.11.17",
+        "node": "24.20.0",
+        "bubblewrap": "0.11.1"
+      },
+      "standard_library_suite": {
+        "result": "pass",
+        "tests": 178,
+        "passed": 177,
+        "skipped": 1,
+        "failed": 0,
+        "duration_seconds": 2.317,
+        "skip_reason": "macOS-only sips raster test"
+      },
+      "standalone_bubblewrap_control": {
+        "result": "pass",
+        "host_marker_readable": true,
+        "marker_hidden_in_probe": true,
+        "namespace_and_marker_probe_exit_code": 0,
+        "unprivileged_user_namespace_probe_exit_code": 1
+      },
+      "direct_launcher_probe": {
+        "result": "fail",
+        "launcher_returncode": 2,
+        "phase": "descendant_probe_failed",
+        "child_failure_category": "descendant_probe_exception",
+        "child_failure_exception_type": "TimeoutExpired",
+        "timeout_check_unavailable": true,
+        "synthetic_positive_controls_passed": true,
+        "ipv4_and_ipv6_egress_unavailable": false,
+        "diagnostic_stages": {
+          "minimal_namespace": "pass",
+          "workspace_mounts": "pass",
+          "python_payload_exec": "pass",
+          "full_launch_config_exec": "pass"
+        },
+        "raw_stderr_retained": false,
+        "stderr_bytes": 0
+      },
+      "app_server_mcp_child_probe": {
+        "result": "skipped",
+        "reason": "direct launcher probe failed",
+        "authenticated": false,
+        "model_selected": false,
+        "model_turn_started": false,
+        "probe_started": false,
+        "mcp_child_report_observed": false
+      },
+      "external_requests": {
+        "npm_registry_package_retrieval": true,
+        "provider_authentication": false,
+        "model_selection": false,
+        "inference": false,
+        "home_assistant": false
+      },
+      "cleanup_completed": true,
+      "interpretation": "The synthetic suite passed 177 of 178 tests with one macOS-only skip. The standalone Bubblewrap marker and four direct launch diagnostics passed. The probe entered the Bubblewrap child, then its descendant check timed out after 5 seconds; the aggregate IPv4/IPv6 egress check was false, but this run did not record which component caused it or which descendant check stalled. The App Server MCP step was skipped. No auth, model, inference, or HA was used. A follow-up adds allowlisted progress labels, separate route/interface booleans, and fixes the IPv4 netmask field plus the headerless IPv6 route table parsing; this run supplies no child-isolation pass."
     }
   ],
   "target": {

@@ -1,3 +1,4 @@
+import json
 import os
 import tempfile
 import unittest
@@ -5,7 +6,12 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from mcp_bwrap_child_probe import phase_report
+from mcp_bwrap_child_probe import (
+    descendant_record,
+    last_descendant_check,
+    no_default_route,
+    phase_report,
+)
 from mcp_bwrap_launcher_probe import _diagnostic_stages, _selected_python_library_dir, summarize
 
 
@@ -96,6 +102,79 @@ class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
         self.assertNotIn("private detail", repr(unexpected))
         self.assertNotIn("SensitivePathError", repr(unexpected))
 
+    def test_descendant_timeout_projects_only_the_last_fixed_check_name(self):
+        self.assertEqual(
+            last_descendant_check(
+                b"check_start:namespace_snapshot\n"
+                b"check_start:ipv6_no_default_route\n"
+                b"check_start:/private/path\n"
+            ),
+            "ipv6_no_default_route",
+        )
+        self.assertEqual(last_descendant_check(None), "descendant_startup")
+
+        report = phase_report(
+            "descendant_probe_failed",
+            failure_category="descendant_probe_exception",
+            failure_exception_type="TimeoutExpired",
+            diagnostic_check="ipv6_no_default_route",
+        )
+        unexpected = phase_report(
+            "descendant_probe_failed",
+            failure_category="descendant_probe_exception",
+            failure_exception_type="TimeoutExpired",
+            diagnostic_check="/private/path",
+        )
+        self.assertEqual(report["diagnostic_check"], "ipv6_no_default_route")
+        self.assertNotIn("diagnostic_check", unexpected)
+
+    def test_default_route_checks_distinguish_default_from_specific_routes(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            ipv4 = Path(temp_dir) / "route"
+            ipv6 = Path(temp_dir) / "ipv6_route"
+            ipv4.write_text(
+                "Iface Destination Gateway Flags RefCnt Use Metric\n"
+                "eth0 00000000 01001AAC 0003 0 0 0 00000000 0 0 0\n",
+                encoding="ascii",
+            )
+            ipv6.write_text(
+                "00000000000000000000000000000000 00 "
+                "00000000000000000000000000000000 00 "
+                "00000000000000000000000000000000 "
+                "00000000 00000000 00000000 00000000 eth0\n",
+                encoding="ascii",
+            )
+            self.assertFalse(no_default_route(str(ipv4), ipv6=False))
+            self.assertFalse(no_default_route(str(ipv6), ipv6=True))
+
+            ipv4.write_text(
+                "Iface Destination Gateway Flags RefCnt Use Metric\n"
+                "lo 0000007F 00000000 0001 0 0 0 00000000 0 0 0\n",
+                encoding="ascii",
+            )
+            ipv6.write_text(
+                "00000000000000000000000000000001 80 "
+                "00000000000000000000000000000000 00 "
+                "00000000000000000000000000000000 "
+                "00000000 00000000 00000000 00000000 lo\n",
+                encoding="ascii",
+            )
+            self.assertTrue(no_default_route(str(ipv4), ipv6=False))
+            self.assertTrue(no_default_route(str(ipv6), ipv6=True))
+
+    def test_descendant_record_ignores_fixed_progress_prefixes(self):
+        record = {
+            "checks": {"synthetic_auth_denied": True},
+            "namespaces": {"mnt": 10},
+        }
+        output = (
+            "check_start:namespace_snapshot\n"
+            "check_start:synthetic_auth_denied\n"
+            f"{json.dumps(record)}\n"
+        )
+        self.assertEqual(descendant_record(output), record)
+        self.assertEqual(descendant_record(b"not-json\n"), {})
+
     def test_selected_python_library_dir_is_derived_from_executable(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             prefix = Path(temp_dir) / "selected-python"
@@ -161,6 +240,36 @@ class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
         self.assertEqual(result["launcher_validation_failure_category"], "bubblewrap_version_unexpected")
         self.assertIsNone(unexpected["launcher_validation_failure_category"])
         self.assertNotIn("private path and stderr detail", repr(unexpected))
+
+    def test_descendant_timeout_and_network_components_are_projected_safely(self):
+        result = summarize(
+            2,
+            {
+                "phase": "descendant_probe_failed",
+                "failure_category": "descendant_probe_exception",
+                "failure_exception_type": "TimeoutExpired",
+                "diagnostic_check": "ipv6_no_default_route",
+                "checks": {
+                    "ipv4_no_default_route": True,
+                    "ipv6_no_default_route": False,
+                    "only_loopback_interface": True,
+                    "ipv4_and_ipv6_egress_unavailable": False,
+                    "private_marker": "synthetic-private-marker",
+                },
+            },
+            True,
+        )
+
+        self.assertEqual(result["child_failure_category"], "descendant_probe_exception")
+        self.assertEqual(result["child_failure_exception_type"], "TimeoutExpired")
+        self.assertEqual(result["child_failure_check"], "ipv6_no_default_route")
+        self.assertEqual(result["checks"], {
+            "ipv4_and_ipv6_egress_unavailable": False,
+            "ipv4_no_default_route": True,
+            "ipv6_no_default_route": False,
+            "only_loopback_interface": True,
+        })
+        self.assertNotIn("synthetic-private-marker", repr(result))
 
     def test_bwrap_payload_exec_error_is_classified_without_retaining_stderr(self):
         result = summarize(

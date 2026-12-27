@@ -244,6 +244,9 @@ def summarize(
         "http_control_reachable_then_denied",
         "unix_control_reachable_then_denied",
         "ipv4_and_ipv6_egress_unavailable",
+        "ipv4_no_default_route",
+        "ipv6_no_default_route",
+        "only_loopback_interface",
         "dns_configuration_hidden",
         "docker_socket_absent",
         "ha_token_names_absent",
@@ -341,6 +344,20 @@ def summarize(
             if isinstance(report, dict)
             and isinstance(report.get("failure_exception_type"), str)
             and report.get("failure_exception_type") in SAFE_EXCEPTION_TYPES
+            else None
+        ),
+        "child_failure_check": (
+            report.get("diagnostic_check")
+            if isinstance(report, dict)
+            and report.get("diagnostic_check") in {
+                "descendant_startup", "namespace_snapshot", "synthetic_auth_denied",
+                "parent_environment_denied", "parent_process_signal_denied",
+                "filesystem_write_denied", "http_control_reachable_then_denied",
+                "unix_control_reachable_then_denied", "ipv4_no_default_route",
+                "ipv6_no_default_route", "only_loopback_interface",
+                "ipv4_and_ipv6_egress_unavailable", "dns_configuration_hidden",
+                "docker_socket_absent", "ha_token_names_absent", "net_admin_capability_absent",
+            }
             else None
         ),
         "checks": safe_checks,
