@@ -240,6 +240,19 @@ through the Landlock/seccomp wrapper. The observed CPU was an AMD Ryzen 7
 resource limits were reported. See the [sanitized x64 suite record]
 (../spikes/f0/artifacts/f0-unit-suite-linux-x64.json). This does not qualify
 all App Server tool children or deployment.
+
+PR run [52162842042](https://github.com/vypdev/habitat/actions/runs/52162842042)
+then passed the 194-test standard-library suite (193 passed, one macOS-only
+skip) and a native x86_64 OpenSSH transport probe on commit
+`38c8042c7b42800fa0c471fdd78ef5424ebb7780`. OpenSSH 10.2p1 passed all 31
+sanitized checks, including forced-command replacement, wrong key and host-pin
+denial, PTY and forwarding denial, and cleanup. The probe did not access HA,
+authenticate with a provider, list models, or run inference; apt fetched the
+exact server package before the loopback-only probe and the workflow purged
+the package and new host keys afterward. See the
+[transport artifact](../spikes/f0/artifacts/openssh-transport-linux-x64-52162842042.json).
+This does not qualify product Core/Worker pairing or isolation.
+
 The latest local standard-library suite ran on Darwin arm64, macOS 27.2.1,
 and Python 3.14.6: 158 of 159 tests passed and the Linux-only kernel
 enforcement test was skipped in 2.665 seconds. The suite includes the synthetic backup/restore test and the added bounded auth-copy status-read regressions. The backup/restore test used

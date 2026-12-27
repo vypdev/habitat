@@ -126,6 +126,36 @@ This establishes tested-revision unit-suite and selected wrapper evidence; it
 does not qualify all child isolation, App Server startup, Agent Worker
 isolation, or a deployment.
 
+## Forced-command OpenSSH transport on native Linux x64
+
+The PR-only OpenSSH transport probe runs directly on native Linux x86_64. To
+reproduce it after OpenSSH is available, run:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 spikes/f0/openssh_local_transport_probe.py
+```
+
+The workflow installs the current Ubuntu apt candidate for
+`openssh-server` only when `sshd`, `ssh`, or `ssh-keygen` is missing. It pins
+the install to that candidate's exact version, blocks package service startup
+with a temporary `policy-rc.d`, and purges the package and any new host keys
+after the probe. The loopback-only process generates temporary Ed25519 keys,
+starts a non-root sshd with a pinned host key and fixed `ForceCommand`, then
+checks accepted and rejected SSH sessions against a reachable synthetic TCP
+control. No Core, Agent Worker, provider, model, or Home Assistant is involved.
+
+PR run [52162842042](https://github.com/vypdev/habitat/actions/runs/52162842042)
+passed 31/31 transport checks with Linux x86_64, Python 3.11.17, and OpenSSH
+server package `1:10.2p1-2ubuntu3.8` (OpenSSH 10.2p1). The test rejected wrong
+client keys and host pins, replaced both arbitrary-command and shell requests
+with the forced command, rejected a requested PTY, and denied direct TCP
+forwarding without reaching the positive control. Temporary keys, server
+process, and storage were removed. The probe itself made no external request;
+Ubuntu apt package retrieval happened before the probe. See the
+[sanitized artifact](artifacts/openssh-transport-linux-x64-52162842042.json).
+This is native x64 transport evidence only; it does not qualify Core pairing,
+the product Worker, provider egress, child isolation, or a deployment.
+
 ## Protocol-only App Server startup on OrbStack ARM64
 
 To start the pinned App Server with a fresh temporary Codex home, send only

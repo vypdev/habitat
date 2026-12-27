@@ -111,6 +111,7 @@
         "spikes/f0/test_mcp_bwrap_launcher_probe.py",
         "spikes/f0/test_mcp_http.py",
         "spikes/f0/test_worker_pairing.py",
+        "spikes/f0/test_openssh_local_transport_probe.py",
         "spikes/f0/test_mcp_landlock_launcher.py",
         "spikes/f0/test_registry_connect_proxy.py",
         "spikes/f0/test_restricted_connect_proxy.py",
@@ -190,6 +191,8 @@
         "spikes/f0/worker_pairing.py",
         "spikes/f0/artifacts/openssh-app-server-transport-arm64.json",
         "spikes/f0/artifacts/openssh-app-server-transport-arm64-20261227T185029Z.json",
+        "spikes/f0/artifacts/openssh-transport-linux-x64-52162842042.json",
+        "spikes/f0/openssh_local_transport_probe.py",
         "spikes/f0/artifacts/openssh-app-server-preflight-arm64.json",
         "spikes/f0/openssh_network_directionality_probe.py",
         "spikes/f0/run_openssh_network_directionality_arm64.sh",
@@ -424,7 +427,8 @@
         "spikes/f0/test_apk_package_lock.py",
         "spikes/f0/test_codex_runtime_lock.py",
         "spikes/f0/verify_apk_package_lock.py",
-        "spikes/f0/test_app_server_bwrap_startup_probe.py"
+        "spikes/f0/test_app_server_bwrap_startup_probe.py",
+        "spikes/f0/test_openssh_local_transport_probe.py"
       ],
       "documentation": [
         "specs/README.md",
@@ -439,6 +443,9 @@
         "spikes/f0/artifacts/app-server-mcp-bwrap-child-x64-run91.json",
         "spikes/f0/artifacts/app-server-mcp-bwrap-stable-x64-52149058285.json",
         "spikes/f0/artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json",
+        "spikes/f0/artifacts/openssh-transport-linux-x64-52162842042.json",
+        "spikes/f0/openssh_local_transport_probe.py",
+        "spikes/f0/test_openssh_local_transport_probe.py",
         "spikes/f0/app_server_bwrap_startup_probe.py",
         "spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json",
         "spikes/f0/artifacts/apk-installed-package-inventory-check-arm64.json",

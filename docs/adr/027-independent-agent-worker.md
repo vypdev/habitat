@@ -165,6 +165,16 @@ token on an internal Compose network. It proves protocol and bridge feasibility
 only; it is not the selected private encrypted channel. The pinned runtime is
 also exercised over `--stdio` by the existing F0 probes.
 
+A separate PR-only native Linux x86_64 transport check passed on
+`vypdev` run [52162842042](https://github.com/vypdev/habitat/actions/runs/52162842042)
+using Ubuntu OpenSSH 10.2p1. It exercised effective sshd policy, host-key pin
+and public-key authentication, forced-command replacement, incorrect-key and
+incorrect-pin denial, PTY and forwarding denial, and temporary-resource
+cleanup. The sanitized artifact is
+[`openssh-transport-linux-x64-52162842042.json`](../../spikes/f0/artifacts/openssh-transport-linux-x64-52162842042.json).
+This raises native x64 transport evidence only; it does not integrate the
+product Core/Worker pair or establish SSH as an isolation boundary.
+
 The OrbStack ARM64 OpenSSH prototype validates the selected transport shape:
 Core opens one non-interactive SSH connection to the paired worker, verifies a
 pinned worker host key, and authenticates with an installation-specific client

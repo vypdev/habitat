@@ -18,7 +18,8 @@ Related decisions: [ADR-009](../docs/adr/009-asset-and-parser-licensing.md).
 ## CI and repository operations
 
 Maintainer authorization in F0 allows the synthetic standard-library suite
-to run on the `vypdev` runner group from `pull_request` events. The workflow
+and loopback-only OpenSSH transport probe to run on the `vypdev` runner group
+from `pull_request` events. The workflow
 `.github/workflows/f0-pr-tests.yml` runs when a PR is opened, reopened, marked
 ready for review, synchronized with new commits, or manually dispatched. It
 asserts native Linux `x86_64` and sets up Python 3.11. Its runner group and
@@ -31,12 +32,17 @@ do not execute source on the persistent self-hosted runner. Do not configure
 workflows or issue forms. Existing references to Copilot's specification
 layout describe documentation format only.
 
-The PR-triggered test suite uses synthetic fixtures, requires no secrets, Home
-Assistant, or provider authentication, and makes no external network requests.
-The workflow retrieves the PR source through GitHub Actions. The suite does
-not qualify the Agent Worker security boundary, container isolation, packaging,
-or a supported deployment. Any additional workflow capability must stay
-within the maintainer-authorized PR and manual-dispatch scope.
+The PR-triggered standard-library suite uses synthetic fixtures and makes no
+external network requests. The OpenSSH probe uses synthetic keys and binds
+only to loopback. If OpenSSH tools are missing, the workflow installs the
+exact current Ubuntu apt candidate for `openssh-server`, blocks package
+service startup, runs the probe, then purges the package and any new host keys.
+That package retrieval is the probe workflow's only external package fetch.
+Neither check uses secrets, provider authentication, inference, or Home
+Assistant. The workflow retrieves the PR source through GitHub Actions. These
+checks do not qualify the Agent Worker security boundary, container isolation,
+packaging, or a supported deployment. Additional workflow capability remains
+limited to the maintainer-authorized PR and manual-dispatch scope.
 
 For `workflow_dispatch`, an opt-in boolean input can also set up Node 24.20.0,
 install the exact package graph from `spikes/f0/codex-runtime/package-lock.json`
@@ -205,6 +211,16 @@ unprivileged-user-namespace preflight returned 1, but the actual Bubblewrap
 boundary started and the probe passed. No provider auth, model, tool, turn,
 inference, or HA request was made. This is a startup slice only; F0 remains
 NO-GO. See the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json).
+
+PR run [52162842042](https://github.com/vypdev/habitat/actions/runs/52162842042)
+passed all 31 checks in the native Linux x64 OpenSSH transport probe using
+OpenSSH 10.2p1. The workflow provisioned the exact Ubuntu apt candidate only
+for this run, blocked service startup, and removed the package and generated
+host keys after the probe. It also passed the 194-test standard-library suite
+with one macOS-only skip. The sanitized record is
+[`openssh-transport-linux-x64-52162842042.json`](../spikes/f0/artifacts/openssh-transport-linux-x64-52162842042.json).
+This remains test-only transport evidence; it does not qualify product
+pairing, worker isolation, egress, or a supported deployment.
 
 Future packaging and publishing may require locked dependencies, SBOM,
 provenance, an image published by digest, verified smoke checks, and rollback
