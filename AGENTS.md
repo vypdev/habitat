@@ -139,17 +139,22 @@ cancellation during a streaming turn remain unqualified. The spike did not
 test durable key recovery, external provider egress, complete tool-child
 isolation, or an integrated deployment. The latest recorded native OrbStack
 ARM64 synthetic suite ran 119 tests: 118 passed and one macOS raster test was
-skipped. On 2026-12-27, native Linux x64 run
+skipped. Earlier native Linux x64 run
 [52063815419](https://github.com/vypdev/habitat/actions/runs/52063815419)
-tested branch head `33e72b5142531ee6892c058e9452a2a870a21673`: 132 of 133
-tests passed, with one macOS raster skip. The selected test-only child wrapper
-passed with Landlock ABI 8. The runner recorded an AMD Ryzen 7 7730U with SSE2,
-SSE4.2, AVX, AVX2, BMI1, BMI2, FMA, and AES flags; it exposed no cgroup
-resource limits. An earlier separate startup run installed the exact committed
-npm lock and completed only App Server `initialize`/`initialized` in 188.618
-ms on Python 3.11.17 / Node 24.20.0; it used no auth, account, model, turn,
-tool, or HA RPC. Process egress was not isolated, and this single high-ISA
-sample does not establish a low-ISA x86_64 baseline. A
+passed 132 of 133 tests, with one macOS raster skip; its selected test-only
+child wrapper passed with Landlock ABI 8. The runner recorded an AMD Ryzen 7
+7730U with SSE2, SSE4.2, AVX, AVX2, BMI1, BMI2, FMA, and AES flags and exposed
+no cgroup resource limits. The latest native Linux x64 run
+[52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226)
+passed 158 of 159 tests, with one macOS-only skip, then stable Codex `0.180.0`
+failed MCP handshake after initialize and ephemeral thread startup, before any
+child report. Its bounded JSON-field diagnostic found no categories; the
+standalone bubblewrap marker control does not prove runtime child isolation.
+No auth, model, inference, or HA was used. This high-ISA sample does not
+establish a low-ISA x86_64 baseline. An earlier separate startup run installed
+the exact committed npm lock and completed only App Server
+`initialize`/`initialized` in 188.618 ms on Python 3.11.17 / Node 24.20.0;
+process egress was not isolated. A
 separate direct App Server process
 probe on ARM64 observed Landlock ABI 10 and seccomp surviving `exec`, denial
 of a synthetic auth marker and `fork`, an allowlisted environment, and no

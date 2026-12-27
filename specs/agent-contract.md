@@ -30,8 +30,11 @@ The Agent Worker has no HA credentials, routes, inventory, bindings,
 behavioral profiles, backend database access, Docker socket, or unrestricted
 tools. It receives only minimum consented architectural DTOs and short-lived
 grants over a typed private channel initiated by Core. It cannot initiate
-arbitrary connections to Core, Home Assistant, or the LAN. Exact transport,
-cryptographic, pairing, and key-management choices remain open as recorded in
+arbitrary connections to Core, Home Assistant, or the LAN. ADR-027 selects
+OpenSSH public-key authentication with a pinned host key and forced App Server
+stdio command for the product transport. Product pairing integration,
+durable key recovery, reconnect, complete runtime isolation, exact egress, and
+deployment qualification remain open in
 [ADR-027](../docs/adr/027-independent-agent-worker.md).
 
 The agent may interpret documents and photographs, analyze evidence,

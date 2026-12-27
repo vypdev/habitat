@@ -97,12 +97,15 @@ a version-specific cause. The project pin remains unchanged. See the
 A later no-model run,
 [52077828227](https://github.com/vypdev/habitat/actions/runs/52077828227),
 observed `runtimeStatus=failed`, zero tools, an empty child report after a
-bounded wait, and a sanitized MCP handshake/transport error. It used no
-authentication, model selection, turn, inference, or HA. The probe now
-projects bounded diagnostic categories from temporary App Server log and
-stderr files without retaining text. Local tests cover those categories and
-symlink rejection; the x64 runtime has not been rerun with the projection, so
-the failure cause remains unproven.
+bounded wait, and a sanitized MCP handshake/transport error. The latest stable
+x64 run [52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226)
+used the structured-field diagnostic on PR #1 head
+`3b8cced50af2a579287472fb764d44ea74684934`. It passed 158 of 159 tests, with
+one macOS-only skip, and stable `0.180.0` failed MCP handshake after initialize
+and ephemeral thread startup but before child evidence. Four log files and
+132,978 bytes were inspected; no diagnostic categories were retained. No
+provider authentication, model selection, turn, inference, or HA was used, and
+the probe was not repeated. The cause remains unproven.
 
 On 2026-12-27, native Linux x64 run
 [52068805617](https://github.com/vypdev/habitat/actions/runs/52068805617)

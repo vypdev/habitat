@@ -73,8 +73,9 @@ registry revocation and the probe closed it during cleanup. These results do
 not implement worker pairing, durable key recovery, backup/restore, or an
 integrated deployment lifecycle.
 
-No production worker channel is selected or qualified. The synthetic
-OpenSSH stdio prototype in the [F0 record](../docs/f0-validation.md#deployment-qualification-matrix)
+OpenSSH public-key stdio is selected as the product worker transport, but no
+production worker channel or deployment is qualified. The synthetic prototype
+in the [F0 record](../docs/f0-validation.md#deployment-qualification-matrix)
 passed selected host-key, public-key, forced-command, and forwarding checks
 on OrbStack ARM64, but it does not qualify either deployment. Its latest
 no-model run rotated synthetic host and client keys. Core rejected the old

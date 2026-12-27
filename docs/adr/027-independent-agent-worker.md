@@ -33,9 +33,15 @@ error without evidence of child denial. See
 [`codex-stable-0.180.0-mcp-x64.json`](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json)
 and the separate
 [`codex-stable-0.180.0-mcp-arm64.json`](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json).
-The probe now projects only bounded diagnostic categories from temporary
-App Server logs, but this code has not been exercised by another x64 runtime
-run. No cause has been established.
+The latest native Linux x64 stable run
+[52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226)
+used the bounded JSON-field diagnostic: four temporary files and 132,978 bytes
+were inspected, with no categories retained. It completed initialize and
+ephemeral thread startup, then failed the MCP handshake with zero tools and no
+child report. No child denial was observed, and the exact cause remains
+unproven. A separate host bubblewrap marker control passed but does not show
+that the runtime child used bubblewrap. The probe used no provider auth, model
+selection, turn, inference, or HA and has not been repeated.
 An OrbStack follow-up ran the stable runtime in emulated Linux x86_64 userspace
 and successfully registered the exact five synthetic MCP tools with protocol
 networking disabled. It used Node `24.21.0`, did not use the F0 Worker wrapper,
@@ -266,16 +272,20 @@ not the complete F0 gate. No further inference is authorized. See the
 and [current F0 gate](../f0-validation.md#deployment-qualification-matrix).
 
 The current 119-test synthetic suite passed on OrbStack ARM64: 118 passed and
-the macOS raster test was skipped. Native Linux x64 run
+the macOS raster test was skipped. Earlier native Linux x64 run
 [52063815419](https://github.com/vypdev/habitat/actions/runs/52063815419)
-tested branch head `33e72b5142531ee6892c058e9452a2a870a21673`: 132 of 133
-tests passed, with one macOS raster test skipped. The selected test-only child
-boundary wrapper passed with Landlock ABI 8. The runner recorded an AMD Ryzen
-7 7730U and SSE2, SSE4.2, AVX, AVX2, BMI1, BMI2, FMA, and AES; no cgroup
-resource limits were reported. This verifies one wrapper path only. It does not
-resolve the App Server's
-bubblewrap startup issue, qualify every built-in/MCP child, or qualify a
-deployment. See the [sanitized x64 suite record](../../spikes/f0/artifacts/f0-unit-suite-linux-x64.json).
+passed 132 of 133 tests with one macOS raster skip. Latest native Linux x64 run
+[52099913226](https://github.com/vypdev/habitat/actions/runs/52099913226)
+tested PR #1 head `3b8cced50af2a579287472fb764d44ea74684934`: 158 of 159
+standard-library tests passed, with one macOS-only skip. The same job's stable
+Codex `0.180.0` MCP probe failed after initialize and ephemeral thread startup,
+before child-boundary evidence. The standalone bubblewrap 0.11.1 marker probe
+passed; that host control does not qualify runtime child isolation. The runner
+was native Linux x86_64 on an AMD Ryzen 7 7730U and exposed no cgroup resource
+limits. This does not resolve the runtime MCP failure, qualify every
+built-in/MCP child, or qualify a deployment. See the [sanitized x64 suite
+record](../../spikes/f0/artifacts/f0-unit-suite-linux-x64.json) and [stable
+runtime result](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json).
 
 A separate native x64 probe installed the exact pinned alpha from the
 committed npm lock in runner temp and passed stdio `initialize`/`initialized`
