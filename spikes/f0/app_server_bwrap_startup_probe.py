@@ -226,12 +226,17 @@ def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
             descendant_report = json.loads(descendant.stdout.decode("utf-8"))
             descendant_checks = descendant_report.get("checks")
             report["descendant_checks"] = descendant_checks if isinstance(descendant_checks, dict) else {}
+            descendant_environment = descendant_report.get("environment_names_present")
+            report["descendant_environment_names"] = (
+                descendant_environment if isinstance(descendant_environment, list) else []
+            )
             report["descendant_result_received"] = (
                 descendant.returncode == 0 and isinstance(descendant_checks, dict)
                 and bool(descendant_checks) and all(descendant_checks.values())
             )
         except (OSError, subprocess.SubprocessError, UnicodeDecodeError, json.JSONDecodeError):
             report["descendant_checks"] = {}
+            report["descendant_environment_names"] = []
             report["descendant_result_received"] = False
         checks["descendant_result_received"] = report["descendant_result_received"]
     return report
@@ -569,6 +574,12 @@ def _inside() -> int:
                 isinstance(child_checks, dict) and bool(child_checks) and all(child_checks.values())
             )
             report["builtin_child_checks"] = child_checks if isinstance(child_checks, dict) else {}
+            report["builtin_child_environment_names"] = (
+                child_report.get("environment_names_present", []) if isinstance(child_report, dict) else []
+            )
+            report["builtin_grandchild_environment_names"] = (
+                child_report.get("descendant_environment_names", []) if isinstance(child_report, dict) else []
+            )
             report["builtin_grandchild_checks"] = (
                 child_report.get("descendant_checks", {}) if isinstance(child_report, dict) else {}
             )
@@ -632,6 +643,12 @@ def _inside() -> int:
             )
             checks["mcp_child_not_reported_as_error"] = isinstance(mcp_result, dict) and mcp_result.get("isError") is False
             report["mcp_child_checks"] = mcp_child_checks if isinstance(mcp_child_checks, dict) else {}
+            report["mcp_child_environment_names"] = (
+                mcp_child_report.get("environment_names_present", []) if isinstance(mcp_child_report, dict) else []
+            )
+            report["mcp_grandchild_environment_names"] = (
+                mcp_child_report.get("descendant_environment_names", []) if isinstance(mcp_child_report, dict) else []
+            )
             report["mcp_grandchild_checks"] = (
                 mcp_child_report.get("descendant_checks", {}) if isinstance(mcp_child_report, dict) else {}
             )
