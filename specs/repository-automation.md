@@ -96,6 +96,19 @@ uses the exact npm registry only to retrieve the pinned stable package. This
 startup slice does not establish isolation of every App Server built-in or
 tool/MCP descendant, production egress policy, or deployment qualification.
 
+A sixth manual-dispatch-only input extends that stable `0.180.0` outer
+Bubblewrap probe to a direct `command/exec` child and one App Server-launched
+synthetic stdio MCP child. Each child starts a descendant. The probe uses
+host-positive synthetic auth/file/PID/IPv4/IPv6/Unix controls and checks their
+denial in both child paths, along with DNS and Docker-socket absence, empty
+effective capabilities, environment allowlists, and inherited namespaces.
+The direct command's `dangerFullAccess` request is made only inside the outer
+test boundary. The MCP server exposes one synthetic boundary-report tool; the
+probe sends one direct synthetic tool-call RPC and no model turn. It does not
+test every built-in or MCP implementation, Habitat's five broker tools, the
+product network guard, or deployment qualification. See the
+[sanitized run record](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52168106368.json).
+
 Native x64 run
 [52070019209](https://github.com/vypdev/habitat/actions/runs/52070019209)
 requested that wrapper but failed at MCP status without a runtime status,

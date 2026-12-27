@@ -601,6 +601,24 @@ egress policy. R-SEC-02 remains **FAIL** until both supported deployment
 topologies pass all required boundaries. See the
 [sanitized process artifact](../spikes/f0/artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json).
 
+Manual run [52168106368](https://github.com/vypdev/habitat/actions/runs/52168106368)
+extended the native x64 test-only outer Bubblewrap slice to a direct
+`command/exec` child, a real App Server-launched synthetic stdio MCP child, and
+one descendant from each. All host-positive auth/file/PID/IPv4/IPv6/Unix
+controls were denied in both paths; the children had no HA token names, no
+Docker socket or DNS configuration, empty effective capabilities, loopback
+only, and the same outer namespaces. `command/exec` used `dangerFullAccess`
+only inside the test boundary to check the outer containment; its eight
+environment names were allowlisted, the two Codex flags were exactly `1`, and
+the npm package-root path remained under the read-only runtime. MCP and its
+descendant received only `HOME`, `LANG`, `PATH`, and `TMPDIR`. The run made one
+direct synthetic `mcpServer/tool/call`, without provider auth, model catalog,
+turn, inference, HA, or household data. The check is **PASS** for this narrow
+child slice. It does not cover every built-in/MCP path, the five Habitat broker
+tools, a model-originated turn, the production network guard, or either
+deployment topology. The unwrapped synthetic auth-file exposure remains a
+failure. See the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52168106368.json).
+
 A later no-auth OpenSSH/App Server rerun on OrbStack ARM64, commit
 `41df35688890b2e79fc3e6f6e5600453349bb500`, passed 109/109 synthetic checks
 for the SSH startup/close path, pairing and key rotation/revocation, guard

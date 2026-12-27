@@ -462,6 +462,23 @@ resolve the unwrapped auth-file leak, or qualify the production Worker guard or
 either deployment topology. See the
 [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json).
 
+Manual run [52168106368](https://github.com/vypdev/habitat/actions/runs/52168106368)
+passed a follow-up native x64 test-only process-child slice with stable Codex
+`0.180.0` and Bubblewrap `0.11.1`. It sent initialize/initialized, one direct
+`command/exec`, started an ephemeral thread without a turn, checked the
+synthetic MCP child status, and made one direct synthetic MCP tool RPC. The
+`command/exec` child and App Server-launched MCP child each spawned a
+descendant. All four child processes denied host-positive auth/file/PID,
+IPv4/IPv6, and Unix controls, had empty effective capabilities, no HA token
+names, no DNS or Docker socket, and inherited the outer namespaces. The direct
+command path's `dangerFullAccess` request remained inside Bubblewrap; its
+allowlisted runtime metadata values and package-root scope were checked
+without logging values. The test did not invoke provider auth, model listing,
+inference, HA, or household data. It passes only those selected paths. It does
+not cover every built-in/MCP child, the five broker tools, product egress, or a
+deployed topology; the unwrapped auth-file leak is not resolved. See the
+[sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52168106368.json).
+
 ## Definition of Done
 
 A capability is ready for its phase only after its owning SDD and versioned

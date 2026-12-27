@@ -452,7 +452,10 @@ def _inside() -> int:
 
     report: dict = {
         "schema_version": 1,
-        "probe": "stable Codex 0.180.0 outer Bubblewrap initialize-only startup",
+        "probe": (
+            "stable Codex 0.180.0 outer Bubblewrap built-in and MCP child containment"
+            if builtin_child_mode else "stable Codex 0.180.0 outer Bubblewrap initialize-only startup"
+        ),
         "result": "fail",
         "bubblewrap_active": True,
         "checks": checks,
@@ -802,7 +805,11 @@ def _host() -> int:
             except (UnicodeDecodeError, json.JSONDecodeError):
                 report = {
                     "schema_version": 1,
-                    "probe": "stable Codex 0.180.0 outer Bubblewrap initialize-only startup",
+                    "probe": (
+                        "stable Codex 0.180.0 outer Bubblewrap built-in and MCP child containment"
+                        if sys.argv[1:] == ["--builtin-child"]
+                        else "stable Codex 0.180.0 outer Bubblewrap initialize-only startup"
+                    ),
                     "result": "fail",
                     "failure_category": "sandbox_report_unavailable",
                     "bubblewrap_exit_code": result.returncode,

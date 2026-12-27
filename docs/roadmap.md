@@ -486,6 +486,18 @@ or descendants, resolve the unwrapped auth leak, or qualify product egress or a
 deployment. F0 remains **NO-GO**. See the
 [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json).
 
+Manual native x64 run [52168106368](https://github.com/vypdev/habitat/actions/runs/52168106368)
+then passed selected stable Codex `0.180.0` child paths inside outer
+Bubblewrap `0.11.1`: direct `command/exec`, one App Server-launched synthetic
+stdio MCP child, and a descendant from each. Reachable synthetic host controls
+were denied in all four processes; the checks covered auth/file/PID,
+IPv4/IPv6, Unix IPC, DNS, Docker socket, effective capabilities, environment,
+and inherited namespaces. No model catalog, turn, inference, auth, or HA was
+used. This proves selected test-only containment, not every built-in/MCP
+implementation or the production Worker policy. The unwrapped auth-file leak,
+product egress, and supported deployment topologies remain open. F0 remains
+**NO-GO**. See the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52168106368.json).
+
 A local ARM64 OpenSSH/App Server rerun on commit
 `41df35688890b2e79fc3e6f6e5600453349bb500` passed 109/109 no-auth checks for
 the SSH channel, pairing and key rotation/revocation, guard failure/restart,
