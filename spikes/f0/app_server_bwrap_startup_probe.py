@@ -90,6 +90,19 @@ def summarize_bwrap_stderr(stderr: bytes) -> dict[str, int | str | None | list[s
     }
 
 
+def safe_exception_name(error: BaseException) -> str:
+    allowed = {
+        "AssertionError", "AttributeError", "CalledProcessError", "EOFError",
+        "FileNotFoundError", "ImportError", "IndexError", "KeyError",
+        "ModuleNotFoundError", "NameError", "NotImplementedError", "OSError",
+        "OverflowError", "PermissionError", "RuntimeError", "StopIteration",
+        "SubprocessError", "SyntaxError", "TimeoutError", "TimeoutExpired",
+        "TypeError", "UnicodeDecodeError", "ValueError", "ZeroDivisionError",
+    }
+    name = type(error).__name__
+    return name if name in allowed else "other_exception"
+
+
 class _Listener:
     def __init__(self, family: int, address):
         self.socket = socket.socket(family, socket.SOCK_STREAM)
@@ -742,15 +755,9 @@ def _inside() -> int:
             report["tool_calls"] = 1
         else:
             checks["no_account_model_thread_or_tool_rpc_sent"] = True
-    except (OSError, RuntimeError, subprocess.SubprocessError, TimeoutError) as error:
-        if isinstance(error, RuntimeError):
-            report["failure_category"] = str(error)[:80]
-        elif isinstance(error, TimeoutError):
-            report["failure_category"] = "startup_timeout"
-        elif isinstance(error, OSError):
-            report["failure_category"] = "os_error"
-        else:
-            report["failure_category"] = "subprocess_error"
+    except Exception as error:
+        report["failure_category"] = "probe_exception"
+        report["failure_exception_type"] = safe_exception_name(error)
     finally:
         if server is not None:
             try:
@@ -911,15 +918,27 @@ def _host() -> int:
             server6.close()
 
 
+def _run_inside_guarded() -> int:
+    try:
+        return _inside()
+    except Exception as error:
+        print(json.dumps({
+            "result": "fail",
+            "failure_category": "probe_exception",
+            "failure_exception_type": safe_exception_name(error),
+        }, sort_keys=True, separators=(",", ":")))
+        return 2
+
+
 def main() -> int:
     if len(sys.argv) == 15 and sys.argv[1] == "--sandbox-child-check":
         return _sandbox_child_check()
     if len(sys.argv) >= 2 and sys.argv[1] == "--mcp-server":
         return _mcp_server(sys.argv[2:])
     if sys.argv[1:] == ["--inside"]:
-        return _inside()
+        return _run_inside_guarded()
     if sys.argv[1:] == ["--inside", "--builtin-child"]:
-        return _inside()
+        return _run_inside_guarded()
     if sys.argv[1:] == ["--builtin-child"]:
         return _host()
     if sys.argv[1:]:

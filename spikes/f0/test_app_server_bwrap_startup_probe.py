@@ -1,3 +1,5 @@
+import io
+import json
 import sys
 import unittest
 from unittest.mock import patch
@@ -41,6 +43,24 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
             "exception_type": None,
             "diagnostic_markers": [],
         })
+
+    def test_exception_projection_keeps_only_allowlisted_type(self):
+        self.assertEqual(probe.safe_exception_name(NameError("private path")), "NameError")
+        self.assertEqual(probe.safe_exception_name(KeyboardInterrupt("private path")), "other_exception")
+
+    def test_inside_exception_emits_no_exception_text(self):
+        output = io.StringIO()
+        with patch.object(probe, "_inside", side_effect=NameError("private path")), patch.object(
+            sys, "stdout", output,
+        ):
+            self.assertEqual(probe._run_inside_guarded(), 2)
+        report = json.loads(output.getvalue())
+        self.assertEqual(report, {
+            "result": "fail",
+            "failure_category": "probe_exception",
+            "failure_exception_type": "NameError",
+        })
+        self.assertNotIn("private path", output.getvalue())
 
     def test_command_is_fail_closed_and_binds_only_runtime_and_probe(self):
         command = probe.build_command(

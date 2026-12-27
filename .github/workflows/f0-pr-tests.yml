@@ -531,6 +531,7 @@ jobs:
               "host_positive_controls": report.get("host_positive_controls"),
               "checks": report.get("checks"),
               "failure_category": report.get("failure_category"),
+              "failure_exception_type": report.get("failure_exception_type"),
               "bubblewrap_exit_code": report.get("bubblewrap_exit_code"),
               "bubblewrap_stderr_category": report.get("bubblewrap_stderr_category"),
               "bubblewrap_stderr_bytes": report.get("bubblewrap_stderr_bytes"),
