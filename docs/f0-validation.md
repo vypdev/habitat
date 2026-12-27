@@ -1228,12 +1228,12 @@ required evidence or a target is missing.
 |---|---|---|---|
 | OpenSSH transport and pairing | **BLOCKED** — synthetic host/key pin rotation, forced command, pairing revocation, active-channel closure, and guard checks pass, but product Core/Worker wiring and deployment qualification are absent. | **BLOCKED** — the unit suite includes a test-only child wrapper, but no OpenSSH transport or runtime probe ran on x64. | **BLOCKED** — no Habitat Worker is paired or deployed; the sample app harness contains no agent. |
 | Fail-closed network guard | **PASS, synthetic scope** — the latest no-auth OpenSSH preflight passed 109/109 checks on OrbStack ARM64, including positive controls, Core/HA/LAN and SSRF denial, guard failure/restart, and SSH recovery. Core's SSH RPC round trip and clean EOF close are recorded as separate evidence. Integrated deployment remains blocked. See `openssh-app-server-channel-evidence-arm64.json`. | **BLOCKED** — no x64 guard/container run; runner has no Docker. | **BLOCKED** — no Habitat Worker to guard. |
-| App Server and all child isolation | **FAIL** — an unwrapped stdio MCP child opened a synthetic auth file. Direct process and wrapped-child probes, including stable `0.180.0` with Landlock ABI 10/seccomp, passed selected controls. Three corrected sequenced stable runs passed the five-tool MCP-child slice; an earlier batched handshake attempt failed before initialize. Two passing runs had an uncorroborated legacy log candidate; the latest JSON-field-separated classifier found no categories. These probes do not cover every built-in or qualify the deployed runtime. | **FAIL** — run [52133329406](https://github.com/vypdev/habitat/actions/runs/52133329406) on head `9625bb9ec891f0f7c938734b43dbd93624b07b10` passed 183/184 standard-library tests with one macOS skip in 2.824 seconds. The direct Bubblewrap probe passed all parent and descendant checks on native x86_64. App Server `0.180.0-alpha.5.1` failed MCP handshake (`mcp_handshake_transport`), returned no tools, and left the child report empty. The direct launcher result does not qualify App Server child isolation; the gate remains **FAIL**. See [Bubblewrap-mode result](../spikes/f0/artifacts/app-server-mcp-bwrap-x64.json). | **BLOCKED** — the HAOS sample harness had no App Server or agent. |
+| App Server and all child isolation | **FAIL** — an unwrapped stdio MCP child opened a synthetic auth file. Direct process and wrapped-child probes, including stable `0.180.0` with Landlock ABI 10/seccomp, passed selected controls. Three corrected sequenced stable runs passed the five-tool MCP-child slice; an earlier batched handshake attempt failed before initialize. Two passing runs had an uncorroborated legacy log candidate; the latest JSON-field-separated classifier found no categories. These probes do not cover every built-in or qualify the deployed runtime. | **FAIL; test-only MCP-child slice PASS** — manual run [52144642652](https://github.com/vypdev/habitat/actions/runs/52144642652) on native x86_64 passed both direct and App Server-launched Bubblewrap probes. The exact five synthetic tools connected and all 12 child checks, including same-sandbox descendant isolation, passed. A parent-side check confirmed the HTTP and Unix positive controls were used only before confinement. No auth, model listing, inference, or HA was used. This does not resolve the recorded unwrapped auth-file leak or qualify every built-in/child, product policy, runner egress, or deployment. See the [sanitized artifact](../spikes/f0/artifacts/app-server-mcp-bwrap-child-x64-run91.json). | **BLOCKED** — the HAOS sample harness had no App Server or agent. |
 | Pinned App Server protocol startup | **PASS, protocol only** — the alpha pin completed `initialize`/`initialized` in a no-network ARM64 container. Three consecutive corrected stable `0.180.0` probes completed sequenced initialize and the no-model MCP slice; each allowed three exact npm-registry CONNECTs and denied none. An earlier batched handshake attempt failed before initialize. This is not a deployment qualification. | **PASS, protocol only** — run 52060255199 installed the committed npm lock on native Linux x86_64 / Node 24.20.0 / Python 3.11.17, completed `initialize`/`initialized` in 188.618 ms, and exited cleanly. No auth, model, thread, turn, tool, or HA RPC; process egress was not isolated. Low-ISA CPU baseline, licensing, child isolation, and deployment remain unqualified. | **BLOCKED** — no App Server or Worker was deployed in the HAOS topology. |
 | Authenticated model turn through all five broker tools (host bridge) | **PASS, one synthetic ARM64 turn** — after approval for twelve TCP/443 destinations, the Compose host-bridge run called all five tools and passed DTO/grant scope, draft, validation, clarification, hostile-evidence, revocation, and denial checks. Artifact: `app-server-one-broker-turn-compose-arm64.json`. This is not the final OpenSSH Worker path. | **BLOCKED** — no authenticated runtime or model turn. | **BLOCKED** — no agent deployed. |
 | Authenticated model turn through final OpenSSH Worker | **PASS, one semantic synthetic turn; probe finalization FAIL** — one turn completed in 17,286.733 ms and all 18 semantic checks passed: five tools, typed unpublished proposal, grant-limited validation, clarification, hostile synthetic evidence, and revocation/denial. The artifact proves the Core-initiated SSH RPC round trip; clean EOF close was not observed because the post-turn Docker auth-copy status command failed first. The overall probe remains failed; cleanup completed. This is not a full lifecycle, cancellation, recovery, or deployment pass. See `openssh-app-server-authenticated-turn-arm64-corrected.json`. No further inference is authorized. | **BLOCKED** — no native x64 authenticated OpenSSH turn. | **BLOCKED** — no Habitat Worker deployed. |
 | Integrated deployment, lifecycle, budgets, recovery | **BLOCKED** — no Habitat runtime deployed; existing single-run samples do not establish workload budgets or integrated recovery. | **BLOCKED** — no Docker or runtime deployment on this runner. | **BLOCKED** — sample app checks do not qualify Habitat Core plus an external Worker. |
-| Native x64 standard-library suite | n/a | **PASS** — PR synchronize run [52144541421](https://github.com/vypdev/habitat/actions/runs/52144541421) on head `337bbbb3d2162706620a48b5881f7520acc258f9` ran 190 tests (189 passed, one macOS raster skip) in 2.290 seconds. Optional probes were skipped in that PR event. | n/a |
+| Native x64 standard-library suite | n/a | **PASS** — PR synchronize run [52145880965](https://github.com/vypdev/habitat/actions/runs/52145880965) checked the PR merge commit containing head `3c609ab366847ca1c87be1e6950405710f550628` on Linux x86_64 / Python 3.11.17. It ran 190 tests (189 passed, one macOS raster skip) in 2.289 seconds. Optional probes were skipped in that PR event. | n/a |
 
 The OpenSSH stdio candidate was approved for a synthetic OrbStack ARM64
 prototype. The pinned F0 image is Alpine Linux 3.24.1 and has no `ssh`,
@@ -1670,27 +1670,20 @@ and redistribution review remain open before proposing a distributable image.
 
 The machine-readable [`specs/catalog.json`](../specs/catalog.json) links this
 record as existing F0 evidence for the affected capabilities. The repository
-does not contain catalog-generation tooling, and [`specs/CATALOG.md`](../specs/CATALOG.md)
-prohibits hand-editing its generated view, so that view has not been
-regenerated. A read-only comparison found all 13 status labels still match
-(`proposed` / `Proposed`), but the generated view still reports
-`2026-12-24` and `2 paths` for every row. The JSON has newer `lastVerified`
-dates for evidence ingestion, geometry compiler, Codex runtime, asset catalog,
-privacy operations, and deployment operations (`2026-12-25` or `2026-12-26`);
-the comparison's non-spec path counts were 2, 8, 31, 2, 5, and 4,
-respectively. The OpenSSH transport and directionality probes added eight
-Codex-runtime references after that comparison, so its path count is also
-stale; both OpenSSH artifacts are now listed under deployment operations too.
-The later x64 MCP diagnostics added one artifact reference to each affected
-capability, so those generated path counts are stale as well.
-No verified generator or approved regeneration command was found; do not
-hand-edit the generated view. Reconcile it when the maintainers provide the
-tooling.
+does not contain or pin catalog-generation tooling. For this update, the
+validator/generator from the default branch of `vypdev/copilot` was fetched
+read-only into a temporary directory, run with `--write`, and then run in
+validation mode. Generation and validation both passed for 13 capabilities;
+the generated [`specs/CATALOG.md`](../specs/CATALOG.md) was not hand-edited.
+The JSON source also had one duplicated evidence path, which was removed before
+generation. No dependency or workflow was added. Future regeneration remains
+non-reproducible from this repository until maintainers pin or provide the
+generator.
+
 The 2026-12-27 native x64 MCP startup and test-only wrapper diagnostics,
-including the stable `0.180.0` comparison, are linked from `catalog.json`
-under Codex runtime, Security and privacy, and Repository automation. The
-generated view remains untouched until its maintainer-approved generator is
-available.
+including the stable `0.180.0` comparison, are linked from `catalog.json` under
+Codex runtime, Security and privacy, and Repository automation. The generated
+view now reflects the source metadata and current evidence paths.
 
 ## Provisional F0 measurement budgets
 
