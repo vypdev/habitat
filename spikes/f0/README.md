@@ -92,8 +92,8 @@ the group’s Linux runners and fails unless the process reports native Linux
 `push` event. Although the workflow is still absent from the default branch,
 an earlier manual run was accepted for commit
 `8a29558b33eb56847a93a55f0746b4d2043434b9`. No `workflow_dispatch` or
-`pull_request` run is recorded for the current PR head
-`9a1a8003886111650488e15ab1bb8781ce5fbfac`; current-revision native x64
+`pull_request` run is recorded for current head
+`d109bdfd0827e635d82ff0156b9f3f3da84eaac4`; current-revision native x64
 evidence therefore remains pending. The 2026-12-27
 [native run](https://github.com/vypdev/habitat/actions/runs/52021816785)
 checked out event SHA `8a29558b33eb56847a93a55f0746b4d2043434b9` exactly, used

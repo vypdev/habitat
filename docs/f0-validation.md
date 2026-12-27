@@ -1542,7 +1542,9 @@ unittest -v` completed 131 tests: 130 passed and the Linux-only kernel
 enforcement test was skipped, in 2.554 seconds. A first sandboxed attempt
 failed only where the host denied synthetic loopback binds. GitHub Actions has
 no `workflow_dispatch` or `pull_request` run for that full commit; native x64
-current-head evidence is still missing. A read-only Hardware overview in the
+current-head evidence is still missing. The follow-up documentation commit
+`d109bdfd0827e635d82ff0156b9f3f3da84eaac4` also has no Actions run. A
+read-only Hardware overview in the
 authenticated HA UI showed Home Assistant Green. It did not inspect entities,
 invoke services, install an app, or change HA; it adds no external Worker or
 Habitat deployment evidence.
