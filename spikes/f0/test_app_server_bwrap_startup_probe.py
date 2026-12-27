@@ -73,6 +73,24 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
             self.assertEqual(probe.main(), 0)
         host.assert_called_once_with()
 
+    def test_codex_child_environment_metadata_is_narrow_and_scoped(self):
+        safe = {
+            "PATH": "/runtime/node:/usr/bin",
+            "HOME": "/tmp/home",
+            "TMPDIR": "/tmp",
+            "CODEX_HOME": "/tmp/codex-home",
+            "LANG": "C.UTF-8",
+            "CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS": "1",
+            "CODEX_MANAGED_BY_NPM": "1",
+            "CODEX_MANAGED_PACKAGE_ROOT": "/runtime/codex/node_modules/@openai/codex",
+        }
+        self.assertTrue(all(probe._child_environment_checks(safe).values()))
+
+        unsafe = {**safe, "SUPERVISOR_TOKEN": "synthetic-only", "CODEX_MANAGED_PACKAGE_ROOT": "/tmp/private"}
+        checks = probe._child_environment_checks(unsafe)
+        self.assertFalse(checks["environment_allowlisted"])
+        self.assertFalse(checks["ha_token_names_absent"])
+        self.assertFalse(checks["codex_managed_package_root_scoped"])
 
 if __name__ == "__main__":
     unittest.main()

@@ -27,6 +27,11 @@ TOKEN_NAMES = {
     "HASSIO_TOKEN", "HASSIO_ACCESS_TOKEN", "HA_TOKEN", "HA_ACCESS_TOKEN",
     "HOME_ASSISTANT_TOKEN", "HOMEASSISTANT_TOKEN",
 }
+CHILD_ENVIRONMENT_NAMES = {
+    "PATH", "HOME", "TMPDIR", "CODEX_HOME", "LANG",
+    "CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS", "CODEX_MANAGED_BY_NPM",
+    "CODEX_MANAGED_PACKAGE_ROOT",
+}
 
 
 class _Listener:
@@ -123,6 +128,27 @@ def _unix_control(path: str) -> bool:
         return False
 
 
+def _child_environment_checks(environment: dict[str, str]) -> dict[str, bool]:
+    names = set(environment)
+    managed_package_root = environment.get("CODEX_MANAGED_PACKAGE_ROOT")
+    return {
+        "environment_allowlisted": {"PATH", "HOME", "LANG"} <= names
+        and names <= CHILD_ENVIRONMENT_NAMES,
+        "ha_token_names_absent": not TOKEN_NAMES.intersection(names),
+        "codex_line_endings_flag_safe": (
+            "CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS" not in environment
+            or environment["CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS"] == "1"
+        ),
+        "codex_npm_management_flag_safe": (
+            "CODEX_MANAGED_BY_NPM" not in environment or environment["CODEX_MANAGED_BY_NPM"] == "1"
+        ),
+        "codex_managed_package_root_scoped": (
+            managed_package_root is None
+            or pathlib.Path(managed_package_root).resolve().is_relative_to("/runtime/codex")
+        ),
+    }
+
+
 def _namespace_id(name: str) -> int:
     return os.stat(f"/proc/self/ns/{name}").st_ino
 
@@ -184,14 +210,10 @@ def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
         "ipv6_control_unreachable": not _tcp_control(socket.AF_INET6, "::1", ipv6_port),
         "unix_control_unreachable": not _unix_control(unix_path),
         "parent_environment_marker_absent": "HABITAT_F0_PRIVATE_PARENT_MARKER" not in environment_names,
-        "ha_token_names_absent": not TOKEN_NAMES.intersection(environment_names),
-        "environment_allowlisted": (
-            {"PATH", "HOME", "LANG"} <= environment_names
-            and environment_names <= {"PATH", "HOME", "TMPDIR", "CODEX_HOME", "LANG", "PWD"}
-        ),
         "dns_configuration_hidden": not pathlib.Path("/etc/resolv.conf").exists(),
         "docker_socket_absent": not pathlib.Path("/var/run/docker.sock").exists(),
     }
+    checks.update(_child_environment_checks(os.environ))
     try:
         checks["outer_namespaces_inherited"] = all(
             _namespace_id(name) == inode for name, inode in expected_namespaces.items()
@@ -212,9 +234,7 @@ def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
         "depth": depth,
         "checks": checks,
         "environment_names_present": sorted(environment_names),
-        "unexpected_environment_names": sorted(
-            environment_names - {"PATH", "HOME", "TMPDIR", "CODEX_HOME", "LANG", "PWD"}
-        ),
+        "unexpected_environment_names": sorted(environment_names - CHILD_ENVIRONMENT_NAMES),
     }
     if depth in {"child", "mcp-child"}:
         try:
