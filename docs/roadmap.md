@@ -286,6 +286,11 @@ remain follow-up decisions.
    fail-closed behavior. It did not rerun the App Server MCP handshake; the
    native x64 child boundary and full deployment gates remain open. See the
    [test record](../spikes/f0/artifacts/landlock-diagnostic-tests-arm64.json).
+   A follow-up no-auth App Server run did re-exercise the ARM64 MCP child: it
+   connected, called all five synthetic tools, and emitted the strict phase
+   report with all nine child controls passing. This remains a fixed-grant
+   wrapper probe, not full built-in or deployment qualification. See the
+   [phase result](../spikes/f0/artifacts/app-server-mcp-landlock-child-arm64-phase-report.json).
    A combined no-auth/no-model OpenSSH run then installed that process policy
    in the forced-command launcher before App Server exec. All 103 recorded
    checks passed, and the same synthetic marker and command denial held over

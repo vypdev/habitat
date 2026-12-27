@@ -222,9 +222,23 @@ entrypoint and exited before Python tests because its probe file was not
 mounted at `/workspace/security_denial_probe.mjs`; the corrected invocation
 explicitly selected Python and passed. This verifies the synthetic
 Landlock/seccomp test paths on this Linux ARM64 kernel. It does not rerun the
-App Server MCP handshake, resolve the native x64 failure, or qualify built-ins,
-all tool children, or a Habitat deployment. The sanitized record is
+App Server MCP handshake as part of the unit run, resolve the native x64
+failure, or qualify built-ins, all tool children, or a Habitat deployment. The
+sanitized record is
 [`landlock-diagnostic-tests-arm64.json`](../spikes/f0/artifacts/landlock-diagnostic-tests-arm64.json).
+
+Also on 2026-12-27, the App Server-launched MCP-child probe passed again on
+OrbStack Linux ARM64 after the stricter phase-report check landed. The pinned
+`0.180.0-alpha.5.1` App Server connected to stdio MCP, registered and called
+the five synthetic tools, and returned schema-v1 child evidence at
+`mcp_stdio_starting` with all nine boundary checks true. The child report
+confirmed synthetic auth, parent environment, process creation and signaling,
+loopback HTTP, and Unix-socket controls were reachable before restriction and
+denied afterward; no auth bytes were read and no forbidden HA-token names were
+present. MCP became ready in 10,188.866 ms. This fixed-grant, no-auth,
+no-model, networkless probe does not resolve the stable native x64 handshake or
+qualify every built-in, tool child, authenticated turn, or deployment. See the
+[phase-report result](../spikes/f0/artifacts/app-server-mcp-landlock-child-arm64-phase-report.json).
 
 A separate opt-in manual run, 52024326169, installed the exact
 `@openai/codex@0.180.0-alpha.5.1` package in runner temp and completed the

@@ -239,6 +239,11 @@ On 2026-12-27, the updated MCP diagnostic and Landlock launcher modules passed
 This verifies the synthetic phase-report and fail-closed regression paths on
 that kernel; it does not rerun or resolve the stable x64 handshake failure.
 See the [sanitized ARM64 result](../spikes/f0/artifacts/landlock-diagnostic-tests-arm64.json).
+The App Server-launched MCP-child probe then passed on the same ARM64 image:
+MCP connected, the five synthetic tools were called, and schema-v1 evidence
+showed all nine child boundary checks passing at `mcp_stdio_starting`. This is
+one fixed-grant wrapper probe and does not qualify every built-in or deployment.
+See the [phase-report artifact](../spikes/f0/artifacts/app-server-mcp-landlock-child-arm64-phase-report.json).
 The latest OrbStack ARM64 standard-library suite ran 119 tests: 118 passed
 and one macOS raster test was skipped. A separate direct App Server process
 probe on that target confirmed Landlock ABI 10 and seccomp after `exec`,

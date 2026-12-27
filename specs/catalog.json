@@ -159,6 +159,7 @@
         "spikes/f0/artifacts/codex-stable-0.180.0-arm64-384m.json",
         "spikes/f0/artifacts/runtime-license-inventory-arm64.json",
         "spikes/f0/artifacts/app-server-mcp-landlock-child-arm64.json",
+        "spikes/f0/artifacts/app-server-mcp-landlock-child-arm64-phase-report.json",
         "spikes/f0/artifacts/landlock-diagnostic-tests-arm64.json",
         "spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64.json",
         "spikes/f0/artifacts/app-server-mcp-landlock-linux-x64.json",

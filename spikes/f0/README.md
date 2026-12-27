@@ -886,6 +886,16 @@ successful rerun explicitly selected Python. This was a unit-test run only:
 it did not start App Server or a model and does not change the separate x64
 MCP handshake failure.
 
+The App Server-launched MCP-child probe also passed again on 2026-12-27 after
+the strict child-report schema check landed: MCP connected, all five synthetic
+tools were exercised, and the schema-v1 report recorded all nine Landlock/
+seccomp boundary checks at `mcp_stdio_starting`. The child denied synthetic
+auth, parent-process, process creation, loopback HTTP, and Unix-socket controls
+after positive controls; it did not read auth bytes. App Server start-to-MCP
+ready took 10,188.866 ms. The run used no auth, model, inference, HA, or Docker
+network. The fixed grant and remaining scope limits are in the
+[`phase-report artifact`](artifacts/app-server-mcp-landlock-child-arm64-phase-report.json).
+
 This is a test-only MCP-child wrapper. The thread selected App Server's default
 read-only profile and had `shell_tool` disabled; it did not use the experimental
 `f0-isolation` profile or start a model turn. It does not qualify all built-in
