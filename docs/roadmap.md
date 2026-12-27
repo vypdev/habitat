@@ -281,6 +281,11 @@ remain follow-up decisions.
    RPC. This narrow process smoke passes; it does not qualify every built-in,
    tool child, model-originated turn, or deployment. See the [process result]
    (../spikes/f0/artifacts/app-server-process-sandbox-arm64.json).
+   A networkless ARM64 rerun of the diagnostic and Landlock launcher unit
+   modules then passed 23/23 tests, including phase-report schema and
+   fail-closed behavior. It did not rerun the App Server MCP handshake; the
+   native x64 child boundary and full deployment gates remain open. See the
+   [test record](../spikes/f0/artifacts/landlock-diagnostic-tests-arm64.json).
    A combined no-auth/no-model OpenSSH run then installed that process policy
    in the forced-command launcher before App Server exec. All 103 recorded
    checks passed, and the same synthetic marker and command denial held over

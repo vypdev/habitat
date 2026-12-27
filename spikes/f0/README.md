@@ -96,13 +96,12 @@ in the `vypdev` group. The PR-only workflow
 [`f0-pr-tests.yml`](../../.github/workflows/f0-pr-tests.yml) runs this suite on
 the group’s Linux runners and fails unless the process reports native Linux
 `x86_64` and Python 3.11 or newer. It declares `workflow_dispatch` and has no
-`push` event. Although the workflow is still absent from the default branch,
-an earlier manual run was accepted for commit
-`8a29558b33eb56847a93a55f0746b4d2043434b9`. The latest manual dispatch
+`push` event. PR #2 merged this workflow into `master`; its PR triggers are
+limited to opened, reopened, and ready-for-review events, so it does not run
+for pushes or PR synchronization. A suite-only manual dispatch
 ([52065655728](https://github.com/vypdev/habitat/actions/runs/52065655728))
 checked out current branch head `b4206291cd9ca9c644b0fc7d54827b060fa65574`;
-its result is recorded in the sanitized artifact. Automatic PR events remain
-inactive while the workflow is absent from the default branch. The 2026-12-27
+its result is recorded in the sanitized artifact. The 2026-12-27
 [native run](https://github.com/vypdev/habitat/actions/runs/52021816785)
 checked out event SHA `8a29558b33eb56847a93a55f0746b4d2043434b9` exactly, used
 Python 3.14.4, and passed 103 of 104 tests in 2.091 seconds with zero
@@ -830,18 +829,17 @@ Docker socket is mounted. It uses only a synthetic auth marker and local
 loopback HTTP and pathname Unix control endpoints; it does not authenticate,
 list models, start a turn, infer, or contact Home Assistant.
 
-Run the Linux wrapper regression tests:
+Run the diagnostic contract and Linux wrapper regression tests:
 
 ```sh
 docker run --rm --network none --read-only --user 1000:1000 \
   --cap-drop=ALL --security-opt no-new-privileges:true \
   --pids-limit 32 --memory 256m --cpus 1 \
-  --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=1770 \
+  --tmpfs /tmp:rw,noexec,nosuid,size=64m \
   --mount type=bind,source="$(pwd)",target=/workspace,readonly \
-  --workdir /workspace/spikes/f0 --env PYTHONDONTWRITEBYTECODE=1 \
-  --entrypoint /usr/bin/python3 \
+  --workdir /workspace/spikes/f0 --entrypoint python \
   habitat-f0-codex-security:0.180.0-alpha.5.1-arm64 \
-  -m unittest -v test_mcp_landlock_launcher
+  -m unittest -v test_app_server_mcp_probe test_mcp_landlock_launcher
 ```
 
 Run the App Server-launched MCP stdio child probe:
@@ -874,6 +872,19 @@ container confirmed the Docker socket was absent, and the child environment
 omitted all ten injected synthetic HA-token names. Neither auth file nor parent
 environment bytes were read. See
 `artifacts/app-server-mcp-landlock-child-arm64.json`.
+
+On 2026-12-27, the updated diagnostic modules passed 23/23 tests in 0.688
+seconds on that Linux ARM64 image, including the launcher phase-report schema
+and fail-closed paths. The source checkout was read-only; Docker networking was
+disabled; the container ran as UID 1000 with all capabilities dropped,
+`no-new-privileges`, 32 PIDs, 256 MiB, one CPU, and a 64 MiB `/tmp`. The exact
+image ID and sanitized outcome are recorded in
+[`landlock-diagnostic-tests-arm64.json`](artifacts/landlock-diagnostic-tests-arm64.json).
+The first command attempt used the image's default Node entrypoint and failed
+before running tests because the image probe script was not mounted; the
+successful rerun explicitly selected Python. This was a unit-test run only:
+it did not start App Server or a model and does not change the separate x64
+MCP handshake failure.
 
 This is a test-only MCP-child wrapper. The thread selected App Server's default
 read-only profile and had `shell_tool` disabled; it did not use the experimental

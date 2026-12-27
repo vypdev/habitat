@@ -232,6 +232,13 @@ failed MCP handshake with zero tools and no child report. It used no auth, model
 selection, turn, inference, or HA; no child denial was observed. Bounded log
 diagnostics found no categories. The host bubblewrap marker probe passed, but
 does not prove runtime MCP-child isolation.
+
+On 2026-12-27, the updated MCP diagnostic and Landlock launcher modules passed
+23/23 tests in a networkless OrbStack Linux ARM64 container using image
+`sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d`.
+This verifies the synthetic phase-report and fail-closed regression paths on
+that kernel; it does not rerun or resolve the stable x64 handshake failure.
+See the [sanitized ARM64 result](../spikes/f0/artifacts/landlock-diagnostic-tests-arm64.json).
 The latest OrbStack ARM64 standard-library suite ran 119 tests: 118 passed
 and one macOS raster test was skipped. A separate direct App Server process
 probe on that target confirmed Landlock ABI 10 and seccomp after `exec`,

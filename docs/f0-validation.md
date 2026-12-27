@@ -210,6 +210,22 @@ no external egress, provider auth, inference, or HA was used. The Codex
 0.180.0 native x64 handshake has not been rerun with this instrumentation, so
 the failure cause remains unresolved.
 
+On 2026-12-27, the two diagnostic modules were rerun inside the existing
+OrbStack Linux ARM64 security image, with network disabled, source mounted
+read-only, UID 1000, all capabilities dropped, `no-new-privileges`, and limits
+of 32 PIDs, 256 MiB, and one CPU. All 23 tests passed in 0.688 seconds with no
+skips. The image ID was
+`sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d`;
+the target kernel was `7.2.12-orbstack-00394-gbecdd6130068` and Docker client
+and daemon were 29.8.2. The first invocation used the image's default Node
+entrypoint and exited before Python tests because its probe file was not
+mounted at `/workspace/security_denial_probe.mjs`; the corrected invocation
+explicitly selected Python and passed. This verifies the synthetic
+Landlock/seccomp test paths on this Linux ARM64 kernel. It does not rerun the
+App Server MCP handshake, resolve the native x64 failure, or qualify built-ins,
+all tool children, or a Habitat deployment. The sanitized record is
+[`landlock-diagnostic-tests-arm64.json`](../spikes/f0/artifacts/landlock-diagnostic-tests-arm64.json).
+
 A separate opt-in manual run, 52024326169, installed the exact
 `@openai/codex@0.180.0-alpha.5.1` package in runner temp and completed the
 private stdio `initialize`/`initialized` handshake on native Linux x64. The
