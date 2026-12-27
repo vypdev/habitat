@@ -1,10 +1,16 @@
+import threading
+import time
 import unittest
 
 from app_server_mcp_probe import (
     AppServerRpcError,
+    _read_child_report,
     _record_failure_diagnostics,
+    _safe_error_shape,
     _thread_start_params,
 )
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 
 class _Process:
@@ -16,6 +22,10 @@ class _Process:
 
 
 class FailureDiagnosticTests(unittest.TestCase):
+    def test_error_shape_never_exposes_values(self):
+        self.assertEqual(_safe_error_shape({"detail": "synthetic private data"}), "object")
+        self.assertEqual(_safe_error_shape("synthetic private data"), "string")
+
     def test_json_rpc_error_keeps_only_numeric_code_and_safe_categories(self):
         secret_text = "synthetic private path /tmp/secret-marker"
         report = {}
@@ -65,6 +75,52 @@ class ThreadStartParameterTests(unittest.TestCase):
     def test_selected_model_is_explicit_in_thread_parameters(self):
         params = _thread_start_params("/synthetic/workspace", "synthetic-model-id")
         self.assertEqual(params["model"], "synthetic-model-id")
+
+
+class ChildReportTests(unittest.TestCase):
+    def test_reads_complete_json_object(self):
+        with TemporaryDirectory() as temp_dir:
+            report_path = Path(temp_dir) / "report.json"
+            report_path.write_text('{"ready":true}\n', encoding="utf-8")
+            report, error = _read_child_report(report_path, timeout=0.01)
+
+        self.assertEqual(report, {"ready": True})
+        self.assertIsNone(error)
+
+    def test_waits_briefly_for_a_report_written_by_the_child(self):
+        with TemporaryDirectory() as temp_dir:
+            report_path = Path(temp_dir) / "report.json"
+            report_path.touch()
+
+            def write_later():
+                time.sleep(0.02)
+                report_path.write_text('{"ready":true}\n', encoding="utf-8")
+
+            writer = threading.Thread(target=write_later)
+            writer.start()
+            report, error = _read_child_report(report_path, timeout=0.2)
+            writer.join(timeout=1)
+
+        self.assertEqual(report, {"ready": True})
+        self.assertIsNone(error)
+
+    def test_empty_child_report_has_a_safe_category(self):
+        with TemporaryDirectory() as temp_dir:
+            report_path = Path(temp_dir) / "report.json"
+            report_path.touch()
+            report, error = _read_child_report(report_path, timeout=0)
+
+        self.assertIsNone(report)
+        self.assertEqual(error, "empty")
+
+    def test_malformed_child_report_has_a_safe_category(self):
+        with TemporaryDirectory() as temp_dir:
+            report_path = Path(temp_dir) / "report.json"
+            report_path.write_text("private payload", encoding="utf-8")
+            report, error = _read_child_report(report_path, timeout=0)
+
+        self.assertIsNone(report)
+        self.assertEqual(error, "malformed")
 
 
 if __name__ == "__main__":

@@ -69,8 +69,10 @@ outside Git. CI and tooling are deferred.
   wrapper probes then failed at MCP status without a runtime status, child
   report, or child Landlock ABI. Stable `0.180.0` also passed a no-auth,
   no-model synthetic MCP-child slice on ARM64 with selected Landlock/seccomp
-  denials, but its x64 comparison still failed at MCP status. Neither target
-  supplies complete built-in/descendant isolation or deployment evidence.
+  denials, but its x64 comparison still failed at MCP status. The ARM64
+  startup check also logged that built-in bubblewrap lacked user-namespace
+  access, so the passing child boundary is only the test wrapper. Neither
+  target supplies complete built-in/descendant isolation or deployment evidence.
   See the [current F0 record](f0-validation.md) and its sanitized
   [named-profile](../spikes/f0/artifacts/app-server-mcp-sandbox-linux-x64.json),
   [alpha wrapper](../spikes/f0/artifacts/app-server-mcp-landlock-linux-x64.json),
@@ -159,13 +161,12 @@ through the Landlock/seccomp wrapper. The observed CPU was an AMD Ryzen 7
 resource limits were reported. See the [sanitized x64 suite record]
 (../spikes/f0/artifacts/f0-unit-suite-linux-x64.json). This does not qualify
 all App Server tool children or deployment.
-The local standard-library suite was also rerun on commit
-`1cf5f7b1cbb794a6f4a2375db8171410f6ec5334` with Darwin arm64, macOS 27.2.1,
-and Python 3.14.6: 134 of 135 tests passed and the Linux-only kernel
-enforcement test was skipped in 2.475 seconds. The initial sandboxed attempt
-denied three synthetic loopback listener binds; the full rerun with local bind
-permission passed. See the [sanitized Darwin suite record]
-(../spikes/f0/artifacts/f0-unit-suite-darwin-arm64.json).
+The latest local standard-library suite ran on commit
+`a20c088c5d9a9150a5a95a669470cc8bfbd777c4` with Darwin arm64, macOS 27.2.1,
+and Python 3.14.6: 139 of 140 tests passed and the Linux-only kernel
+enforcement test was skipped in 2.534 seconds. The rerun used local bind
+permission for synthetic loopback controls. See the [sanitized Darwin suite
+record](../spikes/f0/artifacts/f0-unit-suite-darwin-arm64.json).
 The latest OrbStack ARM64 standard-library suite ran 119 tests: 118 passed
 and one macOS raster test was skipped. A separate direct App Server process
 probe on that target confirmed Landlock ABI 10 and seccomp after `exec`,

@@ -504,6 +504,8 @@ jobs:
               "model_turn_started": result.get("model_turn_started", False),
               "mcp_tools_error_present": result.get("mcp_tools_error_present", False),
               "mcp_tools_error_category": result.get("mcp_tools_error_category"),
+              "mcp_tools_error_shape": result.get("mcp_tools_error_shape"),
+              "mcp_child_report_error_category": result.get("mcp_child_report_error_category"),
               "tool_names": result.get("tool_names"),
               "mcp_child_report_observed": result.get("mcp_child_report_observed", False),
               "mcp_child_auth_storage_denied": checks.get("mcp_child_auth_storage_denied"),

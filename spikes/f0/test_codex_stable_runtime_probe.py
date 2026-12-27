@@ -1,5 +1,6 @@
 import unittest
 
+import codex_stable_mcp_runtime_probe as stable_mcp_runtime
 import codex_stable_runtime_probe as stable_runtime
 
 
@@ -76,6 +77,25 @@ class StableRuntimeProtocolSummaryTests(unittest.TestCase):
             summary["contract_fields_present"],
             {"userAgent": False, "platformFamily": False, "platformOs": False},
         )
+
+    def test_combined_probe_summary_keeps_only_initialize_shape(self):
+        summary = stable_mcp_runtime._startup_summary({
+            "result": "fail",
+            "checks": {"jsonrpc_initialize_succeeded": False},
+            "initialize_response_present": True,
+            "initialize_response_error": True,
+            "initialize_response_error_code": -32603,
+            "initialize_response_shape": {
+                "result_type": "NoneType",
+                "private_value": "not forwarded",
+            },
+            "private_error_text": "never forwarded",
+        })
+
+        self.assertTrue(summary["initialize_response_error"])
+        self.assertEqual(summary["initialize_response_error_code"], -32603)
+        self.assertNotIn("private_error_text", summary)
+        self.assertNotIn("never forwarded", repr(summary))
 
 
 if __name__ == "__main__":

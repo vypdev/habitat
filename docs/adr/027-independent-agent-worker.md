@@ -25,7 +25,9 @@ a version-specific cause. The sanitized result is recorded in
 On OrbStack ARM64, stable `0.180.0` later passed a no-auth/no-model synthetic
 MCP-child slice with exact typed broker tools and selected Landlock/seccomp
 denials. This is target-specific evidence and does not resolve the x64
-failure, the earlier unwrapped auth-copy exposure, or full isolation. See
+failure, the earlier unwrapped auth-copy exposure, or full isolation. The
+stable protocol startup also logged that bubblewrap cannot create user
+namespaces in the test container. See
 [`codex-stable-0.180.0-mcp-arm64.json`](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json).
 The HAOS Supervisor app contract provides a shared app
 network and one container per app; another app does not create the required

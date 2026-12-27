@@ -418,7 +418,7 @@ def main() -> int:
         app_server = subprocess.Popen(
             [str(codex), "app-server", "--listen", "stdio://", "--disable", "shell_tool", "--strict-config", "--log-dir", str(LOGS)],
             cwd="/tmp", env=runtime_env, stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
         )
         try:
             request_id = 1
@@ -443,8 +443,17 @@ def main() -> int:
             ) + "\n"
             report["metrics"]["app_server_startup_ms"] = round((time.perf_counter() - started) * 1000, 3)
             initialized_at = time.perf_counter()
-            stdout, _ = app_server.communicate(input=protocol_input, timeout=15)
+            stdout, stderr = app_server.communicate(input=protocol_input, timeout=15)
             report["metrics"]["initialize_rpc_ms"] = round((time.perf_counter() - initialized_at) * 1000, 3)
+            report["app_server_stdout_bytes"] = len(stdout.encode("utf-8", errors="replace"))
+            report["app_server_stdout_nonempty_line_count"] = sum(
+                bool(line.strip()) for line in stdout.splitlines()
+            )
+            report["app_server_stderr_bytes"] = len(stderr.encode("utf-8", errors="replace"))
+            report["app_server_stderr_kind"] = (
+                classify_cli_version_failure(stderr)["kind"] if stderr.strip() else "empty"
+            )
+            report["app_server_stderr_summary"] = sanitize_diagnostic_line(stderr)
             messages = []
             for line in stdout.splitlines():
                 try:

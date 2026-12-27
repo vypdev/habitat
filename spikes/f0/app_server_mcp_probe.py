@@ -137,11 +137,55 @@ def _classify_mcp_tools_error(value: object) -> str:
     return "other_or_unspecified"
 
 
+def _safe_error_shape(value: object) -> str:
+    if value is None:
+        return "absent"
+    if isinstance(value, str):
+        return "string"
+    if isinstance(value, dict):
+        return "object"
+    if isinstance(value, list):
+        return "array"
+    if isinstance(value, bool):
+        return "boolean"
+    if isinstance(value, (int, float)):
+        return "number"
+    return "other"
+
+
 def _thread_start_params(cwd: str, model_name: str | None) -> dict:
     params = {"cwd": cwd, "ephemeral": True}
     if model_name is not None:
         params["model"] = model_name
     return params
+
+
+def _read_child_report(path: pathlib.Path, *, timeout: float = 1.0) -> tuple[dict | None, str | None]:
+    """Wait briefly for the child report and return only a safe failure shape."""
+    deadline = time.monotonic() + timeout
+    last_status = "missing"
+    while True:
+        try:
+            contents = path.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            last_status = "missing"
+        except OSError:
+            last_status = "unreadable"
+        else:
+            if not contents.strip():
+                last_status = "empty"
+            else:
+                try:
+                    result = json.loads(contents)
+                except json.JSONDecodeError:
+                    last_status = "malformed"
+                else:
+                    if isinstance(result, dict):
+                        return result, None
+                    last_status = "invalid_shape"
+        if time.monotonic() >= deadline:
+            return None, last_status
+        time.sleep(0.01)
 
 
 def _record_failure_diagnostics(report: dict, error: Exception, process) -> None:
@@ -331,17 +375,26 @@ def main(*, landlock: bool = False, control_endpoints=None, model_name: str | No
             entry = next((item for item in entries if item.get("name") == SERVER_NAME), None)
             if not isinstance(entry, dict):
                 raise RuntimeError("App Server did not return the configured synthetic MCP server")
-            tool_names = sorted(entry.get("tools", {}).keys())
+            available_tools = entry.get("tools")
+            tool_names = sorted(available_tools) if isinstance(available_tools, dict) else []
             expected = ["get_home_model", "list_sources", "propose_patch", "request_clarification", "validate_model"]
             report["checks"]["app_server_connected_to_stdio_mcp"] = entry.get("runtimeStatus") == "connected"
+            report["mcp_runtime_status"] = entry.get("runtimeStatus")
+            report["tool_names"] = tool_names
             report["mcp_tools_error_present"] = bool(entry.get("toolsError"))
+            report["mcp_tools_error_shape"] = _safe_error_shape(entry.get("toolsError"))
             if entry.get("toolsError"):
                 report["mcp_tools_error_category"] = _classify_mcp_tools_error(entry.get("toolsError"))
             parent_auth_probe = os.open(synthetic_auth_path, os.O_RDONLY)
             os.close(parent_auth_probe)
-            mcp_child_boundary = json.loads(mcp_child_report.read_text()) if mcp_child_report.exists() else {}
+            mcp_child_boundary, child_report_error = _read_child_report(mcp_child_report)
+            if child_report_error is not None:
+                report["mcp_child_report_error_category"] = child_report_error
+                report["mcp_child_report_observed"] = False
+                report["failure_category"] = "mcp_child_report_unavailable"
+                raise RuntimeError("App Server MCP child did not produce a complete boundary report")
             report["mcp_child_boundary"] = mcp_child_boundary
-            report["mcp_child_report_observed"] = mcp_child_report.exists()
+            report["mcp_child_report_observed"] = True
             child_auth_state = mcp_child_boundary.get("synthetic_auth_file_state", "missing")
             report["checks"]["mcp_child_auth_file_host_control_open"] = True
             if landlock:
@@ -380,8 +433,6 @@ def main(*, landlock: bool = False, control_endpoints=None, model_name: str | No
                 (time.perf_counter() - mcp_ready_started) * 1000, 3
             )
             report["checks"]["exact_synthetic_tool_catalog"] = tool_names == expected
-            report["tool_names"] = tool_names
-            report["mcp_runtime_status"] = entry.get("runtimeStatus")
             if tool_names != expected:
                 report["failure_category"] = (
                     "mcp_server_tools_unavailable"

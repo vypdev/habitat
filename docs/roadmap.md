@@ -138,7 +138,9 @@ remain follow-up decisions.
   version-specific cause. A later stable `0.180.0` ARM64 probe passed a
   no-model synthetic MCP-child slice with selected auth, process, network,
   and IPC denials under Landlock/seccomp. This does not resolve the x64
-  failure or prove every child boundary. See the sanitized [stable x64
+  failure or prove every child boundary; the protocol-startup check also
+  logged that bubblewrap lacks user-namespace access in the standalone image.
+  See the sanitized [stable x64
   comparison](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json) and
   [ARM64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json).
 - **Agent Worker channel and pairing (F0).** ADR-027 selects the trust
