@@ -492,9 +492,14 @@ Node `24.20.0`, npm `11.19.0`, and `npm ci --ignore-scripts`. The App Server
 initialized, registered all five synthetic broker tools, and passed selected
 Landlock/seccomp child denials for auth, filesystem, process, network, and IPC.
 Only three `registry.npmjs.org:443` CONNECTs were allowed, with none denied;
-cleanup left no project containers or networks. No auth, model turn, inference,
-real HA, or household data was used. This is PASS evidence for a locked ARM64
-no-model test slice; it does not resolve the unwrapped auth-file leak or
-qualify every built-in/MCP child, product egress, or a supported deployment.
-The lock's Apache-2.0 package metadata is not legal review or redistribution
-approval. See the [sanitized ARM64 artifact](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-lock-arm64.json).
+cleanup left no project containers or networks. The 2026-12-27 rerun measured
+77.547 ms for the initialize RPC, 10,158.846 ms to MCP readiness, peak CPU at 108.59%,
+and peak memory at 639,002,214 bytes under limits of two cores, 805,306,368
+bytes, and 64 PIDs. App Server logged that its built-in Bubblewrap could not
+create user namespaces; the test-only Landlock/seccomp wrapper enforced the
+observed child denials. No auth, model turn, inference, real HA, or household
+data was used. This is PASS evidence for a locked ARM64 no-model test slice;
+it does not resolve the unwrapped auth-file exposure or qualify every
+built-in/MCP child, product egress, or a supported deployment. The lock's
+Apache-2.0 metadata is not legal review or redistribution approval. See the
+[sanitized ARM64 artifact](../../spikes/f0/artifacts/codex-stable-0.180.0-mcp-lock-arm64.json).

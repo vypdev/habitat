@@ -619,19 +619,23 @@ tools, a model-originated turn, the production network guard, or either
 deployment topology. The unwrapped synthetic auth-file exposure remains a
 failure. See the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52168106368.json).
 
-A separate local OrbStack ARM64 Compose run installed stable Codex `0.180.0`
-with `npm ci --ignore-scripts` from a committed lock whose SHA-256 is
+The 2026-12-27 local OrbStack ARM64 Compose rerun installed stable Codex
+`0.180.0` with `npm ci --ignore-scripts` from a committed lock whose SHA-256 is
 `fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299`. It
 allowed only three package CONNECTs to `registry.npmjs.org:443` and denied
 none. The runtime connected the exact five synthetic tools and passed selected
-Landlock/seccomp child denials for synthetic auth storage, filesystem, process,
-network, and IPC with reachable positive controls. It used no provider auth,
-model turn, inference, HA, or household data; cleanup left no project
-containers or networks. This is **PASS** for the locked no-model ARM64 slice,
-not the complete isolation gate. The unwrapped auth-file exposure remains a
-failure, and all built-in/MCP paths, production egress, and supported
-deployments remain unqualified. Lock package metadata states Apache-2.0 but is
-not legal review or redistribution approval. See the
+Landlock ABI 10/seccomp child denials for synthetic auth storage, filesystem,
+process creation/exec, network, and IPC after reachable positive controls.
+App Server logged that its built-in Bubblewrap could not create user
+namespaces; the external test wrapper enforced the child boundary. The run
+measured the initialize RPC at 77.547 ms, MCP readiness at 10,158.846 ms, peak
+CPU at 108.59%, and peak memory at 639,002,214 bytes. It used no provider auth,
+model turn, inference, HA, or household data; cleanup left no project containers or
+networks. This is **PASS** for the locked no-model ARM64 slice, not the
+complete isolation gate. The unwrapped auth-file exposure remains a failure,
+and all built-in/MCP paths, production egress, and supported deployments remain
+unqualified. Lock package metadata states Apache-2.0 but is not legal review or
+redistribution approval. See the
 [sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-lock-arm64.json).
 
 Native x64 run [52173333264](https://github.com/vypdev/habitat/actions/runs/52173333264)

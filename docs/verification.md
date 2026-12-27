@@ -483,12 +483,17 @@ A local OrbStack ARM64 Compose run used stable Codex `0.180.0` from the
 committed candidate lock (SHA-256
 `fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299`) with
 Node `24.20.0` and npm `11.19.0`; installation used `npm ci --ignore-scripts`.
-It allowed three `registry.npmjs.org:443` CONNECTs and denied none. The
-App Server initialized, connected the five synthetic broker tools, and passed
-selected Landlock/seccomp child auth, filesystem, process, network, and IPC
-checks. No authentication, model turn, inference, HA, or household data was
-used. Cleanup left zero project containers and networks. This is target
-specific no-model evidence, not all-child or deployment qualification. See the
+The 2026-12-27 rerun allowed three `registry.npmjs.org:443` CONNECTs and denied
+none. The initialize RPC took 77.547 ms; MCP readiness took
+10,158.846 ms, connected the exact five synthetic broker tools, and passed
+selected Landlock ABI 10/seccomp child denials for synthetic auth, filesystem,
+process creation/exec, network, and IPC after positive controls. It logged that
+its own Bubblewrap sandbox could not create user namespaces; the external
+wrapper enforced the child boundary. Peak CPU was 108.59%, peak memory was
+639,002,214 bytes under limits of two cores, 805,306,368 bytes, and 64 PIDs.
+No authentication, model turn, inference, HA, or household data was used.
+Cleanup left zero project containers and networks. This is target-specific
+no-model evidence, not all-child or deployment qualification. See the
 [sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-lock-arm64.json).
 
 Native Linux x64 run

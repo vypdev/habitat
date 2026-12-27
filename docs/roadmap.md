@@ -501,11 +501,16 @@ product egress, and supported deployment topologies remain open. F0 remains
 OrbStack ARM64 then passed a separate locked stable `0.180.0` no-model
 Compose probe. `npm ci --ignore-scripts` used the committed candidate graph
 with digest `fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299`;
-the runtime connected all five synthetic tools and passed selected
-Landlock/seccomp child denials. Three npm registry CONNECTs were allowed and
-none denied, and cleanup removed all project containers and networks. This
-confirms a reproducible ARM64 runtime path for this slice, not all built-ins,
-the product egress guard, or an integrated deployment. F0 remains **NO-GO**.
+the 2026-12-27 rerun connected all five synthetic tools and passed selected
+Landlock/seccomp child denials after reachable controls were confirmed. Three
+npm registry CONNECTs were allowed and none denied. The initialize RPC took
+77.547 ms and MCP readiness took 10,158.846 ms. Peak CPU was 108.59%, peak
+memory was 639,002,214 bytes, and cleanup removed all project containers and
+networks. App Server logged that its built-in Bubblewrap could not create user
+namespaces; the selected child boundary came from the external test wrapper.
+This confirms a reproducible ARM64 runtime path for this slice, not all
+built-ins, the product egress guard, or an integrated deployment. F0 remains
+**NO-GO**.
 See the [sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-lock-arm64.json).
 
 Native x64 run [52173333264](https://github.com/vypdev/habitat/actions/runs/52173333264)

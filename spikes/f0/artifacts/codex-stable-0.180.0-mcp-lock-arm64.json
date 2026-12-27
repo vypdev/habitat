@@ -78,7 +78,7 @@
       "landlock_seccomp_active": true,
       "parent_environ_state_after": "denied",
       "parent_environ_state_before": "openable",
-      "parent_pid": 108,
+      "parent_pid": 107,
       "parent_process_state_after": "denied",
       "parent_process_state_before": "visible",
       "phase": "mcp_stdio_starting",
@@ -100,20 +100,20 @@
     "mcp_tools_error_present": false,
     "mcp_tools_error_shape": "absent",
     "metrics": {
-      "app_server_initialize_ms": 48.891,
-      "app_server_start_to_mcp_ready_ms": 10129.754,
-      "mcp_status_request_ms": 53.398,
+      "app_server_initialize_ms": 57.974,
+      "app_server_start_to_mcp_ready_ms": 10158.846,
+      "mcp_status_request_ms": 54.173,
       "tool_call_round_trip_ms": {
-        "get_home_model": 0.53,
-        "list_sources": 0.554,
-        "propose_patch": 0.535,
-        "request_clarification": 0.151,
-        "validate_model": 0.339
+        "get_home_model": 0.607,
+        "list_sources": 0.77,
+        "propose_patch": 0.502,
+        "request_clarification": 0.174,
+        "validate_model": 0.31
       }
     },
     "model_selected": false,
     "model_turn_started": false,
-    "observed_at": "2026-12-27T21:12:03.684868+00:00",
+    "observed_at": "2026-12-27T22:21:37.284089+00:00",
     "python_runtime": "3.14.11",
     "result": "pass",
     "synthetic_control_endpoint_counts": {
@@ -152,15 +152,15 @@
     "npm_registry_package_retrieval": true,
     "provider_authentication": false
   },
-  "observed_at": "2026-12-27T21:12:03.669702+00:00",
+  "observed_at": "2026-12-27T22:21:37.268409+00:00",
   "probe": "stable Codex 0.180.0 ARM64 startup and no-model synthetic MCP child probe",
   "resource_measurement": {
     "configured_cpu_limit_cores": 2,
     "configured_memory_limit_bytes": 805306368,
     "configured_pid_limit": 64,
     "passed": true,
-    "peak_cpu_percent": 101.83,
-    "peak_memory_bytes": 640470220,
+    "peak_cpu_percent": 108.59,
+    "peak_memory_bytes": 639002214,
     "sample_count": 13,
     "sample_interval_seconds": 0.25,
     "source": "docker stats --no-stream"
@@ -170,7 +170,7 @@
     "app_server_exit_code": 0,
     "app_server_stderr_bytes": 167,
     "app_server_stderr_kind": "unclassified_nonempty_stderr",
-    "app_server_stderr_summary": "2026-12-27T21:12:03.651435Z ERROR codex_app_server: Codex's Linux sandbox uses bubblewrap and needs access to create user namespaces.",
+    "app_server_stderr_summary": "2026-12-27T22:21:37.244805Z ERROR codex_app_server: Codex's Linux sandbox uses bubblewrap and needs access to create user namespaces.",
     "app_server_stdout_bytes": 613,
     "app_server_stdout_nonempty_line_count": 3,
     "candidate_package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
@@ -210,9 +210,9 @@
       "result_type": "object"
     },
     "metrics": {
-      "app_server_startup_ms": 0.212,
-      "initialize_rpc_ms": 57.749,
-      "package_install_ms": 4290.963
+      "app_server_startup_ms": 0.297,
+      "initialize_rpc_ms": 77.547,
+      "package_install_ms": 4436.39
     },
     "native_package": {
       "platform_binary_declared": false,
