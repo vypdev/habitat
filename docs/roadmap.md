@@ -151,11 +151,16 @@ remain follow-up decisions.
   It still emitted a bubblewrap availability warning and cannot launch an MCP
   child under the current process policy. A later explicitly approved
   synthetic turn completed through the final SSH Worker and returned all five
-  Core callbacks under the exact twelve-host egress policy. The artifact's
-  typed proposal, DTO, validation, and clarification assertions are not
-  established because the harness read direct broker dictionaries as MCP
-  envelopes. A unit regression now covers that result shape; the consumed
-  turn is not replayed. Keep the live semantic gate blocked.
+  Core callbacks under the exact twelve-host egress policy. The original turn
+  had invalid semantic assertions because the harness read direct broker
+  dictionaries as MCP envelopes. After a normalizer regression, one new
+  authorized turn passed all 18 semantic checks in 17,286.733 ms, including
+  the typed unpublished proposal, grant-limited validation, clarification,
+  hostile synthetic evidence, and revocation/denial. No CONNECT was denied.
+  The overall probe is still marked failed: a post-turn Docker exec during
+  auth-copy inspection failed without a classified reason, although cleanup
+  completed. No inference replay is authorized. Keep the complete F0 gate
+  blocked.
   Product pairing, recovery, exact provider egress, and both integrated
   deployment targets remain unqualified. Qualify
   integrated Linux standalone first, then HAOS Core with external Worker.

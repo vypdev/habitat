@@ -169,14 +169,20 @@ runtime still logged a bubblewrap availability warning. Child creation is
 blocked, and no model turn or broker tool call ran; MCP and built-in child
 execution remain outside this path. See the
 [integrated result](../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
-One later approved authenticated synthetic turn completed through that final
-OpenSSH Worker in 15,084.116 ms, invoked all five successful Core callbacks,
-and recorded zero denied CONNECTs under the exact twelve-host policy. Its
-typed proposal, DTO, validation, and clarification assertions are not valid:
-the harness expected MCP `structuredContent` envelopes from direct Core broker
-results. A regression now covers direct result normalization. This run does
-not pass the live semantic gate and was not replayed; see the
-[sanitized turn artifact](../spikes/f0/artifacts/openssh-app-server-authenticated-turn-arm64.json)
+The first approved authenticated synthetic turn completed through the final
+OpenSSH Worker and invoked all five Core callbacks, but its semantic
+assertions were invalid because the harness expected MCP `structuredContent`
+envelopes from direct Core responses. After a result-normalizer regression,
+one separately approved turn ran on 2026-12-27. Its 18 live-turn assertions
+passed: all five tools, typed unpublished proposal, grant-limited validation,
+clarification, hostile synthetic evidence, and revocation/denial. It took
+17,286.733 ms and recorded no denied CONNECTs under the exact twelve-host
+policy. The full probe is still marked failed because a post-turn Docker exec
+in the auth-copy inspection failed without a classified reason; cleanup
+completed. This is one semantic broker-turn pass, not a complete F0 gate. No
+further inference is authorized. See the
+[corrected-turn artifact](../spikes/f0/artifacts/openssh-app-server-authenticated-turn-arm64-corrected.json),
+[earlier turn artifact](../spikes/f0/artifacts/openssh-app-server-authenticated-turn-arm64.json),
 and [F0 decision](f0-validation.md#deployment-qualification-matrix).
 The current branch also carries an exact npm v3 lock for the Codex wrapper and
 six optional platform aliases. Five lock tests passed, and the locked ARM64

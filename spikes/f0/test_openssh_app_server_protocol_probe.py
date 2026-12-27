@@ -10,6 +10,7 @@ from durable_broker import DurableScopedBroker
 from openssh_app_server_protocol_probe import (
     CoreTurnCallback,
     CoreDynamicToolDispatcher,
+    auth_copy_state,
     authenticated_broker_result_checks,
     authenticated_broker_result_summaries,
     broker_result_payload,
@@ -22,6 +23,16 @@ from openssh_app_server_protocol_probe import (
 
 FIXTURE = json.loads(pathlib.Path(__file__).with_name("fixture.json").read_text())
 TOOLS = ["list_sources", "get_home_model", "propose_patch", "validate_model", "request_clarification"]
+
+
+class AuthCopyStatusTests(unittest.TestCase):
+    def test_accepts_only_private_or_absent_status_labels(self):
+        self.assertEqual(auth_copy_state("private\n"), "private")
+        self.assertEqual(auth_copy_state("absent\n"), "absent")
+        self.assertEqual(auth_copy_state("invalid\n"), "invalid")
+
+    def test_rejects_unknown_output_without_returning_it(self):
+        self.assertEqual(auth_copy_state("auth-secret-bytes\n"), "unknown")
 
 
 class DynamicToolContractTests(unittest.TestCase):

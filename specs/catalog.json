@@ -148,6 +148,7 @@
         "spikes/f0/artifacts/app-server-one-inference-compose-arm64.json",
         "spikes/f0/artifacts/app-server-one-broker-turn-compose-arm64.json",
         "spikes/f0/artifacts/openssh-app-server-authenticated-turn-arm64.json",
+        "spikes/f0/artifacts/openssh-app-server-authenticated-turn-arm64-corrected.json",
         "spikes/f0/artifacts/app-server-ws-isolated-worker-arm64.json",
         "spikes/f0/artifacts/job-lifecycle-arm64.json",
         "spikes/f0/artifacts/durable-broker-arm64.json",
@@ -308,6 +309,7 @@
         "spikes/f0/artifacts/app-server-mcp-landlock-child-arm64.json",
         "spikes/f0/artifacts/f0-unit-suite-arm64.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64.json",
+        "spikes/f0/artifacts/openssh-app-server-authenticated-turn-arm64-corrected.json",
         "docs/adr/027-independent-agent-worker.md",
         "specs/security-and-privacy.md"
       ]

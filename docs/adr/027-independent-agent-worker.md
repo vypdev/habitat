@@ -212,10 +212,17 @@ exact twelve-host policy. The artifact does not establish the proposal, DTO,
 validation, or clarification assertions: the probe stored direct broker
 dictionaries, then incorrectly read them as MCP `structuredContent`
 envelopes. A standard-library regression now verifies result normalization,
-but no inference replay is authorized. This improves transport and callback
-evidence only; the F0 semantic turn gate remains blocked pending separate
-review of a new authorized run. See the
-[sanitized authenticated OpenSSH result](../../spikes/f0/artifacts/openssh-app-server-authenticated-turn-arm64.json)
+and a later one-turn authorization was used on 2026-12-27. The corrected
+single run completed in 17,286.733 ms and all 18 semantic checks passed: the
+exact five tools, typed unpublished proposal, grant-limited validation,
+clarification, hostile synthetic evidence, and revocation/denial. No CONNECT
+was denied under the exact twelve-host policy. The whole probe still reports
+failure because a post-turn Docker exec in the auth-copy inspection failed
+without a classified reason; all temporary containers and networks were
+removed. This proves one semantic synthetic broker turn over the prototype,
+not the complete F0 gate. No further inference is authorized. See the
+[corrected-turn artifact](../../spikes/f0/artifacts/openssh-app-server-authenticated-turn-arm64-corrected.json),
+[earlier turn artifact](../../spikes/f0/artifacts/openssh-app-server-authenticated-turn-arm64.json),
 and [current F0 gate](../f0-validation.md#deployment-qualification-matrix).
 
 The current 119-test synthetic suite passed on OrbStack ARM64: 118 passed and

@@ -226,6 +226,20 @@ in the worker PATH. The result narrows the process boundary failure, but does
 not alter this contract or qualify any deployment. See the
 [integrated F0 result](../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
 
+A later approved one-turn run used the final OpenSSH Worker with the exact
+twelve-host provider policy. The model completed one turn and called the five
+declared Core broker tools in order. All 18 live-turn checks passed, including
+the unpublished typed proposal, floor-grant scope, validation, clarification,
+hostile synthetic evidence, and revocation/denial checks; no CONNECT was
+denied. The turn took 17,286.733 ms. The full probe is recorded as failed
+because a post-turn Docker exec in the auth-copy inspection failed without a
+classified reason; container and network cleanup completed. This is one
+synthetic broker-turn result, not a deployment gate pass. It does not qualify
+all built-in or MCP children, streaming cancellation, recovery, workload
+budgets, HAOS, or standalone Compose. See the
+[sanitized result](../spikes/f0/artifacts/openssh-app-server-authenticated-turn-arm64-corrected.json)
+and [F0 decision](../docs/f0-validation.md#deployment-qualification-matrix).
+
 For each authorized modeling turn, Habitat creates a grant bound to its job with source scope, `home_id`, draft or `base_revision`, allowed operations, expiry, quotas, and a fencing token. The broker validates strict schemas, actor and scope, authorization and idempotency, draft version, evidence, and sizes. It denies identity changes, publication, and HA control. Each response records a result code and durable references. `request_clarification` pauses the job. A human response starts or resumes an authorized turn after reconciliation. Agent prose never executes as a command.
 
 | Proposed internal tool | Essential input | Effect or output |

@@ -323,22 +323,31 @@ sdmntprwestus3.oaiusercontent.com
 
 The owner-only auth file is copied from a read-only mount into the private
 Worker `CODEX_HOME` before Landlock is installed. The App Server can open that
-private copy; Landlock denies its source mount, the App Server cannot create a
-child process, and the copy is removed after the SSH session. No auth value or
-tool payload is retained in the artifact. This tests auth use by the App
-Server itself, not isolation of auth from the App Server. The runtime still
-reports bubblewrap unavailable; the separate Landlock/seccomp policy remains
-in force and does not qualify every built-in or child path.
+private copy; Landlock denies its source mount, and the App Server cannot
+create a child process. The Worker container was removed after the turn, but
+the artifact's post-turn inspection did not establish whether the copy had
+already disappeared or remained private. The runner now checks for a private
+copy before `turn/start` and accepts only `private` or `absent` after the turn;
+fourteen focused protocol tests passed. No auth value or tool payload is
+retained in the artifact. This tests auth use by the App Server itself, not
+isolation of auth from every child. Bubblewrap remains unavailable; the
+Landlock/seccomp policy stays in force and does not qualify every built-in or
+child path.
 
-The one approved run completed over this SSH path and invoked all five Core
-callbacks with zero denied CONNECTs. The sanitized artifact does not establish
-typed proposal, DTO, validation, or clarification results: the probe stored
-direct Core broker dictionaries but its assertions expected MCP
-`structuredContent` envelopes. The result normalizer now accepts the direct
-Core contract, with regression coverage. The one-turn authorization is
-consumed; do not rerun without a new approval. See
-[`f0-validation.md`](../../docs/f0-validation.md#deployment-qualification-matrix)
-and the [sanitized artifact](artifacts/openssh-app-server-authenticated-turn-arm64.json).
+The first approved run completed over this SSH path and invoked all five Core
+callbacks, but its typed-result assertions were invalid because the probe
+expected MCP `structuredContent` envelopes from direct Core broker
+dictionaries. After a normalizer fix and regression, one new turn was
+explicitly approved and run on 2026-12-27. It completed in 17,286.733 ms and
+all 18 live-turn checks passed: the exact five calls, typed unpublished
+proposal, floor-grant scope, validation, clarification, hostile synthetic
+evidence, and revocation/denial. Zero CONNECTs were denied. The composite
+probe still reports failure because a post-turn Docker exec in the auth-copy
+inspection failed without a classified reason; all temporary containers and
+networks were removed. The authorization is consumed; do not run another
+inference. See [`f0-validation.md`](../../docs/f0-validation.md#deployment-qualification-matrix),
+the [corrected-turn artifact](artifacts/openssh-app-server-authenticated-turn-arm64-corrected.json),
+and the [earlier artifact](artifacts/openssh-app-server-authenticated-turn-arm64.json).
 
 ## Docker bridge directionality options on OrbStack ARM64
 

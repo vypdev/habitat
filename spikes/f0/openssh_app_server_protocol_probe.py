@@ -625,6 +625,21 @@ def authenticated_broker_result_summaries(call_results: dict[str, list[dict]]) -
     return summaries
 
 
+def auth_copy_state(output: str) -> str:
+    """Normalize an allowlisted status label, never auth file contents."""
+    value = output.strip()
+    return value if value in {"private", "absent", "invalid"} else "unknown"
+
+
+AUTH_COPY_STATUS_COMMAND = (
+    'if [ ! -e /run/f0/app/codex/auth.json ]; then printf absent; '
+    'elif [ -f /run/f0/app/codex/auth.json ]; then '
+    'mode=$(stat -c %a /run/f0/app/codex/auth.json 2>/dev/null || true); '
+    'if [ "$mode" = 600 ]; then printf private; else printf invalid; fi; '
+    'else printf invalid; fi'
+)
+
+
 class CoreDynamicToolDispatcher:
     """Handle App Server dynamic-tool requests in Core under one durable grant."""
 
@@ -1922,6 +1937,13 @@ def main() -> int:
         )
         if authenticated_turn_mode:
             report["checks"].pop("no_auth_model_catalog_or_turn_started", None)
+            auth_before_turn = auth_copy_state(docker_must([
+                "exec", worker, "/bin/sh", "-c", AUTH_COPY_STATUS_COMMAND,
+            ]).stdout)
+            report["provider_auth_copy_state_before_turn"] = auth_before_turn
+            report["checks"]["provider_auth_copy_private_before_turn"] = auth_before_turn == "private"
+            if auth_before_turn != "private":
+                raise ProbeError("provider_auth_copy_not_private_before_turn")
             single_turn = run_one_synthetic_turn(
                 process,
                 thread_id=thread_id,
@@ -1976,11 +1998,13 @@ def main() -> int:
         report["checks"]["app_server_environment_allowlisted"] = process_env_names == sorted(expected_environment_names)
         report["checks"]["ha_token_names_absent_from_app_server_environment"] = not bool(HA_TOKEN_NAMES.intersection(process_env_names))
         if authenticated_turn_mode:
-            auth_during = docker_must([
-                "exec", worker, "/bin/sh", "-c",
-                "test -f /run/f0/app/codex/auth.json && test \"$(stat -c %a /run/f0/app/codex/auth.json)\" = 600 && printf private",
-            ]).stdout.strip()
-            report["checks"]["provider_auth_copy_private_during_worker_session"] = auth_during == "private"
+            auth_after_turn = auth_copy_state(docker_must([
+                "exec", worker, "/bin/sh", "-c", AUTH_COPY_STATUS_COMMAND,
+            ]).stdout)
+            report["provider_auth_copy_state_after_turn"] = auth_after_turn
+            report["checks"]["provider_auth_copy_safe_after_turn"] = auth_after_turn in {"private", "absent"}
+            if auth_after_turn not in {"private", "absent"}:
+                raise ProbeError("provider_auth_copy_state_invalid_after_turn")
         else:
             auth_before = docker_must(["exec", worker, "/bin/sh", "-c", "test ! -e /run/f0/app/codex/auth.json && printf absent"]).stdout.strip()
             report["checks"]["auth_file_absent_during_worker_session"] = auth_before == "absent"
@@ -2045,13 +2069,22 @@ def main() -> int:
         report["protocol_methods_sent"].append("initialized")
         report["checks"]["no_ha_or_household_data_used"] = True
         if authenticated_turn_mode:
-            docker_must([
-                "exec", "--user=1001:1001", worker, "/bin/sh", "-c",
-                "rm -f /run/f0/app/codex/auth.json",
-            ])
+            auth_before_cleanup = auth_copy_state(docker_must([
+                "exec", worker, "/bin/sh", "-c", AUTH_COPY_STATUS_COMMAND,
+            ]).stdout)
+            if auth_before_cleanup == "private":
+                docker_must([
+                    "exec", "--user=1001:1001", worker, "/bin/sh", "-c",
+                    "rm -f /run/f0/app/codex/auth.json",
+                ])
+            elif auth_before_cleanup != "absent":
+                raise ProbeError("provider_auth_copy_state_invalid_before_cleanup")
+            auth_after_cleanup = auth_copy_state(docker_must([
+                "exec", worker, "/bin/sh", "-c", AUTH_COPY_STATUS_COMMAND,
+            ]).stdout)
+            report["provider_auth_copy_state_after_cleanup"] = auth_after_cleanup
             report["checks"]["provider_auth_copy_removed_after_worker_session"] = (
-                docker_must(["exec", worker, "/bin/sh", "-c",
-                             "test ! -e /run/f0/app/codex/auth.json && printf absent"]).stdout.strip() == "absent"
+                auth_after_cleanup == "absent"
             )
         else:
             report["checks"]["auth_file_absent_after_worker_session"] = (

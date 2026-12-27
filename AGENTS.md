@@ -172,6 +172,18 @@ bubblewrap availability warning. The policy blocks App Server child
 processes, so this path intentionally launches no MCP or built-in command
 children. It did not use auth, inference, HA, or household data. The agent
 remains disabled until the remaining F0 gates pass on each target.
+One subsequent approved authenticated turn over OpenSSH called all five
+broker tools in order and passed 18 semantic checks, including the typed
+unpublished proposal, floor-grant scope, validation, clarification, hostile
+synthetic evidence, and revocation/denial. It took 17,286.733 ms with no
+denied CONNECTs under the exact twelve-host policy. The composite probe still
+reports failure because a post-turn Docker exec in auth-copy inspection failed
+without a classified reason; temporary containers and networks were removed.
+See the sanitized artifact in `docs/f0-validation.md`. The runner now checks
+for a private auth copy before `turn/start`, records only allowlisted status
+labels after the turn, and removes a still-present copy. Fourteen focused
+protocol tests passed; the earlier artifact remains unchanged, and no new
+turn was run. This one turn does not qualify child isolation or any deployment.
 OpenSSH is selected as the product transport architecture; do not confuse that
 decision with qualification or enable the Agent Worker until the remaining F0
 gates pass on each target.

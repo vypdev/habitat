@@ -247,6 +247,20 @@ pairing flow or all App Server tool children. These
 standard-library results do not qualify a deployment. See the [ARM64 record](../spikes/f0/artifacts/f0-unit-suite-arm64.json)
 and [x64 record](../spikes/f0/artifacts/f0-unit-suite-linux-x64.json).
 
+One later approved authenticated ARM64 OpenSSH turn used only synthetic data
+and the exact twelve-host provider policy. The model called the five declared
+broker tools and passed all 18 semantic checks, including floor-grant scope,
+unpublished draft, validation, clarification, hostile evidence, and revocation
+and denial. No CONNECT was denied. The composite probe is still failed because
+a post-turn Docker exec in auth-copy inspection failed without a classified
+reason; cleanup completed, but post-turn auth-copy status remains unverified.
+The runner was then fixed to check that the copy is private before the turn,
+accept only `private` or `absent` after the turn, and remove it when present;
+fourteen focused protocol tests passed. That source fix does not change the
+run artifact or supply the missing observation. This does not prove
+child-process, built-in-tool, or MCP isolation. See the
+[sanitized result](../spikes/f0/artifacts/openssh-app-server-authenticated-turn-arm64-corrected.json).
+
 F0 now commits a SHA-512 npm lock for the exact Codex wrapper and six optional
 platform aliases. A no-network ARM64 initialize-only run installed that graph
 with `npm ci` and matched both package manifests and the bundled binary against
