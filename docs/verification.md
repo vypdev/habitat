@@ -210,6 +210,11 @@ It had no network, Docker socket, or capabilities; cleanup verified zero
 leftover containers and networks. This is synthetic ledger and broker state
 evidence only, not App Server or Habitat deployment qualification. See the
 [ARM64 lifecycle artifact](../spikes/f0/artifacts/job-lifecycle-arm64.json).
+The combined durable broker/HTTP/lifecycle run passed 42/42 in 0.278 seconds
+on the same image and container envelope, including backup/restore and
+orphan-grant revocation. No network, provider auth, inference, or HA was used;
+cleanup found zero leftover containers and networks. See the
+[durable broker artifact](../spikes/f0/artifacts/durable-broker-arm64.json).
 
 Latest native x64 dispatch
 [52077828227](https://github.com/vypdev/habitat/actions/runs/52077828227) ran
