@@ -137,14 +137,13 @@ after revocation. An existing SSH session survived pairing-registry revocation
 when only its authorized key was removed. The latest test-only pairing
 coordinator removed new-session authorization, persisted revocation, and closed
 registered active channels; product Core integration and streamed-turn
-cancellation remain open. The 104-test revision ran on native Linux x64
-through manual dispatch: 103 passed, zero failed, and one macOS raster test
-skipped in 2.091 seconds on Python 3.14.4. The run asserted that checkout HEAD
-matched the event SHA. Its selected synthetic child-boundary test passed
-through the Landlock/seccomp wrapper; this runner's ABI was not captured. A
-prior x64 run recorded ABI 8 before the final two socket-syscall denial
-entries were added. An intervening successful run checked out a stale SHA and
-is excluded. See the [sanitized x64 suite record]
+cancellation remain open. The latest native Linux x64 manual dispatch tested
+commit `1ba580c634e5e4d59d86f9b22ebcde0a0d455d87`: 130 of 131 tests passed,
+zero failed, and one macOS raster test skipped in 2.105 seconds on Python
+3.11.17. The run asserted that checkout HEAD matched the event SHA and
+recorded Landlock ABI 8. Its selected synthetic child-boundary test passed
+through the Landlock/seccomp wrapper. An intervening successful run checked
+out a stale SHA and remains excluded. See the [sanitized x64 suite record]
 (../spikes/f0/artifacts/f0-unit-suite-linux-x64.json). This does not qualify
 all App Server tool children or deployment.
 The latest OrbStack ARM64 standard-library suite ran 119 tests: 118 passed
@@ -185,14 +184,15 @@ against the pinned image inventory before completing initialization. An exact
 45-record APK inventory check passed against the pinned image. These results
 do not establish reproducible image rebuilds: the Dockerfile does not consume
 the npm lock and the APK database snapshot does not lock Alpine repository
-inputs. Native x64 evidence predates this lock and must be rerun before the
-locked startup path is qualified there. See the [package-lock startup
+inputs. Native x64 now has one initialize-only startup sample from the
+committed npm lock; it does not qualify process egress, child isolation, or
+deployment. See the [package-lock startup
 artifact](../spikes/f0/artifacts/app-server-protocol-startup-locked-arm64.json)
 and [APK check](../spikes/f0/artifacts/apk-installed-package-inventory-check-arm64.json).
-An opt-in dispatch of the same workflow installed the exact pinned alpha on
-native x64 and completed `initialize`/`initialized`; it used a fresh synthetic
-Codex home and no auth or model calls. The process egress boundary was not
-enforced. See the [sanitized protocol record]
+An opt-in dispatch of the same workflow installed the exact pinned alpha from
+the committed npm lock on native x64 and completed `initialize`/`initialized`
+in 188.763 ms; it used a fresh synthetic Codex home and no auth or model calls.
+The process egress boundary was not enforced. See the [sanitized protocol record]
 (../spikes/f0/artifacts/app-server-protocol-startup-linux-x64.json). This is
 protocol-startup evidence only, not worker isolation or deployment
 qualification.

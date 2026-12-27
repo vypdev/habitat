@@ -91,10 +91,10 @@ the group’s Linux runners and fails unless the process reports native Linux
 `x86_64` and Python 3.11 or newer. It declares `workflow_dispatch` and has no
 `push` event. Although the workflow is still absent from the default branch,
 an earlier manual run was accepted for commit
-`8a29558b33eb56847a93a55f0746b4d2043434b9`. No `workflow_dispatch` or
-`pull_request` run is recorded for current head
-`d109bdfd0827e635d82ff0156b9f3f3da84eaac4`; current-revision native x64
-evidence therefore remains pending. The 2026-12-27
+`8a29558b33eb56847a93a55f0746b4d2043434b9`. The latest manual dispatch
+checked out commit `1ba580c634e5e4d59d86f9b22ebcde0a0d455d87`; its result is
+recorded below and in the sanitized artifact. Automatic PR events remain
+inactive while the workflow is absent from the default branch. The 2026-12-27
 [native run](https://github.com/vypdev/habitat/actions/runs/52021816785)
 checked out event SHA `8a29558b33eb56847a93a55f0746b4d2043434b9` exactly, used
 Python 3.14.4, and passed 103 of 104 tests in 2.091 seconds with zero
@@ -106,6 +106,14 @@ and passed the earlier wrapper version, before the final `getsockname` and
 because its runner checked out a stale SHA; the workflow now pins
 `${{ github.sha }}` and fails if `HEAD` differs. The sanitized record is
 [`f0-unit-suite-linux-x64.json`](artifacts/f0-unit-suite-linux-x64.json).
+The latest manual dispatch (run
+[52057690097](https://github.com/vypdev/habitat/actions/runs/52057690097))
+checked out commit `1ba580c634e5e4d59d86f9b22ebcde0a0d455d87` on native
+Linux x86_64 / Python 3.11.17. It passed 130 of 131 tests in 2.105 seconds;
+the only skip was macOS raster rendering. The selected test-only
+Landlock/seccomp child-boundary test passed with Landlock ABI 8, using seccomp
+for the complete socket-syscall denial path. This is unit and selected wrapper
+evidence, not Codex child or deployment qualification.
 This establishes tested-revision unit-suite and selected wrapper evidence; it
 does not qualify all child isolation, App Server startup, Agent Worker
 isolation, or a deployment.
@@ -139,19 +147,22 @@ temporary Codex home. The probe sends only `initialize` and `initialized`,
 checks the documented response fields, and stops on stdin EOF. It sends no
 account, model, thread, turn, or tool RPC and makes no Home Assistant request.
 
-The native x64 run on `ubuntu-runner-3` passed the handshake in 261.389 ms
-and exited 0. Node was 24.20.0, npm 11.19.0, and Python 3.14.4. The complete
-104-test suite also ran in that workflow and passed 103 tests; only macOS
-`sips` raster rendering was skipped. See the [sanitized x64 protocol result]
-(artifacts/app-server-protocol-startup-linux-x64.json).
+The latest native x64 run, [52058292601](https://github.com/vypdev/habitat/actions/runs/52058292601),
+tested code commit `1ba580c634e5e4d59d86f9b22ebcde0a0d455d87` on
+`ubuntu-runner-2`. It installed from the committed npm lock, completed the
+handshake in 188.763 ms, and exited 0. Node was 24.20.0, npm 11.19.0, and
+Python 3.11.17. The workflow also ran the 131-test suite: 130 passed and only
+macOS `sips` raster rendering was skipped. See the [sanitized x64 protocol
+result](artifacts/app-server-protocol-startup-linux-x64.json) and [suite
+record](artifacts/f0-unit-suite-linux-x64.json).
 
 The job prepares Node with `setup-node` and fetches the exact npm package, so
 it is not a no-network test. It does not enforce process-level egress
-isolation and does not qualify CPU instruction flags, all App Server children,
-or a deployment. The latest recorded x64 run predates the lockfile. The
-workflow now installs through the committed lock; run a new native x64 dispatch
-before claiming that evidence. The runtime remains the existing F0 alpha pin;
-this protocol check does not approve it for production.
+isolation and does not qualify the CPU baseline, all App Server children, or a
+deployment. The exact npm lock makes this one installed package graph
+repeatable; it does not qualify licensing or redistribution. The runtime
+remains the existing F0 alpha pin; this protocol check does not approve it for
+production.
 
 ## Locked Codex package startup on OrbStack ARM64
 

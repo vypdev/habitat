@@ -235,13 +235,11 @@ errors without echoing the untrusted source data. This verifies the F0
 transport DTO and authorization boundary only. No model was invoked, so it
 does not prove what a live inference request receives. The latest offline
 OrbStack ARM64 suite ran 119 tests: 118 passed, zero failed, and the one macOS
-`sips` raster test was skipped. The latest recorded native Linux x64 run is an
-older 104-test revision: 103 passed, zero failed, and one macOS `sips` test
-was skipped. The
+`sips` raster test was skipped. The latest native Linux x64 suite ran 131
+tests: 130 passed, zero failed, and one macOS `sips` test was skipped. Its
 selected synthetic child-boundary test passed through the Landlock/seccomp
-wrapper with the complete socket-syscall deny range; the latest runner's ABI
-was not captured. A prior x64 run recorded ABI 8 before the final two deny
-entries were added. Landlock retained filesystem restrictions. Twelve tests
+wrapper with ABI 8 and complete socket-syscall denial. Landlock retained
+filesystem restrictions. Twelve tests
 cover the synthetic worker pairing registry; they do not qualify a product
 pairing flow or all App Server tool children. These
 standard-library results do not qualify a deployment. See the [ARM64 record](../spikes/f0/artifacts/f0-unit-suite-arm64.json)

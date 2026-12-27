@@ -307,9 +307,10 @@ initialize-only probe passed with runtime egress disabled and matched the
 installed wrapper and native binary against the pinned image inventory. An
 exact 45-record APK inventory also matched that image. The Dockerfile does not
 yet consume the npm lock and the APK inventory does not make a fresh Alpine
-image build reproducible. Native x64 locked-startup, licensing,
-redistribution, all-child isolation, and deployment qualification remain
-open; the alpha pin is a provisional F0 probe target. See the [runtime
+image build reproducible. One native x64 initialize-only run now used the
+committed npm lock; CPU-baseline support, licensing, redistribution,
+all-child isolation, and deployment qualification remain open. The alpha pin
+is a provisional F0 probe target. See the [runtime
 artifact](../spikes/f0/artifacts/app-server-protocol-startup-locked-arm64.json)
 and [APK check](../spikes/f0/artifacts/apk-installed-package-inventory-check-arm64.json).
 

@@ -4,20 +4,20 @@
   "scope": "Native Linux x86_64 stdio protocol initialize only",
   "run": {
     "event": "workflow_dispatch",
-    "run_id": 52024326169,
-    "run_url": "https://github.com/vypdev/habitat/actions/runs/52024326169",
-    "job_id": 160855676708,
-    "job_url": "https://github.com/vypdev/habitat/actions/runs/52024326169/job/160855676708",
-    "observed_at": "2026-12-26T23:22:40Z",
-    "completed_at": "2026-12-26T23:23:02Z",
-    "git_head_sha": "7884121ac4f80f364add9ca12216ea6095de2220"
+    "run_id": 52058292601,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52058292601",
+    "job_id": 160965145124,
+    "job_url": "https://github.com/vypdev/habitat/actions/runs/52058292601/job/160965145124",
+    "observed_at": "2026-12-27T04:42:54Z",
+    "completed_at": "2026-12-27T04:43:16Z",
+    "git_head_sha": "1ba580c634e5e4d59d86f9b22ebcde0a0d455d87"
   },
   "target": {
     "runner_group": "vypdev",
-    "runner_name": "ubuntu-runner-3",
+    "runner_name": "ubuntu-runner-2",
     "os": "Linux",
     "architecture": "x86_64",
-    "python": "3.14.4",
+    "python": "3.11.17",
     "node": "24.20.0",
     "npm": "11.19.0"
   },
@@ -25,14 +25,14 @@
     "package": "@openai/codex",
     "version": "0.180.0-alpha.5.1",
     "install": "temporary npm prefix; exact direct package version; temporary package-lock and install tree removed after the job",
-    "transitive_lock_committed": false
+    "transitive_lock_committed": true
   },
   "protocol": {
     "methods_sent": [
       "initialize",
       "initialized"
     ],
-    "initialize_round_trip_ms": 261.389,
+    "initialize_round_trip_ms": 188.763,
     "shutdown": "stdin_eof",
     "app_server_exit_code": 0,
     "authenticated": false,
@@ -54,12 +54,14 @@
   },
   "unit_suite": {
     "command": "cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
-    "duration_seconds": 2.032,
-    "total": 104,
-    "passed": 103,
+    "duration_seconds": 2.102,
+    "total": 131,
+    "passed": 130,
     "failed": 0,
     "skipped": 1,
-    "skip_reason": "Raster rendering requires macOS sips."
+    "skip_reason": "Raster rendering requires macOS sips.",
+    "landlock_abi": 8,
+    "selected_child_boundary_test": "passed; test-only Landlock/seccomp wrapper denied synthetic auth, process, network, IPC, and Docker controls"
   },
   "cleanup": {
     "temporary_runtime_removed": true,
@@ -67,9 +69,34 @@
     "protocol_logs_removed": true
   },
   "limitations": [
-    "One x64 runner completed one initialize-only sample; CPU model and instruction flags were not recorded.",
-    "The alpha package's full transitive dependency lock and licenses were not captured by this run.",
+    "One x64 runner completed one initialize-only sample; CPU model and instruction flags were not retained as sanitized qualification evidence.",
+    "The committed npm lock fixed the installed package graph, but license and redistribution review remains open.",
     "The process-level egress boundary was not enforced; this run makes no network-isolation claim.",
-    "This does not qualify every App Server built-in or MCP child, integrated Worker isolation, cancellation, provider authentication, inference, or a Habitat deployment."
-  ]
+    "The selected child-boundary result comes from a test-only wrapper and does not qualify every App Server built-in or MCP child, integrated Worker isolation, cancellation, provider authentication, inference, or a Habitat deployment."
+  ],
+  "previous_run": {
+    "event": "workflow_dispatch",
+    "run_id": 52024326169,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52024326169",
+    "job_id": 160855676708,
+    "observed_at": "2026-12-26T23:22:40Z",
+    "completed_at": "2026-12-26T23:23:02Z",
+    "git_head_sha": "7884121ac4f80f364add9ca12216ea6095de2220",
+    "target": {
+      "runner_group": "vypdev",
+      "runner_name": "ubuntu-runner-3",
+      "os": "Linux",
+      "architecture": "x86_64",
+      "python": "3.14.4",
+      "node": "24.20.0",
+      "npm": "11.19.0"
+    },
+    "runtime_version": "codex-cli 0.180.0-alpha.5.1",
+    "initialize_round_trip_ms": 261.389,
+    "result": "pass; initialize/initialized only; clean stdin-EOF exit; no authentication, model, thread, turn, tool, or HA RPC",
+    "limitations": [
+      "The prior run did not use the committed transitive npm lock.",
+      "Process egress was not isolated; this was protocol-startup evidence only."
+    ]
+  }
 }

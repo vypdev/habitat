@@ -48,34 +48,35 @@ suite still makes no external requests; the optional startup path uses
 `setup-node` and exact npm registry package retrieval and does not enforce
 process egress.
 
-On 2026-12-27, a manual dispatch on the current F0 branch ran the standard
-library suite on native Linux `x86_64` with Python 3.14.4: 104 tests, 103
-passed, zero failed, and one macOS-only raster skip in 2.091 seconds. The
-selected synthetic child-boundary test passed through the Landlock/seccomp
-wrapper with the complete socket-syscall deny range; this runner's ABI was not
-captured. An earlier run recorded ABI 8 before the final two deny entries were
-added. One successful run was excluded after its checkout SHA did not match the
-reported event SHA. The workflow now sets checkout `ref` to `${{ github.sha }}`
-and asserts the exact `HEAD` before tests. The
+On 2026-12-27, a manual dispatch on the current F0 branch tested commit
+`1ba580c634e5e4d59d86f9b22ebcde0a0d455d87` on native Linux `x86_64` with
+Python 3.11.17: 131 tests, 130 passed, zero failed, and one macOS-only raster
+skip in 2.105 seconds. The selected synthetic child-boundary test passed
+through the Landlock/seccomp wrapper with Landlock ABI 8. One successful run
+was excluded after its checkout SHA did not match the reported event SHA. The
+workflow now sets checkout `ref` to `${{ github.sha }}` and asserts the exact
+`HEAD` before tests. The
 [sanitized run record](../spikes/f0/artifacts/f0-unit-suite-linux-x64.json)
 is unit-suite and selected wrapper evidence only. Automatic PR events remain
 inactive until the workflow is merged into `master`.
 
-Run [52024326169](https://github.com/vypdev/habitat/actions/runs/52024326169)
-also enabled the manual startup input. On `ubuntu-runner-3`, Codex
-`0.180.0-alpha.5.1` completed `initialize`/`initialized` in 261.389 ms and
-exited 0 on stdin EOF. Node 24.20.0, npm 11.19.0, and Python 3.14.4 were
-recorded. This single protocol result does not qualify egress, transitive
-dependency reproducibility, or deployment. See the [sanitized result]
+Run [52058292601](https://github.com/vypdev/habitat/actions/runs/52058292601)
+also enabled the manual startup input on the same code commit. On
+`ubuntu-runner-2`, Codex `0.180.0-alpha.5.1` installed from the committed npm
+lock, completed `initialize`/`initialized` in 188.763 ms, and exited 0 on
+stdin EOF. Node 24.20.0, npm 11.19.0, and Python 3.11.17 were recorded. This
+single protocol result does not qualify process egress, child isolation, CPU
+baseline, licensing, or deployment. See the [sanitized result]
 (../spikes/f0/artifacts/app-server-protocol-startup-linux-x64.json).
 
 The latest OrbStack ARM64 F0 suite revision contains 119 tests: 118 pass and
 the macOS-only raster test is skipped. The lock metadata tests cover exact
 package versions, six optional platform aliases, SHA-512 integrity, and
 registry host. A locked ARM64 no-network initialize-only run passed after
-`npm ci`; it does not qualify native x64. The x64 workflow update has not yet
-run on the current F0 head, and the automatic PR trigger is not active until
-the workflow bootstrap reaches `master`.
+`npm ci`; one initialize-only sample also now passed on native x64 from the
+same committed lock. Neither protocol sample qualifies egress isolation or
+deployment. The automatic PR trigger is not active until the workflow
+bootstrap reaches `master`.
 
 Future packaging and publishing may require locked dependencies, SBOM,
 provenance, an image published by digest, verified smoke checks, and rollback

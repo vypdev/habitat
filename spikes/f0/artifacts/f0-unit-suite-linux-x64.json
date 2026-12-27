@@ -6,35 +6,35 @@
     "group": "vypdev",
     "os": "Linux",
     "architecture": "x86_64",
-    "name": "ubuntu-runner-3",
-    "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]"
+    "name": "ubuntu-runner-2",
+    "python": "3.11.17"
   },
   "command": "cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
   "latest_run": {
-    "observed_at": "2026-12-26T23:00:47Z",
-    "completed_at": "2026-12-26T23:01:02Z",
-    "git_head_sha": "8a29558b33eb56847a93a55f0746b4d2043434b9",
+    "observed_at": "2026-12-27T04:36:49Z",
+    "completed_at": "2026-12-27T04:37:03Z",
+    "git_head_sha": "1ba580c634e5e4d59d86f9b22ebcde0a0d455d87",
     "event": "workflow_dispatch",
-    "run_id": 52021816785,
-    "run_url": "https://github.com/vypdev/habitat/actions/runs/52021816785",
-    "job_id": 160847724684,
-    "job_url": "https://github.com/vypdev/habitat/actions/runs/52021816785/job/160847724684",
-    "test_run_duration_seconds": 2.091,
+    "run_id": 52057690097,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52057690097",
+    "job_id": 160963205696,
+    "job_url": "https://github.com/vypdev/habitat/actions/runs/52057690097/job/160963205696",
+    "test_run_duration_seconds": 2.105,
     "tests": {
-      "total": 104,
-      "passed": 103,
+      "total": 131,
+      "passed": 130,
       "failed": 0,
       "skipped": 1,
       "skip_reasons": [
         "Raster rendering requires macOS sips."
       ]
     },
-    "landlock_abi": null,
-    "child_boundary_test": "passed; Landlock/seccomp test-only wrapper denied all socket syscalls; ABI was not logged on this runner",
+    "landlock_abi": 8,
+    "child_boundary_test": "passed on native x86_64; selected test-only Landlock/seccomp wrapper denied synthetic auth, process, network, IPC, and Docker controls; ABI 8 used seccomp for the complete socket syscall denial path",
     "limitations": [
-      "No Docker, Home Assistant, secrets, provider authentication, model listing, or inference was used.",
-      "The passing child-boundary result is from the test-only Landlock/seccomp wrapper, not the Codex App Server's complete built-in or MCP child boundary.",
-      "This unit suite does not qualify App Server startup or either integrated deployment topology."
+      "No Codex startup, Docker, Home Assistant, secrets, provider authentication, model listing, or inference was used.",
+      "The passing child-boundary result is from the test-only Landlock/seccomp wrapper, not the Codex App Server complete built-in or MCP child boundary.",
+      "The standard-library suite does not qualify App Server startup or either integrated deployment topology."
     ]
   },
   "previous_run": {
@@ -60,5 +60,32 @@
     "reported_head_sha": "b1392ddf0b6c3a7a4f350bb0b53858a309138791",
     "checked_out_sha": "9d7d5e4e8acecab00a4d23a21211f23157fbc9bb",
     "reason": "Runner checkout was stale despite a successful job; this result is excluded. The workflow now pins github.sha and asserts the checked-out HEAD."
+  },
+  "historical_latest_run": {
+    "observed_at": "2026-12-26T23:00:47Z",
+    "completed_at": "2026-12-26T23:01:02Z",
+    "git_head_sha": "8a29558b33eb56847a93a55f0746b4d2043434b9",
+    "event": "workflow_dispatch",
+    "run_id": 52021816785,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52021816785",
+    "job_id": 160847724684,
+    "job_url": "https://github.com/vypdev/habitat/actions/runs/52021816785/job/160847724684",
+    "test_run_duration_seconds": 2.091,
+    "tests": {
+      "total": 104,
+      "passed": 103,
+      "failed": 0,
+      "skipped": 1,
+      "skip_reasons": [
+        "Raster rendering requires macOS sips."
+      ]
+    },
+    "landlock_abi": null,
+    "child_boundary_test": "passed; Landlock/seccomp test-only wrapper denied all socket syscalls; ABI was not logged on this runner",
+    "limitations": [
+      "No Docker, Home Assistant, secrets, provider authentication, model listing, or inference was used.",
+      "The passing child-boundary result is from the test-only Landlock/seccomp wrapper, not the Codex App Server's complete built-in or MCP child boundary.",
+      "This unit suite does not qualify App Server startup or either integrated deployment topology."
+    ]
   }
 }
