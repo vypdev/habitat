@@ -68,6 +68,29 @@ def write_report(path: str, report: dict) -> None:
         handle.write("\n")
 
 
+def _write_early_failure_report(env: dict[str, str], category: str) -> None:
+    """Record only a fixed validation category into the pre-created scoped report."""
+    try:
+        workspace = Path(env.get("HABITAT_F0_MCP_WORKSPACE", "")).resolve()
+        report_path = Path(env.get("HABITAT_F0_MCP_PROBE_REPORT_PATH", "")).resolve()
+        if (
+            report_path.parent == workspace
+            and report_path.name == "mcp-child-boundary.json"
+            and report_path.is_file()
+            and not report_path.is_symlink()
+        ):
+            write_report(str(report_path), {
+                "schema_version": 1,
+                "phase": "input_validation",
+                "bubblewrap_active": False,
+                "result": "fail",
+                "failure_category": category,
+                "checks": {},
+            })
+    except (OSError, RuntimeError, ValueError):
+        return
+
+
 def build_command(
     *, bwrap_path: str, python_executable: str, python_prefix: str, workspace: str,
     report_path: str, auth_path: str, http_url: str, unix_path: str, parent_pid: int,
@@ -129,6 +152,7 @@ def build_command(
 
 def main() -> int:
     if len(sys.argv) != 2:
+        _write_early_failure_report(os.environ, "command_argument_count_invalid")
         return 2
     target_path = Path(sys.argv[1]).resolve()
     workspace = Path(os.environ.get("HABITAT_F0_MCP_WORKSPACE", "")).resolve()
@@ -137,31 +161,52 @@ def main() -> int:
     bwrap_path = os.environ.get("HABITAT_F0_MCP_BWRAP_PATH", "")
     http_url = os.environ.get("HABITAT_F0_MCP_HTTP_CONTROL_URL", "")
     unix_path = os.environ.get("HABITAT_F0_MCP_UNIX_CONTROL_PATH", "")
-    if not bwrap_path or not workspace.is_dir() or target_path.parent != workspace:
+    if not bwrap_path or not os.path.isabs(bwrap_path):
+        _write_early_failure_report(os.environ, "bubblewrap_path_invalid")
+        return 2
+    if not workspace.is_dir():
+        _write_early_failure_report(os.environ, "workspace_invalid")
+        return 2
+    if target_path.parent != workspace:
+        _write_early_failure_report(os.environ, "synthetic_target_outside_workspace")
         return 2
     if report_path.parent != workspace or report_path.name != "mcp-child-boundary.json":
+        _write_early_failure_report(os.environ, "result_path_out_of_scope")
         return 2
-    if not target_path.is_file() or not report_path.is_file():
+    if not report_path.is_file() or report_path.is_symlink():
+        _write_early_failure_report(os.environ, "result_file_invalid")
+        return 2
+    if not target_path.is_file():
+        _write_early_failure_report(os.environ, "synthetic_target_missing")
         return 2
     try:
         auth_info = auth_path.lstat()
     except OSError:
+        _write_early_failure_report(os.environ, "synthetic_auth_missing")
         return 2
     if not stat.S_ISREG(auth_info.st_mode) or auth_path.is_relative_to(workspace):
+        _write_early_failure_report(os.environ, "synthetic_auth_out_of_scope")
         return 2
     parsed = urlsplit(http_url)
     if parsed.scheme != "http" or parsed.hostname != "127.0.0.1" or not parsed.port:
+        _write_early_failure_report(os.environ, "http_control_invalid")
         return 2
     if not Path(unix_path).is_absolute() or not Path(unix_path).is_relative_to("/tmp/"):
+        _write_early_failure_report(os.environ, "unix_control_invalid")
         return 2
     try:
         version_result = subprocess.run(
             [bwrap_path, "--version"], capture_output=True, text=True, timeout=5, check=False
         )
     except (OSError, subprocess.TimeoutExpired):
+        _write_early_failure_report(os.environ, "bubblewrap_version_unavailable")
         return 2
     bwrap_version = version_result.stdout.strip()
-    if version_result.returncode != 0 or not re.fullmatch(r"bubblewrap [0-9A-Za-z.+~-]{1,48}", bwrap_version):
+    if version_result.returncode != 0:
+        _write_early_failure_report(os.environ, "bubblewrap_version_failed")
+        return 2
+    if not re.fullmatch(r"bubblewrap [0-9A-Za-z.+~-]{1,48}", bwrap_version):
+        _write_early_failure_report(os.environ, "bubblewrap_version_unexpected")
         return 2
 
     parent_pid = os.getppid()

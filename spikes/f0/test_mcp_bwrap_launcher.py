@@ -1,9 +1,47 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 import mcp_bwrap_launcher as launcher
 
 
 class McpBubblewrapCommandTests(unittest.TestCase):
+    def test_early_failure_report_contains_only_fixed_category_in_scoped_file(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            workspace = Path(temp_dir) / "workspace"
+            workspace.mkdir()
+            report_path = workspace / "mcp-child-boundary.json"
+            report_path.touch()
+
+            launcher._write_early_failure_report({
+                "HABITAT_F0_MCP_WORKSPACE": str(workspace),
+                "HABITAT_F0_MCP_PROBE_REPORT_PATH": str(report_path),
+            }, "bubblewrap_version_unexpected")
+
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            self.assertEqual(report["phase"], "input_validation")
+            self.assertEqual(report["failure_category"], "bubblewrap_version_unexpected")
+            self.assertNotIn(temp_dir, repr(report))
+            self.assertEqual(set(report), {
+                "schema_version", "phase", "bubblewrap_active", "result", "failure_category", "checks",
+            })
+
+    def test_early_failure_report_refuses_path_outside_workspace(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            workspace = Path(temp_dir) / "workspace"
+            workspace.mkdir()
+            outside_report = Path(temp_dir) / "mcp-child-boundary.json"
+            original = "synthetic original contents\n"
+            outside_report.write_text(original, encoding="utf-8")
+
+            launcher._write_early_failure_report({
+                "HABITAT_F0_MCP_WORKSPACE": str(workspace),
+                "HABITAT_F0_MCP_PROBE_REPORT_PATH": str(outside_report),
+            }, "bubblewrap_version_unexpected")
+
+            self.assertEqual(outside_report.read_text(encoding="utf-8"), original)
+
     def test_command_is_fail_closed_and_uses_only_narrow_mounts(self):
         command = launcher.build_command(
             bwrap_path="/usr/bin/bwrap",

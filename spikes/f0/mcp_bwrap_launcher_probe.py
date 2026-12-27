@@ -27,6 +27,22 @@ HA_TOKEN_NAMES = (
     "HOME_ASSISTANT_TOKEN",
     "HOMEASSISTANT_TOKEN",
 )
+EARLY_VALIDATION_CATEGORIES = {
+    "command_argument_count_invalid",
+    "bubblewrap_path_invalid",
+    "workspace_invalid",
+    "synthetic_target_outside_workspace",
+    "result_path_out_of_scope",
+    "result_file_invalid",
+    "synthetic_target_missing",
+    "synthetic_auth_missing",
+    "synthetic_auth_out_of_scope",
+    "http_control_invalid",
+    "unix_control_invalid",
+    "bubblewrap_version_unavailable",
+    "bubblewrap_version_failed",
+    "bubblewrap_version_unexpected",
+}
 
 
 def _stderr_category(stderr: bytes) -> str | None:
@@ -256,6 +272,13 @@ def summarize(
         "preflight_phase": report.get("phase") if isinstance(report, dict) else None,
         "launcher_stderr_category": _stderr_category(stderr),
         "launcher_stderr_bytes": len(stderr) if stderr_bytes is None else stderr_bytes,
+        "launcher_validation_failure_category": (
+            report.get("failure_category")
+            if isinstance(report, dict)
+            and report.get("phase") == "input_validation"
+            and report.get("failure_category") in EARLY_VALIDATION_CATEGORIES
+            else None
+        ),
         "checks": safe_checks,
         "synthetic_positive_controls_passed": controls_ok,
         "diagnostic_stages": safe_stages,

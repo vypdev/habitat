@@ -217,6 +217,95 @@
       },
       "cleanup_completed": true,
       "interpretation": "The Bubblewrap marker control and 170-test suite passed on native x64. The direct launcher again exited 127, and its temporary stderr projection was identical in byte count and category to run 52121501710: 195 bytes and bwrap_error_unclassified. The added namespace and payload-exec category matching did not identify this error. No preflight or child report was available; the App Server probe was skipped. No auth, model, inference, or HA was used, and cleanup completed. This is a failing diagnostic, not child-isolation evidence."
+    },
+    {
+      "run": {
+        "event": "workflow_dispatch",
+        "head_sha": "97ba3144855ee70f175e98d185b45dfcdb0221fb",
+        "run_id": 52125776857,
+        "run_url": "https://github.com/vypdev/habitat/actions/runs/52125776857",
+        "job_id": 161180860312
+      },
+      "target": {
+        "os": "Linux",
+        "architecture": "x86_64",
+        "kernel": "7.0.0-48-generic",
+        "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+        "python": "3.11.17",
+        "node": "24.20.0",
+        "bubblewrap": "0.11.1"
+      },
+      "standard_library_suite": {
+        "result": "pass",
+        "tests": 173,
+        "passed": 172,
+        "skipped": 1,
+        "failed": 0,
+        "duration_seconds": 2.476,
+        "skip_reason": "macOS-only sips raster test"
+      },
+      "standalone_bubblewrap_control": {
+        "result": "pass",
+        "host_marker_readable": true,
+        "marker_hidden_in_probe": true,
+        "namespace_and_marker_probe_exit_code": 0,
+        "unprivileged_user_namespace_probe_exit_code": 1
+      },
+      "direct_launcher_probe": {
+        "result": "fail",
+        "launcher_returncode": 2,
+        "bubblewrap_active": false,
+        "child_report_observed": false,
+        "synthetic_positive_controls_passed": false,
+        "failure_category": "launcher_nonzero_exit",
+        "stderr_captured": true,
+        "stderr_raw_retained": false,
+        "stderr_category": null,
+        "stderr_bytes": 0,
+        "preflight_phase": null,
+        "diagnostic_stages": [
+          {
+            "stage": "minimal_namespace",
+            "result": "pass",
+            "returncode": 0,
+            "stderr_category": null,
+            "stderr_bytes": 0
+          },
+          {
+            "stage": "workspace_mounts",
+            "result": "pass",
+            "returncode": 0,
+            "stderr_category": null,
+            "stderr_bytes": 0
+          },
+          {
+            "stage": "python_payload_exec",
+            "result": "pass",
+            "returncode": 0,
+            "stderr_category": null,
+            "stderr_bytes": 0
+          }
+        ]
+      },
+      "app_server_mcp_child_probe": {
+        "result": "skipped",
+        "runtime": "codex-cli 0.180.0-alpha.5.1",
+        "reason": "direct launcher probe failed",
+        "authenticated": false,
+        "model_selected": false,
+        "model_turn_started": false,
+        "mcp_child_report_observed": false,
+        "probe_started": false
+      },
+      "external_requests": {
+        "npm_registry_package_retrieval": true,
+        "provider_authentication": false,
+        "model_selection": false,
+        "inference": false,
+        "home_assistant": false
+      },
+      "cleanup_completed": true,
+      "interpretation": "Bubblewrap 0.11.1 hid the synthetic marker, and all three isolated launcher diagnostics passed, including Python payload execution. The direct launcher nevertheless returned 2 before writing a preflight report, with no stderr. The App Server child step was skipped and the final require step failed. No auth, model, inference, or HA was used. This is diagnostic evidence only and does not pass child isolation."
     }
   ],
   "target": {

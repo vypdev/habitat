@@ -64,6 +64,30 @@ class BubblewrapLauncherProbeSummaryTests(unittest.TestCase):
         self.assertFalse(result["child_report_observed"])
         self.assertIsNone(result["checks"])
 
+    def test_early_validation_category_is_projected_from_an_allowlist(self):
+        result = summarize(
+            2,
+            {
+                "phase": "input_validation",
+                "failure_category": "bubblewrap_version_unexpected",
+                "checks": {},
+            },
+            False,
+        )
+        unexpected = summarize(
+            2,
+            {
+                "phase": "input_validation",
+                "failure_category": "private path and stderr detail",
+                "checks": {},
+            },
+            False,
+        )
+
+        self.assertEqual(result["launcher_validation_failure_category"], "bubblewrap_version_unexpected")
+        self.assertIsNone(unexpected["launcher_validation_failure_category"])
+        self.assertNotIn("private path and stderr detail", repr(unexpected))
+
     def test_bwrap_payload_exec_error_is_classified_without_retaining_stderr(self):
         result = summarize(
             127,
