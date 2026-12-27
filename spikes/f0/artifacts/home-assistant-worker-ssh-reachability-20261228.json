@@ -2,7 +2,7 @@
   "schema_version": 1,
   "observed_on": "2026-12-28",
   "probe": "Read-only SSH endpoint reachability from the authenticated Home Assistant Green Terminal & SSH add-on",
-  "qualification": "PASS for DNS and TCP reachability only; no host identity, SSH authentication, Worker, or deployment qualification",
+  "qualification": "PASS for DNS/TCP reachability and current runner host-key correlation; no SSH authentication, Worker, or deployment qualification",
   "source": {
     "home_assistant_target": "user-provided Home Assistant Green session",
     "hostname_recorded": false,
@@ -21,9 +21,23 @@
     "service_invoked": false,
     "installation_or_configuration_changed": false
   },
+  "runner_side_comparison": {
+    "workflow_run_id": 52186776222,
+    "workflow_run_number": 151,
+    "job_id": 161376969491,
+    "head_sha": "320b27291389eb9fb74d35ac1efc15047ebc99f7",
+    "job_conclusion": "success",
+    "runner_local_ed25519_host_key_available": true,
+    "fingerprint_matches_ha_observation": true,
+    "fingerprint_supplied_as_dispatch_input": true,
+    "raw_fingerprint_in_job_output": false,
+    "raw_fingerprint_in_repository_artifact": false,
+    "ssh_authentication_attempted": false,
+    "ssh_login_attempted": false
+  },
   "limitations": [
-    "The SSH host key was stable across two consecutive scans from Home Assistant during this check only; it was not independently pinned.",
-    "The hostname was not correlated with a runner-side interface or key, and host identity and persistence remain unverified.",
+    "The Home Assistant-observed key matched the local Ed25519 host key on the current native Linux x64 runner, but the endpoint address was not correlated with a runner interface.",
+    "Host-key persistence across runner restart or replacement was not tested.",
     "No SSH session was opened and no Habitat Worker was installed or deployed."
   ]
 }

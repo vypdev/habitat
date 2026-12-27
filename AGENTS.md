@@ -382,8 +382,10 @@ used the exact committed lock; runner process egress was outside the tested
 boundary. It does not resolve the unwrapped synthetic auth-file exposure or
 qualify every built-in/MCP child. A read-only check from the user-provided HA
 Green session found a local worker hostname resolving, TCP 22 open, and an
-Ed25519 host key stable across two sequential scans. See the [sanitized
-reachability record](spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json).
-No SSH login or Home Assistant API request occurred. The fingerprint was not
-independently pinned, and runner identity/persistence and the external Worker
-deployment remain unverified.
+Ed25519 host key stable across two sequential scans. Manual run
+[52186776222](https://github.com/vypdev/habitat/actions/runs/52186776222)
+compared the observed fingerprint with the current native x64 runner's local
+Ed25519 host key and found a match. No SSH login or Home Assistant API request
+occurred. This correlates the current endpoint key with the runner, but does
+not verify persistence across restart or qualify an external Worker. See the
+[sanitized reachability record](spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json).

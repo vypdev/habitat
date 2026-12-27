@@ -556,8 +556,11 @@ passed selected `command/exec` and synthetic MCP child/grandchild paths under
 outer Bubblewrap with stable Codex `0.180.0` from the exact committed lock.
 It did not isolate runner process egress or establish all-child or deployment
 qualification. Separately, read-only DNS, TCP/22, and repeated Ed25519 key-scan
-checks from the user-provided HA Green session passed; the fingerprint was not
-pinned against the runner and no SSH authentication was attempted. See the
+checks from the user-provided HA Green session passed. Manual run
+[52186776222](https://github.com/vypdev/habitat/actions/runs/52186776222)
+matched the observed fingerprint with the current native x64 runner's local
+host key; no SSH authentication was attempted. This correlates the current
+key but does not verify persistence across restart or a deployed Worker. See the
 [x64 child artifact](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52183814778.json)
 and [sanitized HA reachability artifact](../spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json).
 The 2026-12-28 local standard-library run passed 209 tests with one

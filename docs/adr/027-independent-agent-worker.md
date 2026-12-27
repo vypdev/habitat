@@ -524,8 +524,12 @@ used the exact committed stable `0.180.0` lock and passed selected direct
 process egress. This does not resolve the unwrapped synthetic auth-file
 exposure or qualify all built-ins and descendants. A read-only probe from the
 user-provided HA Green session found its candidate worker hostname and TCP 22
-reachable and observed a stable Ed25519 key over two scans, but did not pin
-that key against the runner. This is reachability evidence only; HAOS external
-Worker identity, persistence, installation, and deployment remain open. See
+reachable and observed a stable Ed25519 key over two scans. Manual run
+[52186776222](https://github.com/vypdev/habitat/actions/runs/52186776222)
+compared that fingerprint to the current native x64 runner's local Ed25519
+host key and found a match. No SSH login occurred. This correlates the current
+endpoint key with the runner but does not verify persistence across restart,
+perform Core host-key pinning, or qualify an installed Worker. HAOS external
+Worker deployment remains open. See
 the [sanitized x64 artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52183814778.json)
 and [HA reachability artifact](../../spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json).

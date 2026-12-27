@@ -572,10 +572,12 @@ record](../spikes/f0/artifacts/home-assistant-f0-harness-ui-20261227.json).
 
 On 2026-12-28, a read-only check from the authenticated HA Green session
 found the user-supplied candidate worker hostname resolving, TCP 22 open, and
-the same Ed25519 host-key fingerprint in two consecutive scans. No SSH login
-or Home Assistant API request occurred. The fingerprint still needs to be
-matched from the runner side; this does not establish worker identity,
-persistence, isolation, or HAOS deployment qualification. See the
+the same Ed25519 host-key fingerprint in two consecutive scans. Manual run
+[52186776222](https://github.com/vypdev/habitat/actions/runs/52186776222)
+matched it to the current native x64 runner's local Ed25519 host key. No SSH
+login or Home Assistant API request occurred. This correlates the current
+endpoint key with the runner but does not verify persistence across restart,
+install the Worker, or qualify isolation or HAOS deployment. See the
 [sanitized reachability record](../spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json).
 The latest x64 stable `0.180.0` child probe [52183814778](https://github.com/vypdev/habitat/actions/runs/52183814778)
 adds selected Bubblewrap-contained child/grandchild evidence only. F0 remains

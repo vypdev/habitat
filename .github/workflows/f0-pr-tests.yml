@@ -49,7 +49,7 @@ on:
         type: boolean
         default: false
       ha_observed_ssh_ed25519_fingerprint:
-        description: SHA256 fingerprint observed from the HA Green terminal; recorded only as a boolean match result
+        description: SHA256 fingerprint observed from the HA Green terminal; the job output contains only a boolean match result
         required: false
         type: string
         default: ""

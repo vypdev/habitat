@@ -696,12 +696,13 @@ close R-SEC-02. See the [sanitized UI result](../spikes/f0/artifacts/home-assist
 
 As of 2026-12-28, a read-only check from the user-provided Home Assistant
 Green session found the candidate external worker hostname resolved and TCP
-port 22 open. Two sequential Ed25519 key scans returned the same fingerprint,
-but no out-of-band pin or runner-side comparison was available in that check.
+port 22 open. Two sequential Ed25519 key scans returned the same fingerprint.
+Manual run [52186776222](https://github.com/vypdev/habitat/actions/runs/52186776222)
+matched it against the current native x64 runner's local Ed25519 host key.
 No SSH authentication, HA API request, entity read, service call, or
-configuration change occurred. This establishes only network reachability;
-the endpoint identity, persistence, Agent Worker isolation, and complete HAOS
-deployment remain unqualified. See the [sanitized reachability
+configuration change occurred. This correlates the current endpoint key with
+the runner but does not verify persistence, perform Core host-key pinning, or
+qualify Agent Worker isolation or complete HAOS deployment. See the [sanitized reachability
 record](../spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json)
 and [F0 gate status](../docs/f0-validation.md#deployment-qualification-matrix).
 

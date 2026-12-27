@@ -117,6 +117,18 @@ test every built-in or MCP implementation, Habitat's five broker tools, the
 product network guard, or deployment qualification. See the
 [sanitized run record](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52168106368.json).
 
+A seventh manual-dispatch-only input compares an Ed25519 host-key fingerprint
+observed from the user-provided Home Assistant Green terminal with the local
+public host key of the native Linux x64 runner. The job runs after the
+synthetic suite and records only whether a local key was available and whether
+the fingerprints matched. It makes no SSH login or authentication attempt,
+does not call the Home Assistant API, and does not install a Worker. The input
+fingerprint is not embedded in the workflow source, job output, or committed
+artifact. This correlates the current endpoint key with the runner; it does
+not verify persistence across runner restart or qualify Worker deployment.
+See the [sanitized reachability record](../spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json)
+and [manual run 52186776222](https://github.com/vypdev/habitat/actions/runs/52186776222).
+
 A local OrbStack ARM64 Compose slice uses the committed stable candidate lock
 under `spikes/f0/codex-runtime/stable-candidate/`. It installs with
 `npm ci --ignore-scripts`, reports the lock digest and native package match,
