@@ -41,6 +41,29 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
             "/usr/bin/python3", "/probe.py", "--inside",
         ])
 
+    def test_builtin_child_mode_is_opt_in(self):
+        command = probe.build_command(
+            bwrap="/usr/bin/bwrap",
+            script="/tmp/f0/app_server_bwrap_startup_probe.py",
+            package_dir="/tmp/f0/codex",
+            node_dir="/opt/node/bin",
+            parent_pid=234,
+            parent_namespaces={"mnt": 1, "pid": 2, "net": 3, "ipc": 4, "uts": 5, "user": 6},
+            auth_path="/tmp/f0/private/auth.json",
+            marker_path="/tmp/f0/private/marker.txt",
+            unix_path="/tmp/f0/control.sock",
+            ipv4_port=1234,
+            ipv6_port=1235,
+            builtin_child=True,
+        )
+
+        self.assertEqual(command[command.index("--") + 1:], [
+            "/usr/bin/python3", "/probe.py", "--inside", "--builtin-child",
+        ])
+
+    def test_child_report_rejects_incomplete_control_arguments(self):
+        self.assertIsNone(probe._child_boundary_report("mcp-child", ["synthetic-only"]))
+
 
 if __name__ == "__main__":
     unittest.main()

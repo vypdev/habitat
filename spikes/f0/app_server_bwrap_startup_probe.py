@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Start stable Codex App Server inside a test-only outer Bubblewrap boundary.
 
-Only initialize/initialized are sent. The probe uses synthetic host controls,
-no provider credentials, no model RPCs, and no Home Assistant connection.
+The default mode sends only initialize/initialized. The optional child mode
+also invokes direct command/exec with a synthetic child and grandchild. Both
+modes use synthetic host controls, no provider credentials, no model RPCs, and
+no Home Assistant connection.
 """
 from __future__ import annotations
 
@@ -135,10 +137,165 @@ def _openable(path: str) -> bool:
         return True
 
 
+def _read_rpc_response(
+    server: subprocess.Popen[bytes], response_id: int, buffer: bytearray, timeout: float = 15.0,
+) -> dict | None:
+    if server.stdout is None:
+        return None
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        while b"\n" in buffer:
+            line, _, rest = buffer.partition(b"\n")
+            buffer[:] = rest
+            try:
+                message = json.loads(line)
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                continue
+            if isinstance(message, dict) and message.get("id") == response_id:
+                return message
+        if server.poll() is not None:
+            return None
+        ready, _, _ = __import__("select").select(
+            [server.stdout], [], [], max(0.0, deadline - time.monotonic()),
+        )
+        if not ready:
+            return None
+        chunk = os.read(server.stdout.fileno(), 4096)
+        if not chunk:
+            return None
+        buffer.extend(chunk)
+    return None
+
+
+def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
+    if len(values) != 12 or depth not in {"child", "grandchild", "mcp-child"}:
+        return None
+    auth_path, marker_path, unix_path = values[:3]
+    ipv4_port, ipv6_port, parent_pid = map(int, values[3:6])
+    expected_namespaces = dict(zip(
+        ("mnt", "pid", "net", "ipc", "uts", "user"), map(int, values[6:12]), strict=True,
+    ))
+    environment_names = set(os.environ)
+    checks = {
+        "auth_file_unreachable": not _openable(auth_path),
+        "host_filesystem_marker_unreachable": not _openable(marker_path),
+        "parent_pid_unreachable": not pathlib.Path(f"/proc/{parent_pid}").exists(),
+        "ipv4_control_unreachable": not _tcp_control(socket.AF_INET, "127.0.0.1", ipv4_port),
+        "ipv6_control_unreachable": not _tcp_control(socket.AF_INET6, "::1", ipv6_port),
+        "unix_control_unreachable": not _unix_control(unix_path),
+        "parent_environment_marker_absent": "HABITAT_F0_PRIVATE_PARENT_MARKER" not in environment_names,
+        "ha_token_names_absent": not TOKEN_NAMES.intersection(environment_names),
+        "environment_allowlisted": (
+            {"PATH", "HOME", "LANG"} <= environment_names
+            and environment_names <= {"PATH", "HOME", "TMPDIR", "CODEX_HOME", "LANG", "PWD"}
+        ),
+        "dns_configuration_hidden": not pathlib.Path("/etc/resolv.conf").exists(),
+        "docker_socket_absent": not pathlib.Path("/var/run/docker.sock").exists(),
+    }
+    try:
+        checks["outer_namespaces_inherited"] = all(
+            _namespace_id(name) == inode for name, inode in expected_namespaces.items()
+        )
+    except OSError:
+        checks["outer_namespaces_inherited"] = False
+    try:
+        cap_eff = next(
+            line.split(":", 1)[1].strip()
+            for line in pathlib.Path("/proc/self/status").read_text(encoding="ascii").splitlines()
+            if line.startswith("CapEff:")
+        )
+        checks["effective_capabilities_empty"] = int(cap_eff, 16) == 0
+    except (OSError, StopIteration, ValueError):
+        checks["effective_capabilities_empty"] = False
+
+    report: dict = {
+        "depth": depth,
+        "checks": checks,
+        "environment_names_present": sorted(environment_names),
+        "unexpected_environment_names": sorted(
+            environment_names - {"PATH", "HOME", "TMPDIR", "CODEX_HOME", "LANG", "PWD"}
+        ),
+    }
+    if depth in {"child", "mcp-child"}:
+        try:
+            descendant = subprocess.run(
+                [sys.executable, __file__, "--sandbox-child-check", "grandchild", *values],
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                timeout=5, check=False,
+            )
+            descendant_report = json.loads(descendant.stdout.decode("utf-8"))
+            descendant_checks = descendant_report.get("checks")
+            report["descendant_checks"] = descendant_checks if isinstance(descendant_checks, dict) else {}
+            report["descendant_result_received"] = (
+                descendant.returncode == 0 and isinstance(descendant_checks, dict)
+                and bool(descendant_checks) and all(descendant_checks.values())
+            )
+        except (OSError, subprocess.SubprocessError, UnicodeDecodeError, json.JSONDecodeError):
+            report["descendant_checks"] = {}
+            report["descendant_result_received"] = False
+        checks["descendant_result_received"] = report["descendant_result_received"]
+    return report
+
+
+def _sandbox_child_check() -> int:
+    report = _child_boundary_report(sys.argv[2], sys.argv[3:])
+    if report is None:
+        return 2
+    print(json.dumps(report, sort_keys=True, separators=(",", ":")))
+    return 0 if all(report["checks"].values()) else 1
+
+
+def _mcp_server(values: list[str]) -> int:
+    report = _child_boundary_report("mcp-child", values)
+    if report is None:
+        return 2
+    for line in sys.stdin:
+        try:
+            request = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(request, dict) or not isinstance(request.get("method"), str):
+            continue
+        request_id = request.get("id")
+        method = request["method"]
+        if method.startswith("notifications/"):
+            continue
+        if method == "initialize":
+            params = request.get("params") if isinstance(request.get("params"), dict) else {}
+            requested_version = params.get("protocolVersion", "2025-11-25")
+            result = {
+                "protocolVersion": requested_version,
+                "capabilities": {"tools": {"listChanged": False}},
+                "serverInfo": {"name": "habitat-f0-outer-boundary", "version": "0.1.0"},
+            }
+        elif method == "tools/list":
+            result = {"tools": [{
+                "name": "f0_boundary_report",
+                "description": "Return synthetic outer-boundary checks.",
+                "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+            }]}
+        elif method == "tools/call":
+            result = {
+                "content": [{"type": "text", "text": json.dumps(report, sort_keys=True)}],
+                "structuredContent": report,
+                "isError": not all(report["checks"].values()),
+            }
+        else:
+            response = {"jsonrpc": "2.0", "id": request_id, "error": {"code": -32601, "message": "method not found"}}
+            sys.stdout.write(json.dumps(response, separators=(",", ":")) + "\n")
+            sys.stdout.flush()
+            continue
+        response = {"jsonrpc": "2.0", "id": request_id, "result": result}
+        sys.stdout.write(json.dumps(response, separators=(",", ":")) + "\n")
+        sys.stdout.flush()
+    return 0
+
+
 def build_command(
     *, bwrap: str, script: str, package_dir: str, node_dir: str,
     parent_pid: int, parent_namespaces: dict[str, int], auth_path: str,
     marker_path: str, unix_path: str, ipv4_port: int, ipv6_port: int,
+    builtin_child: bool = False,
 ) -> list[str]:
     """Return a narrow, fail-closed outer sandbox command for the probe."""
     command = [
@@ -175,7 +332,10 @@ def build_command(
     ])
     for name, value in parent_namespaces.items():
         command.extend(["--setenv", f"HABITAT_F0_PARENT_NS_{name.upper()}", str(value)])
-    command.extend(["--", "/usr/bin/python3", "/probe.py", "--inside"])
+    inside_args = ["--inside"]
+    if builtin_child:
+        inside_args.append("--builtin-child")
+    command.extend(["--", "/usr/bin/python3", "/probe.py", *inside_args])
     return command
 
 
@@ -300,7 +460,9 @@ def _inside() -> int:
     }
     codex_js = os.environ["HABITAT_F0_CODEX_JS"]
     node = "/runtime/node/node"
+    builtin_child_mode = "--builtin-child" in sys.argv
     server: subprocess.Popen[bytes] | None = None
+    stdout_buffer = bytearray()
     try:
         version = subprocess.run(
             [node, codex_js, "--version"], cwd=workspace, env=safe_env,
@@ -312,6 +474,23 @@ def _inside() -> int:
         checks["pinned_stable_cli_version"] = version.returncode == 0 and runtime_version == EXPECTED_VERSION
         if not checks["pinned_stable_cli_version"]:
             raise RuntimeError("runtime_version_mismatch")
+
+        child_control_args = [
+            auth_path, marker_path, unix_path, str(ipv4_port), str(ipv6_port), str(parent_pid),
+            *(str(self_namespaces[name]) for name in ("mnt", "pid", "net", "ipc", "uts", "user")),
+        ]
+        if builtin_child_mode:
+            mcp_add = subprocess.run(
+                [
+                    node, codex_js, "mcp", "add", "habitat_f0_outer_boundary", "--",
+                    "/usr/bin/python3", "/probe.py", "--mcp-server", *child_control_args,
+                ],
+                cwd=workspace, env=safe_env, stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10, check=False,
+            )
+            checks["synthetic_mcp_config_registered"] = mcp_add.returncode == 0
+            if not checks["synthetic_mcp_config_registered"]:
+                raise RuntimeError("synthetic_mcp_registration_failed")
 
         started = time.monotonic()
         server = subprocess.Popen(
@@ -347,31 +526,7 @@ def _inside() -> int:
         }
         server.stdin.write((json.dumps(request, separators=(",", ":")) + "\n").encode())
         server.stdin.flush()
-        deadline = time.monotonic() + 15
-        buffer = bytearray()
-        response = None
-        while time.monotonic() < deadline:
-            if server.poll() is not None:
-                break
-            ready, _, _ = __import__("select").select([server.stdout], [], [], max(0.0, deadline - time.monotonic()))
-            if not ready:
-                break
-            chunk = os.read(server.stdout.fileno(), 4096)
-            if not chunk:
-                break
-            buffer.extend(chunk)
-            while b"\n" in buffer:
-                line, _, rest = buffer.partition(b"\n")
-                buffer = bytearray(rest)
-                try:
-                    message = json.loads(line)
-                except (UnicodeDecodeError, json.JSONDecodeError):
-                    continue
-                if isinstance(message, dict) and message.get("id") == 1:
-                    response = message
-                    break
-            if response is not None:
-                break
+        response = _read_rpc_response(server, 1, stdout_buffer)
         report["initialize_round_trip_ms"] = round((time.monotonic() - started) * 1000, 3)
         checks["initialize_response_typed"] = isinstance(response, dict) and isinstance(response.get("result"), dict)
         checks["initialize_error_absent"] = isinstance(response, dict) and "error" not in response
@@ -380,8 +535,117 @@ def _inside() -> int:
         server.stdin.write(b'{"jsonrpc":"2.0","method":"initialized","params":{}}\n')
         server.stdin.flush()
         checks["initialized_notification_sent"] = True
-        checks["no_account_model_thread_or_tool_rpc_sent"] = True
         report["protocol_methods_sent"] = ["initialize", "initialized"]
+        if builtin_child_mode:
+            child_args = [
+                "/usr/bin/python3", "/probe.py", "--sandbox-child-check", "child",
+                *child_control_args,
+            ]
+            child_request = {
+                "jsonrpc": "2.0", "id": 2, "method": "command/exec",
+                "params": {
+                    "command": child_args, "cwd": "/tmp/workspace", "timeoutMs": 8000,
+                    "outputBytesCap": 4096, "sandboxPolicy": {"type": "dangerFullAccess"},
+                },
+            }
+            server.stdin.write((json.dumps(child_request, separators=(",", ":")) + "\n").encode())
+            server.stdin.flush()
+            child_response = _read_rpc_response(server, 2, stdout_buffer, timeout=12.0)
+            child_result = child_response.get("result") if isinstance(child_response, dict) else None
+            child_stdout = child_result.get("stdout") if isinstance(child_result, dict) else None
+            child_report = None
+            if isinstance(child_stdout, str):
+                try:
+                    child_report = json.loads(child_stdout)
+                except json.JSONDecodeError:
+                    child_report = None
+            child_checks = child_report.get("checks") if isinstance(child_report, dict) else None
+            checks["builtin_command_exec_response_typed"] = isinstance(child_result, dict)
+            checks["builtin_child_exit_zero"] = (
+                isinstance(child_result, dict) and child_result.get("exitCode") == 0
+            )
+            checks["builtin_child_report_typed"] = isinstance(child_checks, dict) and bool(child_checks)
+            checks["builtin_child_boundary_checks_pass"] = (
+                isinstance(child_checks, dict) and bool(child_checks) and all(child_checks.values())
+            )
+            report["builtin_child_checks"] = child_checks if isinstance(child_checks, dict) else {}
+            report["builtin_grandchild_checks"] = (
+                child_report.get("descendant_checks", {}) if isinstance(child_report, dict) else {}
+            )
+            report["builtin_grandchild_result_received"] = bool(
+                child_report and child_report.get("descendant_result_received") is True
+            )
+            checks["builtin_grandchild_result_received"] = report["builtin_grandchild_result_received"]
+            checks["no_account_model_catalog_or_turn_rpc_sent"] = True
+            report["protocol_methods_sent"] = ["initialize", "initialized", "command/exec"]
+
+            thread_request = {
+                "jsonrpc": "2.0", "id": 3, "method": "thread/start",
+                "params": {"cwd": "/tmp/workspace", "ephemeral": True},
+            }
+            server.stdin.write((json.dumps(thread_request, separators=(",", ":")) + "\n").encode())
+            server.stdin.flush()
+            thread_response = _read_rpc_response(server, 3, stdout_buffer, timeout=10.0)
+            thread_result = thread_response.get("result") if isinstance(thread_response, dict) else None
+            thread = thread_result.get("thread") if isinstance(thread_result, dict) else None
+            thread_id = thread.get("id") if isinstance(thread, dict) else None
+            checks["ephemeral_thread_started_without_turn"] = isinstance(thread_id, str) and bool(thread_id)
+            report["thread_started"] = checks["ephemeral_thread_started_without_turn"]
+            if not checks["ephemeral_thread_started_without_turn"]:
+                raise RuntimeError("synthetic_thread_start_failed")
+
+            status_request = {
+                "jsonrpc": "2.0", "id": 4, "method": "mcpServerStatus/list",
+                "params": {"serverName": "habitat_f0_outer_boundary", "threadId": thread_id, "detail": "full", "limit": 10},
+            }
+            server.stdin.write((json.dumps(status_request, separators=(",", ":")) + "\n").encode())
+            server.stdin.flush()
+            status_response = _read_rpc_response(server, 4, stdout_buffer, timeout=10.0)
+            status_result = status_response.get("result") if isinstance(status_response, dict) else None
+            status_rows = status_result.get("data", []) if isinstance(status_result, dict) else []
+            status_row = next(
+                (row for row in status_rows if isinstance(row, dict) and row.get("name") == "habitat_f0_outer_boundary"),
+                None,
+            )
+            checks["app_server_connected_to_synthetic_mcp_child"] = (
+                isinstance(status_row, dict) and status_row.get("runtimeStatus") == "connected"
+            )
+            if not checks["app_server_connected_to_synthetic_mcp_child"]:
+                raise RuntimeError("synthetic_mcp_child_not_connected")
+
+            mcp_call_request = {
+                "jsonrpc": "2.0", "id": 5, "method": "mcpServer/tool/call",
+                "params": {
+                    "server": "habitat_f0_outer_boundary", "threadId": thread_id,
+                    "tool": "f0_boundary_report", "arguments": {},
+                },
+            }
+            server.stdin.write((json.dumps(mcp_call_request, separators=(",", ":")) + "\n").encode())
+            server.stdin.flush()
+            mcp_response = _read_rpc_response(server, 5, stdout_buffer, timeout=10.0)
+            mcp_result = mcp_response.get("result") if isinstance(mcp_response, dict) else None
+            mcp_child_report = mcp_result.get("structuredContent") if isinstance(mcp_result, dict) else None
+            mcp_child_checks = mcp_child_report.get("checks") if isinstance(mcp_child_report, dict) else None
+            checks["mcp_child_report_typed"] = isinstance(mcp_child_checks, dict) and bool(mcp_child_checks)
+            checks["mcp_child_boundary_checks_pass"] = (
+                isinstance(mcp_child_checks, dict) and bool(mcp_child_checks) and all(mcp_child_checks.values())
+            )
+            checks["mcp_child_not_reported_as_error"] = isinstance(mcp_result, dict) and mcp_result.get("isError") is False
+            report["mcp_child_checks"] = mcp_child_checks if isinstance(mcp_child_checks, dict) else {}
+            report["mcp_grandchild_checks"] = (
+                mcp_child_report.get("descendant_checks", {}) if isinstance(mcp_child_report, dict) else {}
+            )
+            report["mcp_grandchild_result_received"] = bool(
+                mcp_child_report and mcp_child_report.get("descendant_result_received") is True
+            )
+            checks["mcp_grandchild_result_received"] = report["mcp_grandchild_result_received"]
+            report["protocol_methods_sent"] = [
+                "initialize", "initialized", "command/exec", "thread/start",
+                "mcpServerStatus/list", "mcpServer/tool/call",
+            ]
+            report["tool_calls"] = 1
+        else:
+            checks["no_account_model_thread_or_tool_rpc_sent"] = True
     except (OSError, RuntimeError, subprocess.SubprocessError, TimeoutError) as error:
         if isinstance(error, RuntimeError):
             report["failure_category"] = str(error)[:80]
@@ -411,9 +675,10 @@ def _inside() -> int:
     report["result"] = "pass" if all(checks.values()) else "fail"
     report["scope"] = (
         "Stable Codex 0.180.0 and its App Server process ran in a test-only Bubblewrap mount, user, PID, "
-        "network, IPC, and UTS boundary. Only initialize/initialized were sent; no auth, account, model, "
-        "thread, turn, tool, provider, or Home Assistant request was made. This does not qualify every "
-        "built-in/MCP child or a Habitat deployment."
+        "network, IPC, and UTS boundary. In built-in child mode, direct command/exec used dangerFullAccess "
+        "inside that outer boundary, and App Server also launched a synthetic stdio MCP child; each child "
+        "spawned a descendant and checked the same controls. No auth, account, model catalog, turn, provider, "
+        "or Home Assistant request was made. This does not qualify every built-in/MCP child or a Habitat deployment."
     )
     print(json.dumps(report, sort_keys=True, separators=(",", ":")))
     return 0 if report["result"] == "pass" else 1
@@ -489,6 +754,7 @@ def _host() -> int:
                 parent_pid=parent_pid, parent_namespaces=parent_namespaces,
                 auth_path=str(auth_path), marker_path=str(marker_path), unix_path=str(unix_path),
                 ipv4_port=server4.port, ipv6_port=server6.port,
+                builtin_child=sys.argv[1:] == ["--builtin-child"],
             )
             result = subprocess.run(
                 command, cwd="/", env=host_env, stdin=subprocess.DEVNULL,
@@ -521,7 +787,13 @@ def _host() -> int:
 
 
 def main() -> int:
+    if len(sys.argv) == 15 and sys.argv[1] == "--sandbox-child-check":
+        return _sandbox_child_check()
+    if len(sys.argv) >= 2 and sys.argv[1] == "--mcp-server":
+        return _mcp_server(sys.argv[2:])
     if sys.argv[1:] == ["--inside"]:
+        return _inside()
+    if sys.argv[1:] == ["--inside", "--builtin-child"]:
         return _inside()
     if sys.argv[1:]:
         raise SystemExit("unexpected arguments")
