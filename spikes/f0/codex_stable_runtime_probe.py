@@ -7,6 +7,7 @@ import os
 import platform
 import re
 import secrets
+import selectors
 import shutil
 import subprocess
 import time
@@ -94,6 +95,111 @@ def summarize_initialize_result(value: object) -> dict[str, object]:
         for key in ("userAgent", "platformFamily", "platformOs")
     }
     return summary
+
+
+def _append_json_lines(buffer: bytearray, messages: list[dict], *, final: bool = False) -> bytearray:
+    while b"\n" in buffer:
+        line, _, rest = buffer.partition(b"\n")
+        buffer = bytearray(rest)
+        try:
+            value = json.loads(line)
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            continue
+        if isinstance(value, dict):
+            messages.append(value)
+    if final and buffer.strip():
+        try:
+            value = json.loads(buffer)
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            pass
+        else:
+            if isinstance(value, dict):
+                messages.append(value)
+        buffer.clear()
+    return buffer
+
+
+def run_stdio_initialize_handshake(
+    process: subprocess.Popen[bytes], *, timeout: float = 15, shutdown_timeout: float = 15,
+) -> dict[str, object]:
+    """Send initialize, wait for its response, then send initialized and EOF."""
+    if process.stdin is None or process.stdout is None:
+        raise RuntimeError("app_server_stdio_pipe_missing")
+
+    initialize_request = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "clientInfo": {
+                "name": "habitat-f0-stable-runtime-probe",
+                "version": "0.1.0",
+            },
+            "capabilities": {"experimentalApi": True},
+        },
+    }
+    initialized_notification = {
+        "jsonrpc": "2.0", "method": "initialized", "params": {},
+    }
+    process.stdin.write((json.dumps(initialize_request, separators=(",", ":")) + "\n").encode())
+    process.stdin.flush()
+
+    selector = selectors.DefaultSelector()
+    selector.register(process.stdout, selectors.EVENT_READ)
+    buffer = bytearray()
+    messages: list[dict] = []
+    stdout_bytes = 0
+    response: dict | None = None
+    started = time.perf_counter()
+    deadline = started + timeout
+    try:
+        while time.monotonic() < deadline:
+            ready = selector.select(deadline - time.monotonic())
+            if not ready:
+                break
+            chunk = os.read(process.stdout.fileno(), 4096)
+            if not chunk:
+                break
+            stdout_bytes += len(chunk)
+            if stdout_bytes > 1_048_576:
+                raise RuntimeError("app_server_stdout_limit_exceeded")
+            buffer.extend(chunk)
+            previous_count = len(messages)
+            buffer = _append_json_lines(buffer, messages)
+            for value in messages[previous_count:]:
+                if value.get("id") == 1:
+                    response = value
+                    break
+            if response is not None:
+                break
+    finally:
+        selector.close()
+
+    initialize_rpc_ms = round((time.perf_counter() - started) * 1000, 3)
+    notification_sent = False
+    if isinstance(response, dict) and isinstance(response.get("result"), dict):
+        process.stdin.write(
+            (json.dumps(initialized_notification, separators=(",", ":")) + "\n").encode()
+        )
+        process.stdin.flush()
+        notification_sent = True
+        process.stdin.close()
+        process.wait(timeout=shutdown_timeout)
+        trailing = process.stdout.read()
+        stdout_bytes += len(trailing)
+        if stdout_bytes > 1_048_576:
+            raise RuntimeError("app_server_stdout_limit_exceeded")
+        buffer.extend(trailing)
+        _append_json_lines(buffer, messages, final=True)
+        process.stdout.close()
+
+    return {
+        "messages": messages,
+        "initialize_response": response,
+        "initialize_rpc_ms": initialize_rpc_ms,
+        "stdout_bytes": stdout_bytes,
+        "initialized_notification_sent": notification_sent,
+    }
 
 
 def native_package_diagnostics(npm_env: dict[str, str]) -> dict[str, object]:
@@ -415,58 +521,42 @@ def main() -> int:
 
         stage = "app_server_stdio_initialize"
         started = time.perf_counter()
-        app_server = subprocess.Popen(
-            [str(codex), "app-server", "--listen", "stdio://", "--disable", "shell_tool", "--strict-config", "--log-dir", str(LOGS)],
-            cwd="/tmp", env=runtime_env, stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-        )
+        stderr_path = LOGS / "app-server-stderr.log"
+        exchange: dict[str, object] | None = None
+        app_server: subprocess.Popen[bytes] | None = None
         try:
-            request_id = 1
-            initialize_request = {
-                "jsonrpc": "2.0",
-                "id": request_id,
-                "method": "initialize",
-                "params": {
-                    "clientInfo": {
-                        "name": "habitat-f0-stable-runtime-probe",
-                        "version": "0.1.0",
-                    },
-                    "capabilities": {"experimentalApi": True},
-                },
-            }
-            initialized_notification = {
-                "jsonrpc": "2.0", "method": "initialized", "params": {},
-            }
-            protocol_input = "\n".join(
-                json.dumps(message, separators=(",", ":"))
-                for message in (initialize_request, initialized_notification)
-            ) + "\n"
-            report["metrics"]["app_server_startup_ms"] = round((time.perf_counter() - started) * 1000, 3)
-            initialized_at = time.perf_counter()
-            stdout, stderr = app_server.communicate(input=protocol_input, timeout=15)
-            report["metrics"]["initialize_rpc_ms"] = round((time.perf_counter() - initialized_at) * 1000, 3)
-            report["app_server_stdout_bytes"] = len(stdout.encode("utf-8", errors="replace"))
-            report["app_server_stdout_nonempty_line_count"] = sum(
-                bool(line.strip()) for line in stdout.splitlines()
-            )
+            with stderr_path.open("wb") as stderr_file:
+                app_server = subprocess.Popen(
+                    [str(codex), "app-server", "--listen", "stdio://", "--disable", "shell_tool", "--strict-config", "--log-dir", str(LOGS)],
+                    cwd="/tmp", env=runtime_env, stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE, stderr=stderr_file, bufsize=0,
+                )
+                report["metrics"]["app_server_startup_ms"] = round((time.perf_counter() - started) * 1000, 3)
+                exchange = run_stdio_initialize_handshake(app_server)
+                report["metrics"]["initialize_rpc_ms"] = exchange["initialize_rpc_ms"]
+                report["app_server_stdout_bytes"] = exchange["stdout_bytes"]
+                messages = exchange["messages"]
+                report["app_server_stdout_nonempty_line_count"] = len(messages)
+                report["stdio_json_message_count"] = len(messages)
+                report["initialized_notification_sent"] = exchange["initialized_notification_sent"]
+                initialize_response = exchange["initialize_response"]
+                report["checks"]["initialized_notification_sent"] = (
+                    exchange["initialized_notification_sent"] is True
+                )
+                report["checks"]["initialize_response_preceded_notification"] = (
+                    isinstance(initialize_response, dict)
+                    and exchange["initialized_notification_sent"] is True
+                )
+                if app_server.poll() is not None:
+                    report["app_server_exit_code"] = app_server.returncode
+                    report["checks"]["app_server_clean_shutdown"] = app_server.returncode == 0
+            stderr = stderr_path.read_text(encoding="utf-8", errors="replace")
             report["app_server_stderr_bytes"] = len(stderr.encode("utf-8", errors="replace"))
             report["app_server_stderr_kind"] = (
                 classify_cli_version_failure(stderr)["kind"] if stderr.strip() else "empty"
             )
             report["app_server_stderr_summary"] = sanitize_diagnostic_line(stderr)
-            messages = []
-            for line in stdout.splitlines():
-                try:
-                    value = json.loads(line)
-                except ValueError:
-                    continue
-                if isinstance(value, dict):
-                    messages.append(value)
-            report["stdio_json_message_count"] = len(messages)
-            initialize_response = next(
-                (message for message in messages if message.get("id") == request_id),
-                None,
-            )
+            report["stdio_json_message_count"] = len(messages) if exchange else 0
             initialize = (
                 initialize_response.get("result")
                 if isinstance(initialize_response, dict)
@@ -492,15 +582,19 @@ def main() -> int:
                 report["initialize_response_shape"] = {"result_type": type(initialize).__name__}
                 report["checks"]["initialize_response_contract_matches"] = False
             report["checks"]["jsonrpc_initialize_succeeded"] = isinstance(initialize, dict)
-            report["checks"]["stdio_protocol_connected"] = app_server.stdin is not None
-            report["app_server_exit_code"] = app_server.returncode
-            report["checks"]["app_server_clean_shutdown"] = app_server.returncode == 0
+            report["checks"]["stdio_protocol_connected"] = (
+                app_server is not None and app_server.stdin is not None
+                and app_server.stdout is not None
+            )
+            if app_server is not None and app_server.poll() is not None:
+                report["app_server_exit_code"] = app_server.returncode
+                report["checks"]["app_server_clean_shutdown"] = app_server.returncode == 0
             report["result"] = "pass" if all(report["checks"].values()) else "fail"
         except Exception as error:
             report["error_stage"] = "app_server_stdio_initialize"
             report["error_kind"] = type(error).__name__
         finally:
-            if app_server.poll() is None:
+            if app_server is not None and app_server.poll() is None:
                 app_server.kill()
                 app_server.wait(timeout=5)
                 report["app_server_exit_code"] = app_server.returncode

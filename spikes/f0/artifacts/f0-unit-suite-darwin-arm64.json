@@ -1,6 +1,6 @@
 {
   "observed_on": "2026-12-27",
-  "recorded_at": "2026-12-27T08:28:00+00:00",
+  "recorded_at": "2026-12-27T08:50:00+00:00",
   "result": "pass",
   "runner": {
     "execution": "local synthetic suite with loopback binds permitted",
@@ -10,19 +10,21 @@
   },
   "scope": "Synthetic F0 standard-library suite only. No provider auth, model turn, Home Assistant request, or household data was used.",
   "suite": {
-    "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest",
-    "duration_seconds": 2.610,
+    "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 -m unittest",
+    "duration_seconds": 2.673,
     "errors": 0,
     "failed": 0,
-    "passed": 150,
+    "passed": 151,
     "sandbox_note": "The full rerun with local loopback bind permission passed; no external network, provider auth, inference, or Home Assistant access was used.",
     "skip_reason": "test_child_denies_synthetic_auth_process_network_ipc_and_docker requires Linux kernel enforcement",
     "skipped": 1,
-    "tests_run": 151,
+    "tests_run": 152,
     "tested_changes": [
       "spikes/f0/app_server_mcp_probe.py",
-      "spikes/f0/test_app_server_mcp_probe.py"
+      "spikes/f0/test_app_server_mcp_probe.py",
+      "spikes/f0/codex_stable_runtime_probe.py",
+      "spikes/f0/test_codex_stable_runtime_probe.py"
     ]
   },
-  "tested_base_commit": "f176fce934450a9884f96ca135a455086abf782e"
+  "tested_base_commit": "fe15b499c08399865cc1f93d0671643c329ed5cf"
 }

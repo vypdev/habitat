@@ -73,12 +73,13 @@ or issue automation triggers.
   wrapper probes then failed at MCP status without a runtime status, child
   report, or child Landlock ABI. Stable `0.180.0` previously passed a no-auth,
   no-model synthetic MCP-child slice on ARM64 with selected Landlock/seccomp
-  denials, but a later ARM64 run of the same package exited cleanly without an
-  initialize response. Both runs emitted the same bubblewrap user-namespace
-  warning, so that warning alone does not explain the differing result. The
-  stable runtime is non-repeatable and unqualified. Its latest x64 comparison
-  also observed `runtimeStatus=failed`, zero tools, and an empty child report
-  after a bounded wait. The sanitized error
+  denials. A later batched handshake attempt exited without an initialize
+  response; one subsequent run using a sequenced initialize/response/initialized
+  exchange passed the same slice. A synthetic regression verifies that the
+  notification follows the response. This supports a probe-sequencing issue
+  as a possible cause but does not prove it or establish repeatability. The
+  latest x64 comparison still observed `runtimeStatus=failed`, zero tools, and
+  an empty child report after a bounded wait. The sanitized error
   indicated MCP startup handshaking failed with a transport send error. The
   ARM64 startup check also logged that built-in bubblewrap lacked user-namespace
   access, so the passing child boundary is only the test wrapper. A bounded
@@ -174,9 +175,10 @@ resource limits were reported. See the [sanitized x64 suite record]
 (../spikes/f0/artifacts/f0-unit-suite-linux-x64.json). This does not qualify
 all App Server tool children or deployment.
 The latest local standard-library suite ran on Darwin arm64, macOS 27.2.1,
-and Python 3.14.6: 150 of 151 tests passed and the Linux-only kernel
-enforcement test was skipped in 2.610 seconds. It tested the current worktree
-diagnostic changes on base commit `f176fce934450a9884f96ca135a455086abf782e`.
+and Python 3.14.6: 151 of 152 tests passed and the Linux-only kernel
+enforcement test was skipped in 2.673 seconds. It tested the current worktree
+diagnostic and sequenced-protocol changes on base commit
+`fe15b499c08399865cc1f93d0671643c329ed5cf`.
 The rerun used local bind permission for synthetic loopback controls. See the
 [sanitized Darwin suite record](../spikes/f0/artifacts/f0-unit-suite-darwin-arm64.json).
 The latest OrbStack ARM64 standard-library suite ran 119 tests: 118 passed

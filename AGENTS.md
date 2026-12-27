@@ -216,11 +216,13 @@ ephemeral thread startup, then failed at MCP status without a runtime status,
 tools, or child report. It did not observe child Landlock ABI or auth denial;
 this comparison does not isolate a version-specific cause. See the
 [sanitized result](spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json).
-On OrbStack ARM64, an earlier stable 0.180.0 run completed the no-model
+On OrbStack ARM64, an initial stable 0.180.0 run completed the no-model
 five-tool MCP slice under the selected test-only Landlock/seccomp wrapper. A
-later repeat exited cleanly before initialize and did not reach MCP; both
-emitted the same bubblewrap user-namespace warning. The cause of the differing
-startup outcomes is unproven, so the stable runtime remains unqualified.
+later batched initialize/initialized attempt exited with zero JSON messages.
+The probe now waits for the initialize response before sending `initialized`,
+and a sequenced rerun passed the same slice. A synthetic regression verifies
+the order. Probe sequencing may have contributed to the earlier failure, but
+the cause is unproven and the corrected probe still needs a repeatability run.
 The workflow bootstrap is in open PR #2 and is absent from `master`; its PR
 checks and manual dispatch are not active until merge. Do not report x64
 workflow results for the current branch until an actual runner run completes.

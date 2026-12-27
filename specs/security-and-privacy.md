@@ -434,18 +434,20 @@ isolate a version-specific cause. See the
 [sanitized stable result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json).
 On OrbStack ARM64, a no-auth/no-model stable `0.180.0` probe passed selected
 MCP-child auth, process, network, IPC, and typed-tool checks under
-Landlock/seccomp, with reachable positive controls. A later repeat of the same
-package exited cleanly before initialize and did not reach MCP; both runs
-emitted the same bubblewrap user-namespace warning. The warning alone does not
-explain the differing outcomes, so stable startup remains unqualified. This
-does not resolve the x64 result, cover every built-in or descendant, or qualify
-a deployment. The latest x64 run had no child report and a sanitized
+Landlock/seccomp, with reachable positive controls. A later batched
+initialize/initialized attempt exited with zero JSON messages. The probe now
+waits for the initialize response before sending `initialized`; the sequenced
+rerun passed the same slice and a synthetic regression verifies the order.
+This suggests a probe-sequencing issue but does not prove cause or repeatability.
+This does not resolve the x64 result, cover every built-in or descendant, or
+qualify a deployment. The latest x64 run had no child report and a sanitized
 handshake/transport error. See
 the [stable x64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-x64.json)
 and the separate [stable ARM64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-arm64.json).
 The probe now retains only bounded log categories for a future diagnosis; that
-projection passed the 151-test Darwin ARM64 suite (150 passed, one Linux-only
-kernel test skipped) but has not yet been run on native x64.
+projection and handshake regression passed the 152-test Darwin ARM64 suite
+(151 passed, one Linux-only kernel test skipped) but have not yet been run on
+native x64.
 The full child-isolation gate remains failed.
 
 A no-auth OpenSSH prototype later passed selected channel checks on OrbStack

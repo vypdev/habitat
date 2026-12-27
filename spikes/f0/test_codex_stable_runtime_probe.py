@@ -1,3 +1,6 @@
+import json
+import subprocess
+import sys
 import unittest
 
 import codex_stable_mcp_runtime_probe as stable_mcp_runtime
@@ -50,6 +53,45 @@ class StableRuntimeFailureClassificationTests(unittest.TestCase):
 
 
 class StableRuntimeProtocolSummaryTests(unittest.TestCase):
+    def test_initialized_is_sent_only_after_initialize_response(self):
+        script = """
+import json, select, sys
+request = json.loads(sys.stdin.readline())
+ready, _, _ = select.select([sys.stdin], [], [], 0.05)
+notification_was_buffered_early = bool(ready)
+print(json.dumps({
+    "jsonrpc": "2.0",
+    "id": request["id"],
+    "result": {"userAgent": "synthetic", "platformFamily": "unix", "platformOs": "linux"},
+}), flush=True)
+notification = json.loads(sys.stdin.readline())
+if notification.get("method") != "initialized":
+    raise SystemExit(2)
+print(json.dumps({
+    "jsonrpc": "2.0",
+    "method": "synthetic/observation",
+    "params": {"notification_was_buffered_early": notification_was_buffered_early},
+}), flush=True)
+"""
+        process = subprocess.Popen(
+            [sys.executable, "-c", script],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        )
+        exchange = stable_runtime.run_stdio_initialize_handshake(
+            process, timeout=2, shutdown_timeout=2,
+        )
+
+        self.assertEqual(process.returncode, 0)
+        self.assertTrue(exchange["initialized_notification_sent"])
+        self.assertEqual(exchange["initialize_response"]["id"], 1)
+        observation = next(
+            value for value in exchange["messages"]
+            if value.get("method") == "synthetic/observation"
+        )
+        self.assertFalse(observation["params"]["notification_was_buffered_early"])
+
     def test_initialize_result_summary_keeps_only_shape(self):
         summary = stable_runtime.summarize_initialize_result(
             {

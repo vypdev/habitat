@@ -137,11 +137,13 @@ remain follow-up decisions.
   at that same MCP status stage; the comparison does not isolate a
   version-specific cause. A stable `0.180.0` ARM64 probe passed a no-model
   synthetic MCP-child slice with selected auth, process, network, and IPC
-  denials under Landlock/seccomp. A later repeat of the same stable package
-  exited cleanly before initialize and did not reach MCP, while emitting the
-  same bubblewrap user-namespace warning. The warning alone does not explain
-  the differing outcomes. This does not resolve the x64 failure or prove every
-  child boundary.
+  denials under Landlock/seccomp. A later batched initialize/initialized
+  attempt exited with zero JSON messages. The probe now waits for the
+  initialize response before sending `initialized`; a sequenced rerun passed
+  startup and the MCP-child slice, and a synthetic regression checks this
+  order. This suggests a probe-sequencing issue but does not prove cause or
+  repeatability. It does not resolve the x64 failure or prove every child
+  boundary.
   The latest x64 no-model diagnostic observed a failed runtime, no tools, an
   empty child report, and a sanitized MCP handshake/transport error.
   The probe now projects bounded categories from temporary runtime logs, with
