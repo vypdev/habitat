@@ -319,6 +319,7 @@ def main(*, landlock: bool = False, control_endpoints=None) -> int:
             report["tool_names"] = tool_names
             report["mcp_runtime_status"] = entry.get("runtimeStatus")
             if tool_names != expected:
+                report["failure_category"] = "mcp_catalog_mismatch"
                 raise RuntimeError("App Server MCP catalog differed from the five expected synthetic tools")
 
             call_started = time.perf_counter()
@@ -407,6 +408,9 @@ def main(*, landlock: bool = False, control_endpoints=None) -> int:
                 value for key, value in report["checks"].items()
                 if key not in excluded_checks
             ) and report["checks"]["publish_tool_absent"] else "fail"
+        except Exception:
+            report["result"] = "fail"
+            report.setdefault("failure_category", "app_server_mcp_probe_error")
         finally:
             client.close()
 
