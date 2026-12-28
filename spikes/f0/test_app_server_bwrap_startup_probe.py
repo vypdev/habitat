@@ -56,6 +56,18 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
         self.assertNotIn("/private/path", summary)
         self.assertEqual(probe.safe_rpc_error_category(None), "message_absent_or_nonstring")
 
+    def test_rpc_error_summary_keeps_only_safe_fields(self):
+        summary = probe.safe_rpc_error_summary({
+            "error": {"code": -32001, "message": "sandbox failed at /private/path: denied"},
+        })
+        self.assertEqual(summary, {
+            "present": True, "code": -32001, "category": "sandbox_setup",
+        })
+        self.assertNotIn("/private/path", repr(summary))
+        self.assertEqual(probe.safe_rpc_error_summary({"result": {}}), {
+            "present": False, "code": None, "category": "message_absent_or_nonstring",
+        })
+
     def test_probe_config_excludes_secret_named_child_environment_variables(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             path = probe._write_probe_config(pathlib.Path(temporary_directory))

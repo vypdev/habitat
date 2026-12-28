@@ -623,6 +623,18 @@ the pre-exec setting cannot protect this runtime path. The direct `readOnly`
 command result still had no parseable child report; no cause was captured.
 See the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-predumpable-stable-x64-52193435023.json).
 
+PR run [52195303790](https://github.com/vypdev/habitat/actions/runs/52195303790)
+passed 214/215 tests with one macOS-only skip. Stable Codex `0.180.0`
+initialized under outer Bubblewrap. `readOnly` command/exec returned exit code
+1, empty stdout, and 210 stderr bytes in the fixed `sandbox_setup` category.
+The nested Bubblewrap MCP launcher was registered, but `thread/start` did not
+yield an ephemeral thread; no MCP status or tool-call was sent. The run did
+not safely classify the thread-start response, so the cause is unknown. No
+provider auth, model listing, inference, HA, or household data was used. This
+is **FAIL** evidence for the tested direct child and no evidence for nested
+MCP-child isolation. See the
+[sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52195303790.json).
+
 ## Definition of Done
 
 A capability is ready for its phase only after its owning SDD and versioned

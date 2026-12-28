@@ -167,3 +167,13 @@ saw the synthetic marker. Linux `execve` resets dumpability for an ordinary
 executable. The direct command result again had no parseable child report, so
 the runtime remains provisional. See the
 [sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-predumpable-stable-x64-52193435023.json).
+
+PR run [52195303790](https://github.com/vypdev/habitat/actions/runs/52195303790)
+passed 214/215 tests with one macOS-only skip. Stable Codex `0.180.0`
+initialized, but its `readOnly` built-in command result had exit code 1 and
+stderr categorized as `sandbox_setup`. `thread/start` did not yield an
+ephemeral thread, so the registered nested-Bubblewrap MCP child never reached
+status or tool-call. The thread-start cause remains unknown. This keeps the
+stable runtime's child isolation unqualified; no provider auth, model listing,
+inference, or HA was used. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52195303790.json).

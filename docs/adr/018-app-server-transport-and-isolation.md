@@ -377,3 +377,13 @@ App Server environment: Linux resets dumpability during ordinary `execve`,
 and the MCP child still read the synthetic marker. This pre-exec wrapper is
 not a usable fix. See the
 [sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-predumpable-stable-x64-52193435023.json).
+
+PR run [52195303790](https://github.com/vypdev/habitat/actions/runs/52195303790)
+passed 214/215 tests with one macOS-only skip. Under outer Bubblewrap,
+`readOnly` command/exec returned exit code 1, empty stdout, and stderr in the
+fixed `sandbox_setup` category. The nested-Bubblewrap MCP launcher was
+registered, but `thread/start` failed before MCP status or tool-call. The
+thread-start cause was not safely classified and remains unknown. The direct
+child probe failed and the nested MCP child's isolation was not exercised;
+no provider auth, model, inference, or HA was used. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52195303790.json).

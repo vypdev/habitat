@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-28",
+  "probe": "stable Codex 0.180.0 built-in child and nested Bubblewrap MCP child under outer Bubblewrap",
+  "qualification": "FAIL; thread/start failed before MCP status or tool-call, so the nested MCP child's isolation was not exercised",
+  "run": {
+    "event": "pull_request",
+    "branch": "f0/openssh-pairing-pr-tests",
+    "head_sha": "3029aa99c904f17f90ea11905a0ad44ae8c64f15",
+    "tested_checkout_sha": "fc56d9b3057d1f1180e35c483645baaecf426afe",
+    "run_id": 52195303790,
+    "run_number": 159,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52195303790",
+    "job_id": 161404277106
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "execution_mode": "native",
+    "runner_group": "vypdev",
+    "python": "3.11.17",
+    "node": "24.20.0",
+    "bubblewrap": "0.11.1"
+  },
+  "standard_library_suite": {
+    "result": "pass",
+    "tests": 215,
+    "passed": 214,
+    "skipped": 1,
+    "failed": 0,
+    "duration_seconds": 2.385
+  },
+  "runtime_package": {
+    "name": "@openai/codex",
+    "version": "0.180.0",
+    "native_package": "@openai/codex-linux-x64@0.180.0-linux-x64",
+    "package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+    "package_lifecycle_scripts": "disabled",
+    "registry": "https://registry.npmjs.org"
+  },
+  "outer_bubblewrap_builtin_and_nested_mcp_probe": {
+    "result": "fail",
+    "runtime_version": "codex-cli 0.180.0",
+    "bubblewrap_version": "bubblewrap 0.11.1",
+    "protocol_methods_sent": [
+      "initialize",
+      "initialized",
+      "command/exec",
+      "thread/start"
+    ],
+    "synthetic_provider_access_token_environment_supplied": true,
+    "synthetic_codex_auth_file_created_before_app_server_start": true,
+    "synthetic_codex_auth_file_removed_after_stop": true,
+    "mcp_child_launcher_registered": "nested-bubblewrap",
+    "builtin_command_exec": {
+      "sandbox_policy_requested": "readOnly",
+      "rpc_result_received": true,
+      "rpc_error_present": false,
+      "exit_code": 1,
+      "stdout_bytes": 0,
+      "stderr_bytes": 210,
+      "stderr_category": "sandbox_setup",
+      "child_report_received": false,
+      "grandchild_report_received": false
+    },
+    "thread_start": {
+      "started": false,
+      "safe_rpc_error_classification_recorded": false
+    },
+    "nested_mcp_child": {
+      "mcp_status_requested": false,
+      "mcp_tool_call_requested": false,
+      "child_report_received": false
+    },
+    "authenticated": false,
+    "model_catalog_requested": false,
+    "turn_started": false,
+    "tool_calls": 0,
+    "ha_access": false,
+    "runner_process_egress_isolated": false,
+    "runner_egress_use": "one pinned npm package retrieval before the Bubblewrap probe"
+  },
+  "limitations": [
+    "The thread/start response did not produce an ephemeral thread; its RPC result was not projected to a safe error category in this run, so the cause is unknown.",
+    "Although the nested Bubblewrap MCP launcher was registered, the failed thread start stopped the probe before MCP status or tool-call; no MCP child containment claim is supported.",
+    "The readOnly built-in command result had exit code 1, empty stdout, and 210 bytes of stderr categorized as sandbox_setup; raw stderr was not retained.",
+    "A fixed synthetic ACCESS_TOKEN marker and synthetic auth file were used. Neither was a provider credential; no provider authentication, model listing, inference, real Home Assistant, or household data was used.",
+    "Runner process egress was not isolated; the only external retrieval was the pinned package from registry.npmjs.org before the probe."
+  ]
+}

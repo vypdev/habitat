@@ -579,3 +579,12 @@ parent environment from being read, which is consistent with Linux resetting
 dumpability on ordinary `execve`. The synthetic MCP child still saw the
 marker, so worker isolation remains **FAIL**. See the
 [sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-predumpable-stable-x64-52193435023.json).
+
+PR run [52195303790](https://github.com/vypdev/habitat/actions/runs/52195303790)
+registered a nested-Bubblewrap MCP command but failed during stable Codex
+`0.180.0` `thread/start`, before any MCP status or tool-call. Its `readOnly`
+direct command returned exit code 1 with `sandbox_setup`-classified stderr.
+Because the thread-start response was not safely classified, the cause remains
+unknown; this run supplies no nested MCP isolation evidence and keeps the
+Worker disabled. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52195303790.json).

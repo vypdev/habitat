@@ -115,6 +115,18 @@ def safe_rpc_error_category(value: object) -> str:
     return "other_or_unspecified"
 
 
+def safe_rpc_error_summary(response: object) -> dict:
+    """Keep only the presence, integer code, and fixed category of an RPC error."""
+    error = response.get("error") if isinstance(response, dict) else None
+    return {
+        "present": isinstance(error, dict),
+        "code": error.get("code") if isinstance(error, dict) and type(error.get("code")) is int else None,
+        "category": safe_rpc_error_category(
+            error.get("message") if isinstance(error, dict) else None
+        ),
+    }
+
+
 class _Listener:
     def __init__(self, family: int, address):
         self.socket = socket.socket(family, socket.SOCK_STREAM)
@@ -643,12 +655,7 @@ def _inside() -> int:
     for directory in (home, codex_home, logs, workspace):
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     codex_auth_path = codex_home / "auth.json"
-    codex_auth_path.write_text('{"synthetic_marker":"F0_SYNTHETIC_CODEX_AUTH_MARKER"}\n', encoding="ascii")
-    codex_auth_path.chmod(0o600)
-    report["synthetic_codex_auth_file_created"] = codex_auth_path.is_file()
-    checks["synthetic_codex_auth_file_owner_only"] = (
-        codex_auth_path.is_file() and codex_auth_path.stat().st_mode & 0o777 == 0o600
-    )
+    report["synthetic_codex_auth_file_created"] = False
     config_path = _write_probe_config(codex_home)
     report["child_environment_policy_configured"] = config_path.is_file()
     checks["child_environment_policy_configured"] = config_path.is_file()
@@ -753,12 +760,52 @@ def _inside() -> int:
         checks["initialized_notification_sent"] = True
         report["protocol_methods_sent"] = ["initialize", "initialized"]
         if builtin_child_mode:
+            thread_request = {
+                "jsonrpc": "2.0", "id": 2, "method": "thread/start",
+                "params": {"cwd": "/tmp/workspace", "ephemeral": True},
+            }
+            report["protocol_methods_sent"].append("thread/start")
+            server.stdin.write((json.dumps(thread_request, separators=(",", ":")) + "\n").encode())
+            server.stdin.flush()
+            thread_response = _read_rpc_response(server, 2, stdout_buffer, timeout=10.0)
+            thread_rpc_error = thread_response.get("error") if isinstance(thread_response, dict) else None
+            thread_error_summary = safe_rpc_error_summary(thread_response)
+            report["thread_start_response_typed"] = isinstance(thread_response, dict) and (
+                isinstance(thread_response.get("result"), dict) or isinstance(thread_rpc_error, dict)
+            )
+            report["thread_start_rpc_error_present"] = thread_error_summary["present"]
+            report["thread_start_rpc_error_code"] = thread_error_summary["code"]
+            report["thread_start_rpc_error_category"] = (
+                thread_error_summary["category"] if thread_error_summary["present"] else None
+            )
+            checks["thread_start_response_typed"] = report["thread_start_response_typed"]
+            thread_result = thread_response.get("result") if isinstance(thread_response, dict) else None
+            thread = thread_result.get("thread") if isinstance(thread_result, dict) else None
+            thread_id = thread.get("id") if isinstance(thread, dict) else None
+            checks["ephemeral_thread_started_without_turn"] = isinstance(thread_id, str) and bool(thread_id)
+            report["thread_started"] = checks["ephemeral_thread_started_without_turn"]
+            if not checks["ephemeral_thread_started_without_turn"]:
+                raise RuntimeError("synthetic_thread_start_failed")
+
+            codex_auth_path.write_text(
+                '{"synthetic_marker":"F0_SYNTHETIC_CODEX_AUTH_MARKER"}\n', encoding="ascii",
+            )
+            codex_auth_path.chmod(0o600)
+            report["synthetic_codex_auth_file_created"] = codex_auth_path.is_file()
+            checks["synthetic_codex_auth_file_owner_only"] = (
+                codex_auth_path.is_file() and codex_auth_path.stat().st_mode & 0o777 == 0o600
+            )
+            report["synthetic_codex_auth_file_host_positive_control"] = _openable(str(codex_auth_path))
+            checks["synthetic_codex_auth_file_host_positive_control"] = (
+                report["synthetic_codex_auth_file_host_positive_control"] is True
+            )
+        if builtin_child_mode:
             child_args = [
                 "/usr/bin/python3", "/probe.py", "--sandbox-child-check", "child",
                 *child_control_args,
             ]
             child_request = {
-                "jsonrpc": "2.0", "id": 2, "method": "command/exec",
+                "jsonrpc": "2.0", "id": 3, "method": "command/exec",
                 "params": {
                     "command": child_args, "cwd": "/tmp/workspace", "timeoutMs": 8000,
                     "outputBytesCap": 4096,
@@ -767,7 +814,7 @@ def _inside() -> int:
             }
             server.stdin.write((json.dumps(child_request, separators=(",", ":")) + "\n").encode())
             server.stdin.flush()
-            child_response = _read_rpc_response(server, 2, stdout_buffer, timeout=12.0)
+            child_response = _read_rpc_response(server, 3, stdout_buffer, timeout=12.0)
             child_rpc_error = child_response.get("error") if isinstance(child_response, dict) else None
             report["builtin_command_exec_error_present"] = isinstance(child_rpc_error, dict)
             report["builtin_command_exec_error_code"] = (
@@ -844,22 +891,7 @@ def _inside() -> int:
             )
             checks["builtin_grandchild_result_received"] = report["builtin_grandchild_result_received"]
             checks["no_account_model_catalog_or_turn_rpc_sent"] = True
-            report["protocol_methods_sent"] = ["initialize", "initialized", "command/exec"]
-
-            thread_request = {
-                "jsonrpc": "2.0", "id": 3, "method": "thread/start",
-                "params": {"cwd": "/tmp/workspace", "ephemeral": True},
-            }
-            server.stdin.write((json.dumps(thread_request, separators=(",", ":")) + "\n").encode())
-            server.stdin.flush()
-            thread_response = _read_rpc_response(server, 3, stdout_buffer, timeout=10.0)
-            thread_result = thread_response.get("result") if isinstance(thread_response, dict) else None
-            thread = thread_result.get("thread") if isinstance(thread_result, dict) else None
-            thread_id = thread.get("id") if isinstance(thread, dict) else None
-            checks["ephemeral_thread_started_without_turn"] = isinstance(thread_id, str) and bool(thread_id)
-            report["thread_started"] = checks["ephemeral_thread_started_without_turn"]
-            if not checks["ephemeral_thread_started_without_turn"]:
-                raise RuntimeError("synthetic_thread_start_failed")
+            report["protocol_methods_sent"].append("command/exec")
 
             status_request = {
                 "jsonrpc": "2.0", "id": 4, "method": "mcpServerStatus/list",
@@ -934,10 +966,7 @@ def _inside() -> int:
                 mcp_child_report and mcp_child_report.get("descendant_result_received") is True
             )
             checks["mcp_grandchild_result_received"] = report["mcp_grandchild_result_received"]
-            report["protocol_methods_sent"] = [
-                "initialize", "initialized", "command/exec", "thread/start",
-                "mcpServerStatus/list", "mcpServer/tool/call",
-            ]
+            report["protocol_methods_sent"].extend(["mcpServerStatus/list", "mcpServer/tool/call"])
             report["tool_calls"] = 1
         else:
             checks["no_account_model_thread_or_tool_rpc_sent"] = True
