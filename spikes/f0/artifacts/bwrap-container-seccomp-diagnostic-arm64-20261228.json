@@ -75,6 +75,18 @@
     "existing_vm_start_attempt": "timed out before the VM became available",
     "additional_probe_run": false
   },
+  "root_cause_hypotheses": [
+    {
+      "hypothesis": "The outer container's masked or overmounted procfs entries may make the requested inner procfs mount too revealing to the kernel.",
+      "status": "plausible_unconfirmed",
+      "basis": "The kernel documents visibility checks for new procfs mounts in user namespaces, and Bubblewrap issue 738 reports the same EPERM symptom for nested procfs mounts when outer proc paths are masked.",
+      "missing_evidence": "This run did not capture sanitized /proc/self/mountinfo or an exact kernel mount error beyond EPERM.",
+      "references": [
+        "https://www.kernel.org/doc/html/latest/filesystems/proc.html#mount-restrictions",
+        "https://github.com/containers/bubblewrap/issues/738"
+      ]
+    }
+  ],
   "conclusion": {
     "container_bubblewrap_qualification": "FAIL",
     "root_cause_identified": false,
