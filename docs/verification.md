@@ -807,4 +807,13 @@ report. HA-to-runner jobs were skipped. R-SEC-02 remains **FAIL**, HAOS R-SEC-03
 remains **BLOCKED**, and F0 remains **NO-GO**. See the
 [sanitized artifact](../spikes/f0/artifacts/f0-pr-52247920849.json).
 
+Manual run [52251112170](https://github.com/vypdev/habitat/actions/runs/52251112170)
+passed 241/242 native x64 synthetic tests (one macOS-only skip) and installed
+locked Codex `0.180.0`. The runner's port-2222 bind preflight failed with
+`temporary_ssh_port_unavailable` before sshd started. HA received no SSH
+endpoint or App Server RPC; runtime cleanup passed, and HA Terminal confirmed
+the ephemeral key files were removed and the port closed. R-SEC-03 remains
+**BLOCKED** for HAOS and F0 remains **NO-GO**. See the
+[sanitized attempt record](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-03.json).
+
 Stable Codex `0.180.0` was also probed on four distinct native x64 `vypdev` runner names. The same AppArmor/user-namespace settings and built-in `namespace_setup` failure appeared on each; this does not establish a direct cause or cover every runner in the group. The evidence is in the [runner comparison artifact](../spikes/f0/artifacts/f0-vypdev-x64-runner-namespace-pool-20261228.json). R-SEC-02 remains **FAIL**.

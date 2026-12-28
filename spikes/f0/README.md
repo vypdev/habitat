@@ -192,6 +192,16 @@ closed after cancellation. No provider auth, model listing, inference, HA API,
 or household data was used. This is **BLOCKED** for HAOS transport, not an SSH
 session result. See the [sanitized attempt record](artifacts/ha-green-openssh-app-server-attempt-20261228-02.json).
 
+Manual run [52251112170](https://github.com/vypdev/habitat/actions/runs/52251112170)
+passed 241/242 native Linux x64 synthetic tests (one macOS-only skip; Python
+3.11.17) and installed Node 24.20.0, npm 11.19.0, and locked Codex `0.180.0`.
+The runner failed the port-2222 bind preflight with
+`temporary_ssh_port_unavailable` before sshd started, so HA received no
+endpoint and sent no SSH or App Server RPC. Runtime cleanup passed; HA Terminal
+removed the temporary key pair and confirmed port 2222 closed. The HAOS
+external-worker transport remains **BLOCKED**. See the
+[sanitized attempt record](artifacts/ha-green-openssh-app-server-attempt-20261228-03.json).
+
 ## Protocol-only App Server startup on OrbStack ARM64
 
 To start the pinned App Server with a fresh temporary Codex home, send only

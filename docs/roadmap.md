@@ -685,6 +685,8 @@ host policy changed; the built-in isolation gate remains **FAIL**.
 
 Manual run [52244929689](https://github.com/vypdev/habitat/actions/runs/52244929689) passed 241/242 synthetic tests on native Linux x64, installed the corrected locked runtime, and started the temporary listener. HA Terminal observed `ubuntu.runner:2222` closed, so host-key pinning failed before SSH or App Server RPC. The run was canceled at 5m08s; runtime cleanup passed and HA confirmed the key files absent and port closed. The HAOS external-worker gate remains **BLOCKED** because the TCP path is unresolved; F0 remains **NO-GO**. See the [sanitized attempt record](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-02.json).
 
+The next authorized one-shot run [52251112170](https://github.com/vypdev/habitat/actions/runs/52251112170) passed the 242-test native x64 suite (one macOS-only skip) and installed locked Codex `0.180.0`, but its port-2222 bind preflight failed with `temporary_ssh_port_unavailable` before sshd startup. HA received no endpoint; no SSH or App Server RPC occurred. Cleanup passed and HA Terminal confirmed the ephemeral key files were removed and port 2222 closed. The HAOS worker gate remains **BLOCKED**, and F0 remains **NO-GO**. See the [sanitized attempt record](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-03.json).
+
 PR run [52247920849](https://github.com/vypdev/habitat/actions/runs/52247920849)
 again passed the x64 suite and 31 OpenSSH checks but failed stable Codex's
 built-in child startup before a boundary report. Dynamic-only App Server
