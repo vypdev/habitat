@@ -590,6 +590,7 @@ def build_command(
         "--ro-bind", node_dir, "/runtime/node",
         "--ro-bind", package_dir, "/runtime/codex",
         "--ro-bind", script, "/probe.py",
+        "--ro-bind", str(pathlib.Path(script).with_name("broker.py")), "/broker.py",
         "--chdir", "/tmp",
         "--setenv", "PATH", "/runtime/node:/usr/bin",
         "--setenv", "HOME", "/tmp/home",

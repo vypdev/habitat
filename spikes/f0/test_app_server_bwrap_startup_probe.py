@@ -150,7 +150,7 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
         })
         self.assertNotIn("private path", output.getvalue())
 
-    def test_command_is_fail_closed_and_binds_only_runtime_and_probe(self):
+    def test_command_is_fail_closed_and_binds_only_runtime_probe_and_broker_contract(self):
         command = probe.build_command(
             bwrap="/usr/bin/bwrap",
             script="/tmp/f0/app_server_bwrap_startup_probe.py",
@@ -179,6 +179,8 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
         self.assertIn("/tmp/f0/codex", command)
         self.assertIn("/opt/node/bin", command)
         self.assertIn("/tmp/f0/app_server_bwrap_startup_probe.py", command)
+        self.assertIn("/tmp/f0/broker.py", command)
+        self.assertIn("/broker.py", command)
         self.assertNotIn("--share-net", command)
         self.assertNotIn("--share-pid", command)
         self.assertNotIn("--dev-bind", command)
