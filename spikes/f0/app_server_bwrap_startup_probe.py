@@ -1103,10 +1103,13 @@ def _inside() -> int:
             thread_result = thread_response.get("result") if isinstance(thread_response, dict) else None
             thread = thread_result.get("thread") if isinstance(thread_result, dict) else None
             thread_id = thread.get("id") if isinstance(thread, dict) else None
+            report["thread_start_result_present"] = isinstance(thread_result, dict)
+            report["thread_start_thread_present"] = isinstance(thread, dict)
+            report["thread_start_thread_id_string"] = isinstance(thread_id, str) and bool(thread_id)
             if default_profile_child_mode:
                 active_profile = thread_result.get("activePermissionProfile") if isinstance(thread_result, dict) else None
                 active_profile_id = active_profile.get("id") if isinstance(active_profile, dict) else None
-                report["active_permission_profile_id"] = active_profile_id
+                report["thread_start_active_permission_profile_present"] = isinstance(active_profile, dict)
                 checks["default_permission_profile_selected"] = active_profile_id == DEFAULT_PERMISSION_PROFILE
                 checks["no_thread_start_profile_selector"] = "permissions" not in thread_request["params"]
             checks["ephemeral_thread_started_without_turn"] = isinstance(thread_id, str) and bool(thread_id)
