@@ -715,3 +715,7 @@ child passed selected controls; neither satisfies the complete built-in and
 all-descendant isolation requirement. HA-to-runner SSH jobs were skipped. Keep
 the Worker disabled and F0 **NO-GO**. See the [sanitized run
 artifact](../../spikes/f0/artifacts/f0-pr-52238443220.json).
+
+### F0 follow-up: HA-to-runner attempt (2026-12-28)
+
+The single approved HA Green-to-runner attempt stopped during runtime installation because the runner job had no `npm` in its PATH (exit 127). The temporary sshd was not started; no SSH session or App Server RPC occurred. HA Terminal confirmed removal of the one-use key files. The PR-only workflow now sets up Node 24.20.0 before installing the locked runtime; it has not been exercised by another HA dispatch. This is a tooling failure, not evidence for or against the transport design. The independent Worker decision and deployment qualification remain provisional and open. See the [sanitized attempt record](../../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228.json).

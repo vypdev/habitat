@@ -828,3 +828,5 @@ inference, or HA was used; runner process egress was not isolated. See the
 [AC-14](home-assistant-integration.md#ac-14), [AC-18](home-assistant-integration.md#ac-18), [AC-19](deployment-and-operations.md#ac-19), [AC-21](home-assistant-integration.md#ac-21), [AC-48](asset-catalog.md#ac-48), [AC-49](asset-catalog.md#ac-49), [AC-57](home-assistant-integration.md#ac-57).
 
 See the [verification strategy and traceability](../docs/verification.md#requirements-traceability).
+
+The one-shot HA Green transport attempt on 2026-12-28 failed before listener startup because the runner lacked `npm` in PATH. No SSH session, provider request, or HA API access occurred; HA Terminal confirmed removal of the temporary private and public key files. This is not transport qualification and does not close the F0 isolation gate. See the [sanitized attempt record](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228.json).

@@ -663,3 +663,5 @@ under outer Bubblewrap with `namespace_setup`; the dynamic-only thread and
 separate custom MCP child passed selected controls. The required built-in gate
 failed and HA-to-runner SSH jobs were skipped. These results leave R-SEC-02
 and F0 **FAIL / NO-GO**. See the [sanitized run record](../spikes/f0/artifacts/f0-pr-52238443220.json).
+
+The next manual run [52239982739](https://github.com/vypdev/habitat/actions/runs/52239982739) started the approved HAOS external-worker probe but stopped before opening its temporary SSH listener because npm was missing from the runner PATH. The workflow now sets up Node 24.20.0 before the locked runtime install. The one-use key files were removed from HA Terminal; no SSH session occurred. The HAOS worker gate remains **BLOCKED** pending an explicitly authorized attempt with the corrected workflow. See the [sanitized attempt record](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228.json).
