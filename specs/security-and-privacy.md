@@ -14,7 +14,6 @@ Related contracts: [Codex agent contract](agent-contract.md), [Deployment and op
 
 Related decisions: [ADR-006](../docs/adr/006-local-first-data-isolation.md), [ADR-012](../docs/adr/012-deployment-identity-and-rbac.md), [ADR-026](../docs/adr/026-supervisor-admin-token-isolation.md), [ADR-027](../docs/adr/027-independent-agent-worker.md).
 
-
 ## Security and privacy controls
 
 ### Threat model
@@ -405,7 +404,6 @@ child-to-auth-storage boundary. It remains F0 spike evidence only; keep the
 agent disabled until the full gate passes on each target. See the
 [remote-MCP worker record](../docs/f0-validation.md#remote-mcp-with-separate-websocket-worker).
 
-
 The selected topology does not pass F0 by itself. Existing OrbStack ARM64
 worker runs are sidecar/no-model feasibility evidence; they do not prove
 model-originated calls, all built-in tools, child-to-auth-storage denial, or
@@ -792,7 +790,6 @@ MCP child passed selected controls, which does not satisfy R-SEC-02 or AC-52.
 AppArmor is still only a hypothesis for the nested failure, and no host policy
 was changed. Keep F0 **NO-GO**; see the [sanitized artifact](../spikes/f0/artifacts/f0-pr-52233882086.json).
 
-
 Native OrbStack ARM64 stable `0.180.0` run passed exact locked package
 installation and App Server initialize, then failed `codex sandbox` and the
 built-in `command/exec` child at `namespace_setup` without a child report. The
@@ -898,3 +895,5 @@ Manual native x64 workflow [52286683945](https://github.com/vypdev/habitat/actio
 The subsequent default-profile child matrix passed on the disposable OrbStack Ubuntu 24.04.5 ARM64 VM with stable Codex `0.180.0`, Node `24.20.0`, and Bubblewrap `0.9.0`. One direct `command/exec` child, its descendant, one synthetic MCP child, and its descendant denied the synthetic auth file, host filesystem marker, host PID, host IPC/Unix socket, IPv4/IPv6 loopback controls, DNS configuration, Docker socket, and provider/HA token names; capabilities were empty and all observed parent/child environment names stayed within the explicit allowlist. The child could read its parent procfs environment, but the inspected names excluded `ACCESS_TOKEN` and checked HA-token names; no values were retained. This proves an allowlisted environment in this test, not unreadable procfs. The synthetic MCP runtime reported connected with one tool. No model or HA request occurred. The outer Bubblewrap boundary is diagnostic and does not qualify the product network guard. R-SEC-02 remains **FAIL**, F0 **NO-GO**, and the Agent Worker disabled. See the [sanitized matrix artifact](../spikes/f0/artifacts/codex-stable-0.180.0-default-profile-child-matrix-arm64-20261228.json).
 
 The final native x64 default-profile matrix dispatch passed its 259-test synthetic suite (one macOS-only skip), but Codex `0.180.0` returned typed RPC `-32603 / namespace_setup` from `thread/start` before creating a thread, selecting the default profile, or launching a direct or MCP child. It supplies no x64 child-isolation evidence. The one authorized HA Green SSH attempt separately stopped at the runner's occupied port `2222` before sshd or a listener started; no host key was pinned and no SSH authentication or App Server session occurred. The ephemeral HA key files were removed and the port was closed after cleanup. HAOS transport remains **BLOCKED**. See the [x64 diagnostic](../spikes/f0/artifacts/codex-stable-0.180.0-default-profile-child-matrix-x64-52293348565.json), the [HA attempt artifact](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-06.json), and [F0 validation](../docs/f0-validation.md).
+
+A later no-auth container diagnostic on OrbStack ARM64 found that Docker `29.8.2`'s default seccomp profile denied Bubblewrap user-namespace creation. Narrow temporary syscall allowances supported only a minimal no-proc run; proc mounting remained denied, including with seccomp or AppArmor independently unconfined. The root cause is unknown, the temporary profiles are not product policy, and this result does not qualify a Worker container. Keep R-SEC-02 **FAIL** and F0 **NO-GO**. See the [sanitized result](../spikes/f0/artifacts/bwrap-container-seccomp-diagnostic-arm64-20261228.json).

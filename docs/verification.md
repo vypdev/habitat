@@ -657,7 +657,6 @@ did not project the schema's `toolsError` or count object-shaped tools, so no
 safe launch cause was available. No tool-call or child report occurred. See
 the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52198108313.json).
 
-
 PR run [52198666296](https://github.com/vypdev/habitat/actions/runs/52198666296)
 passed 216/217 tests with one macOS-only skip. The MCP row reported
 `runtimeStatus: failed`, a nonempty `toolsError`, and zero tools. Its fixed
@@ -665,7 +664,6 @@ category remained `other_or_unspecified`, so no cause was identified. The
 `readOnly` direct command again failed with `sandbox_setup`; no MCP tool-call
 or child report occurred. See the
 [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52198666296.json).
-
 
 PR run [52199328150](https://github.com/vypdev/habitat/actions/runs/52199328150)
 passed 216/217 tests with one macOS-only skip. The direct `readOnly` command
@@ -873,3 +871,5 @@ A subsequent stable `0.180.0` ARM64 no-auth probe used the ordinary configured d
 Manual native x64 run [52286683945](https://github.com/vypdev/habitat/actions/runs/52286683945) repeated the exact checked-in probe with Codex `0.180.0`, Node `24.20.0`, and Python `3.11.17`. The suite ran 252 tests with one macOS-only skip and no failures. The profile was active, the direct child could not read synthetic auth storage, and the child environment lacked the provider-key marker. Runner process egress was not isolated; provider auth, model listing, inference, and HA access were false, and HA jobs were skipped. This is a targeted native x64 direct-child **PASS**, not full isolation or deployment qualification; R-SEC-02 and F0 remain **FAIL / NO-GO**. See the [sanitized result](../spikes/f0/artifacts/codex-stable-0.180.0-default-profile-auth-deny-x64-52286683945.json).
 
 The broader default-profile matrix passed on the disposable OrbStack ARM64 VM: one `command/exec` child, one nested-Bubblewrap MCP child, and one descendant for each passed the selected synthetic controls under outer Bubblewrap. The direct child could read its parent procfs environment, but the inspected names were allowlisted and excluded the synthetic access-token name and checked HA-token names; no values were recorded. This result is targeted ARM64 diagnostic evidence and does not qualify every built-in/MCP child or the product guard. The final native x64 matrix dispatch passed the 259-test suite (one macOS-only skip) but received RPC `-32603 / namespace_setup` from `thread/start` before it created a thread or launched a `command/exec` or MCP child, so it provides no x64 child-boundary evidence. R-SEC-02 remains **FAIL** and F0 **NO-GO**. See the [ARM64 matrix artifact](../spikes/f0/artifacts/codex-stable-0.180.0-default-profile-child-matrix-arm64-20261228.json) and the [sanitized x64 diagnostic artifact](../spikes/f0/artifacts/codex-stable-0.180.0-default-profile-child-matrix-x64-52293348565.json).
+
+Container-runtime follow-up on OrbStack ARM64 found that the Docker default seccomp profile blocks Bubblewrap user-namespace creation. Temporary syscall allowances allowed a minimal no-proc run, while proc mounting still failed; independently removing seccomp or AppArmor did not resolve that mount. This is **FAIL** evidence for the tested container setup and does not identify a safe policy. Standalone Compose remains unqualified; do not promote the temporary profiles. See [F0 validation](f0-validation.md) and the [sanitized diagnostic](../spikes/f0/artifacts/bwrap-container-seccomp-diagnostic-arm64-20261228.json).

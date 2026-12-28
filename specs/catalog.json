@@ -284,6 +284,7 @@
         "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-auth-deny-arm64-20261228.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-auth-deny-x64-52286683945.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-child-matrix-arm64-20261228.json",
+        "spikes/f0/artifacts/bwrap-container-seccomp-diagnostic-arm64-20261228.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-child-matrix-x64-52293348565.json"
       ]
     },
@@ -488,6 +489,7 @@
         "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-auth-deny-arm64-20261228.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-auth-deny-x64-52286683945.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-child-matrix-arm64-20261228.json",
+        "spikes/f0/artifacts/bwrap-container-seccomp-diagnostic-arm64-20261228.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-child-matrix-x64-52293348565.json"
       ]
     },
