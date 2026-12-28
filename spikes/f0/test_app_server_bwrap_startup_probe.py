@@ -394,6 +394,7 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
         )
         self.assertNotIn("HABITAT_F0_NODE", outer_environment)
         self.assertNotIn("HABITAT_F0_WORKSPACE", outer_environment)
+        self.assertIn("HABITAT_F0_EXPECTED_CODEX_VERSION", outer_environment)
         self.assertIn("HABITAT_F0_NODE", direct_environment)
         self.assertIn("HABITAT_F0_WORKSPACE", direct_environment)
         self.assertEqual(

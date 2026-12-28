@@ -247,11 +247,16 @@ OpenSSH is selected as the product transport architecture; do not confuse that
 decision with qualification or enable the Agent Worker until the remaining F0
 gates pass on each target.
 The PR workflow may run the standard synthetic suite and, only when manually
-requested, set up Node 24.20.0, install the exact F0 alpha package from the
-committed npm lock in
-runner temp, and send only App Server `initialize`/`initialized`. That manual
-probe uses no auth, account, model, turn, tool, or Home Assistant RPC and does
-not establish egress isolation. It must clean temporary runtime and state.
+requested, set up Node 24.20.0 and resolve the exact `0.181.0-alpha.33` package
+in runner temp from `registry.npmjs.org`, with lifecycle scripts disabled. The
+alpha probe is limited to `initialize`, `initialized`, and ephemeral
+`thread/start` inside outer Bubblewrap; it uses no provider auth, model turn,
+tool call, or Home Assistant. The one authorized x64 run installed the exact
+package but stopped before App Server execution because its synthetic expected
+version variable was missing from the harness environment allowlist. No alpha
+runtime result exists, and that one-shot approval is consumed. Stable
+`0.180.0` remains pinned. The run did not establish process-level egress
+isolation. Temporary runtime and state were cleaned up.
 Another manual-only input starts a synthetic stdio MCP child and uses direct
 App Server MCP RPCs without a model turn. On native Linux x64 run
 `52068805617`, the standalone `bwrap` namespace marker probe passed, but the
@@ -528,4 +533,4 @@ The locked stable Codex `0.180.0` CLI generated default App Server schemas that 
 
 Manual run [52342859658](https://github.com/vypdev/habitat/actions/runs/52342859658) passed 270/271 native Linux x64 synthetic tests (one macOS-only skip; Python 3.11.17) and installed locked Codex `0.180.0`. The one-shot HA SSH job failed closed because the runner could not bind port `2222`; sshd never started and HA sent no SSH or App Server traffic. Runner cleanup and HA key-file removal passed; only the ephemeral public key appeared in workflow environment debug output. The attempt is consumed. HAOS transport remains **BLOCKED**, R-SEC-02 **FAIL**, and F0 **NO-GO**; see [the sanitized attempt](spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-10.json).
 
-The Bubblewrap diagnostic now reports only an allowlisted stderr signature; it never stores raw error text. Focused tests passed 10/10 and the local suite passed 271/272 on macOS ARM64, with one Linux-only kernel check skipped. No new native x64 runtime result exists; the nested namespace gate is still **FAIL**, and the Worker remains disabled. See [F0 validation](docs/f0-validation.md).
+The Bubblewrap diagnostic reports only allowlisted stderr signatures; it never stores raw error text. Manual x64 run [52355596846](https://github.com/vypdev/habitat/actions/runs/52355596846) passed 275 of 276 synthetic tests (one macOS-only skip), installed Codex `0.181.0-alpha.33`, and completed the package/license inventory. Its harness stopped before App Server execution because `HABITAT_F0_EXPECTED_CODEX_VERSION` was missing from the probe's environment allowlist. No RPC ran. The allowlist and regression test are corrected locally; the focused probe tests passed 38/38 and the full local suite passed 275/276 with one macOS-only skip. Another alpha dispatch needs separate approval. This does not change the stable `0.180.0` pin or the native x64 namespace **FAIL**. HAOS transport remains **BLOCKED**, the Worker remains disabled, and F0 remains **NO-GO**. See [the sanitized alpha artifact](spikes/f0/artifacts/codex-alpha-thread-start-x64-52355596846.json) and [F0 validation](docs/f0-validation.md).

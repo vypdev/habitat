@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "probe_name": "codex_alpha_0.181.0-alpha.33_native_linux_x64_thread_start",
+  "workflow_run_id": 52355596846,
+  "workflow_run_url": "https://github.com/vypdev/habitat/actions/runs/52355596846",
+  "run_number": 241,
+  "event": "workflow_dispatch",
+  "head_branch": "f0/openssh-pairing-pr-tests",
+  "head_sha": "ec48869db6778339170d9381bb6a67ba05c27895",
+  "started_at_utc": "2026-12-28T18:13:29Z",
+  "completed_at_utc": "2026-12-28T18:14:01Z",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "native_runner": true,
+    "runner_group": "vypdev",
+    "python": "3.11.17",
+    "node": "24.20.0",
+    "npm": "11.19.0",
+    "bubblewrap": "0.11.1"
+  },
+  "synthetic_suite": {
+    "result": "pass",
+    "tests_run": 276,
+    "skipped": 1,
+    "skip_reason": "raster rendering requires macOS sips",
+    "elapsed_seconds": 2.350
+  },
+  "alpha_package": {
+    "result": "installed",
+    "version": "0.181.0-alpha.33",
+    "platform_package": "0.181.0-alpha.33-linux-x64",
+    "registry": "https://registry.npmjs.org",
+    "resolved_package_count": 7,
+    "installed_package_count": 2,
+    "lifecycle_scripts": "disabled",
+    "package_lock_sha256": "7558194486902c2c4983030ed680a2d956b983dc16f1ea93b07d44bea6a7ac28",
+    "license_inventory": "completed"
+  },
+  "probe": {
+    "result": "fail_before_app_server_exec",
+    "failure_category": "sandbox_boundary_check_failed",
+    "failed_check": "only_allowlisted_environment_present",
+    "bubblewrap_stderr_bytes": 0,
+    "other_synthetic_boundary_checks": "pass",
+    "runtime_version_observed": null,
+    "protocol_methods_sent": [],
+    "authenticated": false,
+    "model_catalog_requested": false,
+    "thread_started": false,
+    "turn_started": false,
+    "tool_calls": 0,
+    "home_assistant_access": false
+  },
+  "cleanup": "pass",
+  "runner_process_egress_isolated": false,
+  "alpha_dispatch_authorization_consumed": true,
+  "retry_performed": false,
+  "stable_codex_pin_changed": false,
+  "interpretation": "The exact alpha package installed successfully, but the test harness rejected its own synthetic HABITAT_F0_EXPECTED_CODEX_VERSION environment variable before launching the App Server. No RPC or alpha runtime startup result was obtained. This run does not identify a Codex/Bubblewrap compatibility result or prove deployment isolation."
+}

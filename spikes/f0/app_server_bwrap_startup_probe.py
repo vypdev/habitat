@@ -733,6 +733,7 @@ def _inside_allowed_environment(
         "HABITAT_F0_PARENT_MARKER_PATH", "HABITAT_F0_PARENT_UNIX_PATH",
         "HABITAT_F0_CONTROL_IPV4_PORT", "HABITAT_F0_CONTROL_IPV6_PORT",
         "HABITAT_F0_NESTED_BWRAP_PATH", "HABITAT_F0_CODEX_JS",
+        "HABITAT_F0_EXPECTED_CODEX_VERSION",
         *(f"HABITAT_F0_PARENT_NS_{name.upper()}" for name in parent_namespaces),
     }
     if direct_host_child_mode:
