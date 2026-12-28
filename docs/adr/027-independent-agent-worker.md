@@ -821,3 +821,13 @@ does not identify the cause of the nested Bubblewrap failure on the sampled
 runners and does not make the test-only Landlock wrapper a qualifying
 substitute. Keep the integrated Worker disabled and the isolation decision
 open. See the [tagged upstream sandbox contract](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/linux-sandbox/README.md).
+
+A disposable OrbStack Ubuntu 24.04.5 ARM64 VM subsequently passed stable
+`0.180.0` initialize-only stdio startup and selected `codex sandbox` checks for
+local TCP denial, outside-workspace write denial, and a same-sandbox
+descendant. The sandbox child also inherited a synthetic `OPENAI_API_KEY`
+environment marker. The VM's available user namespaces distinguish it from
+the sampled x64 runner host prerequisites, but do not explain their failure.
+This is not a complete App Server child matrix or a deployment pass; keep the
+F0 isolation gate **NO-GO** and the Agent Worker disabled. See the
+[sanitized VM artifact](../../spikes/f0/artifacts/codex-stable-0.180.0-orbstack-vm-arm64-20261228.json).

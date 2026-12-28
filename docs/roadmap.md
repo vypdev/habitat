@@ -708,3 +708,21 @@ same unresolved AppArmor/user-namespace restriction. F0 remains **NO-GO**. See
 the [sanitized run record](../spikes/f0/artifacts/f0-pr-52247920849.json).
 
 The same stable `0.180.0` failure and AppArmor/user-namespace settings were then compared across four distinct native x64 runner names, `ubuntu-runner-1` through `ubuntu-runner-4`. All four runs reported the same namespace probe results and failed the built-in child before a report. This broadens the evidence beyond one machine but does not prove the sampled names exhaust `vypdev` or identify AppArmor as the direct cause. See the [sanitized comparison](../spikes/f0/artifacts/f0-vypdev-x64-runner-namespace-pool-20261228.json).
+
+The corrected OrbStack ARM64 guard preflight later passed 109/109 synthetic
+checks. IPv4/IPv6 default-DROP was present before Worker creation and after
+guard restart; positive controls established synthetic Core/HA/LAN and
+internal-DNS reachability before policy, and Worker peer plus DNS-resolved
+SSRF traffic stayed blocked before startup, after guard failure, and after
+restart. Provider egress, product lifecycle, and both supported deployment
+topologies remain unqualified. This is partial F0 evidence and does not change
+the **NO-GO** gate. See the [run-specific artifact](../spikes/f0/artifacts/openssh-app-server-preflight-arm64-20261228.json).
+
+A disposable Ubuntu 24.04.5 ARM64 VM on OrbStack passed stable Codex
+`0.180.0` App Server initialize-only stdio and selected built-in sandbox
+controls, including local TCP and outside-workspace write denial. The sandbox
+child still inherited a synthetic `OPENAI_API_KEY` marker. This demonstrates
+that the runtime can start and sandbox on this VM, while the environment/auth
+boundary fails without an outer environment allowlist. It is not a standalone
+Compose or HAOS deployment pass. F0 remains **NO-GO**; see the
+[sanitized runtime artifact](../spikes/f0/artifacts/codex-stable-0.180.0-orbstack-vm-arm64-20261228.json).

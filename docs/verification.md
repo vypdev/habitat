@@ -827,9 +827,10 @@ bind-checked ports 2222 and 2223 and closed each socket immediately. Port 2222
 was in use; 2223 was locally bindable. The probe emitted only fixed categories,
 never called `listen()`, and made no remote connection. The x64 suite passed
 247/248 tests (one macOS-only skip) and all 31 local OpenSSH checks passed;
-stable Codex built-in isolation still failed. The complete local suite also
-passed 248 tests with one macOS-specific skip on macOS ARM64/Python 3.14.6
-after permitting loopback for the existing synthetic HTTP tests. See the
+stable Codex built-in isolation still failed. The complete local suite later
+passed 252 tests (251 passed; the raster-rendering test skipped because macOS
+`sips` was unavailable) on macOS ARM64/Python 3.14.6 in 2.990 seconds after
+permitting loopback for the existing synthetic HTTP tests. See the
 [sanitized port preflight artifact](../spikes/f0/artifacts/runner-ssh-port-preflight-20261228.json).
 
 The one-shot approved dispatch [52268906659](https://github.com/vypdev/habitat/actions/runs/52268906659) later repeated the test on port 2222. Its native x64 suite passed 251/252 tests (one macOS-only skip), but the local bind again failed with `temporary_ssh_port_in_use` before sshd startup. HA made no SSH connection or App Server RPC. Runner cleanup passed; HA confirmed the key files were removed, port 2222 closed, and no SSH process remained. R-SEC-03 stays **BLOCKED** and F0 stays **NO-GO**. See the [sanitized attempt artifact](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-05.json).
@@ -844,3 +845,25 @@ legacy Landlock mode cannot isolate App Server Unix sockets. This does not
 explain the sampled runners' nested namespace failure. The custom
 Landlock/seccomp wrapper evidence remains partial and cannot satisfy the
 built-in child gate. See the [tagged upstream contract](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/linux-sandbox/README.md).
+
+The corrected 2026-12-28 OrbStack ARM64 guard preflight passed 109/109
+synthetic checks. It installed IPv4/IPv6 default-DROP before Worker creation
+and reinstalled it after guard restart; reachable Core/HA/LAN and internal-DNS
+controls were checked before policy, and Worker peer plus DNS-resolved SSRF
+probes stayed blocked before startup, after guard failure, and after restart.
+Link-local metadata was denied before startup. The Worker had no
+`NET_ADMIN`, Docker socket, or privileged mode. Provider egress and either
+supported deployment remain unqualified. See the
+[sanitized artifact](../spikes/f0/artifacts/openssh-app-server-preflight-arm64-20261228.json).
+
+A disposable OrbStack Ubuntu 24.04.5 ARM64 VM later passed stable Codex
+`0.180.0` initialize-only stdio startup and selected built-in sandbox controls:
+reachable synthetic IPv4 loopback was denied, an outside-workspace write was
+denied, and a descendant started in the sandbox. The same sandbox passed a
+synthetic `OPENAI_API_KEY` environment marker to its child, so Bubblewrap alone
+does not satisfy the environment/auth boundary. A clean `env -i` launch
+initialized App Server but did not exercise authenticated tools. No provider
+authentication, model listing, inference, HA, or household data was used. This
+is **PARTIAL PASS** for selected runtime controls and **FAIL** for synthetic
+auth-environment isolation, not deployment qualification. See the
+[sanitized VM artifact](../spikes/f0/artifacts/codex-stable-0.180.0-orbstack-vm-arm64-20261228.json).

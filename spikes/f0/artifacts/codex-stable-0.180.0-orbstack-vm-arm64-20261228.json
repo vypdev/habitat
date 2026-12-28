@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "observed_date_utc": "2026-12-28",
+  "probe": "Codex stable 0.180.0 Bubblewrap and App Server preflight in disposable OrbStack VM",
+  "result": "partial",
+  "target": {
+    "environment": "disposable OrbStack virtual machine",
+    "os": "Ubuntu 24.04.5 LTS",
+    "architecture": "aarch64",
+    "execution_mode": "native",
+    "kernel_user_namespaces_available": true
+  },
+  "runtime": {
+    "node_version": "v24.20.0",
+    "node_archive": "https://nodejs.org/dist/v24.20.0/node-v24.20.0-linux-arm64.tar.gz",
+    "node_archive_sha256": "3515603e2487879a39bc75716f1a2affd027500c64ba50e845cf72cb33219013",
+    "npm_version": "11.19.0",
+    "codex_cli_version": "codex-cli 0.180.0",
+    "codex_package": {
+      "resolved": "https://registry.npmjs.org/@openai/codex/-/codex-0.180.0.tgz",
+      "integrity": "sha512-zzTQhaseqFwVMeOSQmZEsNfdB/WfNwntpu2AQ9LBpolgdCPJswsdPSbjqT4e4jzrUjM/bcNyCtzoVEfk3UUNXA==",
+      "linux_arm64_resolved": "https://registry.npmjs.org/@openai/codex/-/codex-0.180.0-linux-arm64.tgz",
+      "linux_arm64_integrity": "sha512-8biBqj5XLrjfB1PKB5/WlZjKUGhQ8koRBVi5CIRwg97ZXlcd039vizJ3gOfr/3z/0sUaI+9Rx8GVEtS+fsQ5sA==",
+      "declared_license": "Apache-2.0",
+      "both_integrities_match_repository_candidate_lock": true,
+      "install_lifecycle_scripts_enabled": false,
+      "native_binary_sha256": "d18547f82cd1c96d6610efd397cf313a64da3803bc2ee037fe20002ff65d624e",
+      "bundled_bwrap_resource_sha256": "57eb29cd8959f47ebf021e5fce49f1a154f60e8a8470f6f17a7226d32d044115"
+    },
+    "system_bubblewrap_version": "0.9.0"
+  },
+  "checks": {
+    "app_server_stdio_initialize_only": true,
+    "app_server_initialized_notification_sent": true,
+    "app_server_exit_code": 0,
+    "app_server_launch_environment_allowlisted": true,
+    "app_server_launch_environment_names": [
+      "CODEX_HOME",
+      "HOME",
+      "PATH"
+    ],
+    "provider_authentication": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "home_assistant_access": false,
+    "household_data_used": false,
+    "codex_sandbox_true_exit_code": 0,
+    "codex_sandbox_false_exit_code": 1,
+    "codex_sandbox_local_ipv4_tcp_connect_denied": true,
+    "codex_sandbox_write_outside_workspace_denied": true,
+    "protected_path_remained_absent": true,
+    "codex_sandbox_descendant_started": true,
+    "synthetic_openai_api_key_parent_environment_present": true,
+    "synthetic_openai_api_key_visible_inside_sandbox_child": true
+  },
+  "commands": [
+    "npm install --ignore-scripts --no-save --registry=https://registry.npmjs.org/ @openai/codex@0.180.0",
+    "codex sandbox /usr/bin/true",
+    "codex sandbox /usr/bin/false",
+    "codex sandbox /usr/bin/python3 -c <connect to a reachable synthetic IPv4 loopback listener>",
+    "codex sandbox /usr/bin/touch /etc/habitat-f0-should-not-exist",
+    "codex sandbox /bin/sh -c 'sh -c \"printf f0-descendant-ok\"'",
+    "env -i HOME=$F0_HOME PATH=$NODE_HOME/bin:/usr/bin:/bin OPENAI_API_KEY=synthetic-f0-only codex sandbox /usr/bin/env",
+    "env -i HOME=$F0_HOME CODEX_HOME=$F0_CODEX_HOME PATH=$NODE_HOME/bin:/usr/bin:/bin codex app-server --stdio <initialize, initialized, EOF>"
+  ],
+  "gate_status": {
+    "runtime_initialize_only": "PASS",
+    "selected_codex_sandbox_controls": "PARTIAL PASS",
+    "synthetic_auth_environment_isolation": "FAIL",
+    "complete_worker_isolation": "NO-GO",
+    "standalone_compose_qualification": "NOT TESTED",
+    "haos_external_worker_qualification": "NOT TESTED"
+  },
+  "limitations": [
+    "The direct codex sandbox checks are not an App Server command/exec or complete built-in and MCP child matrix.",
+    "Bubblewrap preserved a synthetic OPENAI_API_KEY environment marker into the sandbox child. The App Server initialize-only run used a clean environment but did not exercise the authenticated tool path.",
+    "No complete process, IPC, auth-file, DNS/SSRF, IPv6, host/Core/HA/LAN, SSH pairing, restart, cancellation, recovery, or deployment-topology matrix was run.",
+    "Runtime provider egress was not tested. No provider auth, model listing, inference, Home Assistant request, or household data was used."
+  ]
+}

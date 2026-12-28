@@ -19,9 +19,20 @@ inference require separate run-specific maintainer approval; synthetic local
 SSH keys may be used for transport and pairing probes. Only same-repository PRs
 may run on persistent self-hosted runners. Do not add schedule, release, or
 issue automation.
-No supported Habitat deployment has passed F0. Native x64 stable Codex
-`0.180.0` still fails the built-in child isolation gate even though a selected
-test-only Bubblewrap MCP child slice passed. Keep the Agent Worker disabled;
+No supported Habitat deployment has passed F0. The corrected OrbStack ARM64
+network-guard preflight passed 109/109 synthetic checks, including IPv4/IPv6
+default-DROP before Worker creation and after guard restart, with Core/HA/LAN
+positive controls and blocked Worker peer/SSRF probes through guard failure
+and restart. IPv6 was disabled on the internal network; the Worker had no
+`NET_ADMIN`, Docker socket, or privileged mode. Provider egress and either
+deployment remain unqualified. Native x64 stable Codex `0.180.0` still fails
+the built-in child isolation gate at
+`namespace_setup`; the same condition appeared on four named runners, without
+proof of direct cause or pool-wide coverage. A disposable OrbStack Ubuntu
+24.04.5 ARM64 VM passed initialize-only stdio startup and selected Codex
+sandbox controls, but the sandbox child inherited a synthetic
+`OPENAI_API_KEY` environment marker. This does not pass the full child or
+deployment gates. Keep the Agent Worker disabled;
 see [F0 validation](docs/f0-validation.md) for run-specific evidence.
 
 ## Documentation and conflicts
