@@ -778,3 +778,11 @@ This shows repeatability across the sampled instances, not that those names
 exhaust the runner group or that AppArmor is the direct cause. No host policy
 changed. The complete worker isolation gate remains **FAIL**. See the
 [sanitized comparison](../../spikes/f0/artifacts/f0-vypdev-x64-runner-namespace-pool-20261228.json).
+
+Source review of the exact stable `rust-v0.180.0` tag confirms that its
+filesystem-restricted command sandbox depends on Bubblewrap and seccomp; the
+documented legacy Landlock mode cannot isolate App Server Unix sockets. This
+does not identify the cause of the nested Bubblewrap failure on the sampled
+runners and does not make the test-only Landlock wrapper a qualifying
+substitute. Keep the integrated Worker disabled and the isolation decision
+open. See the [tagged upstream sandbox contract](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/linux-sandbox/README.md).

@@ -414,6 +414,12 @@ remain follow-up decisions.
    It does not resolve the unwrapped auth-file leak or nested Bubblewrap
    failure, and it does not qualify every child or deployment. See the
    [stable x64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-x64-run85.json).
+   Upstream source review of the exact stable `rust-v0.180.0` tag says
+   filesystem-restricted commands require Bubblewrap and its legacy Landlock
+   mode cannot isolate App Server Unix sockets. Keep that wrapper evidence
+   partial; do not treat it as a substitute for built-in child isolation. The
+   nested failure cause remains unconfirmed. See the [tagged sandbox
+   contract](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/linux-sandbox/README.md).
 3. Qualify genuine Supervisor/HAOS and the maintainer-confirmed standalone
    Habitat Compose host separately. Record native or emulated architecture,
    Ingress identity, storage, lifecycle, runtime versions, and the complete

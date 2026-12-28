@@ -803,6 +803,14 @@ inference, or HA was used; runner process egress was not isolated. See the
 [sanitized artifact](../spikes/f0/artifacts/f0-pr-52238443220.json). Keep F0
 **NO-GO** and the Agent Worker disabled.
 
+The exact stable `rust-v0.180.0` upstream sandbox contract requires Bubblewrap
+for filesystem-restricted execution and states that legacy Landlock cannot
+isolate App Server Unix sockets. This source review does not explain the
+sampled runners' nested `namespace_setup` failure. It does mean selected
+Landlock/seccomp wrapper checks are not a replacement for the required
+built-in child boundary. Keep R-SEC-02 **FAIL** and the Worker disabled; see
+the [tagged upstream contract](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/linux-sandbox/README.md).
+
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |

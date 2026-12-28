@@ -828,3 +828,10 @@ after permitting loopback for the existing synthetic HTTP tests. See the
 [sanitized port preflight artifact](../spikes/f0/artifacts/runner-ssh-port-preflight-20261228.json).
 
 Stable Codex `0.180.0` was also probed on four distinct native x64 `vypdev` runner names. The same AppArmor/user-namespace settings and built-in `namespace_setup` failure appeared on each; this does not establish a direct cause or cover every runner in the group. The evidence is in the [runner comparison artifact](../spikes/f0/artifacts/f0-vypdev-x64-runner-namespace-pool-20261228.json). R-SEC-02 remains **FAIL**.
+
+Source review of the exact `rust-v0.180.0` Linux sandbox contract confirms
+that filesystem-restricted execution depends on Bubblewrap and seccomp; the
+legacy Landlock mode cannot isolate App Server Unix sockets. This does not
+explain the sampled runners' nested namespace failure. The custom
+Landlock/seccomp wrapper evidence remains partial and cannot satisfy the
+built-in child gate. See the [tagged upstream contract](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/linux-sandbox/README.md).
