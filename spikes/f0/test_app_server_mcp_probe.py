@@ -112,6 +112,7 @@ class McpRegistrationCommandTests(unittest.TestCase):
 
             with (
                 patch.dict("os.environ", {"HABITAT_F0_BWRAP_PATH": str(bwrap_path)}),
+                patch("app_server_mcp_probe.os.access", return_value=True),
                 patch("app_server_mcp_probe.subprocess.run", return_value=completed),
                 patch("mcp_bwrap_launcher.namespace_id", side_effect=[11, 12, 13, 14]),
                 patch("mcp_bwrap_launcher.open_state", return_value="openable"),
@@ -139,6 +140,30 @@ class McpRegistrationCommandTests(unittest.TestCase):
             report = json.loads(report_path.read_text(encoding="utf-8"))
             self.assertEqual(report["phase"], "bwrap_starting")
             self.assertTrue(all(report["checks"].values()))
+
+    def test_bwrap_command_fails_closed_when_executable_is_unavailable(self):
+        with TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            workspace = root / "workspace"
+            workspace.mkdir()
+            bwrap_path = root / "bwrap"
+            with (
+                patch.dict("os.environ", {"HABITAT_F0_BWRAP_PATH": str(bwrap_path)}),
+                patch("app_server_mcp_probe.os.access", return_value=False),
+            ):
+                with self.assertRaisesRegex(
+                    RuntimeError, "configured Bubblewrap executable is unavailable",
+                ):
+                    _bwrap_server_command(
+                        workspace=workspace,
+                        report_path=workspace / "report.json",
+                        auth_path=root / "auth.json",
+                        http_url="http://127.0.0.1:12345/synthetic",
+                        unix_path="/tmp/f0-control.sock",
+                        source_ids="source-ground-plan",
+                        child_python=sys.executable,
+                        safe_env={},
+                    )
 
     def test_error_shape_never_exposes_values(self):
         self.assertEqual(_safe_error_shape({"detail": "synthetic private data"}), "object")

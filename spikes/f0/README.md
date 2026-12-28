@@ -28,8 +28,8 @@ docker run --rm --pull=never --platform linux/arm64 --network=none \
   --read-only --cap-drop=ALL --security-opt no-new-privileges:true \
   --pids-limit 96 --memory 768m --cpus 2.0 \
   --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=1770 \
-  --mount "type=bind,src=$PWD/spikes/f0,dst=/workspace,readonly" \
-  --workdir /workspace --env PYTHONDONTWRITEBYTECODE=1 \
+  --mount "type=bind,src=$PWD,dst=/workspace,readonly" \
+  --workdir /workspace/spikes/f0 --env PYTHONDONTWRITEBYTECODE=1 \
   --entrypoint /usr/bin/python3 \
   habitat-f0-codex-security:0.180.0-alpha.5.1-arm64 -m unittest -v
 ```

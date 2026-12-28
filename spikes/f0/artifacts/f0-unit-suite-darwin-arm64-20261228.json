@@ -9,15 +9,20 @@
   },
   "suite": {
     "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
-    "tests_run": 249,
-    "passed": 248,
+    "tests_run": 250,
+    "passed": 249,
     "failed": 0,
     "errors": 0,
     "skipped": 1,
     "skip_reason": "test_child_denies_synthetic_auth_process_network_ipc_and_docker requires Linux kernel enforcement",
-    "duration_seconds": 2.977,
+    "duration_seconds": 3.061,
     "network_scope": "Synthetic loopback listeners only; no external destinations"
   },
   "scope": "F0 synthetic standard-library suite. No provider authentication, model turn, Home Assistant request, or household data was used.",
-  "sandbox_note": "The first sandboxed run could not bind local listeners. The passing rerun had local loopback permission."
+  "sandbox_note": "The first sandboxed run could not bind local listeners. The passing rerun had local loopback permission.",
+  "tested_base_commit": "c15aa65d61c995a7d6a3e9a8674ca5b43cf03efe",
+  "working_tree_changes": [
+    "spikes/f0/test_app_server_mcp_probe.py: deterministic command-construction coverage and fail-closed unavailable-executable case on noexec temporary mounts",
+    "spikes/f0/README.md: mount the full readonly repository so F0 tests can resolve repository-level fixtures and workflow files"
+  ]
 }
