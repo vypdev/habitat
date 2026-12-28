@@ -470,6 +470,16 @@ preflight: it intentionally denies child creation and does not qualify
 App Server built-in or MCP child isolation. See the [run-specific sanitized
 artifact](artifacts/openssh-app-server-preflight-arm64-20261228.json).
 
+A fresh no-auth rerun on commit `4b4a90ad236d9be3c1bfb2a51d458e15fc5dfe78`
+also passed 109/109 checks on OrbStack Linux/ARM64 with Docker 29.8.2 and
+Codex CLI `0.180.0-alpha.5.1`. SSH initialize/close and the synthetic guard,
+pairing, and rotation controls passed; initialize took 481.871 ms. The exact
+five typed tools were registered without model listing or inference. All
+temporary containers, networks, image, and key directory were removed. Child
+creation remains intentionally denied, so this is not built-in/MCP child
+isolation or deployment qualification. See the [run-specific sanitized
+artifact](artifacts/openssh-app-server-preflight-arm64-20261228T144207Z.json).
+
 The authenticated-turn artifact also records the Core-initiated SSH round trip
 as passed: initialization and the five-tool turn completed over that channel.
 Its clean EOF close was not observed because the post-turn Docker auth-copy
@@ -1540,3 +1550,5 @@ The [container Bubblewrap diagnostic](artifacts/bwrap-container-seccomp-diagnost
 The current Darwin ARM64 run on commit `3ff3db6` passed 259 standard-library tests with one Linux-only kernel test skipped (258 passed; 3.012 seconds) on macOS 27.2.1 / Python 3.14.6. A first workspace-sandbox run could not bind synthetic loopback listeners and reported two bind errors plus one dependent HTTP-server failure; the same command passed with local loopback permission. See the [sanitized result](artifacts/f0-unit-suite-darwin-arm64-20261228-3ff3db6.json).
 
 The [OrbStack host recovery record](artifacts/orbstack-host-recovery-diagnostic-20261228.json) explains why no later container probe ran. After the old app failed signature verification, the official Homebrew cask installed OrbStack 2.3.2; its signature check and Launch Services open still failed, and the CLI timed out waiting for services. `orbctl status` remained `Stopped`. The independent system Calculator trust error leaves the local signing failure inconclusive. The VM and Docker data were not deleted.
+
+A read-only check of the user-identified Home Assistant Green About page confirmed Home Assistant OS, Core `2026.12.3`, Supervisor `2026.12.4`, OS `18.4`, and Frontend `20261125.7`. No entities or device state were read, and no settings or add-ons were changed. This does not qualify the external Worker or HAOS transport; see the [sanitized system-info artifact](artifacts/ha-green-readonly-system-info-20261228.json).
