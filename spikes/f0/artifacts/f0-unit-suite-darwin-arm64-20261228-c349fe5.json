@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-28T16:29:42Z",
+  "source": "Sanitized local unittest summary",
+  "commit": "c349fe5284565af3325fc65cc7787eceec5c78c3",
+  "command": "cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+  "target": {
+    "os": "macOS 27.2.1",
+    "architecture": "ARM64",
+    "python": "3.14.6"
+  },
+  "result": "pass",
+  "tests_run": 271,
+  "tests_passed": 270,
+  "tests_skipped": 1,
+  "skip_reason": "Linux-only kernel-enforcement test",
+  "failures": 0,
+  "errors": 0,
+  "duration_seconds": 2.989,
+  "scope": {
+    "fixtures_synthetic": true,
+    "loopback_only_synthetic_listeners": true,
+    "external_traffic": false,
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "home_assistant_accessed": false,
+    "household_data_used": false
+  },
+  "interpretation": "The complete standard-library F0 suite passed after local loopback access was permitted. This is native macOS ARM64 unit-suite evidence only; it does not qualify Linux x64, standalone Compose, HAOS, or Agent Worker isolation."
+}
