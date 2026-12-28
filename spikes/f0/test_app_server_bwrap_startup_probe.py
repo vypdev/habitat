@@ -78,6 +78,24 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
         self.assertFalse(readable)
         self.assertEqual(names, set())
 
+    def test_nondumpable_exec_sets_prctl_before_replacing_process(self):
+        with patch.object(sys, "argv", ["/probe.py", "--exec-nondumpable", "/runtime/node", "/runtime/codex.js", "app-server"]), patch(
+            "ctypes.CDLL"
+        ) as load_libc, patch.object(probe.os, "execve", side_effect=RuntimeError("exec marker")) as execve:
+            load_libc.return_value.prctl.return_value = 0
+            with self.assertRaisesRegex(RuntimeError, "exec marker"):
+                probe._exec_nondumpable()
+        load_libc.assert_called_once_with(None, use_errno=True)
+        load_libc.return_value.prctl.assert_called_once_with(4, 0, 0, 0, 0)
+        self.assertEqual(
+            execve.call_args.args,
+            ("/runtime/node", ["/runtime/node", "/runtime/codex.js", "app-server"], dict(probe.os.environ)),
+        )
+
+    def test_nondumpable_exec_rejects_nonabsolute_executable(self):
+        with patch.object(sys, "argv", ["/probe.py", "--exec-nondumpable", "node", "app-server"]):
+            self.assertEqual(probe._exec_nondumpable(), 64)
+
     def test_inside_exception_emits_no_exception_text(self):
         output = io.StringIO()
         with patch.object(probe, "_inside", side_effect=NameError("private path")), patch.object(

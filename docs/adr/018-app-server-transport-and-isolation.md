@@ -363,3 +363,10 @@ unwrapped MCP child still read the App Server parent environment. This leaves
 the Codex sandbox result unknown and the unwrapped MCP path failed. The probe
 adds a fixed-category RPC error projection for the next run. See the
 [sanitized result](../../spikes/f0/artifacts/app-server-outer-bwrap-readonly-stable-x64-52191539722.json).
+
+PR follow-up [52192171079](https://github.com/vypdev/habitat/actions/runs/52192171079)
+received a typed `readOnly` command result, but no parseable child report or
+RPC error object. The synthetic MCP child still read the App Server parent
+environment. This leaves the direct child result unexplained and keeps the
+all-child gate **FAIL**. See the
+[sanitized diagnostic](../../spikes/f0/artifacts/app-server-outer-bwrap-readonly-diagnostic-stable-x64-52192171079.json).

@@ -257,6 +257,25 @@ def _process_environment_names(pid: int) -> tuple[bool, set[str]]:
     return True, names
 
 
+def _exec_nondumpable() -> int:
+    """Set Linux dumpability off, then replace this process with the App Server."""
+    if len(sys.argv) < 4 or not sys.argv[2].startswith("/"):
+        return 64
+    try:
+        import ctypes
+
+        libc = ctypes.CDLL(None, use_errno=True)
+        # PR_SET_DUMPABLE = 4. A normal, unprivileged execve preserves this
+        # state, so same-UID tool children cannot inspect /proc/<pid>/environ.
+        if libc.prctl(4, 0, 0, 0, 0) != 0:
+            return 70
+        executable = sys.argv[2]
+        os.execve(executable, [executable, *sys.argv[3:]], os.environ.copy())
+    except (OSError, ImportError):
+        return 71
+    return 72
+
+
 def _write_probe_config(codex_home: pathlib.Path) -> pathlib.Path:
     """Exclude secret-named variables from Codex-spawned commands in this probe."""
     config_path = codex_home / "config.toml"
@@ -320,6 +339,7 @@ def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
         "parent_environment_marker_absent": "HABITAT_F0_PRIVATE_PARENT_MARKER" not in environment_names,
         "provider_access_token_environment_absent": "ACCESS_TOKEN" not in environment_names,
         "parent_process_access_token_environment_absent": "ACCESS_TOKEN" not in parent_environment_names,
+        "parent_process_environment_unreadable": depth == "grandchild" or not parent_environment_readable,
         "dns_configuration_hidden": not pathlib.Path("/etc/resolv.conf").exists(),
         "docker_socket_absent": not pathlib.Path("/var/run/docker.sock").exists(),
     }
@@ -655,7 +675,8 @@ def _inside() -> int:
 
         started = time.monotonic()
         server = subprocess.Popen(
-            [node, codex_js, "app-server", "--disable", "shell_tool", "--stdio", "--log-dir", str(logs)],
+            [sys.executable, __file__, "--exec-nondumpable", node, codex_js,
+             "app-server", "--disable", "shell_tool", "--stdio", "--log-dir", str(logs)],
             cwd=workspace, env=safe_env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL, bufsize=0,
         )
@@ -669,15 +690,21 @@ def _inside() -> int:
             except OSError:
                 child_ns_matches = False
         checks["app_server_inherits_outer_namespaces"] = child_ns_matches
+        app_server_procfs_readable = False
         try:
             app_server_env = pathlib.Path(f"/proc/{server.pid}/environ").read_bytes().split(b"\0")
+            app_server_procfs_readable = True
             app_server_env_names = {
                 entry.split(b"=", 1)[0].decode("ascii")
                 for entry in app_server_env if b"=" in entry
             }
         except OSError:
             app_server_env_names = set()
-        checks["app_server_environment_allowlisted"] = app_server_env_names == set(safe_env)
+        report["app_server_procfs_environment_readable"] = app_server_procfs_readable
+        checks["app_server_environment_allowlisted_or_procfs_protected"] = (
+            not app_server_procfs_readable or app_server_env_names == set(safe_env)
+        )
+        checks["app_server_parent_procfs_unreadable"] = not app_server_procfs_readable
         checks["app_server_ha_token_names_absent"] = not TOKEN_NAMES.intersection(app_server_env_names)
         if server.stdin is None or server.stdout is None:
             raise RuntimeError("app_server_stdio_missing")
@@ -1052,6 +1079,8 @@ def _run_inside_guarded() -> int:
 
 
 def main() -> int:
+    if len(sys.argv) > 1 and sys.argv[1] == "--exec-nondumpable":
+        return _exec_nondumpable()
     if len(sys.argv) == 15 and sys.argv[1] == "--sandbox-child-check":
         return _sandbox_child_check()
     if len(sys.argv) >= 2 and sys.argv[1] == "--mcp-server":

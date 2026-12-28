@@ -143,6 +143,13 @@ parent environment. The probe now projects a fixed RPC-error category before
 the next run; see the
 [sanitized result](../spikes/f0/artifacts/app-server-outer-bwrap-readonly-stable-x64-52191539722.json).
 
+PR follow-up [52192171079](https://github.com/vypdev/habitat/actions/runs/52192171079)
+passed 213/214 tests with one macOS-only skip. The `readOnly` built-in command
+returned a typed result without a parseable child report or an RPC error
+object. The unwrapped MCP child still read the App Server parent environment.
+The probe does not infer a cause and keeps the x64 isolation gate failed. See
+the [sanitized diagnostic](../spikes/f0/artifacts/app-server-outer-bwrap-readonly-diagnostic-stable-x64-52192171079.json).
+
 A seventh manual-dispatch-only input compares an Ed25519 host-key fingerprint
 observed from the user-provided Home Assistant Green terminal with the local
 public host key of the native Linux x64 runner. The job runs after the

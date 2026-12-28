@@ -151,3 +151,11 @@ inferred. The probe now records a fixed error category for the next run. This
 is not evidence that the normal Codex sandbox fails or passes; isolation
 qualification remains **FAIL**. See the
 [sanitized result](../../spikes/f0/artifacts/app-server-outer-bwrap-readonly-stable-x64-52191539722.json).
+
+PR follow-up [52192171079](https://github.com/vypdev/habitat/actions/runs/52192171079)
+passed 213/214 tests with one macOS-only skip. The `readOnly` direct command
+returned a typed RPC result, but there was no parseable child report and no RPC
+error object. The synthetic MCP child still read the App Server parent
+environment through procfs. The child-report cause remains unknown; this run
+does not qualify the runtime. See the
+[sanitized diagnostic](../../spikes/f0/artifacts/app-server-outer-bwrap-readonly-diagnostic-stable-x64-52192171079.json).

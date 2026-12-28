@@ -606,6 +606,14 @@ model listing, inference, or HA was used. This leaves the normal Codex sandbox
 unresolved; it does not establish that the sandbox failed. See the
 [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-readonly-stable-x64-52191539722.json).
 
+PR follow-up [52192171079](https://github.com/vypdev/habitat/actions/runs/52192171079)
+passed 213/214 tests with one macOS-only skip. The `readOnly` `command/exec`
+request returned a typed RPC result, but no parseable child report or RPC error
+object. The unwrapped MCP child still read the App Server parent environment
+and saw the fixed synthetic marker. The missing report's cause remains unknown;
+this does not establish that the normal Codex sandbox failed. See the
+[sanitized diagnostic](../spikes/f0/artifacts/app-server-outer-bwrap-readonly-diagnostic-stable-x64-52192171079.json).
+
 ## Definition of Done
 
 A capability is ready for its phase only after its owning SDD and versioned

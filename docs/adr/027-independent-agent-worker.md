@@ -565,3 +565,10 @@ normal sandbox because the cause is unknown, but the unwrapped MCP path itself
 failed the parent-environment check. The next probe records only a fixed error
 category. No deployment passes F0. See the
 [sanitized result](../../spikes/f0/artifacts/app-server-outer-bwrap-readonly-stable-x64-52191539722.json).
+
+PR follow-up [52192171079](https://github.com/vypdev/habitat/actions/runs/52192171079)
+received a typed `readOnly` command result but no parseable child report or
+RPC error object. The synthetic MCP child still read the App Server parent
+environment through procfs. This does not identify the direct-command failure
+cause and leaves worker isolation **FAIL**. See the
+[sanitized diagnostic](../../spikes/f0/artifacts/app-server-outer-bwrap-readonly-diagnostic-stable-x64-52192171079.json).
