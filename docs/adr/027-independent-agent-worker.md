@@ -330,6 +330,14 @@ unavailable in the Worker PATH. This adds test-only transport evidence but
 does not qualify tool/MCP children, durable product pairing, or deployment.
 See the [run-specific artifact](../../spikes/f0/artifacts/openssh-app-server-transport-arm64-20261227T185029Z.json).
 
+The corrected ARM64 preflight on 2026-12-28 preserved this boundary in the
+test-only guard slice: IPv4/IPv6 default-DROP was present before Worker start
+and after guard failure/restart; peer and DNS-resolved SSRF controls stayed
+blocked, and IPv6 was disabled on the internal network. The Worker had no
+`NET_ADMIN`, Docker socket, or privileged mode. This does not qualify provider
+egress, product Core integration, or a supported deployment. See the
+[corrected run artifact](../../spikes/f0/artifacts/openssh-app-server-preflight-arm64-20261228.json).
+
 A later explicitly approved single synthetic turn did traverse the final
 forced-command OpenSSH Worker. It completed in 15,084.116 ms, invoked the five
 declared Core callbacks in order, and recorded zero denied CONNECTs under the

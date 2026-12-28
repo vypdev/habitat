@@ -700,6 +700,17 @@ No provider auth, model listing, inference, HA, provider egress, or package
 download occurred. This narrows transport evidence; it does not close
 R-SEC-02. See the [run-specific artifact](../spikes/f0/artifacts/openssh-app-server-transport-arm64-20261227T185029Z.json).
 
+The corrected 2026-12-28 ARM64 preflight artifact records 109/109 checks,
+including guard policy installed before Worker start, IPv4/IPv6 default-DROP,
+IPv6 disabled on the internal network, positive Core/HA/LAN/internal-DNS
+controls, and blocked Worker-to-peer and DNS-resolved SSRF probes before
+startup, after guard failure, and after restart. Link-local metadata was
+blocked before Worker start. The Worker namespace retained its kernel drop
+rules while the guard process was down; the Worker had no `NET_ADMIN`, Docker
+socket, or privileged mode. This remains a test-only ARM64 sidecar slice:
+provider egress and either supported deployment are not qualified, so R-SEC-02
+remains **FAIL**. See the [corrected run artifact](../spikes/f0/artifacts/openssh-app-server-preflight-arm64-20261228.json).
+
 A read-only UI health check on the real HAOS Green host found the installed
 Supervisor harness `0.1.4` stopped, started it for the response, and stopped
 it again. The response showed both ingress header-presence checks and an

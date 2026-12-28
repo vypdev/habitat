@@ -96,6 +96,12 @@ could change the rules. Provider DNS forwarding, provider egress, one-time
 pairing, product grant-revocation integration, key recovery, and channel
 reconnect remain unqualified.
 
+The corrected ARM64 run records guard policy before Worker startup and after
+guard failure/restart, with Core/HA/LAN and DNS positive controls and denied
+Worker egress. The Worker has no network-administration capability or Docker
+socket; IPv6 is disabled on the internal network. Provider egress and full
+deployment lifecycle remain **BLOCKED**. See the [run-specific artifact](../spikes/f0/artifacts/openssh-app-server-preflight-arm64-20261228.json).
+
 A local OrbStack ARM64 Compose slice installed stable Codex `0.180.0` from
 the committed candidate lock with `npm ci --ignore-scripts`. It connected the
 five synthetic tools and passed selected Landlock/seccomp child denials; the
