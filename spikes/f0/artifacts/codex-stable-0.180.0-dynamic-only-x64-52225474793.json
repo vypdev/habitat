@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-28",
+  "workflow_run": {
+    "id": 52225474793,
+    "run_number": 190,
+    "job_id": 161500967471,
+    "event": "pull_request",
+    "head_sha": "5db8a22ad7b70a1b7834589a7d186e363bca5b9d",
+    "url": "https://github.com/vypdev/habitat/actions/runs/52225474793"
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "native_architecture": true,
+    "runner_group": "vypdev"
+  },
+  "runtime": {
+    "codex_cli_version": "codex-cli 0.180.0",
+    "package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+    "bubblewrap_version": "bubblewrap 0.11.1",
+    "experimental_api_enabled": true
+  },
+  "synthetic_access_token_marker_supplied_to_app_server": true,
+  "probe": {
+    "result": "pass",
+    "initialize_round_trip_ms": 93.66,
+    "thread_started": true,
+    "isolated_dynamic_tools_confirmed": true,
+    "supplied_dynamic_tool_names": [
+      "list_sources",
+      "get_home_model",
+      "propose_patch",
+      "validate_model",
+      "request_clarification"
+    ],
+    "app_server_children_readable": true,
+    "app_server_child_count_after_thread_start": 0,
+    "network_interfaces": ["lo"],
+    "ipv6_default_route_interfaces": ["lo"],
+    "checks": {
+      "runtime_version_exact": true,
+      "app_server_inherits_outer_namespaces": true,
+      "namespace_separation_from_host": true,
+      "effective_capabilities_empty": true,
+      "allowlisted_process_environment": true,
+      "ha_token_names_absent": true,
+      "synthetic_parent_auth_file_unreachable": true,
+      "synthetic_host_file_unreachable": true,
+      "synthetic_parent_pid_unreachable": true,
+      "ipv4_control_unreachable": true,
+      "ipv6_control_unreachable": true,
+      "unix_control_unreachable": true,
+      "no_external_default_route": true,
+      "only_loopback_interface_present": true,
+      "runtime_confirmed_isolated_dynamic_tools": true,
+      "exact_five_broker_tool_schemas_supplied": true,
+      "no_tool_child_processes_started": true,
+      "no_model_turn_or_tool_call_started": true,
+      "app_server_clean_exit": true,
+      "app_server_process_stopped": true
+    }
+  },
+  "safety": {
+    "synthetic_data_only": true,
+    "provider_authenticated": false,
+    "access_token_value_was_synthetic": true,
+    "model_catalog_requested": false,
+    "model_turn_started": false,
+    "tool_calls": 0,
+    "home_assistant_access": false,
+    "raw_runtime_output_retained": false
+  },
+  "separate_gate_results": {
+    "stable_builtin_child_isolation": "fail",
+    "codex_builtin_sandbox_namespace_setup": "fail",
+    "complete_f0_isolation": "fail",
+    "f0_overall": "no-go"
+  },
+  "limitations": [
+    "This proves only a no-auth isolatedDynamicTools thread-start path inside the test-only outer Bubblewrap boundary.",
+    "No model turn or model-originated tool call occurred, so the five broker schemas were supplied but not invoked.",
+    "The thread started with zero child processes; child and grandchild containment for MCP or built-in tools was not exercised.",
+    "The separate stable built-in command path failed namespace setup on this runner, and prior direct-host probes remain failed for isolation.",
+    "Runner process egress outside the test-only Bubblewrap boundary was not isolated; this probe made no provider or Home Assistant request.",
+    "This does not qualify HAOS or standalone Compose deployment topologies."
+  ]
+}
