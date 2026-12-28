@@ -166,7 +166,7 @@ the product Worker, provider egress, child isolation, or a deployment.
 ## HA Green to native x64 runner over OpenSSH
 
 The opt-in workflow input `run_ha_runner_app_server_ssh_probe` starts one
-temporary OpenSSH endpoint on port 2223 on the `vypdev` native Linux x64
+temporary OpenSSH endpoint on port 2222 on the `vypdev` native Linux x64
 runner. Supply only an Ed25519 public key generated in the HA Terminal through
 `ha_worker_client_public_key`; keep its private half in HA. The runner binds
 only to the address where `ubuntu.runner` resolves on that same runner, pins
@@ -213,7 +213,8 @@ The PR workflow also runs `python3 spikes/f0/runner_ssh_port_preflight_probe.py`
 on native Linux x64. It checks only whether the runner can locally bind ports
 2222 and 2223, immediately closes each socket, and reports a fixed category
 without an address or OS error string. It never listens or accepts traffic.
-The diagnostic runs on `pull_request` only; no `push` event is configured.
+The diagnostic runs on `pull_request`, or on manual dispatch when
+`run_runner_ssh_port_preflight` is enabled; no `push` event is configured.
 Run [52252966217](https://github.com/vypdev/habitat/actions/runs/52252966217)
 found 2222 in use and 2223 bindable on the runner. The same run passed 247/248
 suite tests (one macOS-only skip) and all 31 local OpenSSH checks, while the
@@ -233,6 +234,14 @@ made no SSH connection or App Server RPC. Runner cleanup passed, and HA
 confirmed the one-use key files were removed and the port closed. HAOS
 external-worker transport remains **BLOCKED**. See the
 [sanitized artifact](artifacts/ha-green-openssh-app-server-attempt-20261228-05.json).
+
+Manual run [52270556359](https://github.com/vypdev/habitat/actions/runs/52270556359)
+enabled only the bind-only preflight. It passed the native x64 suite 251/252
+(one macOS-only skip); port 2222 was in use and port 2223 was locally
+bindable on that runner instance. Both sockets closed immediately; the HA SSH
+and identity jobs were skipped. This result is specific to that runner
+instance and does not prove HA reachability or authorize another SSH endpoint.
+See the [sanitized preflight artifact](artifacts/runner-ssh-port-preflight-20261228-manual-02.json).
 
 ## Protocol-only App Server startup on OrbStack ARM64
 

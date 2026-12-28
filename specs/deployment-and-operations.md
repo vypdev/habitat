@@ -132,6 +132,13 @@ or qualify the HAOS topology. See the [sanitized HA reachability
 result](../spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json)
 and [interface correlation](../spikes/f0/artifacts/home-assistant-ubuntu-runner-interface-correlation-20261228.json).
 
+A later no-listener manual preflight in [run 52270556359](https://github.com/vypdev/habitat/actions/runs/52270556359)
+passed the native x64 synthetic suite (251/252; one macOS-only skip), found
+port 2222 in use and port 2223 bindable on the selected runner instance, and
+skipped both HA SSH jobs. It made no remote connection. This does not establish
+HA reachability or persistent runner availability and does not qualify the
+external Worker. See the [sanitized preflight result](../spikes/f0/artifacts/runner-ssh-port-preflight-20261228-manual-02.json).
+
 Do not treat an internal shared Docker network as directional isolation; a
 topology-specific firewall or network policy must block new Worker-originated
 connections while preserving the established Core channel and approved

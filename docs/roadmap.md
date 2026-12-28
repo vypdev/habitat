@@ -697,6 +697,8 @@ PR run [52252966217](https://github.com/vypdev/habitat/actions/runs/52252966217)
 
 Manual run [52268906659](https://github.com/vypdev/habitat/actions/runs/52268906659) used the one-shot maintainer approval for port 2222. The native x64 suite passed 251/252 tests (one macOS-only skip); the runner again failed its local bind preflight with `temporary_ssh_port_in_use`, before `sshd` startup. HA made no SSH connection or App Server request. Runner cleanup passed, and HA confirmed the temporary key pair was removed and the port closed. The HAOS external-worker gate remains **BLOCKED**; F0 remains **NO-GO**. See the [sanitized attempt artifact](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-05.json).
 
+Manual run [52270556359](https://github.com/vypdev/habitat/actions/runs/52270556359) enabled only the local bind-and-close port diagnostic. It passed 251/252 native x64 tests (one macOS-only skip); port 2222 was in use and 2223 was bindable on the runner instance used. The SSH and identity jobs were skipped, and no listener or remote connection occurred. The snapshot does not prove HA reachability or availability across the runner group and does not qualify the transport. The HAOS worker gate remains **BLOCKED**, and F0 remains **NO-GO**. See the [sanitized preflight artifact](../spikes/f0/artifacts/runner-ssh-port-preflight-20261228-manual-02.json).
+
 PR run [52247920849](https://github.com/vypdev/habitat/actions/runs/52247920849)
 again passed the x64 suite and 31 OpenSSH checks but failed stable Codex's
 built-in child startup before a boundary report. Dynamic-only App Server

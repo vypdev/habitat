@@ -773,6 +773,14 @@ Server RPC. HA removed both one-use key files and confirmed the port closed.
 The product transport decision remains **BLOCKED**. See the [sanitized
 attempt record](../../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-05.json).
 
+Manual run [52270556359](https://github.com/vypdev/habitat/actions/runs/52270556359)
+enabled only a bind-and-close preflight on native x64. Port 2222 was in use and
+2223 was locally bindable on the selected runner instance; the SSH and identity
+jobs were skipped, and no listener or remote connection was created. This does
+not establish HA reachability or stable availability across the runner group.
+The transport remains **BLOCKED** pending an authorized session and the other
+F0 gates. See the [sanitized preflight artifact](../../spikes/f0/artifacts/runner-ssh-port-preflight-20261228-manual-02.json).
+
 The same concurrent one-session claim regression passed in native Linux x64 PR
 run [52243320823](https://github.com/vypdev/habitat/actions/runs/52243320823).
 The HA-only job was skipped and no SSH session was opened; this does not promote
