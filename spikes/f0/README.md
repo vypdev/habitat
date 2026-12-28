@@ -156,6 +156,30 @@ Ubuntu apt package retrieval happened before the probe. See the
 This is native x64 transport evidence only; it does not qualify Core pairing,
 the product Worker, provider egress, child isolation, or a deployment.
 
+## HA Green to native x64 runner over OpenSSH
+
+The opt-in workflow input `run_ha_runner_app_server_ssh_probe` starts one
+temporary OpenSSH endpoint on the `vypdev` native Linux x64 runner. Supply only
+an Ed25519 public key generated in the HA Terminal through
+`ha_worker_client_public_key`; keep its private half in HA. The runner binds
+only to the address where `ubuntu.runner` resolves on that same runner, pins
+the SSH configuration to public-key authentication and one forced command,
+and emits the temporary host-key fingerprint so HA can pin it before
+connecting. Password login, root login, PTY, client-selected commands, and all
+forwarding are disabled.
+
+The forced command is stable Codex `0.180.0` App Server `--stdio` inside a
+Bubblewrap namespace with separate user, PID, network, IPC, and UTS namespaces,
+read-only runtime mounts, a private temporary home, dropped capabilities, and
+no host network. The HA Terminal sends synthetic `initialize`, `initialized`,
+and `thread/start` JSON-RPC with the exact five synthetic broker schemas, then
+closes stdin. The slice does not authenticate, request a model catalog, start a
+turn, call a tool, or access the Home Assistant API. The runner removes its
+temporary host key, authorized-keys file, server process, installed runtime,
+and npm state after one session or timeout. This probes the live HA-to-runner
+transport and App Server boundary; it is not the Habitat Core/Worker product
+pairing and cannot pass the F0 deployment gate by itself.
+
 ## Protocol-only App Server startup on OrbStack ARM64
 
 To start the pinned App Server with a fresh temporary Codex home, send only

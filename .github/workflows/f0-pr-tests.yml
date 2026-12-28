@@ -68,6 +68,16 @@ on:
         required: false
         type: string
         default: ""
+      run_ha_runner_app_server_ssh_probe:
+        description: Start a temporary host-key-pinned SSH endpoint for one no-auth App Server stdio probe from HA Green
+        required: false
+        type: boolean
+        default: false
+      ha_worker_client_public_key:
+        description: One-use Ed25519 public key generated in HA Terminal; public key only
+        required: false
+        type: string
+        default: ""
   pull_request:
     branches:
       - master
@@ -89,6 +99,70 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  ha-runner-app-server-ssh:
+    name: HA Green to temporary isolated App Server over OpenSSH
+    if: github.event_name == 'workflow_dispatch' && inputs.run_ha_runner_app_server_ssh_probe
+    needs: synthetic-unit-suite
+    runs-on:
+      group: vypdev
+      labels: [self-hosted, codex, Linux, X64]
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install exact stable App Server runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          install_dir="$RUNNER_TEMP/codex-f0-ha-ssh"
+          npm_home="$RUNNER_TEMP/f0-ha-ssh-npm-home"
+          npm_cache="$RUNNER_TEMP/f0-ha-ssh-npm-cache"
+          npm_config="$RUNNER_TEMP/f0-ha-ssh-empty.npmrc"
+          expected_lock_sha256=fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299
+          mkdir -m 700 -p "$install_dir" "$npm_home" "$npm_cache" "$RUNNER_TEMP/f0-ha-ssh-tmp"
+          : > "$npm_config"
+          cp spikes/f0/codex-runtime/stable-candidate/package.json "$install_dir/package.json"
+          cp spikes/f0/codex-runtime/stable-candidate/package-lock.json "$install_dir/package-lock.json"
+          actual_lock_sha256="$(sha256sum "$install_dir/package-lock.json" | cut -d ' ' -f 1)"
+          test "$actual_lock_sha256" = "$expected_lock_sha256"
+          (
+            cd "$install_dir"
+            env -i PATH="$PATH" HOME="$npm_home" TMPDIR="$RUNNER_TEMP/f0-ha-ssh-tmp" \
+              NPM_CONFIG_USERCONFIG="$npm_config" NPM_CONFIG_CACHE="$npm_cache" \
+              npm ci --ignore-scripts --no-audit --no-fund \
+                --fetch-retries=0 --fetch-timeout=20000 \
+                --registry=https://registry.npmjs.org
+          )
+          test "$(node -p 'require(process.argv[1]).version' "$install_dir/node_modules/@openai/codex/package.json")" = 0.180.0
+          test "$(node -p 'require(process.argv[1]).version' "$install_dir/node_modules/@openai/codex-linux-x64/package.json")" = 0.180.0-linux-x64
+      - name: Serve one forced stdio App Server session for HA Terminal
+        shell: bash
+        env:
+          HA_WORKER_PUBLIC_KEY: ${{ inputs.ha_worker_client_public_key }}
+          CODEX_PACKAGE_DIR: ${{ runner.temp }}/codex-f0-ha-ssh
+        run: |
+          set -euo pipefail
+          test -x /usr/bin/python3
+          test -x /usr/bin/bwrap
+          test -x /usr/sbin/sshd
+          test -f "$CODEX_PACKAGE_DIR/node_modules/@openai/codex/bin/codex.js"
+          export HABITAT_F0_HA_SSH_CODEX_PACKAGE_DIR="$CODEX_PACKAGE_DIR"
+          export HABITAT_F0_HA_SSH_NODE="$(readlink -f "$(command -v node)")"
+          export HABITAT_F0_HA_SSH_CLIENT_PUBLIC_KEY="$HA_WORKER_PUBLIC_KEY"
+          PYTHONDONTWRITEBYTECODE=1 python3 spikes/f0/openssh_ha_runner_server_probe.py
+      - name: Remove temporary runtime and npm state
+        if: always()
+        shell: bash
+        run: |
+          set -eu
+          rm -rf -- \
+            "$RUNNER_TEMP/codex-f0-ha-ssh" \
+            "$RUNNER_TEMP/f0-ha-ssh-npm-home" \
+            "$RUNNER_TEMP/f0-ha-ssh-npm-cache" \
+            "$RUNNER_TEMP/f0-ha-ssh-empty.npmrc" \
+            "$RUNNER_TEMP/f0-ha-ssh-tmp"
+
   ha-runner-ssh-identity:
     name: Compare HA-observed SSH host identity
     if: github.event_name == 'workflow_dispatch' && inputs.run_ha_runner_ssh_identity_probe

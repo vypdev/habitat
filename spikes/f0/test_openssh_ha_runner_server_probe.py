@@ -1,0 +1,75 @@
+from __future__ import annotations
+
+import pathlib
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from openssh_ha_runner_server_probe import (  # noqa: E402
+    EXPECTED_SSHD_SETTINGS,
+    ProbeError,
+    _effective_settings,
+    _parse_public_key,
+    _write_launcher,
+)
+import openssh_ha_runner_server_probe as probe  # noqa: E402
+
+
+class OpenSSHHaRunnerServerProbeTests(unittest.TestCase):
+    def test_public_key_accepts_only_one_ed25519_line(self) -> None:
+        self.assertEqual(
+            _parse_public_key("ssh-ed25519 YWJj synthetic-comment"),
+            ("ssh-ed25519", "YWJj"),
+        )
+
+    def test_public_key_rejects_other_key_types_and_multiple_lines(self) -> None:
+        with self.assertRaises(ProbeError) as key_type_error:
+            _parse_public_key("ssh-rsa YWJj synthetic-comment")
+        self.assertEqual(key_type_error.exception.category, "client_key_must_be_ed25519")
+        with self.assertRaises(ProbeError) as shape_error:
+            _parse_public_key("ssh-ed25519 YWJj\nssh-ed25519 ZGVm")
+        self.assertEqual(shape_error.exception.category, "client_key_shape_invalid")
+
+    def test_effective_settings_parse_all_required_deny_controls(self) -> None:
+        output = "\n".join(f"{key} {value}" for key, value in EXPECTED_SSHD_SETTINGS.items())
+        self.assertEqual(_effective_settings(output), EXPECTED_SSHD_SETTINGS)
+
+    def test_launcher_is_fixed_and_clears_the_worker_environment(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="worker path '") as name:
+            root = pathlib.Path(name)
+            launcher = root / "launcher"
+            _write_launcher(
+                launcher,
+                package_dir=root / "codex package",
+                node_path=pathlib.Path("/usr/bin/node"),
+                completion_file=root / "worker status",
+            )
+            content = launcher.read_text(encoding="ascii")
+            self.assertIn("--unshare-user --unshare-pid --unshare-net --unshare-ipc --unshare-uts", content)
+            self.assertIn("--clearenv --cap-drop ALL", content)
+            self.assertIn("--disable shell_tool --stdio", content)
+            self.assertIn("/runtime/codex/node_modules/@openai/codex/bin/codex.js", content)
+            self.assertIn("worker status", content)
+            self.assertEqual(launcher.stat().st_mode & 0o777, 0o700)
+
+    def test_launcher_mounts_lib64_when_the_host_has_it(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            root = pathlib.Path(name)
+            launcher = root / "launcher"
+            exists = lambda path: str(path) == "/lib64"
+            with mock.patch.object(probe.pathlib.Path, "exists", exists):
+                _write_launcher(
+                    launcher,
+                    package_dir=root,
+                    node_path=pathlib.Path("/usr/bin/node"),
+                    completion_file=root / "done",
+                )
+            content = launcher.read_text(encoding="ascii")
+            self.assertIn("--ro-bind /lib64 /lib64 \\\n  --proc", content)
+            self.assertNotIn("\n+", content)
+
+
+if __name__ == "__main__":
+    unittest.main()
