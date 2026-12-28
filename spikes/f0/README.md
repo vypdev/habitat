@@ -1530,6 +1530,8 @@ HA-to-runner jobs were skipped. See the
 
 The comparison across four observed x64 runner names (`ubuntu-runner-1` through `ubuntu-runner-4`) reproduced the same user-namespace restriction and stable built-in `namespace_setup` failure on each. AppArmor profiles remained unreadable, so its causal role is unproven, and the sample is not claimed to exhaust the runner group. See the [sanitized comparison](artifacts/f0-vypdev-x64-runner-namespace-pool-20261228.json).
 
+Manual no-auth run [52338674312](https://github.com/vypdev/habitat/actions/runs/52338674312) passed 270/271 native x64 synthetic tests, with one macOS-only skip. Direct Bubblewrap and the outer unprivileged boundary passed; all seven nested variants failed with `namespace_setup`, including user namespace alone without proc. The errno remains unknown. No Codex, auth, model, inference, HA, or external network was used. This confirms the sampled runner's nested namespace setup failure but does not identify its cause or qualify a Worker child boundary. See the [sanitized matrix](artifacts/bwrap-nested-namespace-x64-52338674312.json).
+
 The no-auth [default-profile auth probe](codex_stable_default_profile_auth_probe.py) ran on OrbStack Ubuntu 24.04.5 ARM64 with stable `0.180.0`, Node `24.20.0`, and Bubblewrap `0.9.0`. With `f0-isolation` configured as the default profile and a four-name App Server environment allowlist, one direct child was denied the synthetic auth file under `CODEX_HOME` and did not inherit a synthetic provider-key variable. From the repository root, repeat it with the already-installed VM runtime:
 
 ```sh
