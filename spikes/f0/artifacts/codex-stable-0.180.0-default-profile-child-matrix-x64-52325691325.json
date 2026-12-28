@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-28T15:26:13Z",
+  "source": "Sanitized GitHub Actions workflow log",
+  "workflow": {
+    "run_id": 52325691325,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52325691325",
+    "head_sha": "f6a13a6dfbd6d15b775f3c980024f92091f6067b",
+    "branch": "f0/openssh-pairing-pr-tests",
+    "event": "workflow_dispatch",
+    "runner_group": "vypdev",
+    "target": "native Linux x86_64",
+    "conclusion": "failure"
+  },
+  "synthetic_suite": {
+    "result": "pass",
+    "tests_run": 270,
+    "tests_passed": 269,
+    "tests_skipped": 1,
+    "skip_reason": "raster rendering requires macOS sips",
+    "duration_seconds": 2.638
+  },
+  "runtime": {
+    "version": "codex-cli 0.180.0",
+    "bubblewrap_version": "0.11.1",
+    "result": "fail",
+    "probe_exit_code": 1,
+    "failure_category": "namespace_setup",
+    "thread_start_rpc_error_code": -32603,
+    "thread_start_response_typed": true,
+    "thread_start_result_present": false,
+    "ephemeral_thread_started": false,
+    "mcp_status_runtime_category": null,
+    "builtin_child_checks": null,
+    "mcp_child_checks": null,
+    "cleanup_completed": true
+  },
+  "scope": {
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "model_turn_started": false,
+    "inference_started": false,
+    "home_assistant_accessed": false,
+    "household_data_used": false,
+    "synthetic_provider_access_token_marker_supplied_to_app_server": true,
+    "runner_process_egress_isolated": false,
+    "npm_registry_package_fetch_performed": true
+  },
+  "interpretation": "Stable Codex 0.180.0 returned a typed thread/start RPC error categorized namespace_setup before an ephemeral thread was created. No command child or MCP child reached execution, so this run adds no child-isolation result and does not identify the exact cause. Synthetic tests passed; the Codex diagnostic failed and temporary runtime cleanup passed. R-SEC-02 remains FAIL and F0 remains NO-GO."
+}
