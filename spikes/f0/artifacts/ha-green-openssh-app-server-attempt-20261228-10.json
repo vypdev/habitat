@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-28T17:08:03Z",
+  "source": "Sanitized GitHub Actions job status and HA Terminal cleanup observations",
+  "workflow": {
+    "run_id": 52342859658,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52342859658",
+    "head_sha": "0659b0028ffa9b185b52bec926db1a2b0203e6f4",
+    "branch": "f0/openssh-pairing-pr-tests",
+    "event": "workflow_dispatch",
+    "run_number": 238,
+    "runner_group": "vypdev",
+    "target": "native Linux x86_64",
+    "conclusion": "failure"
+  },
+  "synthetic_suite": {
+    "result": "pass",
+    "job_id": 161890416644,
+    "python_version": "3.11.17",
+    "tests_run": 271,
+    "tests_passed": 270,
+    "tests_skipped": 1,
+    "skip_reason": "raster rendering requires macOS sips",
+    "duration_seconds": 2.68
+  },
+  "runtime_install": {
+    "result": "pass",
+    "codex_app_server_version": "0.180.0",
+    "installation": "committed npm lock; npm ci --ignore-scripts"
+  },
+  "endpoint_preflight": {
+    "target_alias": "ubuntu.runner",
+    "port": 2222,
+    "result": "bind_preflight_failed",
+    "failure_category": "temporary_ssh_port_in_use",
+    "sshd_started": false,
+    "listen_socket_started": false,
+    "occupied_port_service_identity": "not investigated",
+    "session_deadline_seconds": 360
+  },
+  "ha_terminal": {
+    "one_use_ed25519_key_generated": true,
+    "only_public_key_supplied_to_workflow": true,
+    "private_key_sent_to_workflow": false,
+    "ephemeral_public_key_value_retained_in_artifact": false,
+    "ephemeral_public_key_appeared_in_workflow_environment_log": true,
+    "host_key_fingerprint_received": false,
+    "host_key_pin_created": false,
+    "ssh_client_invoked": false,
+    "ssh_session_started": false,
+    "app_server_initialize_sent": false,
+    "dynamic_tools_called": false,
+    "private_and_public_key_files_removed": true,
+    "known_hosts_files_absent": true,
+    "ha_remote_port_probe_attempted_after_bind_failure": false
+  },
+  "cleanup": {
+    "runner_runtime_and_npm_cleanup_step": "passed",
+    "temporary_sshd_endpoint": "not_started",
+    "runner_temporary_key_material": "scoped temporary directory cleaned on preflight failure"
+  },
+  "scope": {
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "home_assistant_api_accessed": false,
+    "household_data_used": false
+  },
+  "interpretation": "The synthetic native x64 suite passed and the locked stable App Server runtime installed. The approved SSH job failed closed because its runner could not bind port 2222. sshd did not start; HA did not connect to the occupied port, scan or pin a host key, authenticate, open an SSH session, or send an App Server RPC. The workflow log echoed only the one-use public key through environment debug output; the private key never left HA and both HA key files were removed after the failure. Runner runtime/npm cleanup passed. This does not qualify or disprove OpenSSH. The one-shot attempt is consumed; no retry or alternate port was attempted. HAOS external-worker transport remains BLOCKED, R-SEC-02 remains FAIL, and F0 remains NO-GO."
+}

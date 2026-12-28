@@ -424,3 +424,5 @@ The [machine-readable catalog](catalog.json) assigns one primary owner to each a
 [AC-24](deployment-and-operations.md#ac-24).
 
 See the [verification strategy and traceability](../docs/verification.md#requirements-traceability).
+
+Manual workflow dispatch [52342859658](https://github.com/vypdev/habitat/actions/runs/52342859658) on `f0/openssh-pairing-pr-tests` passed 270/271 native Linux x64 synthetic tests (one macOS-only skip) and installed locked Codex `0.180.0`. Its one-shot HA SSH job stopped at the port-`2222` bind preflight (`temporary_ssh_port_in_use`), before sshd startup or any HA connection. The runner runtime was removed and HA confirmed both one-use key files were removed. The workflow log echoed the ephemeral public key only. No retry or alternate port was attempted. See the [sanitized run artifact](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-10.json).
