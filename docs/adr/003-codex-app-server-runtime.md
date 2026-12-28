@@ -214,3 +214,10 @@ tools and selected boundary checks. The Codex built-in `readOnly` command
 still failed with `namespace_setup`, so the runtime's complete child-isolation
 gate remains **FAIL**. No auth, model, inference, or HA was used. See the
 [sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52200593760.json).
+
+Follow-up PR run [52201839670](https://github.com/vypdev/habitat/actions/runs/52201839670)
+observed AppArmor enabled with user-namespace restriction `1`; host `unshare`
+failed while system Bubblewrap and the custom MCP child passed. The active
+profiles were unreadable, so this does not establish why the built-in command
+failed `namespace_setup`. Runtime child isolation remains **FAIL**. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52201839670.json).

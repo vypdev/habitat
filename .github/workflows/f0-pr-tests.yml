@@ -56,6 +56,10 @@ on:
   pull_request:
     branches:
       - master
+    paths-ignore:
+      - "**.md"
+      - "specs/catalog.json"
+      - "spikes/f0/artifacts/**"
     types:
       - opened
       - reopened

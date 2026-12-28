@@ -69,12 +69,26 @@ complete child-isolation gate remains **FAIL**. See the
 [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52200593760.json).
 
 An open upstream report describes Codex's nested Bubblewrap user namespace
-being denied by Ubuntu's AppArmor profile while host Bubblewrap succeeds. Our
-runner result is not yet attributed to that condition: the separate custom
-MCP wrapper passes, and no AppArmor profile/sysctl observation had been
-recorded for this run. The PR workflow now records only boolean profile
-indicators and numeric user-namespace settings for the next run. No host
-security setting is changed. See the [upstream report](https://github.com/openai/codex/issues/48681).
+being denied by Ubuntu's AppArmor profile while host Bubblewrap succeeds. PR
+run [52201839670](https://github.com/vypdev/habitat/actions/runs/52201839670)
+observed AppArmor enabled, the unprivileged user-namespace restriction set to
+`1`, a host `unshare` exit code of 1, and a passing system Bubblewrap probe.
+The AppArmor profile list was unreadable. This is compatible with the upstream
+report, but does not attribute the Codex failure: the separate custom MCP
+wrapper passes. No host security setting was changed. See the
+[upstream report](https://github.com/openai/codex/issues/48681) and the
+[sanitized runner artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52201839670.json).
+
+PR run [52201839670](https://github.com/vypdev/habitat/actions/runs/52201839670)
+passed 216/217 tests with one macOS-only skip. The direct system Bubblewrap
+probe passed its selected controls, and stable Codex `0.180.0` connected the
+five synthetic MCP tools through the custom wrapper with selected child and
+descendant checks passing. The built-in `readOnly` command still exited 1
+with `namespace_setup`, with no child report; its nested MCP status remained
+failed with zero tools. No auth, model listing, inference, HA, or household
+data was used. Runner process egress was not isolated. Complete built-in and
+MCP-child isolation remains **FAIL**. See the
+[sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52201839670.json).
 
 ## F0 gate status by target
 
@@ -1985,3 +1999,4 @@ it adds no external Worker or Habitat deployment evidence.
 - PR run [52198666296](https://github.com/vypdev/habitat/actions/runs/52198666296) passed 216/217 tests with one macOS-only skip. The MCP status row reported `runtimeStatus: failed`, a nonempty `toolsError`, and zero tools; the safe category was `other_or_unspecified`, so no cause was identified. The `readOnly` built-in command again exited 1 with 210 stderr bytes in `sandbox_setup`. No MCP tool-call or child report occurred. No provider auth, model listing, inference, HA, or household data was used. See the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52198666296.json).
 - PR run [52199328150](https://github.com/vypdev/habitat/actions/runs/52199328150) passed 216/217 tests with one macOS-only skip. The direct `readOnly` command returned exit 1 with 210 stderr bytes and fixed markers `bubblewrap` and `namespace`. MCP status was `failed`, with zero tools; the 134-byte `toolsError` had the fixed marker `connection` and remained `other_or_unspecified`. No MCP tool-call or child report was received. No provider auth, model listing, inference, HA, or household data was used. See the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52199328150.json).
 - PR run [52200593760](https://github.com/vypdev/habitat/actions/runs/52200593760) passed 216/217 tests with one macOS-only skip. The outer-Bubblewrap direct launcher and the separate stable `0.180.0` App Server MCP-child probe passed selected controls; the latter connected all five synthetic tools and passed selected child and descendant checks. In the same run, the Codex built-in `readOnly` command failed with exit 1, empty stdout, 210 stderr bytes classified `namespace_setup`, and no child report; its separate MCP status was `failed` with zero tools. No auth, model listing, inference, HA, or household data was used. Runner process egress was not isolated. This does not close built-in child containment or the complete isolation gate. See the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52200593760.json).
+- PR run [52201839670](https://github.com/vypdev/habitat/actions/runs/52201839670) passed 216/217 tests with one macOS-only skip. AppArmor was enabled with unprivileged user-namespace restriction `1`; host `unshare` exited 1 while the system Bubblewrap marker probe passed. Active profiles were unreadable, so the AppArmor hypothesis remains unconfirmed. The separate custom MCP wrapper again passed selected five-tool child and descendant controls, while the Codex built-in `readOnly` command failed `namespace_setup` with no child report. No auth, model listing, inference, or HA was used. Runner process egress was not isolated. See the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52201839670.json).

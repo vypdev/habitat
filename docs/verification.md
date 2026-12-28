@@ -681,6 +681,16 @@ or HA was used. Runner process egress was not isolated. The complete child
 isolation gate remains **FAIL**. See the
 [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52200593760.json).
 
+PR run [52201839670](https://github.com/vypdev/habitat/actions/runs/52201839670)
+passed 216/217 tests with one macOS-only skip. The host reported AppArmor
+enabled and unprivileged user-namespace restriction `1`; host `unshare` failed
+while system Bubblewrap passed. Active AppArmor profiles were unreadable. The
+custom MCP wrapper again passed selected synthetic controls, but the Codex
+built-in `readOnly` command remained a `namespace_setup` failure. This does not
+confirm AppArmor as the cause or close R-SEC-02. No auth, model listing,
+inference, or HA was used. See the
+[sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52201839670.json).
+
 ## Definition of Done
 
 A capability is ready for its phase only after its owning SDD and versioned

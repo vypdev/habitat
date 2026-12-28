@@ -400,3 +400,11 @@ status reported failure with zero tools. No auth, model listing, inference,
 or HA was used. Runner process egress was not isolated. Complete built-in and
 MCP-child isolation remains **FAIL**; keep the Agent Worker disabled. See the
 [sanitized artifact](spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52200593760.json).
+
+Follow-up PR run [52201839670](https://github.com/vypdev/habitat/actions/runs/52201839670)
+observed AppArmor enabled with unprivileged user-namespace restriction `1`;
+host `unshare` failed while system Bubblewrap passed. Active profiles were
+unreadable, so this is not a confirmed cause for the built-in `namespace_setup`
+failure. The custom stable MCP child again passed selected synthetic checks.
+No host policy changed; the Agent Worker remains disabled and F0 remains
+**NO-GO**. See the [sanitized artifact](spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52201839670.json).

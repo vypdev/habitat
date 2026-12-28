@@ -717,6 +717,14 @@ zero tools. No auth, model listing, inference, or HA was used, and runner
 process egress was not isolated. This does not satisfy R-SEC-02 or AC-52; keep
 the Agent Worker disabled. See the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52200593760.json).
 
+Follow-up PR run [52201839670](https://github.com/vypdev/habitat/actions/runs/52201839670)
+observed AppArmor enabled with unprivileged user-namespace restriction `1`;
+host `unshare` returned 1 while the system Bubblewrap probe passed. Active
+profiles were unreadable, and the custom MCP wrapper still passed, so the
+AppArmor relation to the built-in failure remains a hypothesis. No host policy
+was changed. R-SEC-02 and AC-52 remain open; the Worker stays disabled. See
+the [sanitized diagnostic](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52201839670.json).
+
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |

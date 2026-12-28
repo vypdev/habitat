@@ -593,3 +593,12 @@ failure with zero tools. The runner's process egress was not isolated. This
 does not close built-in child isolation or qualify either deployment topology.
 F0 remains **NO-GO**. See the
 [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52200593760.json).
+
+Follow-up PR run [52201839670](https://github.com/vypdev/habitat/actions/runs/52201839670)
+recorded AppArmor enabled with unprivileged user-namespace restriction `1`;
+host `unshare` failed while system Bubblewrap passed. Active profiles were
+unreadable, so this is not a confirmed cause for the built-in sandbox failure.
+The separate custom MCP child again passed selected synthetic controls, but
+the Codex built-in `readOnly` command still failed `namespace_setup`. No host
+policy changed and the complete gate remains **NO-GO**. See the
+[sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52201839670.json).

@@ -154,7 +154,7 @@
   },
   "ha_access": false,
   "runner_process_egress_isolated": false,
-  "runner_egress_use": "one pinned npm package retrieval before the probes",
+  "runner_egress_use": "locked npm package installation from registry.npmjs.org before the probes",
   "limitations": [
     "The direct readOnly command and the separate MCP child probe exercise different App Server child paths. A passing custom MCP child does not prove that the Codex built-in command/exec sandbox is isolated.",
     "The readOnly child returned exit code 1 with 210 stderr bytes classified only as namespace_setup. Raw stderr was not retained, so the exact namespace failure remains unknown.",
