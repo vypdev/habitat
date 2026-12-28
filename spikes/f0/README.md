@@ -223,10 +223,11 @@ prove HA reachability or permit opening a listener. See the
 
 Manual run [52258431457](https://github.com/vypdev/habitat/actions/runs/52258431457)
 again failed its local bind preflight on port 2222 with
-`temporary_ssh_port_in_use`; it did not start sshd or contact HA. The server
-probe is now configured for port 2223, which the bind-only snapshot above found
-available. This source change has not opened a listener or tested HA
-reachability; a separate one-shot approval is required before dispatching it.
+`temporary_ssh_port_in_use`; it did not start sshd or contact HA. The probe
+was briefly changed to port 2223 after the bind conflict, then returned to
+2222 for one attempt explicitly authorized by the maintainer. The updated code
+passed its focused local unit suite; the authorized listener has not started
+and HA reachability has not yet been tested.
 
 ## Protocol-only App Server startup on OrbStack ARM64
 
