@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-28",
+  "source_commit": "efd91ba",
+  "target": {
+    "os": "macOS 27.2.1",
+    "architecture": "arm64",
+    "python": "3.14.6"
+  },
+  "suite": {
+    "command": "python3 -m unittest discover -s spikes/f0",
+    "tests_run": 259,
+    "passed": 258,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 1,
+    "duration_seconds": 3.117
+  },
+  "network": {
+    "synthetic_loopback_listeners_allowed": true,
+    "external_traffic": false,
+    "provider_authentication": false,
+    "inference": false,
+    "home_assistant_access": false
+  },
+  "skip_reason": "Linux kernel enforcement test is not applicable on Darwin",
+  "result": "pass"
+}

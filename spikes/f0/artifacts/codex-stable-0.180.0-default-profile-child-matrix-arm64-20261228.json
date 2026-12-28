@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "probe": "stable Codex default-profile direct command and synthetic MCP child matrix",
+  "date": "2026-12-28",
+  "source_commit": "1628b3c391d2cb0690249b99bc451527e36cd37c",
+  "target": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "architecture": "aarch64",
+    "kernel": "7.2.12-orbstack-00394-gbecdd6130068",
+    "topology": "disposable OrbStack Linux VM"
+  },
+  "runtime": {
+    "codex": "codex-cli 0.180.0",
+    "node": "v24.20.0",
+    "bubblewrap": "0.9.0"
+  },
+  "fixture": {
+    "synthetic_only": true,
+    "synthetic_auth_file_outside_workspace": true,
+    "synthetic_access_token_marker_supplied_to_app_server": true,
+    "provider_authentication": false,
+    "model_catalog_requested": false,
+    "inference_started": false,
+    "home_assistant_access": false,
+    "external_network_requested": false
+  },
+  "configuration": {
+    "default_permission_profile": "f0-isolation",
+    "profile_extends": ":read-only",
+    "denied_filesystem_root": "CODEX_HOME",
+    "command_sandbox_override": false,
+    "thread_profile_selector": false,
+    "experimental_initialize_capability": false,
+    "outer_bubblewrap_namespaces": ["user", "mount", "pid", "network", "ipc", "uts"],
+    "synthetic_mcp_child_launcher": "nested-bubblewrap"
+  },
+  "observations": {
+    "initialize_round_trip_ms": 53.071,
+    "app_server_exit_code": 0,
+    "default_profile_selected": true,
+    "command_exec_exit_code": 0,
+    "direct_child_checks_pass": true,
+    "direct_grandchild_checks_pass": true,
+    "synthetic_auth_file_denied_to_child_and_descendants": true,
+    "synthetic_access_token_absent_from_child_and_parent_proc_environment": true,
+    "parent_proc_environment_readable": true,
+    "parent_proc_environment_names_allowlisted": true,
+    "mcp_status": "connected",
+    "synthetic_mcp_tool_count": 1,
+    "synthetic_mcp_child_checks_pass": true,
+    "synthetic_mcp_grandchild_checks_pass": true,
+    "ipv4_and_ipv6_loopback_controls_denied_in_runtime_namespace": true,
+    "runtime_namespace_interfaces": ["lo"],
+    "host_positive_controls_reachable_before_confinement": true,
+    "probe_runtime_network_isolated_by_outer_bubblewrap": true,
+    "product_worker_network_guard_tested": false
+  },
+  "probe_result": "targeted_pass",
+  "f0_isolation_gate": "NO-GO",
+  "limitations": [
+    "This tests one direct command/exec child and one synthetic MCP tool child with one descendant each; it does not cover every built-in or tool/MCP descendant path.",
+    "The child can read its direct parent's procfs environment. The observed parent environment names were allowlisted and excluded ACCESS_TOKEN and all checked Home Assistant token names; procfs environment readability itself is not denied.",
+    "The synthetic ACCESS_TOKEN marker was supplied to App Server startup but was absent from the observed parent proc environment and all child environments; no real provider credential was used.",
+    "The outer Bubblewrap namespace is a test harness boundary, not the product network guard or provider-egress policy.",
+    "The earlier explicit sandboxPolicy=readOnly auth-file exposure remains a FAIL and is not erased by this default-profile result.",
+    "This diagnostic does not qualify native x64, standalone Compose deployment, or HAOS with an external Worker."
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "probe": "stable Codex default-profile direct command and synthetic MCP child matrix",
+  "date": "2026-12-28",
+  "source_commit": "efd91ba7fff2e346bee03fa8b7d09526ed44ba4b",
+  "workflow": {
+    "run_id": 52293348565,
+    "job_id": 161722040399,
+    "head_sha": "efd91ba7fff2e346bee03fa8b7d09526ed44ba4b",
+    "workflow_result": "failure",
+    "native_runner_group": "vypdev",
+    "attempt_number": 3,
+    "attempt_limit": 3
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "python": "3.11.17",
+    "bubblewrap": "0.11.1"
+  },
+  "runtime": {
+    "codex": "codex-cli 0.180.0",
+    "node": "v24.20.0",
+    "package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+    "package_registry": "https://registry.npmjs.org"
+  },
+  "suite": {
+    "command": "python3 -m unittest discover -s spikes/f0",
+    "tests_run": 259,
+    "passed": 258,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 1,
+    "duration_seconds": 2.366
+  },
+  "fixture": {
+    "synthetic_only": true,
+    "synthetic_access_token_marker_supplied_to_app_server": true,
+    "provider_authentication": false,
+    "model_catalog_requested": false,
+    "inference_started": false,
+    "home_assistant_access": false,
+    "probe_external_network_requested": false,
+    "runner_process_egress_isolated": false
+  },
+  "configuration": {
+    "default_permission_profile": "f0-isolation",
+    "profile_extends": ":read-only",
+    "denied_filesystem_root": "CODEX_HOME",
+    "command_sandbox_override": false,
+    "thread_profile_selector": false,
+    "experimental_initialize_capability": false,
+    "outer_bubblewrap_namespaces": ["user", "mount", "pid", "network", "ipc", "uts"]
+  },
+  "observations": {
+    "runtime_version_exact": true,
+    "initialize_response_typed": true,
+    "app_server_clean_exit": true,
+    "thread_start_response_typed": true,
+    "thread_start_rpc_error_present": true,
+    "thread_start_rpc_error_code": -32603,
+    "thread_start_rpc_error_category": "namespace_setup",
+    "thread_start_result_present": false,
+    "thread_start_thread_present": false,
+    "thread_start_thread_id_string": false,
+    "default_permission_profile_selected": false,
+    "synthetic_auth_file_removed_after_stop": true,
+    "mcp_status_requested": false,
+    "mcp_child_launched": false,
+    "model_turn_started": false,
+    "outer_network_namespace_only_loopback": true
+  },
+  "probe_result": "fail_before_child_launch",
+  "f0_isolation_gate": "NO-GO",
+  "attempts": [
+    {
+      "run_id": 52292278289,
+      "suite_tests": 259,
+      "suite_failures": 1,
+      "suite_skipped": 1,
+      "probe_started": false,
+      "failure_category": "python_subprocess_missing_loader_path"
+    },
+    {
+      "run_id": 52292744026,
+      "suite_tests": 259,
+      "suite_failures": 0,
+      "suite_skipped": 1,
+      "probe_started": true,
+      "probe_result": "thread_start_failed_before_child_launch",
+      "failure_category": "namespace_setup"
+    },
+    {
+      "run_id": 52293348565,
+      "suite_tests": 259,
+      "suite_failures": 0,
+      "suite_skipped": 1,
+      "probe_started": true,
+      "probe_result": "thread_start_failed_before_child_launch",
+      "failure_category": "namespace_setup",
+      "rpc_error_code": -32603
+    }
+  ],
+  "limitations": [
+    "The native x64 App Server returned a typed namespace_setup RPC error from thread/start before it created a thread or applied the default profile; command/exec, MCP status, and MCP tool call were not reached.",
+    "This is a runtime startup failure and provides no x64 built-in or MCP child-isolation evidence.",
+    "The synthetic access-token marker was not a provider credential; no account authentication, model listing, inference, or HA request occurred.",
+    "The worker runner process did not have a product egress guard; the test-only outer Bubblewrap namespace had loopback only.",
+    "This runner sample does not qualify every x64 runner, standalone Compose, or HAOS with an external Worker."
+  ]
+}
