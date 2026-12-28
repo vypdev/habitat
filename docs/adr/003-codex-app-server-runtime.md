@@ -223,3 +223,13 @@ failed `namespace_setup`. Runtime child isolation remains **FAIL**. See the
 [sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52201839670.json).
 
 PR run [52203395386](https://github.com/vypdev/habitat/actions/runs/52203395386) found that stable Codex `0.180.0`'s standalone `codex sandbox -- /usr/bin/true` and App Server built-in `readOnly` child both fail with safe `namespace_setup` markers and no child report. Its nested MCP status reported failure with zero tools, while direct system Bubblewrap and the custom MCP wrapper passed selected controls. The failure cause is not established, and the complete runtime child-isolation gate remains **FAIL**. No auth, model, inference, or HA was used. See the [sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52203395386.json).
+
+A manual native Linux x64 inventory run installed stable `0.180.0` from the
+committed npm lock with Node `24.20.0` and npm `11.19.0`. It verified the
+installed wrapper and Linux x64 package manifests, checked all 38 packaged
+source-manifest hashes, and recorded hashes for the bundled voice notice and
+seven license files. Both npm package manifests declare Apache-2.0. This
+improves exact package evidence but is not a license reconciliation or
+redistribution approval; the base image, other platform bundles, and final
+shipping notices remain open. It does not change the proposed runtime status
+or resolve the isolation and deployment gates. See the [sanitized inventory](../../spikes/f0/artifacts/codex-stable-0.180.0-license-inventory-x64-52309947557.json).

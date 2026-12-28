@@ -601,6 +601,17 @@ packaged license files. It also hashes the vendored voice license files and
 license contents. Its output is evidence for review, not a complete license
 or redistribution approval.
 
+For the stable `0.180.0` candidate, the PR-only manual x64 job runs
+`runtime_license_snapshot.py` after `npm ci --ignore-scripts` from the exact
+committed lock. The snapshot records every locked platform package, the two
+installed x64 package manifests and license metadata, the native Codex binary
+digest, and the bundled voice notice and license-file digests. It verifies all
+38 hashes from the package's source manifest. The probe itself uses only the
+Python standard library; the workflow fetches package tarballs only from
+`registry.npmjs.org`. The result is not legal review or redistribution
+approval. See
+[`codex-stable-0.180.0-license-inventory-x64-52309947557.json`](artifacts/codex-stable-0.180.0-license-inventory-x64-52309947557.json).
+
 `app_server_probe.mjs` defaults to the bundled macOS CLI and model
 `gpt-6.3-astra`. Set `HABITAT_F0_CODEX` or `HABITAT_F0_MODEL` to repeat on a
 different installed target. It uses `HABITAT_F0_CODEX_HOME` if set, otherwise

@@ -466,6 +466,12 @@ remain follow-up decisions.
    inventory does not pin Alpine repository inputs. The 147 npm manifests are
    still an installed-image snapshot. Keep dependency closure, notices,
    licensing, redistribution, and target support open with maintainers.
+   A separate native Linux x64 snapshot for the stable `0.180.0` candidate
+   installed exactly two packages from the seven-record cross-platform lock,
+   verified all 38 bundle source-manifest hashes, and recorded the bundled
+   voice `NOTICE.md` and seven license-file hashes. It does not replace the
+   ARM64 image inventory or resolve base-image dependencies, notice
+   reconciliation, or redistribution approval. See the [x64 inventory](../spikes/f0/artifacts/codex-stable-0.180.0-license-inventory-x64-52309947557.json).
 5. Keep F1 blocked until the evidence and required maintainer approvals are
    complete. The [F0 validation record](f0-validation.md) lists the observed
    results and exact remaining qualification gaps.

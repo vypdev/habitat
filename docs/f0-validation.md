@@ -1805,12 +1805,13 @@ catalog tooling for fully reproducible future regeneration.
 
 The 2026-12-27 native x64 MCP startup and test-only wrapper diagnostics,
 including the stable `0.180.0` comparison, are linked from `catalog.json` under
-Codex runtime, Security and privacy, and Repository automation. The generated
-view now includes the new run artifact and reflects the deduplicated JSON
-source; the verification result above identifies the external generator source
-used to produce it.
-Keep the view untouched until maintainers provide an approved reproducible
-generator.
+Codex runtime, Security and privacy, and Repository automation. For the
+2026-12-28 stable x64 inventory, `catalog.json` was updated and this view was
+regenerated and validated again using the same exact external source commit
+under `/private/tmp`; no Copilot package or dependency was installed. The
+generator is still outside this repository, so future regeneration is not
+self-contained. Keep this view generated, not hand-edited, and retain the
+maintainer decision to pin approved in-repository catalog tooling as open.
 
 ## Provisional F0 measurement budgets
 
@@ -2099,3 +2100,5 @@ Upstream research suggests one testable explanation: the Linux kernel can reject
 OrbStack recovery follow-up: the existing 2.2.5 app failed signature verification and Launch Services rejected it. Installing the official Homebrew cask replaced the app with 2.3.2, but signature verification still failed and Launch Services still returned `kLSNoExecutableErr`. The CLI start attempt timed out waiting for services, `orbctl status` remained `Stopped`, and no further container probe ran. A system Calculator signature check also returned `CSSMERR_TP_NOT_TRUSTED`, so the host signing failure is inconclusive rather than an OrbStack-specific root cause. No VM or Docker data deletion command was issued. See the [sanitized host recovery artifact](../spikes/f0/artifacts/orbstack-host-recovery-diagnostic-20261228.json).
 
 Manual run [52305523546](https://github.com/vypdev/habitat/actions/runs/52305523546), head `8267af6b1e3fb4ff6c1aa4b52d927fb80cb2d54b`, passed the native Linux x86_64/Python 3.11 synthetic suite: 259 tests, 258 passed and one macOS-only skip, in 2.617 seconds. Node `24.20.0`, npm `11.19.0`, and locked Codex `0.180.0` installed. The approved one-shot HA SSH job failed closed at its port-2222 bind preflight with `temporary_ssh_port_in_use`; `sshd` never started. HA did not scan a host key, invoke SSH, or send an App Server RPC. Runner runtime/npm cleanup passed, and HA Terminal confirmed removal of the one-use key pair. No provider auth, model listing, inference, HA API, or household data was used. R-SEC-03 remains **BLOCKED** for HAOS and F0 remains **NO-GO**. See the [sanitized attempt artifact](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-07.json).
+
+Manual inventory dispatch [52309947557](https://github.com/vypdev/habitat/actions/runs/52309947557) on native Linux x86_64 passed the 262-test synthetic suite (261 passed; one macOS-only skip) and installed the exact stable Codex `0.180.0` candidate from the committed lock with Node `24.20.0`, npm `11.19.0`, and `npm ci --ignore-scripts`. Only `registry.npmjs.org` package tarballs were fetched. The lock contains seven platform records and installed exactly the wrapper plus `@openai/codex-linux-x64@0.180.0-linux-x64`; both package manifests declare Apache-2.0. All 38 hashes in the x64 bundle source manifest matched, and the bundled voice `NOTICE.md` plus seven license files were hashed. No provider auth, model listing, inference, HA access, or household data was used. The output is an exact package and notice metadata snapshot, not a legal review or redistribution approval; image base packages and notice obligations remain open. The workflow cleaned the temporary package and npm state. See the [sanitized x64 license inventory](../spikes/f0/artifacts/codex-stable-0.180.0-license-inventory-x64-52309947557.json) and [inventory script](../spikes/f0/runtime_license_snapshot.py).

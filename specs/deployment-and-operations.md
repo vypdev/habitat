@@ -119,6 +119,14 @@ runtime-package evidence only: the runner had no process-level egress guard,
 and the probe did not deploy Core, the HA Adapter, or an Agent Worker. See the
 [sanitized x64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-lock-x64-52173333264.json).
 
+A later native x64 inventory run used the same committed stable runtime lock
+and verified the actual `0.180.0` Linux x64 package manifests and all 38
+source-manifest file hashes. It recorded, without copying license contents,
+the bundled voice notice and seven license-file hashes. This proves package
+integrity metadata for that x64 bundle, not full worker isolation, a fresh
+image build, base-image dependency closure, notice reconciliation, or
+redistribution approval. See the [sanitized inventory](../spikes/f0/artifacts/codex-stable-0.180.0-license-inventory-x64-52309947557.json).
+
 The latest native x64 PR run [52233882086](https://github.com/vypdev/habitat/actions/runs/52233882086)
 passed the synthetic suite and 31 loopback OpenSSH checks. Its stable Codex
 `0.180.0` built-in child failed before producing a child report; the separate
