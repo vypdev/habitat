@@ -159,8 +159,8 @@ the product Worker, provider egress, child isolation, or a deployment.
 ## HA Green to native x64 runner over OpenSSH
 
 The opt-in workflow input `run_ha_runner_app_server_ssh_probe` starts one
-temporary OpenSSH endpoint on the `vypdev` native Linux x64 runner. Supply only
-an Ed25519 public key generated in the HA Terminal through
+temporary OpenSSH endpoint on port 2223 on the `vypdev` native Linux x64
+runner. Supply only an Ed25519 public key generated in the HA Terminal through
 `ha_worker_client_public_key`; keep its private half in HA. The runner binds
 only to the address where `ubuntu.runner` resolves on that same runner, pins
 the SSH configuration to public-key authentication and one forced command,
@@ -213,6 +213,13 @@ suite tests (one macOS-only skip) and all 31 local OpenSSH checks, while the
 stable Codex built-in isolation gate still failed. This port snapshot does not
 prove HA reachability or permit opening a listener. See the
 [sanitized artifact](artifacts/runner-ssh-port-preflight-20261228.json).
+
+Manual run [52258431457](https://github.com/vypdev/habitat/actions/runs/52258431457)
+again failed its local bind preflight on port 2222 with
+`temporary_ssh_port_in_use`; it did not start sshd or contact HA. The server
+probe is now configured for port 2223, which the bind-only snapshot above found
+available. This source change has not opened a listener or tested HA
+reachability; a separate one-shot approval is required before dispatching it.
 
 ## Protocol-only App Server startup on OrbStack ARM64
 

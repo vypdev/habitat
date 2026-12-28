@@ -69,7 +69,7 @@ on:
         type: string
         default: ""
       run_ha_runner_app_server_ssh_probe:
-        description: Start a temporary host-key-pinned SSH endpoint for one no-auth App Server stdio probe from HA Green
+        description: Start a temporary host-key-pinned SSH endpoint on runner port 2223 for one no-auth App Server stdio probe from HA Green
         required: false
         type: boolean
         default: false

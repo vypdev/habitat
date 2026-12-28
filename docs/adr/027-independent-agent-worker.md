@@ -762,6 +762,12 @@ and confirmed the port closed. This does not test SSH authentication or App
 Server RPC. The HAOS transport gate remains **BLOCKED**; see the
 [sanitized attempt record](../../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-04.json).
 
+The probe source now targets port 2223, the port that the bind-only x64
+snapshot found available. This is a test-harness adjustment only; no listener
+has been opened on 2223 and HA reachability is untested. A separate one-shot
+authorization is required before dispatch. The product transport decision
+remains **BLOCKED**.
+
 The same concurrent one-session claim regression passed in native Linux x64 PR
 run [52243320823](https://github.com/vypdev/habitat/actions/runs/52243320823).
 The HA-only job was skipped and no SSH session was opened; this does not promote

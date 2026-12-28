@@ -27,7 +27,7 @@ import time
 from contextlib import contextmanager
 
 
-PORT = 2222
+PORT = 2223
 TARGET_HOST = "ubuntu.runner"
 EXPECTED_SSHD_SETTINGS = {
     "authenticationmethods": "publickey",

@@ -11,6 +11,7 @@ from unittest import mock
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from openssh_ha_runner_server_probe import (  # noqa: E402
     EXPECTED_SSHD_SETTINGS,
+    PORT,
     ProbeError,
     _effective_settings,
     _one_shot_claim_statement,
@@ -22,6 +23,12 @@ import openssh_ha_runner_server_probe as probe  # noqa: E402
 
 
 class OpenSSHHaRunnerServerProbeTests(unittest.TestCase):
+    def test_ha_terminal_probe_uses_the_preflighted_alternate_port(self) -> None:
+        self.assertEqual(PORT, 2223)
+        repository = pathlib.Path(__file__).resolve().parents[2]
+        workflow = (repository / ".github/workflows/f0-pr-tests.yml").read_text(encoding="utf-8")
+        self.assertIn("temporary host-key-pinned SSH endpoint on runner port 2223", workflow)
+
     def test_one_shot_claim_allows_only_the_first_forced_command(self) -> None:
         with tempfile.TemporaryDirectory(prefix="worker claim '") as name:
             claim_file = pathlib.Path(name) / "session.claimed"
