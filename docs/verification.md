@@ -661,6 +661,15 @@ category remained `other_or_unspecified`, so no cause was identified. The
 or child report occurred. See the
 [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52198666296.json).
 
+
+PR run [52199328150](https://github.com/vypdev/habitat/actions/runs/52199328150)
+passed 216/217 tests with one macOS-only skip. The direct `readOnly` command
+returned exit 1 with only `bubblewrap` and `namespace` markers. MCP status was
+`failed` with zero tools; its nonempty `toolsError` had a `connection` marker
+and remained `other_or_unspecified`. No MCP tool-call or child report
+occurred. See the
+[sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52199328150.json).
+
 ## Definition of Done
 
 A capability is ready for its phase only after its owning SDD and versioned

@@ -609,3 +609,11 @@ fixed category remained `other_or_unspecified`, so no cause or child report
 was established. The direct `readOnly` command continued to fail with
 `sandbox_setup`; worker isolation remains **FAIL**. See the
 [sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52198666296.json).
+
+PR run [52199328150](https://github.com/vypdev/habitat/actions/runs/52199328150)
+recorded only `bubblewrap` and `namespace` markers for the failed direct
+command. The MCP row was `failed` with zero tools, and its nonempty
+`toolsError` carried only a `connection` marker, still categorized
+`other_or_unspecified`. No child report or tool-call occurred; runtime and
+worker isolation remain unqualified. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52199328150.json).

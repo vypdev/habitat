@@ -61,6 +61,18 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
         self.assertNotIn("/private/path", repr(probe.safe_error_markers(
             "bubblewrap failed for /private/path: permission denied",
         )))
+        self.assertEqual(
+            probe.safe_rpc_error_category("bubblewrap could not create user namespace"),
+            "namespace_setup",
+        )
+        self.assertEqual(
+            probe.safe_rpc_error_category("MCP connection closed before initialization"),
+            "process_or_transport",
+        )
+        self.assertEqual(
+            probe.safe_rpc_error_category("MCP connection setup did not complete"),
+            "process_or_transport",
+        )
 
     def test_rpc_error_summary_keeps_only_safe_fields(self):
         summary = probe.safe_rpc_error_summary({

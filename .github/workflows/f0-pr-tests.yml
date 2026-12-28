@@ -538,9 +538,11 @@ jobs:
           PY
 
       - name: Probe stable Codex built-in child containment under outer Bubblewrap
+        id: stable_bwrap_builtin
         if: >-
           github.event_name == 'pull_request' ||
           (github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_bwrap_builtin_probe)
+        continue-on-error: true
         shell: bash
         run: |
           set -eu
@@ -794,7 +796,7 @@ jobs:
         id: bwrap_direct
         if: >-
           always() && (
-          (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
+          github.event_name == 'pull_request' ||
           (github.event_name == 'workflow_dispatch' &&
           (inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe)))
         continue-on-error: true
@@ -873,7 +875,7 @@ jobs:
         if: >-
           always() &&
           (
-            (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
+            github.event_name == 'pull_request' ||
             (github.event_name == 'workflow_dispatch' &&
             (inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe))
           ) && steps.bwrap_direct.outcome == 'success'
@@ -883,7 +885,7 @@ jobs:
           node_dir="$(dirname "$(command -v node)")"
           bwrap_path="$(command -v bwrap)"
           codex_path="$RUNNER_TEMP/codex-f0-x64/node_modules/.bin/codex"
-          if [ "${{ inputs.run_codex_stable_x64_bwrap_mcp_probe }}" = "true" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ] || [ "${{ inputs.run_codex_stable_x64_bwrap_mcp_probe }}" = "true" ]; then
             codex_path="$RUNNER_TEMP/codex-f0-stable-x64/node_modules/.bin/codex"
           fi
           test -x "$codex_path"
@@ -963,18 +965,23 @@ jobs:
       - name: Require direct and App Server Bubblewrap checks
         if: >-
           always() && (
-            (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
+            github.event_name == 'pull_request' ||
             (github.event_name == 'workflow_dispatch' &&
             (inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe))
           )
         env:
           DIRECT_OUTCOME: ${{ steps.bwrap_direct.outcome }}
           APPSERVER_OUTCOME: ${{ steps.bwrap_appserver.outcome }}
+          BUILTIN_OUTCOME: ${{ steps.stable_bwrap_builtin.outcome }}
+          REQUIRE_BUILTIN: ${{ github.event_name == 'pull_request' || inputs.run_codex_stable_x64_bwrap_builtin_probe }}
         shell: bash
         run: |
           set -eu
           test "$DIRECT_OUTCOME" = success
           test "$APPSERVER_OUTCOME" = success
+          if [ "$REQUIRE_BUILTIN" = "true" ]; then
+            test "$BUILTIN_OUTCOME" = success
+          fi
 
       - name: Probe stable Codex 0.180.0 MCP child with Landlock/seccomp
         if: github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_mcp_probe

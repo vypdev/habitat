@@ -102,6 +102,8 @@ def safe_rpc_error_category(value: object) -> str:
     if not isinstance(value, str):
         return "message_absent_or_nonstring"
     sample = value.casefold()
+    if any(term in sample for term in ("namespace", "unshare", "uid map", "gid map")):
+        return "namespace_setup"
     if any(term in sample for term in ("sandbox", "bubblewrap", "bwrap", "landlock", "seccomp")):
         return "sandbox_setup"
     if any(term in sample for term in ("permission denied", "operation not permitted", "eacces")):
@@ -113,6 +115,8 @@ def safe_rpc_error_category(value: object) -> str:
     if any(term in sample for term in (
         "spawn", "process exited", "transport closed", "failed to start", "start failed",
         "server exited", "connection refused", "connection reset", "broken pipe", "unexpected eof",
+        "connection closed", "connection failed", "connection error", "failed to connect",
+        "could not connect", "unable to connect", "connection", "connect",
     )):
         return "process_or_transport"
     if any(term in sample for term in (
