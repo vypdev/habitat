@@ -1,5 +1,4 @@
 import json
-import os
 import sys
 import tempfile
 import unittest
@@ -97,8 +96,8 @@ class StableHostSandboxProbeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             result = _run_bounded(
-                [sys.executable, "-c", "print('codex-cli 0.180.0')"],
-                {"PATH": os.path.dirname(sys.executable)},
+                ["/bin/sh", "-c", "printf 'codex-cli 0.180.0\\n'"],
+                {"PATH": "/bin:/usr/bin"},
                 root,
                 timeout=2,
                 expected_stdout=EXPECTED_VERSION.encode("utf-8"),
