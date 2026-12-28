@@ -11,11 +11,14 @@ Habitat is in documentation and F0 discovery. The design and roadmap describe
 proposed behavior. They do not establish implementation or runtime verification.
 Keep Copilot integration deferred. Do not install or configure `vypdev/copilot`,
 add it as a dependency, or generate its workflows. F0 CI is permitted only for
-synthetic checks triggered by `pull_request` or `workflow_dispatch` on the
-`vypdev` runner group. Provider/account authentication and inference require
-separate run-specific maintainer approval; synthetic local SSH keys may be used
-for transport and pairing probes. Only same-repository PRs may run on persistent
-self-hosted runners. Do not add `push`, schedule, release, or issue automation.
+synthetic checks triggered by `pull_request` opened/reopened/ready-for-review
+events or `workflow_dispatch` on the `vypdev` runner group. Do not subscribe to
+`pull_request:synchronize` or `push`; commits to an already-open PR must not
+automatically consume self-hosted runners. Provider/account authentication and
+inference require separate run-specific maintainer approval; synthetic local
+SSH keys may be used for transport and pairing probes. Only same-repository PRs
+may run on persistent self-hosted runners. Do not add schedule, release, or
+issue automation.
 No supported Habitat deployment has passed F0. Native x64 stable Codex
 `0.180.0` still fails the built-in child isolation gate even though a selected
 test-only Bubblewrap MCP child slice passed. Keep the Agent Worker disabled;
@@ -334,7 +337,10 @@ broker/HTTP/lifecycle run passed 42/42 on that same image and recorded its
 digest in `spikes/f0/artifacts/durable-broker-arm64.json`.
 PR #2 was merged, placing the F0 workflow on `master`. It runs only on
 `pull_request` opened/reopened/ready-for-review events and `workflow_dispatch`;
-it has no `push` trigger. The first authorized stable x64 probe on head
+it has no `push` or `synchronize` trigger. Updated commits to open PRs require
+manual dispatch. PR #1 temporarily added `synchronize`; run `52255471365` showed
+that it started the full synthetic x64 workflow after a branch update. The
+trigger has since been removed. The first authorized stable x64 probe on head
 `3b8cced50af2a579287472fb764d44ea74684934` passed 158 of 159 unit tests, then
 failed at MCP handshake before child-boundary evidence. The one authorized
 follow-up on head `d0cb9b50b50447b21cdb1983c3e1a36078e3698e` passed 161 of 162

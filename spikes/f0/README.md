@@ -802,8 +802,8 @@ The manual `workflow_dispatch` input `run_codex_native_x64_bwrap_mcp_probe`
 first runs the test-only direct launcher against synthetic auth, environment,
 PID, HTTP, Unix-socket, and HA-token markers. It runs the App Server MCP-child
 probe only if that direct launcher passes; the final workflow check fails if
-the required direct or App Server probe does not pass. PR synchronize runs
-leave this optional probe disabled.
+the required direct or App Server probe does not pass. Automatic PR runs leave
+this optional probe disabled.
 
 On native Linux x86_64, run `52121501710` at commit `1742bdf5194949404c1c076b4d9cc3cf47440d0f`
 passed 168/169 standard-library tests with one macOS raster skip. Bubblewrap

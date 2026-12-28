@@ -811,6 +811,16 @@ Landlock/seccomp wrapper checks are not a replacement for the required
 built-in child boundary. Keep R-SEC-02 **FAIL** and the Worker disabled; see
 the [tagged upstream contract](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/linux-sandbox/README.md).
 
+PR run [52255471365](https://github.com/vypdev/habitat/actions/runs/52255471365)
+passed 247/248 native x64 tests with one macOS-only skip and all 31 local
+OpenSSH checks. Stable `0.180.0` still failed direct built-in isolation and
+the outer-Bubblewrap built-in child; a custom MCP child passed selected
+controls, which does not satisfy R-SEC-02 or AC-52. The run used no provider
+auth, model listing, inference, HA, or household data. Its `pull_request:synchronize`
+event was removed from the workflow after the maintainer clarified that pushes
+to open PRs must not automatically consume runners. See the [sanitized run
+artifact](../spikes/f0/artifacts/f0-pr-52255471365.json).
+
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |

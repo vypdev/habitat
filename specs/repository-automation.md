@@ -21,7 +21,9 @@ Maintainer authorization in F0 allows the synthetic standard-library suite
 and loopback-only OpenSSH transport probe to run on the `vypdev` runner group
 from `pull_request` events. The workflow
 `.github/workflows/f0-pr-tests.yml` runs when a PR is opened, reopened, marked
-ready for review, synchronized with new commits, or manually dispatched. It
+ready for review, or manually dispatched. It does not subscribe to
+`pull_request:synchronize`, so commits to an already-open PR do not start a
+runner job automatically. It
 asserts native Linux `x86_64` and sets up Python 3.11. Its runner group and
 labels match the Linux test job in
 [`vypdev/homeassistant-gateway` CI](https://github.com/vypdev/homeassistant-gateway/blob/master/.github/workflows/ci.yml).
@@ -314,10 +316,15 @@ can run the workflow.
 
 Current repository check: PR #2 was merged, placing the F0 workflow on `master`.
 That bootstrap version supported only `pull_request` opened/reopened/ready-for-review
-and `workflow_dispatch`; it had no `push` trigger and did not check updated
-commits. PR #1 adds the `synchronize` event so subsequent branch updates receive
-the synthetic suite after that workflow change reaches `master`. The workflow
-still has no `push` trigger. A suite-only manual run
+and `workflow_dispatch`; it had no `push` or `synchronize` trigger. PR #1
+temporarily added `synchronize`. Its docs-only branch update to head `a82380e`
+started run [52255471365](https://github.com/vypdev/habitat/actions/runs/52255471365)
+because the open PR also contains non-ignored code paths; the job ran the
+synthetic suite and selected no-auth stable runtime probes, then failed the
+built-in child gate. HA-only jobs were skipped. The run came from
+`pull_request:synchronize`, not a `push` event. Following the maintainer's
+runner-capacity constraint, the current workflow removes `synchronize`; use
+`workflow_dispatch` to test an updated head. A suite-only manual run
 [52111835493](https://github.com/vypdev/habitat/actions/runs/52111835493)
 passed on PR #1 head `573751f8c8c87c8d4f9cf601e0bd538d0452945a`: 161 of 162
 tests passed, one raster test was skipped, and all optional Codex steps were

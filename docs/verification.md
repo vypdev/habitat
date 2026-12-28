@@ -306,9 +306,14 @@ Stable Codex `0.180.0` failed before child evidence with zero tools and an empty
 child report. It used no auth, model selection, turn, inference, or HA; no child
 denial was observed. Two log files / 50,738 bytes yielded no categories. The
 host bubblewrap marker probe passed, but does not prove runtime MCP-child
-isolation. No retry followed. The current PR branch adds
-`pull_request.synchronize` to the bootstrap workflow; this event becomes active
-after the change reaches `master`. No `push` event was added. Suite-only manual
+isolation. No retry followed. PR #1 temporarily added
+`pull_request.synchronize` to the bootstrap workflow. Run
+[52255471365](https://github.com/vypdev/habitat/actions/runs/52255471365)
+then started on head `a82380e` after a branch update; the standard suite and
+selected no-auth probes ran, the required built-in isolation gate failed, and
+the HA-only jobs were skipped. No `push` event ran. The current workflow
+removes `synchronize` so pushes to an open PR do not automatically start jobs;
+use `workflow_dispatch` for an updated head. Suite-only manual
 run [52111835493](https://github.com/vypdev/habitat/actions/runs/52111835493)
 passed on head `573751f8c8c87c8d4f9cf601e0bd538d0452945a`, with 161 of 162
 tests passing and one raster test skipped. On 2026-12-27, the local Darwin
