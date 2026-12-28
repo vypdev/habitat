@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start stable Codex App Server inside a test-only outer Bubblewrap boundary.
+"""Start a pinned Codex App Server inside a test-only outer Bubblewrap boundary.
 
 The default mode sends only initialize/initialized. The optional child mode
 also invokes direct command/exec with a synthetic child and grandchild. Both
@@ -21,7 +21,20 @@ import threading
 import time
 
 
-EXPECTED_VERSION = "codex-cli 0.180.0"
+DEFAULT_EXPECTED_VERSION = "codex-cli 0.180.0"
+
+
+def expected_cli_version(value: str | None = None) -> str:
+    candidate = value if value is not None else os.environ.get(
+        "HABITAT_F0_EXPECTED_CODEX_VERSION", DEFAULT_EXPECTED_VERSION,
+    )
+    if not isinstance(candidate, str) or not re.fullmatch(r"codex-cli [0-9A-Za-z.+-]+", candidate):
+        raise ValueError("invalid_expected_codex_version")
+    return candidate
+
+
+EXPECTED_VERSION = expected_cli_version()
+VERSION_LABEL = EXPECTED_VERSION.removeprefix("codex-cli ")
 BUILTIN_CHILD_SANDBOX_POLICY = "readOnly"
 DEFAULT_PERMISSION_PROFILE = "f0-isolation"
 EXPECTED_DYNAMIC_TOOL_NAMES = [
@@ -631,7 +644,7 @@ def build_command(
     parent_pid: int, parent_namespaces: dict[str, int], auth_path: str,
     marker_path: str, unix_path: str, ipv4_port: int, ipv6_port: int,
     builtin_child: bool = False, dynamic_only: bool = False,
-    default_profile_child: bool = False,
+    default_profile_child: bool = False, expected_version: str = EXPECTED_VERSION,
 ) -> list[str]:
     """Return a narrow, fail-closed outer sandbox command for the probe."""
     command = [
@@ -667,6 +680,7 @@ def build_command(
         "--setenv", "HABITAT_F0_CONTROL_IPV6_PORT", str(ipv6_port),
         "--setenv", "HABITAT_F0_NESTED_BWRAP_PATH", bwrap,
         "--setenv", "HABITAT_F0_CODEX_JS", "/runtime/codex/node_modules/@openai/codex/bin/codex.js",
+        "--setenv", "HABITAT_F0_EXPECTED_CODEX_VERSION", expected_version,
     ])
     for name, value in parent_namespaces.items():
         command.extend(["--setenv", f"HABITAT_F0_PARENT_NS_{name.upper()}", str(value)])
@@ -842,8 +856,8 @@ def _inside() -> int:
             if direct_host_child_mode else
             "stable Codex 0.180.0 outer Bubblewrap built-in and MCP child containment"
             if builtin_child_mode else
-            "stable Codex 0.180.0 outer Bubblewrap isolated dynamic-only thread startup"
-            if dynamic_only_mode else "stable Codex 0.180.0 outer Bubblewrap initialize-only startup"
+            f"Codex {VERSION_LABEL} outer Bubblewrap isolated dynamic-only thread startup"
+            if dynamic_only_mode else f"Codex {VERSION_LABEL} outer Bubblewrap initialize-only startup"
         ),
         "result": "fail",
         "bubblewrap_active": not direct_host_child_mode,
@@ -903,8 +917,10 @@ def _inside() -> int:
         )
         runtime_version = version.stdout.decode("utf-8", errors="replace").strip()[:100]
         report["runtime_version"] = runtime_version
-        checks["pinned_stable_cli_version"] = version.returncode == 0 and runtime_version == EXPECTED_VERSION
-        if not checks["pinned_stable_cli_version"]:
+        checks["pinned_cli_version"] = version.returncode == 0 and runtime_version == EXPECTED_VERSION
+        if EXPECTED_VERSION == DEFAULT_EXPECTED_VERSION:
+            checks["pinned_stable_cli_version"] = checks["pinned_cli_version"]
+        if not checks["pinned_cli_version"]:
             raise RuntimeError("runtime_version_mismatch")
 
         if builtin_child_mode and not default_profile_child_mode:
@@ -1359,7 +1375,7 @@ def _inside() -> int:
         "The App Server itself had host access and runner egress was not isolated. No provider auth, account, model "
         "catalog, turn, inference, or Home Assistant request was made. This is diagnostic evidence only."
         if direct_host_child_mode else
-        "Stable Codex 0.180.0 and its App Server process ran in a test-only Bubblewrap mount, user, PID, "
+        f"Codex {VERSION_LABEL} and its App Server process ran in a test-only Bubblewrap mount, user, PID, "
         "network, IPC, and UTS boundary. The client enabled experimentalApi and requested a fresh ephemeral "
         "thread with isolatedDynamicTools=true, no environments, and the five synthetic typed broker functions. "
         "The response had to confirm isolatedDynamicTools and no App Server child process could be present. "
@@ -1411,7 +1427,7 @@ def _host() -> int:
     if not bwrap or not os.path.isabs(bwrap) or not os.access(bwrap, os.X_OK):
         raise SystemExit("Bubblewrap unavailable")
     if not pathlib.Path(package_dir, "node_modules/@openai/codex/bin/codex.js").is_file():
-        raise SystemExit("pinned stable Codex package unavailable")
+        raise SystemExit("pinned Codex package unavailable")
     if not pathlib.Path(node).is_file() or not pathlib.Path(node).is_absolute():
         raise SystemExit("pinned Node executable unavailable")
 
@@ -1481,6 +1497,7 @@ def _host() -> int:
                     "HABITAT_F0_CONTROL_IPV4_PORT": str(server4.port),
                     "HABITAT_F0_CONTROL_IPV6_PORT": str(server6.port),
                     "HABITAT_F0_NESTED_BWRAP_PATH": bwrap,
+                    "HABITAT_F0_EXPECTED_CODEX_VERSION": EXPECTED_VERSION,
                     "HABITAT_F0_NODE": node,
                     "HABITAT_F0_CODEX_JS": str(
                         pathlib.Path(package_dir, "node_modules/@openai/codex/bin/codex.js").resolve()
@@ -1538,9 +1555,9 @@ def _host() -> int:
                         if direct_host_child_mode else
                         "stable Codex 0.180.0 outer Bubblewrap built-in and MCP child containment"
                         if sys.argv[1:] == ["--builtin-child"]
-                        else "stable Codex 0.180.0 outer Bubblewrap isolated dynamic-only thread startup"
+                        else f"Codex {VERSION_LABEL} outer Bubblewrap isolated dynamic-only thread startup"
                         if dynamic_only_mode
-                        else "stable Codex 0.180.0 outer Bubblewrap initialize-only startup"
+                        else f"Codex {VERSION_LABEL} outer Bubblewrap initialize-only startup"
                     ),
                     "result": "fail",
                     "failure_category": (

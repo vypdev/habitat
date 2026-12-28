@@ -38,6 +38,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_codex_alpha_x64_thread_start_probe:
+        description: Run Codex 0.181.0-alpha.33 on native x64 through initialize, initialized, and ephemeral thread/start only; no provider auth, model, turn, or HA
+        required: false
+        type: boolean
+        default: false
       run_codex_stable_x64_bwrap_builtin_probe:
         description: Run stable Codex 0.180.0 command/exec child and descendant containment checks inside outer Bubblewrap on native x64
         required: false
@@ -221,6 +226,165 @@ jobs:
             "$RUNNER_TEMP/f0-ha-ssh-npm-cache" \
             "$RUNNER_TEMP/f0-ha-ssh-empty.npmrc" \
             "$RUNNER_TEMP/f0-ha-ssh-tmp"
+
+  codex-alpha-x64-thread-start:
+    name: Codex 0.181.0-alpha.33 isolated thread/start on native Linux x64
+    if: github.event_name == 'workflow_dispatch' && inputs.run_codex_alpha_x64_thread_start_probe
+    needs: synthetic-unit-suite
+    runs-on:
+      group: vypdev
+      labels: [self-hosted, codex, Linux, X64]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.20.0
+          check-latest: false
+          package-manager-cache: false
+      - name: Verify native Linux x64 and pinned Node toolchain
+        shell: bash
+        run: |
+          set -eu
+          test "$(uname -s)" = Linux
+          test "$(uname -m)" = x86_64
+          test "$(node --version)" = v24.20.0
+          test "$(npm --version)" = 11.19.0
+          test -x /usr/bin/bwrap
+          printf '{"os":"Linux","architecture":"x86_64","node":"%s","npm":"%s"}\n' \
+            "$(node --version)" "$(npm --version)"
+      - name: Resolve and install only Codex 0.181.0-alpha.33 from npm without lifecycle scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          install_dir="$RUNNER_TEMP/codex-f0-alpha-x64"
+          npm_home="$RUNNER_TEMP/f0-alpha-npm-home"
+          npm_cache="$RUNNER_TEMP/f0-alpha-npm-cache"
+          npm_config="$RUNNER_TEMP/f0-alpha-empty.npmrc"
+          npm_tmp="$RUNNER_TEMP/f0-alpha-npm-tmp"
+          mkdir -m 700 -p "$install_dir" "$npm_home" "$npm_cache" "$npm_tmp"
+          : > "$npm_config"
+          printf '%s\n' \
+            '{"name":"habitat-f0-codex-alpha-probe","version":"0.0.0","private":true,"dependencies":{"@openai/codex":"0.181.0-alpha.33"}}' \
+            > "$install_dir/package.json"
+          (
+            cd "$install_dir"
+            env -i PATH="$PATH" HOME="$npm_home" TMPDIR="$npm_tmp" \
+              NPM_CONFIG_USERCONFIG="$npm_config" NPM_CONFIG_GLOBALCONFIG="$npm_config" \
+              NPM_CONFIG_CACHE="$npm_cache" \
+              npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-exact \
+                --fetch-retries=0 --fetch-timeout=20000 \
+                --registry=https://registry.npmjs.org
+            python3 - "$install_dir/package-lock.json" <<'PY'
+          import json
+          import sys
+          from urllib.parse import urlsplit
+
+          with open(sys.argv[1], encoding="utf-8") as source:
+              lock = json.load(source)
+          resolved = [
+              item.get("resolved")
+              for item in lock.get("packages", {}).values()
+              if isinstance(item, dict) and item.get("resolved") is not None
+          ]
+          if not resolved:
+              raise SystemExit("npm package lock has no resolved packages")
+          for target in resolved:
+              parsed = urlsplit(target) if isinstance(target, str) else None
+              if (parsed is None or parsed.scheme != "https"
+                      or parsed.hostname != "registry.npmjs.org"
+                      or parsed.port not in (None, 443)
+                      or parsed.username is not None or parsed.password is not None):
+                  raise SystemExit("npm package lock contains a destination outside the approved registry")
+          print(json.dumps({"resolved_package_count": len(resolved), "registry_host": "registry.npmjs.org"}))
+          PY
+            env -i PATH="$PATH" HOME="$npm_home" TMPDIR="$npm_tmp" \
+              NPM_CONFIG_USERCONFIG="$npm_config" NPM_CONFIG_GLOBALCONFIG="$npm_config" \
+              NPM_CONFIG_CACHE="$npm_cache" \
+              npm ci --ignore-scripts --no-audit --no-fund \
+                --fetch-retries=0 --fetch-timeout=20000 \
+                --registry=https://registry.npmjs.org
+          )
+          test "$(node -p 'require(process.argv[1]).version' "$install_dir/node_modules/@openai/codex/package.json")" = 0.181.0-alpha.33
+          test "$(node -p 'require(process.argv[1]).version' "$install_dir/node_modules/@openai/codex-linux-x64/package.json")" = 0.181.0-alpha.33-linux-x64
+          test -f "$install_dir/node_modules/@openai/codex/bin/codex.js"
+          sha256sum "$install_dir/package-lock.json"
+      - name: Snapshot the exact alpha package graph and bundled notices
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/f0-codex-alpha-license-inventory.json"
+          PYTHONDONTWRITEBYTECODE=1 python3 spikes/f0/runtime_license_snapshot.py \
+            --install-root "$RUNNER_TEMP/codex-f0-alpha-x64" \
+            --lock "$RUNNER_TEMP/codex-f0-alpha-x64/package-lock.json" \
+            --expected-version 0.181.0-alpha.33 \
+            --node-version "$(node --version)" \
+            --npm-version "$(npm --version)" \
+            --output "$report" > "$RUNNER_TEMP/f0-codex-alpha-license-inventory.stdout.json"
+          cmp "$report" "$RUNNER_TEMP/f0-codex-alpha-license-inventory.stdout.json"
+          cat "$report"
+      - name: Send only initialize, initialized, and ephemeral thread/start inside outer Bubblewrap
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/f0-codex-alpha-thread-start.json"
+          set +e
+          HABITAT_F0_EXPECTED_CODEX_VERSION='codex-cli 0.181.0-alpha.33' \
+          HABITAT_F0_BWRAP_PATH=/usr/bin/bwrap \
+          HABITAT_F0_CODEX_PACKAGE_DIR="$RUNNER_TEMP/codex-f0-alpha-x64" \
+          HABITAT_F0_NODE="$(readlink -f "$(command -v node)")" \
+            PYTHONDONTWRITEBYTECODE=1 python3 spikes/f0/app_server_bwrap_startup_probe.py --dynamic-only > "$report"
+          probe_status=$?
+          set -e
+          python3 - "$report" "$probe_status" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as source:
+              report = json.load(source)
+          print(json.dumps({
+              "result": report.get("result"),
+              "runtime_version": report.get("runtime_version"),
+              "bubblewrap_version": report.get("bubblewrap_version"),
+              "initialize_round_trip_ms": report.get("initialize_round_trip_ms"),
+              "authenticated": report.get("authenticated"),
+              "model_catalog_requested": report.get("model_catalog_requested"),
+              "protocol_methods_sent": report.get("protocol_methods_sent"),
+              "thread_started": report.get("thread_started"),
+              "isolated_dynamic_tools_confirmed": report.get("isolated_dynamic_tools_confirmed"),
+              "supplied_dynamic_tool_names": report.get("supplied_dynamic_tool_names"),
+              "turn_started": report.get("turn_started"),
+              "tool_calls": report.get("tool_calls"),
+              "ha_access": report.get("ha_access"),
+              "checks": report.get("checks"),
+              "failure_category": report.get("failure_category"),
+              "bubblewrap_stderr_category": report.get("bubblewrap_stderr_category"),
+              "bubblewrap_stderr_bytes": report.get("bubblewrap_stderr_bytes"),
+              "probe_exit_code": int(sys.argv[2]),
+          }, sort_keys=True))
+          if report.get("result") != "pass" or sys.argv[2] != "0":
+              raise SystemExit("Codex alpha isolated thread/start probe did not pass")
+          if report.get("protocol_methods_sent") != ["initialize", "initialized", "thread/start"]:
+              raise SystemExit("Codex alpha probe sent unexpected protocol methods")
+          if report.get("turn_started") or report.get("tool_calls") != 0:
+              raise SystemExit("Codex alpha probe started a turn or called a tool")
+          PY
+      - name: Remove temporary alpha runtime and npm state
+        if: always()
+        shell: bash
+        run: |
+          set -eu
+          rm -rf -- \
+            "$RUNNER_TEMP/codex-f0-alpha-x64" \
+            "$RUNNER_TEMP/f0-alpha-npm-home" \
+            "$RUNNER_TEMP/f0-alpha-npm-cache" \
+            "$RUNNER_TEMP/f0-alpha-empty.npmrc" \
+            "$RUNNER_TEMP/f0-alpha-npm-tmp" \
+            "$RUNNER_TEMP/f0-codex-alpha-license-inventory.json" \
+            "$RUNNER_TEMP/f0-codex-alpha-license-inventory.stdout.json" \
+            "$RUNNER_TEMP/f0-codex-alpha-thread-start.json"
 
   ha-runner-ssh-identity:
     name: Compare HA-observed SSH host identity

@@ -79,6 +79,35 @@ class RuntimeLicenseSnapshotTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "codex_bundle_file_hash_mismatch"):
             snapshot.build_inventory(self.root, self.lock_path)
 
+    def test_inventory_accepts_an_explicit_alpha_pin(self):
+        alpha_version = "0.181.0-alpha.33"
+        package_path = self.root / "package.json"
+        package = json.loads(package_path.read_text(encoding="utf-8"))
+        package["dependencies"]["@openai/codex"] = alpha_version
+        package_path.write_text(json.dumps(package), encoding="utf-8")
+        wrapper_manifest = self.wrapper / "package.json"
+        wrapper = json.loads(wrapper_manifest.read_text(encoding="utf-8"))
+        wrapper["version"] = alpha_version
+        wrapper_manifest.write_text(json.dumps(wrapper), encoding="utf-8")
+        platform_manifest = self.platform / "package.json"
+        platform = json.loads(platform_manifest.read_text(encoding="utf-8"))
+        platform["version"] = f"{alpha_version}-linux-x64"
+        platform_manifest.write_text(json.dumps(platform), encoding="utf-8")
+        manifest = json.loads(self.manifest.read_text(encoding="utf-8"))
+        manifest["appVersion"] = alpha_version
+        self.manifest.write_text(json.dumps(manifest), encoding="utf-8")
+        lock = json.loads(self.lock_path.read_text(encoding="utf-8"))
+        lock["packages"][""]["dependencies"]["@openai/codex"] = alpha_version
+        lock["packages"]["node_modules/@openai/codex"]["version"] = alpha_version
+        lock["packages"]["node_modules/@openai/codex-linux-x64"]["version"] = f"{alpha_version}-linux-x64"
+        self.lock_path.write_text(json.dumps(lock), encoding="utf-8")
+
+        report = snapshot.build_inventory(
+            self.root, self.lock_path, expected_version=alpha_version,
+        )
+
+        self.assertEqual(report["runtime_version"], alpha_version)
+
     def test_unexpected_installed_package_fails_closed(self):
         extra = self.root / "node_modules/unexpected"
         extra.mkdir(parents=True)

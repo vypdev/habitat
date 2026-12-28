@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "attempt": "ha_green_to_temporary_worker_ssh_app_server",
+  "result": "blocked_before_runner_assignment",
+  "workflow_run_id": 52350162521,
+  "workflow_run_url": "https://github.com/vypdev/habitat/actions/runs/52350162521",
+  "head_branch": "f0/openssh-pairing-pr-tests",
+  "head_sha": "e5cb3e897df95a39a091037dec3414cbfe6ea931",
+  "run_started_at_utc": "2026-12-28T17:42:27Z",
+  "cancelled_at_utc": "2026-12-28T17:50:22Z",
+  "jobs": {
+    "synthetic_suite": "cancelled_before_steps",
+    "ha_ssh_probe": "cancelled_before_steps",
+    "bubblewrap_diagnostic": "cancelled_before_steps",
+    "host_identity_probe": "cancelled_before_steps",
+    "stable_license_inventory": "cancelled_before_steps"
+  },
+  "runner_assigned": false,
+  "job_steps_started": false,
+  "ha_endpoint_opened": false,
+  "ssh_listener_started": false,
+  "host_key_scanned": false,
+  "ssh_authentication_attempted": false,
+  "app_server_rpc_sent": false,
+  "ephemeral_public_key_submitted": true,
+  "ephemeral_private_key_removed_in_ha": true,
+  "cleanup_confirmed_in_ha_terminal": true,
+  "provider_auth_used": false,
+  "model_catalog_requested": false,
+  "inference_started": false,
+  "ha_api_or_household_data_used": false,
+  "interpretation": "This queue timeout neither qualifies nor disproves OpenSSH. The user-approved SSH probe did not reach a runner and no listener or session existed."
+}

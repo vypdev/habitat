@@ -221,7 +221,7 @@ def build_inventory(
         "packages": packages,
         "codex_bundle": _codex_bundle(install_root, expected_version),
         "assessment": (
-            "Exact stable npm graph and bundled notice metadata snapshot. "
+            "Exact pinned npm graph and bundled notice metadata snapshot. "
             "This is not a legal review or redistribution approval."
         ),
     }
@@ -231,6 +231,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--install-root", type=Path, required=True)
     parser.add_argument("--lock", type=Path, required=True)
+    parser.add_argument("--expected-version", default="0.180.0")
     parser.add_argument("--node-version", required=True)
     parser.add_argument("--npm-version", required=True)
     parser.add_argument("--output", type=Path)
@@ -238,6 +239,7 @@ def main() -> int:
     report = build_inventory(
         args.install_root,
         args.lock,
+        expected_version=args.expected_version,
         node_version=args.node_version,
         npm_version=args.npm_version,
     )

@@ -12,6 +12,24 @@ import app_server_bwrap_startup_probe as probe
 from broker import tool_schemas
 
 
+class ConfiguredCodexVersionTests(unittest.TestCase):
+    def test_default_runtime_version_remains_the_stable_pin(self):
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(probe.expected_cli_version(None), "codex-cli 0.180.0")
+
+    def test_explicit_alpha_version_is_accepted(self):
+        self.assertEqual(
+            probe.expected_cli_version("codex-cli 0.181.0-alpha.33"),
+            "codex-cli 0.181.0-alpha.33",
+        )
+
+    def test_malformed_version_is_rejected(self):
+        for value in ("", "0.181.0-alpha.33", "codex-cli 0.181.0-alpha.33\nprivate"):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "^invalid_expected_codex_version$"):
+                    probe.expected_cli_version(value)
+
+
 class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
     def test_bubblewrap_stderr_projects_only_fixed_category_and_byte_count(self):
         summary = probe.summarize_bwrap_stderr(
@@ -229,6 +247,7 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
             unix_path="/tmp/f0/control.sock",
             ipv4_port=1234,
             ipv6_port=1235,
+            expected_version="codex-cli 0.181.0-alpha.33",
         )
 
         self.assertIn("--clearenv", command)
@@ -247,6 +266,9 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
         self.assertIn("/tmp/f0/app_server_bwrap_startup_probe.py", command)
         self.assertIn("/tmp/f0/broker.py", command)
         self.assertIn("/broker.py", command)
+        version_setting = command.index("HABITAT_F0_EXPECTED_CODEX_VERSION")
+        self.assertEqual(command[version_setting - 1], "--setenv")
+        self.assertEqual(command[version_setting + 1], "codex-cli 0.181.0-alpha.33")
         self.assertNotIn("--share-net", command)
         self.assertNotIn("--share-pid", command)
         self.assertNotIn("--dev-bind", command)
