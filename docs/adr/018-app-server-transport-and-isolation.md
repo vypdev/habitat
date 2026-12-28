@@ -353,4 +353,13 @@ Server parent environment through procfs and observe the marker. The inner
 Codex runtime sandbox and independent MCP Bubblewrap launcher were not enabled
 in that test mode, so this is not evidence that either mechanism fails. It
 does show that environment filtering alone is insufficient. The all-child
-isolation gate remains **FAIL**.
+isolation gate remains **FAIL**. See the
+[sanitized result](../../spikes/f0/artifacts/app-server-outer-bwrap-parent-env-stable-x64-52190720987.json).
+
+PR run [52191539722](https://github.com/vypdev/habitat/actions/runs/52191539722)
+requested the normal `readOnly` policy for the built-in command, but no child
+report returned; the RPC error was not safely classified in that run. The
+unwrapped MCP child still read the App Server parent environment. This leaves
+the Codex sandbox result unknown and the unwrapped MCP path failed. The probe
+adds a fixed-category RPC error projection for the next run. See the
+[sanitized result](../../spikes/f0/artifacts/app-server-outer-bwrap-readonly-stable-x64-52191539722.json).

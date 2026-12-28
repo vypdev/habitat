@@ -97,6 +97,24 @@ def safe_exception_name(error: BaseException) -> str:
     return name if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", name) else "other_exception"
 
 
+def safe_rpc_error_category(value: object) -> str:
+    """Project a JSON-RPC error message to a fixed category without retaining it."""
+    if not isinstance(value, str):
+        return "message_absent_or_nonstring"
+    sample = value.casefold()
+    if any(term in sample for term in ("sandbox", "bubblewrap", "bwrap", "landlock", "seccomp")):
+        return "sandbox_setup"
+    if any(term in sample for term in ("permission denied", "operation not permitted", "eacces")):
+        return "permission_denied"
+    if any(term in sample for term in ("no such file", "not found", "enoent")):
+        return "executable_not_found"
+    if "timeout" in sample or "timed out" in sample:
+        return "startup_timeout"
+    if any(term in sample for term in ("spawn", "process exited", "transport closed")):
+        return "process_or_transport"
+    return "other_or_unspecified"
+
+
 class _Listener:
     def __init__(self, family: int, address):
         self.socket = socket.socket(family, socket.SOCK_STREAM)
@@ -695,6 +713,15 @@ def _inside() -> int:
             server.stdin.write((json.dumps(child_request, separators=(",", ":")) + "\n").encode())
             server.stdin.flush()
             child_response = _read_rpc_response(server, 2, stdout_buffer, timeout=12.0)
+            child_rpc_error = child_response.get("error") if isinstance(child_response, dict) else None
+            report["builtin_command_exec_error_present"] = isinstance(child_rpc_error, dict)
+            report["builtin_command_exec_error_code"] = (
+                child_rpc_error.get("code") if isinstance(child_rpc_error, dict)
+                and type(child_rpc_error.get("code")) is int else None
+            )
+            report["builtin_command_exec_error_category"] = safe_rpc_error_category(
+                child_rpc_error.get("message") if isinstance(child_rpc_error, dict) else None
+            )
             child_result = child_response.get("result") if isinstance(child_response, dict) else None
             child_stdout = child_result.get("stdout") if isinstance(child_result, dict) else None
             child_report = None

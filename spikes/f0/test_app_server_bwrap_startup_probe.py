@@ -50,6 +50,12 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
         self.assertEqual(probe.safe_exception_name(NameError("private path")), "NameError")
         self.assertEqual(probe.safe_exception_name(KeyboardInterrupt("private path")), "KeyboardInterrupt")
 
+    def test_rpc_error_projection_keeps_only_a_fixed_category(self):
+        summary = probe.safe_rpc_error_category("bubblewrap failed for /private/path: permission denied")
+        self.assertEqual(summary, "sandbox_setup")
+        self.assertNotIn("/private/path", summary)
+        self.assertEqual(probe.safe_rpc_error_category(None), "message_absent_or_nonstring")
+
     def test_probe_config_excludes_secret_named_child_environment_variables(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             path = probe._write_probe_config(pathlib.Path(temporary_directory))

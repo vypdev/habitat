@@ -141,3 +141,13 @@ the marker. The filtering policy therefore does not close the environment
 boundary. The standard runtime pin remains provisional; complete per-child
 process isolation and the unwrapped auth-file exposure remain open. See the
 [sanitized result](../../spikes/f0/artifacts/app-server-outer-bwrap-parent-env-stable-x64-52190720987.json).
+
+PR run [52191539722](https://github.com/vypdev/habitat/actions/runs/52191539722)
+requested the stable `readOnly` sandbox for the direct built-in `command/exec`
+child inside the outer test boundary, but no child report returned. The
+unwrapped synthetic MCP child still read the parent App Server environment.
+Because the RPC error was not safely classified in that run, no cause is
+inferred. The probe now records a fixed error category for the next run. This
+is not evidence that the normal Codex sandbox fails or passes; isolation
+qualification remains **FAIL**. See the
+[sanitized result](../../spikes/f0/artifacts/app-server-outer-bwrap-readonly-stable-x64-52191539722.json).

@@ -135,6 +135,13 @@ left in the App Server process environment. The probe still uses outer test
 Bubblewrap and does not qualify the runtime's normal child sandbox or an
 independent MCP launcher; see its
 [sanitized result](../spikes/f0/artifacts/app-server-outer-bwrap-parent-env-stable-x64-52190720987.json).
+PR follow-up [52191539722](https://github.com/vypdev/habitat/actions/runs/52191539722)
+requested the normal `readOnly` Codex sandbox for the direct built-in child,
+but no child report returned. The error was not safely classified in that run,
+so no cause is inferred. The unwrapped MCP child still read the App Server
+parent environment. The probe now projects a fixed RPC-error category before
+the next run; see the
+[sanitized result](../spikes/f0/artifacts/app-server-outer-bwrap-readonly-stable-x64-52191539722.json).
 
 A seventh manual-dispatch-only input compares an Ed25519 host-key fingerprint
 observed from the user-provided Home Assistant Green terminal with the local

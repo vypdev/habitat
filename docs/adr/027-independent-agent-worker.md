@@ -555,3 +555,13 @@ independent MCP launcher. It fails the filter-only approach without deciding
 whether those separate boundaries can pass. The independent Worker remains
 disabled pending process and auth-storage isolation for every child path. See
 the [sanitized result](../../spikes/f0/artifacts/app-server-outer-bwrap-parent-env-stable-x64-52190720987.json).
+
+PR run [52191539722](https://github.com/vypdev/habitat/actions/runs/52191539722)
+requested the stable Codex `readOnly` sandbox for the direct built-in child,
+but no typed child report returned; that run did not retain a safe RPC error
+category. The unwrapped synthetic MCP child still read the App Server parent
+environment through procfs. This does not establish a failure of Codex's
+normal sandbox because the cause is unknown, but the unwrapped MCP path itself
+failed the parent-environment check. The next probe records only a fixed error
+category. No deployment passes F0. See the
+[sanitized result](../../spikes/f0/artifacts/app-server-outer-bwrap-readonly-stable-x64-52191539722.json).

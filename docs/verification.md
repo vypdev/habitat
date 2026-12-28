@@ -597,6 +597,15 @@ secret held in the App Server environment. No auth, model, inference, or HA
 was used. The result is a **FAIL** for that boundary; see the
 [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-parent-env-stable-x64-52190720987.json).
 
+PR run [52191539722](https://github.com/vypdev/habitat/actions/runs/52191539722)
+passed 212/213 tests with one macOS-only skip. The direct `command/exec`
+request asked for `readOnly` inside outer Bubblewrap but returned no child
+report, and the probe did not safely classify the RPC error. The unwrapped
+MCP child again read the parent App Server environment. No authentication,
+model listing, inference, or HA was used. This leaves the normal Codex sandbox
+unresolved; it does not establish that the sandbox failed. See the
+[sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-readonly-stable-x64-52191539722.json).
+
 ## Definition of Done
 
 A capability is ready for its phase only after its owning SDD and versioned
