@@ -53,6 +53,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_codex_stable_x64_permission_profile_probe:
+        description: Probe stable Codex 0.180.0 direct command/exec under the experimental named permission profile on native Linux x64; synthetic and no-auth
+        required: false
+        type: boolean
+        default: false
       run_ha_runner_ssh_identity_probe:
         description: Compare the local Linux runner SSH host key with a fingerprint observed from HA Green; no SSH login
         required: false
@@ -450,7 +455,7 @@ jobs:
         if: >-
           github.event_name == 'pull_request' ||
           (github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe))
+          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe || inputs.run_codex_stable_x64_permission_profile_probe))
         with:
           node-version: 24.20.0
           check-latest: false
@@ -460,7 +465,7 @@ jobs:
         if: >-
           github.event_name == 'pull_request' ||
           (github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe))
+          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe || inputs.run_codex_stable_x64_permission_profile_probe))
         shell: bash
         run: |
           set -eu
@@ -501,7 +506,7 @@ jobs:
         if: >-
           github.event_name == 'pull_request' ||
           (github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe))
+          (inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe || inputs.run_codex_stable_x64_permission_profile_probe))
         shell: bash
         run: |
           set -eu
@@ -645,6 +650,53 @@ jobs:
           expected_status = 0 if report.get("result") == "pass" else 1
           if report.get("result") not in {"pass", "fail"} or int(sys.argv[2]) != expected_status:
               raise SystemExit("direct-host built-in child probe did not produce a consistent diagnostic")
+          PY
+
+      - name: Probe stable Codex named permission profile on native Linux x64
+        if: >-
+          github.event_name == 'pull_request' ||
+          (github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_permission_profile_probe)
+        shell: bash
+        run: |
+          set -eu
+          node_path="$(command -v node)"
+          test -x "$node_path"
+          set +e
+          HABITAT_F0_CODEX_PACKAGE_DIR="$RUNNER_TEMP/codex-f0-stable-x64" \
+          HABITAT_F0_NODE="$node_path" \
+          HABITAT_F0_PROFILE_REPORT="$RUNNER_TEMP/f0-codex-permission-profile.json" \
+            python3 spikes/f0/codex_stable_permission_profile_probe.py \
+              > "$RUNNER_TEMP/f0-codex-permission-profile-stdout.json"
+          probe_status=$?
+          set -e
+          python3 - "$RUNNER_TEMP/f0-codex-permission-profile.json" "$probe_status" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as report_file:
+              report = json.load(report_file)
+          print(json.dumps({
+              "result": report.get("result"),
+              "target": report.get("target"),
+              "runtime_version": report.get("runtime_version"),
+              "provider_authenticated": report.get("provider_authenticated"),
+              "model_catalog_requested": report.get("model_catalog_requested"),
+              "model_turn_started": report.get("model_turn_started"),
+              "home_assistant_access": report.get("home_assistant_access"),
+              "experimental_api_enabled": report.get("experimental_api_enabled"),
+              "profile_name": report.get("profile_name"),
+              "host_controls": report.get("host_controls"),
+              "checks": report.get("checks"),
+              "child_observations": report.get("child_observations"),
+              "control_requests_accepted": report.get("control_requests_accepted"),
+              "command_exit_code": report.get("command_exit_code"),
+              "rpc_error_category": report.get("rpc_error_category"),
+              "probe_exit_code": int(sys.argv[2]),
+          }, sort_keys=True))
+          if report.get("result") not in {"pass", "fail"}:
+              raise SystemExit("permission profile probe did not produce a sanitized diagnostic")
+          if int(sys.argv[2]) != (0 if report.get("result") == "pass" else 1):
+              raise SystemExit("permission profile probe exit status did not match its diagnostic")
           PY
 
       - name: Probe stable Codex 0.180.0 under outer Bubblewrap
@@ -1216,7 +1268,7 @@ jobs:
         if: >-
           always() &&
           (github.event_name == 'pull_request' ||
-          inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe)
+          inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe || inputs.run_codex_stable_x64_permission_profile_probe)
         shell: bash
         run: |
           set -eu
@@ -1227,6 +1279,8 @@ jobs:
             "$RUNNER_TEMP/f0-npm-cache" \
             "$RUNNER_TEMP/f0-empty.npmrc" \
             "$RUNNER_TEMP/f0-codex-home" \
+            "$RUNNER_TEMP/f0-codex-permission-profile.json" \
+            "$RUNNER_TEMP/f0-codex-permission-profile-stdout.json" \
             "$RUNNER_TEMP/f0-home" \
             "$RUNNER_TEMP/f0-tmp" \
             "$RUNNER_TEMP/f0-workspace" \
