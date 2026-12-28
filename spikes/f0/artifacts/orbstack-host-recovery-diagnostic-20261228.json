@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "probe": "OrbStack host recovery preflight for F0 ARM64 container diagnostics",
+  "date": "2026-12-28",
+  "target": {
+    "os": "macOS 27.2.1",
+    "architecture": "arm64",
+    "docker_cli": "29.8.2"
+  },
+  "scope": {
+    "provider_authentication": false,
+    "model_catalog_requested": false,
+    "inference_started": false,
+    "home_assistant_access": false,
+    "vm_or_docker_data_deleted": false
+  },
+  "observations": [
+    {
+      "action": "inspect previously installed OrbStack app",
+      "result": "fail",
+      "detail": "OrbStack 2.2.5 code-signature verification reported modified code or signature; Launch Services rejected the app with kLSNoExecutableErr; orbctl status was Stopped"
+    },
+    {
+      "action": "install official Homebrew cask over the existing app",
+      "result": "pass",
+      "detail": "Homebrew installed OrbStack 2.3.2 and replaced only the app and CLI/completion artifacts; no VM or Docker data deletion command was issued"
+    },
+    {
+      "action": "verify official app and start the existing ARM64 VM",
+      "result": "fail",
+      "detail": "OrbStack 2.3.2 CLI was present, but code-signature verification still failed, Launch Services returned kLSNoExecutableErr, orbctl start timed out waiting for services, and orbctl status remained Stopped"
+    },
+    {
+      "action": "check local code-signing baseline",
+      "result": "inconclusive",
+      "detail": "codesign verification of the system Calculator app returned CSSMERR_TP_NOT_TRUSTED; spctl assessment of OrbStack returned an internal code-signing subsystem error"
+    }
+  ],
+  "additional_docker_probe_run": false,
+  "conclusion": {
+    "orbstack_vm_available": false,
+    "container_diagnostic_resumed": false,
+    "root_cause_of_host_signing_state_identified": false,
+    "f0_gate": "NO-GO"
+  },
+  "limitations": [
+    "This is host toolchain availability evidence, not a Worker or container qualification result.",
+    "The macOS code-signing baseline is not healthy enough to identify whether the OrbStack bundle, host trust service, or both caused Launch Services rejection.",
+    "No trust settings, signature files, or VM data were changed manually; the official cask replaced the OrbStack app bundle."
+  ]
+}
