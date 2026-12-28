@@ -621,6 +621,24 @@ The targeted experimental protocol schemas and hashes are documented in
 [`schemas/experimental/README.md`](schemas/experimental/README.md); regenerate
 the experimental schemas with the exact pinned binary before updating them.
 
+The native Linux x64 follow-up uses stable Codex `0.180.0` and the experimental
+`thread/start.permissions` field with synthetic environment, auth-file,
+filesystem, PID, IPv4, IPv6, and Unix-socket controls. PR run
+[52218639249](https://github.com/vypdev/habitat/actions/runs/52218639249)
+selected `f0-isolation`, and all three host positive controls were reachable.
+Its built-in `command/exec` child exited 1 before a child report, with 186
+stderr bytes projected to the fixed `bubblewrap_setup` category. The result is
+**FAIL**: the profile did not establish any child denial, and the precise
+Bubblewrap failure cause remains unknown. No auth, model catalog, inference,
+Home Assistant, or external network request was used by the probe. Runner
+process egress was not isolated. The sanitized result is in
+[`codex-stable-0.180.0-experimental-profile-x64-52218639249.json`](artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json).
+
+The PR-only workflow invokes this probe on native x64; a manual run can select
+`run_codex_stable_x64_permission_profile_probe` through `workflow_dispatch`.
+The experiment does not make the experimental profile an approved runtime
+contract and does not qualify HAOS or standalone Compose.
+
 ## Unauthenticated Home Assistant metadata probe
 
 `ha_unauthenticated_probe.mjs` opens only the initial WebSocket greeting from

@@ -125,7 +125,8 @@
         "spikes/f0/test_codex_runtime_lock.py",
         "spikes/f0/verify_apk_package_lock.py",
         "spikes/f0/codex_stable_host_sandbox_probe.py",
-        "spikes/f0/test_codex_stable_host_sandbox_probe.py"
+        "spikes/f0/test_codex_stable_host_sandbox_probe.py",
+        "spikes/f0/codex_stable_permission_profile_probe.py"
       ],
       "documentation": [
         "specs/README.md",
@@ -247,7 +248,8 @@
         "spikes/f0/artifacts/codex-stable-host-sandbox-x64-run173.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52211693982.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52213020128.json",
-        "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52214589289.json"
+        "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52214589289.json",
+        "spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json"
       ]
     },
     {
@@ -369,7 +371,8 @@
         "spikes/f0/test_app_server_bwrap_startup_probe.py",
         "spikes/f0/test_mcp_http.py",
         "spikes/f0/test_mcp_landlock_launcher.py",
-        "spikes/f0/test_restricted_connect_proxy.py"
+        "spikes/f0/test_restricted_connect_proxy.py",
+        "spikes/f0/codex_stable_permission_profile_probe.py"
       ],
       "documentation": [
         "specs/README.md",
@@ -419,7 +422,8 @@
         "spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52203395386.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52211693982.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52213020128.json",
-        "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52214589289.json"
+        "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52214589289.json",
+        "spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json"
       ]
     },
     {
@@ -460,7 +464,8 @@
         "spikes/f0/run_verify_apk_package_lock_arm64.sh",
         "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52211693982.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52213020128.json",
-        "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52214589289.json"
+        "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52214589289.json",
+        "spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json"
       ]
     },
     {
@@ -485,7 +490,8 @@
         "spikes/f0/test_app_server_bwrap_startup_probe.py",
         "spikes/f0/test_openssh_local_transport_probe.py",
         "spikes/f0/test_codex_stable_runtime_probe.py",
-        "spikes/f0/test_docker_stats_summary.py"
+        "spikes/f0/test_docker_stats_summary.py",
+        "spikes/f0/codex_stable_permission_profile_probe.py"
       ],
       "documentation": [
         "specs/README.md",
@@ -547,7 +553,8 @@
         "spikes/f0/test_codex_stable_runtime_probe.py",
         "spikes/f0/compose/codex-stable-mcp-runtime.override.yaml",
         "spikes/f0/compose/run-codex-stable-mcp-runtime.sh",
-        "spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52203395386.json"
+        "spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52203395386.json",
+        "spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json"
       ]
     }
   ]

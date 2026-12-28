@@ -736,3 +736,10 @@ include `permissionProfile`; the runtime marks `command/exec.permissionProfile`
 experimental and rejects the legacy restricted-read policy shape. Therefore
 the passing MCP wrapper checks do not qualify the runtime's built-in path or
 replace per-platform isolation evidence. R-SEC-02 remains **FAIL / NO-GO**.
+
+PR run [52218639249](https://github.com/vypdev/habitat/actions/runs/52218639249)
+also selected the experimental named profile on native x64 stable `0.180.0`.
+The built-in child failed before its report with the safe `bubblewrap_setup`
+category, despite reachable IPv4, IPv6, and Unix positive controls. No denial
+was observed. This leaves R-SEC-02 **FAIL / NO-GO**; see the
+[sanitized profile result](../spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json).

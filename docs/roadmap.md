@@ -616,3 +616,11 @@ cannot express restricted read roots through `sandboxPolicy`; its
 `permissionProfile` selector is experimental and absent from the committed
 stable schema. This does not close the built-in child failure. F0 remains
 **NO-GO** until all child paths pass on each selected deployment topology.
+
+The native x64 experimental-profile probe in PR run
+[52218639249](https://github.com/vypdev/habitat/actions/runs/52218639249)
+selected `f0-isolation`, but stable `0.180.0` `command/exec` exited 1 before
+the child report with the sanitized category `bubblewrap_setup`. The profile
+did not establish a denial and is not a replacement for independently enforced
+isolation. F0 remains **NO-GO**; see the
+[run artifact](../spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json).

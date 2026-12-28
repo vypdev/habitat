@@ -742,6 +742,17 @@ the [sanitized diagnostic](../spikes/f0/artifacts/app-server-outer-bwrap-nested-
 
 PR run [52203395386](https://github.com/vypdev/habitat/actions/runs/52203395386) independently invoked stable Codex `0.180.0` with `codex sandbox -- /usr/bin/true`; it failed `namespace_setup` with no child report. The App Server built-in `readOnly` child failed the same way, and nested MCP status reported failure with zero tools. The direct system Bubblewrap probe and the separate custom MCP wrapper passed selected synthetic controls. Host `unshare` failed while AppArmor's profile list was unreadable; that does not confirm the cause. No auth, model, inference, or HA was used; runner egress was not isolated. R-SEC-02 and AC-52 remain open, and the Agent Worker stays disabled. See the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52203395386.json).
 
+Native x64 PR run [52218639249](https://github.com/vypdev/habitat/actions/runs/52218639249)
+selected the experimental stable `0.180.0` profile `f0-isolation`, but
+`command/exec` exited 1 before a child report. Its 186 stderr bytes were
+projected to `bubblewrap_setup`; no synthetic environment, auth-file,
+filesystem, PID, or network denial was demonstrated. Host IPv4, IPv6, and Unix
+socket controls were reachable before the child. No provider auth, model
+catalog, inference, HA, or external request occurred, although runner process
+egress was not isolated. Treat this as a runtime-path **FAIL**, not as
+confinement evidence. The complete F0 gate remains **NO-GO**. See the
+[sanitized profile result](../spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json).
+
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |

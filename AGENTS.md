@@ -414,3 +414,12 @@ No host policy changed; the Agent Worker remains disabled and F0 remains
 **NO-GO**. See the [sanitized artifact](spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52201839670.json).
 
 PR run [52203395386](https://github.com/vypdev/habitat/actions/runs/52203395386) on `aeaa88077e142bc130e186ad289c5933d652bd32` passed 216/217 standard-library tests with one macOS-only skip. Stable Codex `0.180.0` failed both standalone `codex sandbox -- /usr/bin/true` and the App Server built-in `readOnly` command at the sanitized `namespace_setup` stage, before either produced a child report. The nested MCP status was failed with zero tools. The direct system Bubblewrap probe and separate custom MCP child passed their selected controls. No provider auth, model listing, inference, or HA was used; runner process egress was not isolated. Built-in isolation remains **FAIL**, F0 remains **NO-GO**, and the Agent Worker stays disabled. See the [sanitized artifact](spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52203395386.json).
+
+PR run [52218639249](https://github.com/vypdev/habitat/actions/runs/52218639249)
+tested stable Codex `0.180.0` with the experimental `f0-isolation` profile on
+native x64. The profile was selected, but `command/exec` exited before a child
+report with the safe `bubblewrap_setup` category. No child denial was
+established. No auth, model catalog, inference, HA, or external request was
+used; runner egress was not isolated. F0 remains **NO-GO** and the Agent Worker
+stays disabled. See
+[`codex-stable-0.180.0-experimental-profile-x64-52218639249.json`](spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json).

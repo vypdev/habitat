@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-28",
+  "workflow_run": {
+    "id": 52218639249,
+    "run_number": 184,
+    "event": "pull_request",
+    "head_sha": "38eda9f06863b00afe9e505e76108e6d7e4a0f99"
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "native_architecture": true,
+    "runner_group": "vypdev"
+  },
+  "runtime": {
+    "codex_cli_version": "codex-cli 0.180.0",
+    "package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+    "experimental_api_enabled": true,
+    "permission_profile": "f0-isolation"
+  },
+  "positive_controls": {
+    "ipv4_loopback_reachable_before_child": true,
+    "ipv6_loopback_reachable_before_child": true,
+    "unix_socket_reachable_before_child": true
+  },
+  "child_probe": {
+    "command_exit_code": 1,
+    "stdout_bytes": 0,
+    "stderr_bytes": 186,
+    "stderr_category": "bubblewrap_setup",
+    "report_received": false,
+    "control_connections_accepted_from_child": {
+      "ipv4": 0,
+      "ipv6": 0,
+      "unix": 0
+    }
+  },
+  "checks": {
+    "runtime_version_exact": true,
+    "profile_selected": true,
+    "host_controls_reachable": true,
+    "command_completed": false,
+    "synthetic_environment_denial_observed": false,
+    "synthetic_auth_storage_denial_observed": false,
+    "host_marker_denial_observed": false,
+    "process_denial_observed": false,
+    "ipv4_denial_observed": false,
+    "ipv6_denial_observed": false,
+    "unix_socket_denial_observed": false
+  },
+  "safety": {
+    "synthetic_data_only": true,
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "model_turn_started": false,
+    "home_assistant_access": false,
+    "external_network_requested_by_probe": false,
+    "raw_command_stderr_retained": false
+  },
+  "result": "fail",
+  "limitations": [
+    "The experimental profile was selected, but command/exec exited before the child report; no isolation denial is established.",
+    "The stderr projection identifies bubblewrap_setup only and does not establish a more specific cause.",
+    "Runner process egress was not isolated; the probe made no provider or Home Assistant request.",
+    "This probe does not qualify HAOS or standalone deployment topologies."
+  ]
+}

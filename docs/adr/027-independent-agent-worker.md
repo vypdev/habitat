@@ -650,3 +650,14 @@ cause or qualify the built-in boundary. Until a supported, independently
 enforced child policy passes the full synthetic matrix, the Agent Worker remains
 disabled. See the [security SDD](../../specs/security-and-privacy.md#f0-deployment-topology-and-isolation-gate)
 and the [tagged 0.180.0 contract](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/app-server-protocol/src/protocol/v2/permissions.rs).
+
+Native x64 PR run [52218639249](https://github.com/vypdev/habitat/actions/runs/52218639249)
+selected the experimental `f0-isolation` profile with stable Codex `0.180.0`.
+Host IPv4, IPv6, and Unix-socket positive controls were reachable, but the
+built-in child exited 1 before reporting any observation. Its 186 stderr bytes
+were retained only as the fixed `bubblewrap_setup` category. This confirms the
+experimental profile does not currently provide a usable built-in child on
+this runner; it does not identify a more specific cause. No provider auth,
+model listing, inference, HA, or external request occurred. Worker isolation
+remains **FAIL**, F0 **NO-GO**, and the Agent Worker stays disabled. See the
+[sanitized artifact](../../spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json).
