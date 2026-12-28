@@ -602,3 +602,10 @@ not inspect `toolsError`, and no MCP tool-call or child report was received.
 The Worker isolation gate remains **FAIL** and the Agent Worker stays disabled.
 See the
 [sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52198108313.json).
+
+PR run [52198666296](https://github.com/vypdev/habitat/actions/runs/52198666296)
+reported MCP status `failed`, a nonempty `toolsError`, and zero tools. Its
+fixed category remained `other_or_unspecified`, so no cause or child report
+was established. The direct `readOnly` command continued to fail with
+`sandbox_setup`; worker isolation remains **FAIL**. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52198666296.json).

@@ -652,6 +652,15 @@ did not project the schema's `toolsError` or count object-shaped tools, so no
 safe launch cause was available. No tool-call or child report occurred. See
 the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52198108313.json).
 
+
+PR run [52198666296](https://github.com/vypdev/habitat/actions/runs/52198666296)
+passed 216/217 tests with one macOS-only skip. The MCP row reported
+`runtimeStatus: failed`, a nonempty `toolsError`, and zero tools. Its fixed
+category remained `other_or_unspecified`, so no cause was identified. The
+`readOnly` direct command again failed with `sandbox_setup`; no MCP tool-call
+or child report occurred. See the
+[sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52198666296.json).
+
 ## Definition of Done
 
 A capability is ready for its phase only after its owning SDD and versioned

@@ -55,6 +55,12 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
         self.assertEqual(summary, "sandbox_setup")
         self.assertNotIn("/private/path", summary)
         self.assertEqual(probe.safe_rpc_error_category(None), "message_absent_or_nonstring")
+        self.assertEqual(probe.safe_error_markers("bubblewrap failed for /private/path: permission denied"), [
+            "bubblewrap", "permission",
+        ])
+        self.assertNotIn("/private/path", repr(probe.safe_error_markers(
+            "bubblewrap failed for /private/path: permission denied",
+        )))
 
     def test_rpc_error_summary_keeps_only_safe_fields(self):
         summary = probe.safe_rpc_error_summary({
@@ -87,6 +93,8 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
             "runtime_category": "failed",
             "server_error_present": True,
             "server_error_category": "sandbox_setup",
+            "server_error_bytes": len("bubblewrap failed for /private/path: permission denied"),
+            "server_error_markers": ["bubblewrap", "permission"],
             "tool_count": 1,
             "connected": False,
         })

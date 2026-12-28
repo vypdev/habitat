@@ -110,9 +110,40 @@ def safe_rpc_error_category(value: object) -> str:
         return "executable_not_found"
     if "timeout" in sample or "timed out" in sample:
         return "startup_timeout"
-    if any(term in sample for term in ("spawn", "process exited", "transport closed")):
+    if any(term in sample for term in (
+        "spawn", "process exited", "transport closed", "failed to start", "start failed",
+        "server exited", "connection refused", "connection reset", "broken pipe", "unexpected eof",
+    )):
         return "process_or_transport"
+    if any(term in sample for term in (
+        "handshake", "json-rpc", "jsonrpc", "protocol error", "invalid response",
+    )):
+        return "protocol_failure"
     return "other_or_unspecified"
+
+
+def safe_error_markers(value: object) -> list[str]:
+    """Return only fixed diagnostic marker names, never the source text."""
+    if not isinstance(value, str):
+        return []
+    sample = value.casefold()
+    marker_terms = {
+        "bubblewrap": ("bubblewrap", "bwrap"),
+        "sandbox": ("sandbox",),
+        "permission": ("permission denied", "operation not permitted", "eacces"),
+        "namespace": ("namespace", "unshare",),
+        "missing_executable": ("not found", "no such file", "enoent"),
+        "timeout": ("timeout", "timed out"),
+        "spawn": ("spawn",),
+        "process": ("process exited", "server exited",),
+        "transport": ("transport", "broken pipe", "unexpected eof"),
+        "protocol": ("handshake", "json-rpc", "jsonrpc", "protocol error",),
+        "stdio": ("stdio", "stdin", "stdout",),
+        "connection": ("connection", "connect",),
+        "command": ("command", "exec",),
+        "exit": ("exit code", "exit status", "exited"),
+    }
+    return [name for name, terms in marker_terms.items() if any(term in sample for term in terms)]
 
 
 def safe_rpc_error_summary(response: object) -> dict:
@@ -159,6 +190,8 @@ def safe_mcp_status_summary(response: object, server_name: str) -> dict:
         "runtime_category": runtime_category,
         "server_error_present": isinstance(detail, str) and bool(detail),
         "server_error_category": safe_rpc_error_category(detail) if isinstance(detail, str) and detail else None,
+        "server_error_bytes": len(detail.encode("utf-8")) if isinstance(detail, str) and detail else 0,
+        "server_error_markers": safe_error_markers(detail),
         "tool_count": len(tools) if isinstance(tools, (dict, list)) else None,
         "connected": runtime_category == "connected",
     }
@@ -875,6 +908,7 @@ def _inside() -> int:
                 len(child_stderr.encode("utf-8")) if isinstance(child_stderr, str) else None
             )
             report["builtin_command_exec_stderr_category"] = safe_rpc_error_category(child_stderr)
+            report["builtin_command_exec_stderr_markers"] = safe_error_markers(child_stderr)
             child_report = None
             if isinstance(child_stdout, str):
                 try:
@@ -947,6 +981,8 @@ def _inside() -> int:
             report["mcp_status_runtime_category"] = status_summary["runtime_category"]
             report["mcp_status_server_error_present"] = status_summary["server_error_present"]
             report["mcp_status_server_error_category"] = status_summary["server_error_category"]
+            report["mcp_status_server_error_bytes"] = status_summary["server_error_bytes"]
+            report["mcp_status_server_error_markers"] = status_summary["server_error_markers"]
             report["mcp_status_tool_count"] = status_summary["tool_count"]
             checks["mcp_status_response_typed"] = report["mcp_status_response_typed"]
             checks["app_server_connected_to_synthetic_mcp_child"] = status_summary["connected"]
