@@ -646,6 +646,11 @@ def _inside_allowed_environment(
     return allowed
 
 
+def build_direct_host_inner_command(*, script: str) -> list[str]:
+    """Use the system interpreter that the native Linux probe validates."""
+    return ["/usr/bin/python3", script, "--inside", "--builtin-child"]
+
+
 def _inside() -> int:
     builtin_child_mode = "--builtin-child" in sys.argv
     direct_host_child_mode = os.environ.get("HABITAT_F0_DIRECT_HOST_CHILD_PROBE") == "1"
@@ -1259,7 +1264,7 @@ def _host() -> int:
                 direct_logs = private / "logs"
                 for directory in (direct_home, direct_codex_home, direct_tmp, direct_logs):
                     directory.mkdir(mode=0o700)
-                command = [sys.executable, str(pathlib.Path(__file__).resolve()), "--inside", "--builtin-child"]
+                command = build_direct_host_inner_command(script=str(pathlib.Path(__file__).resolve()))
                 command_env = {
                     "PATH": f"{node_dir}:/usr/bin:/bin",
                     "HOME": str(direct_home),

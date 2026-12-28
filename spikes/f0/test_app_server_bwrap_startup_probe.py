@@ -259,6 +259,12 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
             },
         )
 
+    def test_direct_host_probe_uses_the_verified_system_python(self):
+        self.assertEqual(
+            probe.build_direct_host_inner_command(script="/tmp/private/probe.py"),
+            ["/usr/bin/python3", "/tmp/private/probe.py", "--inside", "--builtin-child"],
+        )
+
     def test_child_report_rejects_incomplete_control_arguments(self):
         self.assertIsNone(probe._child_boundary_report("mcp-child", ["synthetic-only"]))
 
