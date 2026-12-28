@@ -131,7 +131,8 @@
         "spikes/f0/codex_stable_host_sandbox_probe.py",
         "spikes/f0/test_codex_stable_host_sandbox_probe.py",
         "spikes/f0/codex_stable_permission_profile_probe.py",
-        "spikes/f0/test_codex_stable_builtin_arm64_probe.py"
+        "spikes/f0/test_codex_stable_builtin_arm64_probe.py",
+        "spikes/f0/codex_stable_default_profile_auth_probe.py"
       ],
       "documentation": [
         "specs/README.md",
@@ -277,7 +278,8 @@
         "spikes/f0/artifacts/f0-pr-52241284230.json",
         "spikes/f0/artifacts/f0-pr-52243320823.json",
         "spikes/f0/artifacts/f0-pr-52247920849.json",
-        "spikes/f0/artifacts/f0-vypdev-x64-runner-namespace-pool-20261228.json"
+        "spikes/f0/artifacts/f0-vypdev-x64-runner-namespace-pool-20261228.json",
+        "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-auth-deny-arm64-20261228.json"
       ]
     },
     {
@@ -405,7 +407,8 @@
         "spikes/f0/test_mcp_landlock_launcher.py",
         "spikes/f0/test_restricted_connect_proxy.py",
         "spikes/f0/codex_stable_permission_profile_probe.py",
-        "spikes/f0/test_codex_stable_builtin_arm64_probe.py"
+        "spikes/f0/test_codex_stable_builtin_arm64_probe.py",
+        "spikes/f0/codex_stable_default_profile_auth_probe.py"
       ],
       "documentation": [
         "specs/README.md",
@@ -475,7 +478,8 @@
         "spikes/f0/artifacts/f0-pr-52243320823.json",
         "spikes/f0/artifacts/f0-pr-52247920849.json",
         "spikes/f0/artifacts/f0-vypdev-x64-runner-namespace-pool-20261228.json",
-        "spikes/f0/artifacts/codex-stable-0.180.0-orbstack-vm-arm64-20261228.json"
+        "spikes/f0/artifacts/codex-stable-0.180.0-orbstack-vm-arm64-20261228.json",
+        "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-auth-deny-arm64-20261228.json"
       ]
     },
     {

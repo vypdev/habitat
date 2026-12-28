@@ -509,3 +509,7 @@ invocations exit before App Server startup. This is local unit evidence only; th
 path remains unverified.
 
 PR run `52243320823` passed 241/242 native x64 tests with one macOS-only skip; the concurrent one-session claim test passed on Linux x64. The same run still failed stable `0.180.0` built-in child isolation, and the HA-only job was skipped. F0 remains **NO-GO**. See [F0 validation](docs/f0-validation.md).
+
+## Default-profile auth boundary follow-up (2026-12-28)
+
+A no-auth ARM64 diagnostic using stable Codex `0.180.0` found that a configured default named permission profile can deny one direct `command/exec` child's reads under `CODEX_HOME` when App Server starts with only an explicit environment allowlist. The checked-in reproducer passed on the disposable Ubuntu 24.04.5 ARM64 VM; the child did not receive a synthetic provider-key environment variable. The earlier explicit `sandboxPolicy: readOnly` path still exposed a synthetic auth file and remains a **FAIL**. F0 probes for this runtime must evaluate the configured default profile and launcher environment together; neither this single-child result nor a reported profile replaces the required all-built-in/MCP-child, network, guard, and per-deployment checks. Keep the Worker disabled and the full F0 gate **NO-GO**. See [the sanitized profile result](spikes/f0/artifacts/codex-stable-0.180.0-default-profile-auth-deny-arm64-20261228.json).

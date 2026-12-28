@@ -867,3 +867,5 @@ launch passed, but does not demonstrate authenticated tool-child isolation.
 No provider authentication, model listing, inference, HA, or household data
 was used. This is not deployment qualification. See the
 [sanitized VM artifact](../spikes/f0/artifacts/codex-stable-0.180.0-orbstack-vm-arm64-20261228.json).
+
+A subsequent stable `0.180.0` ARM64 no-auth probe used the ordinary configured default profile `f0-isolation` and a four-name App Server environment allowlist. The checked-in script passed: one direct `command/exec` child could not read the synthetic auth file under `CODEX_HOME`, did not inherit the synthetic provider-key variable, and exited 0. This targeted auth-storage and environment check passes for that child only. It does not cover all built-ins/MCP descendants, network and guard recovery, or a supported deployment. R-SEC-02 and F0 remain **FAIL / NO-GO**. See the [sanitized observation](../spikes/f0/artifacts/codex-stable-0.180.0-default-profile-auth-deny-arm64-20261228.json) and [reproducer](../spikes/f0/codex_stable_default_profile_auth_probe.py).

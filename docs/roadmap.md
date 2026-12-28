@@ -728,3 +728,5 @@ outside its workspace and inherited an `OPENAI_API_KEY` marker. This is a
 probes passing. It is not a standalone Compose
 or HAOS deployment pass. F0 remains **NO-GO**; see the
 [sanitized runtime artifact](../spikes/f0/artifacts/codex-stable-0.180.0-orbstack-vm-arm64-20261228.json).
+
+A separate stable `0.180.0` ARM64 probe using the configured default profile `f0-isolation` denied one direct child read of synthetic `CODEX_HOME/auth.json` with the App Server environment restricted to four allowlisted names. This is a targeted improvement over the known `sandboxPolicy: readOnly` leak, which remains a **FAIL**. The checked-in reproducer passed on the disposable VM. MCP descendants, the full built-in matrix, network/guard restart, provider turn, and supported deployments remain unqualified. Keep R-SEC-02 **FAIL**, F0 **NO-GO**, and the Agent Worker disabled; see the [sanitized observation](../spikes/f0/artifacts/codex-stable-0.180.0-default-profile-auth-deny-arm64-20261228.json).

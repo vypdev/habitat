@@ -58,6 +58,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_codex_stable_x64_default_profile_auth_probe:
+        description: Probe stable Codex 0.180.0 direct child auth-file denial under the configured default permission profile on native Linux x64; synthetic and no-auth
+        required: false
+        type: boolean
+        default: false
       run_ha_runner_ssh_identity_probe:
         description: Compare the local Linux runner SSH host key with a fingerprint observed from HA Green; no SSH login
         required: false
@@ -636,7 +641,7 @@ jobs:
         if: >-
           github.event_name == 'pull_request' ||
           (github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe || inputs.run_codex_stable_x64_permission_profile_probe))
+          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe || inputs.run_codex_stable_x64_permission_profile_probe || inputs.run_codex_stable_x64_default_profile_auth_probe))
         with:
           node-version: 24.20.0
           check-latest: false
@@ -646,7 +651,7 @@ jobs:
         if: >-
           github.event_name == 'pull_request' ||
           (github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe || inputs.run_codex_stable_x64_permission_profile_probe))
+          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe || inputs.run_codex_stable_x64_permission_profile_probe || inputs.run_codex_stable_x64_default_profile_auth_probe))
         shell: bash
         run: |
           set -eu
@@ -687,7 +692,7 @@ jobs:
         if: >-
           github.event_name == 'pull_request' ||
           (github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe || inputs.run_codex_stable_x64_permission_profile_probe))
+          (inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe || inputs.run_codex_stable_x64_permission_profile_probe || inputs.run_codex_stable_x64_default_profile_auth_probe))
         shell: bash
         run: |
           set -eu
@@ -881,6 +886,44 @@ jobs:
               raise SystemExit("permission profile probe did not produce a sanitized diagnostic")
           if int(sys.argv[2]) != (0 if report.get("result") == "pass" else 1):
               raise SystemExit("permission profile probe exit status did not match its diagnostic")
+          PY
+
+      - name: Probe stable Codex default profile auth-file denial on native Linux x64
+        if: github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_default_profile_auth_probe
+        shell: bash
+        run: |
+          set -eu
+          report_path="$RUNNER_TEMP/f0-codex-default-profile-auth.json"
+          set +e
+          HABITAT_F0_CODEX="$RUNNER_TEMP/codex-f0-stable-x64/node_modules/.bin/codex" \
+            python3 spikes/f0/codex_stable_default_profile_auth_probe.py > "$report_path"
+          probe_status=$?
+          set -e
+          python3 - "$report_path" "$probe_status" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as report_file:
+              report = json.load(report_file)
+          print(json.dumps({
+              "result": report.get("result"),
+              "target": report.get("target"),
+              "runtime_version": report.get("runtime_version"),
+              "profile_name": report.get("profile_name"),
+              "active_profile_id": report.get("active_profile_id"),
+              "provider_authentication": report.get("provider_authentication"),
+              "model_catalog_requested": report.get("model_catalog_requested"),
+              "model_turn_started": report.get("model_turn_started"),
+              "home_assistant_access": report.get("home_assistant_access"),
+              "server_environment_names": report.get("server_environment_names"),
+              "child_observations": report.get("child_observations"),
+              "checks": report.get("checks"),
+              "command_exit_code": report.get("command_exit_code"),
+              "rpc_error_category": report.get("rpc_error_category"),
+              "probe_exit_code": int(sys.argv[2]),
+          }, sort_keys=True))
+          if report.get("result") != "pass" or sys.argv[2] != "0":
+              raise SystemExit("stable default-profile auth probe did not pass")
           PY
 
       - name: Probe stable Codex isolated dynamic-only thread under outer Bubblewrap
@@ -1464,7 +1507,7 @@ jobs:
         if: >-
           always() &&
           (github.event_name == 'pull_request' ||
-          inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe || inputs.run_codex_stable_x64_permission_profile_probe)
+          inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe || inputs.run_codex_stable_x64_permission_profile_probe || inputs.run_codex_stable_x64_default_profile_auth_probe)
         shell: bash
         run: |
           set -eu
@@ -1477,6 +1520,7 @@ jobs:
             "$RUNNER_TEMP/f0-codex-home" \
             "$RUNNER_TEMP/f0-codex-permission-profile.json" \
             "$RUNNER_TEMP/f0-codex-permission-profile-stdout.json" \
+            "$RUNNER_TEMP/f0-codex-default-profile-auth.json" \
             "$RUNNER_TEMP/f0-home" \
             "$RUNNER_TEMP/f0-tmp" \
             "$RUNNER_TEMP/f0-workspace" \

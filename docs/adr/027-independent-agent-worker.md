@@ -836,3 +836,7 @@ do not explain their failure. This is not a complete App Server/MCP child
 matrix or deployment pass; credential isolation fails. Keep the F0 isolation
 gate **NO-GO** and the Agent Worker disabled. See the
 [sanitized VM artifact](../../spikes/f0/artifacts/codex-stable-0.180.0-orbstack-vm-arm64-20261228.json).
+
+### Default profile credential follow-up (2026-12-28)
+
+A separate no-auth ARM64 App Server probe configured `f0-isolation` as the ordinary default permission profile, extended `:read-only`, and denied the complete synthetic `CODEX_HOME` tree. It launched the server with only `CODEX_HOME`, `HOME`, `LANG`, and `PATH`, without an experimental initialize capability, a thread profile selector, or a command sandbox override. One direct `command/exec` child exited successfully, could not read the synthetic `auth.json`, and did not receive a synthetic provider-key environment variable. The checked-in reproducer then passed on that disposable VM with Codex `0.180.0`, Node `24.20.0`, and Bubblewrap `0.9.0`. This is a targeted direct-child improvement over the known explicit `sandboxPolicy: readOnly` leak; it does not establish MCP descendant behavior or change this ADR's pending integration and F0 qualification status. See the [sanitized result](../../spikes/f0/artifacts/codex-stable-0.180.0-default-profile-auth-deny-arm64-20261228.json) and [reproducer](../../spikes/f0/codex_stable_default_profile_auth_probe.py).
