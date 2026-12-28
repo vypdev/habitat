@@ -830,3 +830,9 @@ inference, or HA was used; runner process egress was not isolated. See the
 See the [verification strategy and traceability](../docs/verification.md#requirements-traceability).
 
 The one-shot HA Green transport attempt on 2026-12-28 failed before listener startup because the runner lacked `npm` in PATH. No SSH session, provider request, or HA API access occurred; HA Terminal confirmed removal of the temporary private and public key files. This is not transport qualification and does not close the F0 isolation gate. See the [sanitized attempt record](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228.json).
+
+The temporary F0 SSH launcher now atomically permits only its first forced
+command to start the isolated App Server. Focused local tests pass, but this
+code-level check is not a live channel test and does not establish R-SEC-03 or
+close R-SEC-02. Keep the Worker disabled until the full HAOS and standalone
+isolation scenarios pass.

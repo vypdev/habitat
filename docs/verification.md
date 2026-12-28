@@ -790,3 +790,9 @@ not isolated. R-SEC-02 remains **FAIL / NO-GO**. See the [sanitized result](../s
 Manual run [52239982739](https://github.com/vypdev/habitat/actions/runs/52239982739) passed its 240-test synthetic suite (one macOS-only skip), but the one-shot HA-to-runner job failed before sshd startup because npm was absent from PATH. The PR workflow now sets up the pinned Node 24.20.0 toolchain before that runtime-install step. No SSH session or HA API request occurred, and the ephemeral key files were removed from HA Terminal. This attempt does not satisfy the HAOS external-worker check; no retry was made. See the [sanitized record](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228.json).
 
 PR run [52241284230](https://github.com/vypdev/habitat/actions/runs/52241284230) passed its native x64 synthetic suite and loopback OpenSSH slice and verified Node 24.20.0/npm 11.19.0 with a successful locked Codex install. The HA-only job was skipped. Stable `0.180.0` built-in child isolation still failed, so R-SEC-02 and F0 remain **FAIL / NO-GO**. See the [sanitized artifact](../spikes/f0/artifacts/f0-pr-52241284230.json).
+
+The temporary forced-command launcher now uses an atomic claim so a second SSH
+session cannot start another App Server during the probe window. Seven focused
+unit tests passed, including repeated invocation rejection. No sshd/HA session
+was run after this source change; R-SEC-03 transport qualification remains
+open.

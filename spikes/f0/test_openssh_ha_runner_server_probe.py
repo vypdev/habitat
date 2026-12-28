@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import pathlib
+import subprocess
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -11,6 +13,7 @@ from openssh_ha_runner_server_probe import (  # noqa: E402
     EXPECTED_SSHD_SETTINGS,
     ProbeError,
     _effective_settings,
+    _one_shot_claim_statement,
     _parse_public_key,
     _write_launcher,
 )
@@ -18,6 +21,27 @@ import openssh_ha_runner_server_probe as probe  # noqa: E402
 
 
 class OpenSSHHaRunnerServerProbeTests(unittest.TestCase):
+    def test_one_shot_claim_allows_only_the_first_forced_command(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="worker claim '") as name:
+            claim_file = pathlib.Path(name) / "session.claimed"
+            statement = _one_shot_claim_statement(claim_file)
+            shell = statement + "; printf 'worker_started\\n'"
+
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                results = list(pool.map(
+                    lambda _index: subprocess.run(
+                        ["/bin/sh", "-c", shell], capture_output=True, text=True, check=False,
+                    ),
+                    range(8),
+                ))
+
+            accepted = [result for result in results if result.returncode == 0]
+            rejected = [result for result in results if result.returncode == 73]
+            self.assertEqual(len(accepted), 1)
+            self.assertEqual(accepted[0].stdout, "worker_started\n")
+            self.assertEqual(len(rejected), 7)
+            self.assertTrue(all(result.stdout == "" for result in rejected))
+
     def test_ha_runner_job_sets_up_node_before_locked_runtime_install(self) -> None:
         repository = pathlib.Path(__file__).resolve().parents[2]
         workflow = (repository / ".github/workflows/f0-pr-tests.yml").read_text(encoding="utf-8")
@@ -67,6 +91,7 @@ class OpenSSHHaRunnerServerProbeTests(unittest.TestCase):
             self.assertIn("--disable shell_tool --stdio", content)
             self.assertIn("/runtime/codex/node_modules/@openai/codex/bin/codex.js", content)
             self.assertIn("worker status", content)
+            self.assertLess(content.index("set -C"), content.index("/usr/bin/bwrap"))
             self.assertEqual(launcher.stat().st_mode & 0o777, 0o700)
 
     def test_launcher_mounts_lib64_when_the_host_has_it(self) -> None:

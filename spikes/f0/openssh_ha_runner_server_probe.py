@@ -79,6 +79,13 @@ def _parse_public_key(value: str) -> tuple[str, str]:
     return key_type, key_blob
 
 
+def _one_shot_claim_statement(claim_file: pathlib.Path) -> str:
+    if not claim_file.is_absolute() or any(ch in str(claim_file) for ch in "\r\n\x00"):
+        raise ProbeError("claim_path_invalid")
+    quoted = shlex.quote(str(claim_file))
+    return f"if ! ( set -C; : > {quoted} ) 2>/dev/null; then exit 73; fi"
+
+
 def _effective_settings(output: str) -> dict[str, str]:
     settings: dict[str, str] = {}
     for line in output.splitlines():
@@ -123,7 +130,8 @@ def _write_launcher(
     node_path: pathlib.Path,
     completion_file: pathlib.Path,
 ) -> None:
-    for item in (package_dir, node_path, completion_file):
+    claim_file = completion_file.with_name(completion_file.name + ".claimed")
+    for item in (package_dir, node_path, completion_file, claim_file):
         if not item.is_absolute() or any(ch in str(item) for ch in "\r\n\x00"):
             raise ProbeError("launcher_path_invalid")
     node_dir = node_path.parent
@@ -131,8 +139,10 @@ def _write_launcher(
     if not re.fullmatch(r"[A-Za-z0-9._+-]+", node_name):
         raise ProbeError("node_executable_name_invalid")
     bind_lib64 = f"  --ro-bind /lib64 /lib64 {chr(92)}\n" if pathlib.Path("/lib64").exists() else ""
+    claim = _one_shot_claim_statement(claim_file)
     script = f'''#!/bin/sh
 set +e
+{claim}
 /usr/bin/bwrap \\
   --die-with-parent --new-session \\
   --unshare-user --unshare-pid --unshare-net --unshare-ipc --unshare-uts \\

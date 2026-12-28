@@ -481,3 +481,9 @@ artifact](spikes/f0/artifacts/f0-pr-52238443220.json).
 The one-shot HA Green transport attempt stopped before starting sshd because npm was absent from the runner PATH. The PR-only job now sets up and checks Node 24.20.0 before installation. No SSH login occurred and the ephemeral HA key files were removed. HAOS transport remains unqualified; see [F0 validation](docs/f0-validation.md) and the [sanitized attempt artifact](spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228.json).
 
 Native x64 PR run `52241284230` confirmed that setup-node and the locked stable-runtime install work on the runner, but its HA-only job was skipped. This verifies toolchain availability on the runner group without qualifying HA-to-runner SSH. See the [run artifact](spikes/f0/artifacts/f0-pr-52241284230.json).
+
+After run `52241284230`, the temporary HA sshd launcher gained an atomic
+one-session claim before Bubblewrap starts. Its focused tests confirm that the
+first forced command can claim the slot while seven simultaneous later
+invocations exit before App Server startup. This is local unit evidence only; the HA listener/session
+path remains unverified.
