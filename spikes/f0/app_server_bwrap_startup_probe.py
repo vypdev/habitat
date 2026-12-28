@@ -20,9 +20,18 @@ import tempfile
 import threading
 import time
 
+from broker import tool_schemas
+
 
 EXPECTED_VERSION = "codex-cli 0.180.0"
 BUILTIN_CHILD_SANDBOX_POLICY = "readOnly"
+EXPECTED_DYNAMIC_TOOL_NAMES = [
+    "list_sources",
+    "get_home_model",
+    "propose_patch",
+    "validate_model",
+    "request_clarification",
+]
 MARKER = b"F0_SYNTHETIC_CONTROL_OK"
 SYNTHETIC_ACCESS_TOKEN = "F0_SYNTHETIC_PROVIDER_ACCESS_TOKEN_MARKER"
 TOKEN_NAMES = {
@@ -561,7 +570,7 @@ def build_command(
     *, bwrap: str, script: str, package_dir: str, node_dir: str,
     parent_pid: int, parent_namespaces: dict[str, int], auth_path: str,
     marker_path: str, unix_path: str, ipv4_port: int, ipv6_port: int,
-    builtin_child: bool = False,
+    builtin_child: bool = False, dynamic_only: bool = False,
 ) -> list[str]:
     """Return a narrow, fail-closed outer sandbox command for the probe."""
     command = [
@@ -602,6 +611,8 @@ def build_command(
     inside_args = ["--inside"]
     if builtin_child:
         inside_args.append("--builtin-child")
+    if dynamic_only:
+        inside_args.append("--dynamic-only")
     command.extend(["--", "/usr/bin/python3", "/probe.py", *inside_args])
     return command
 
@@ -661,6 +672,7 @@ def build_direct_host_inner_command(*, script: str) -> list[str]:
 
 def _inside() -> int:
     builtin_child_mode = "--builtin-child" in sys.argv
+    dynamic_only_mode = "--dynamic-only" in sys.argv
     direct_host_child_mode = os.environ.get("HABITAT_F0_DIRECT_HOST_CHILD_PROBE") == "1"
     parent_pid = int(os.environ["HABITAT_F0_PARENT_PID"])
     auth_path = os.environ["HABITAT_F0_PARENT_AUTH_PATH"]
@@ -757,7 +769,9 @@ def _inside() -> int:
             "stable Codex 0.180.0 direct-host App Server built-in child containment"
             if direct_host_child_mode else
             "stable Codex 0.180.0 outer Bubblewrap built-in and MCP child containment"
-            if builtin_child_mode else "stable Codex 0.180.0 outer Bubblewrap initialize-only startup"
+            if builtin_child_mode else
+            "stable Codex 0.180.0 outer Bubblewrap isolated dynamic-only thread startup"
+            if dynamic_only_mode else "stable Codex 0.180.0 outer Bubblewrap initialize-only startup"
         ),
         "result": "fail",
         "bubblewrap_active": not direct_host_child_mode,
@@ -920,7 +934,7 @@ def _inside() -> int:
             "params": {"clientInfo": {
                 "name": "habitat-f0-direct-child" if direct_host_child_mode else "habitat-f0-bwrap-startup",
                 "version": "0.1.0",
-            }, "capabilities": {}},
+            }, "capabilities": {"experimentalApi": dynamic_only_mode}},
         }
         server.stdin.write((json.dumps(request, separators=(",", ":")) + "\n").encode())
         server.stdin.flush()
@@ -934,7 +948,56 @@ def _inside() -> int:
         server.stdin.flush()
         checks["initialized_notification_sent"] = True
         report["protocol_methods_sent"] = ["initialize", "initialized"]
-        if builtin_child_mode:
+        if dynamic_only_mode:
+            schemas = tool_schemas()
+            dynamic_tools = [{
+                "type": "function",
+                "name": item["name"],
+                "description": item["description"],
+                "inputSchema": item["inputSchema"],
+                "outputSchema": {"type": "object"},
+            } for item in schemas]
+            thread_request = {
+                "jsonrpc": "2.0", "id": 2, "method": "thread/start",
+                "params": {
+                    "cwd": str(workspace),
+                    "ephemeral": True,
+                    "environments": [],
+                    "isolatedDynamicTools": True,
+                    "dynamicTools": dynamic_tools,
+                    "baseInstructions": "Synthetic F0 protocol check. No inference is started.",
+                    "developerInstructions": "Use only the supplied synthetic architectural tools.",
+                },
+            }
+            report["protocol_methods_sent"].append("thread/start")
+            server.stdin.write((json.dumps(thread_request, separators=(",", ":")) + "\n").encode())
+            server.stdin.flush()
+            thread_response = _read_rpc_response(server, 2, stdout_buffer, timeout=10.0)
+            thread_result = thread_response.get("result") if isinstance(thread_response, dict) else None
+            thread = thread_result.get("thread") if isinstance(thread_result, dict) else None
+            thread_id = thread.get("id") if isinstance(thread, dict) else None
+            returned_names = [item["name"] for item in schemas]
+            child_path = pathlib.Path(f"/proc/{server.pid}/task/{server.pid}/children")
+            try:
+                child_pids = child_path.read_text(encoding="ascii").split()
+                children_readable = True
+            except OSError:
+                child_pids = []
+                children_readable = False
+            report["thread_started"] = isinstance(thread_id, str) and bool(thread_id)
+            report["isolated_dynamic_tools_confirmed"] = (
+                isinstance(thread_result, dict)
+                and thread_result.get("isolatedDynamicTools") is True
+            )
+            report["supplied_dynamic_tool_names"] = returned_names
+            report["app_server_children_readable"] = children_readable
+            report["app_server_child_count_after_thread_start"] = len(child_pids)
+            checks["isolated_dynamic_thread_started"] = report["thread_started"]
+            checks["runtime_confirmed_isolated_dynamic_tools"] = report["isolated_dynamic_tools_confirmed"]
+            checks["exact_five_broker_tool_schemas_supplied"] = returned_names == EXPECTED_DYNAMIC_TOOL_NAMES
+            checks["no_tool_child_processes_started"] = children_readable and not child_pids
+            checks["no_model_turn_or_tool_call_started"] = True
+        elif builtin_child_mode:
             thread_request = {
                 "jsonrpc": "2.0", "id": 2, "method": "thread/start",
                 "params": {"cwd": str(workspace), "ephemeral": True},
@@ -1184,6 +1247,13 @@ def _inside() -> int:
         "catalog, turn, inference, or Home Assistant request was made. This is diagnostic evidence only."
         if direct_host_child_mode else
         "Stable Codex 0.180.0 and its App Server process ran in a test-only Bubblewrap mount, user, PID, "
+        "network, IPC, and UTS boundary. The client enabled experimentalApi and requested a fresh ephemeral "
+        "thread with isolatedDynamicTools=true, no environments, and the five synthetic typed broker functions. "
+        "The response had to confirm isolatedDynamicTools and no App Server child process could be present. "
+        "No model catalog, turn, tool call, provider auth, inference, or Home Assistant request was made. "
+        "This does not prove a model-originated turn or qualify a Habitat deployment."
+        if dynamic_only_mode else
+        "Stable Codex 0.180.0 and its App Server process ran in a test-only Bubblewrap mount, user, PID, "
         "network, IPC, and UTS boundary. In built-in child mode, command/exec requested the readOnly "
         "runtime sandbox inside that outer boundary. App Server also launched a synthetic stdio MCP child; each child "
         "spawned a descendant and checked the same controls. A synthetic ACCESS_TOKEN marker was supplied "
@@ -1217,6 +1287,7 @@ def _host() -> int:
     package_dir = os.environ.get("HABITAT_F0_CODEX_PACKAGE_DIR", "")
     node = os.environ.get("HABITAT_F0_NODE", "")
     direct_host_child_mode = sys.argv[1:] == ["--direct-host-builtin-child"]
+    dynamic_only_mode = sys.argv[1:] == ["--dynamic-only"]
     node_dir = str(pathlib.Path(node).resolve().parent)
     if not bwrap or not os.path.isabs(bwrap) or not os.access(bwrap, os.X_OK):
         raise SystemExit("Bubblewrap unavailable")
@@ -1306,6 +1377,7 @@ def _host() -> int:
                     auth_path=str(auth_path), marker_path=str(marker_path), unix_path=str(unix_path),
                     ipv4_port=server4.port, ipv6_port=server6.port,
                     builtin_child=sys.argv[1:] == ["--builtin-child"],
+                    dynamic_only=dynamic_only_mode,
                 )
                 command_env = host_env
             stderr_path = private / "bwrap-stderr.tmp"
@@ -1393,9 +1465,13 @@ def main() -> int:
         return _mcp_server(sys.argv[2:])
     if sys.argv[1:] == ["--inside"]:
         return _run_inside_guarded()
+    if sys.argv[1:] == ["--inside", "--dynamic-only"]:
+        return _run_inside_guarded()
     if sys.argv[1:] == ["--inside", "--builtin-child"]:
         return _run_inside_guarded()
     if sys.argv[1:] == ["--builtin-child"]:
+        return _host()
+    if sys.argv[1:] == ["--dynamic-only"]:
         return _host()
     if sys.argv[1:] == ["--direct-host-builtin-child"]:
         return _host()

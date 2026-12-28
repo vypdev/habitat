@@ -208,6 +208,35 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
             "/usr/bin/python3", "/probe.py", "--inside", "--builtin-child",
         ])
 
+    def test_dynamic_only_mode_is_explicit_and_runs_inside_outer_boundary(self):
+        command = probe.build_command(
+            bwrap="/usr/bin/bwrap",
+            script="/tmp/f0/app_server_bwrap_startup_probe.py",
+            package_dir="/tmp/f0/codex",
+            node_dir="/opt/node/bin",
+            parent_pid=234,
+            parent_namespaces={"mnt": 1, "pid": 2, "net": 3, "ipc": 4, "uts": 5, "user": 6},
+            auth_path="/tmp/f0/private/auth.json",
+            marker_path="/tmp/f0/private/marker.txt",
+            unix_path="/tmp/f0/control.sock",
+            ipv4_port=1234,
+            ipv6_port=1235,
+            dynamic_only=True,
+        )
+
+        self.assertIn("--unshare-pid", command)
+        self.assertIn("--unshare-net", command)
+        self.assertEqual(command[command.index("--") + 1:], [
+            "/usr/bin/python3", "/probe.py", "--inside", "--dynamic-only",
+        ])
+
+    def test_dynamic_only_probe_uses_the_exact_five_broker_tools(self):
+        self.assertEqual(probe.EXPECTED_DYNAMIC_TOOL_NAMES, [
+            "list_sources", "get_home_model", "propose_patch", "validate_model",
+            "request_clarification",
+        ])
+        self.assertEqual([item["name"] for item in probe.tool_schemas()], probe.EXPECTED_DYNAMIC_TOOL_NAMES)
+
     def test_nested_mcp_command_has_private_network_process_and_filesystem_boundary(self):
         child_control_args = [f"/synthetic/{index}" for index in range(13)]
         command = probe.build_nested_mcp_command(
@@ -302,6 +331,13 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
     def test_builtin_child_option_dispatches_to_host_mode(self):
         with patch.object(probe, "_host", return_value=0) as host, patch.object(
             sys, "argv", ["app_server_bwrap_startup_probe.py", "--builtin-child"],
+        ):
+            self.assertEqual(probe.main(), 0)
+        host.assert_called_once_with()
+
+    def test_dynamic_only_option_dispatches_to_host_mode(self):
+        with patch.object(probe, "_host", return_value=0) as host, patch.object(
+            sys, "argv", ["app_server_bwrap_startup_probe.py", "--dynamic-only"],
         ):
             self.assertEqual(probe.main(), 0)
         host.assert_called_once_with()

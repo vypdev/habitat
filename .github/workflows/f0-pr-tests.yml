@@ -34,7 +34,7 @@ on:
         type: boolean
         default: false
       run_codex_stable_x64_bwrap_startup_probe:
-        description: Run stable Codex 0.180.0 initialize-only inside an outer Bubblewrap boundary on native x64
+        description: Verify stable Codex 0.180.0 isolated dynamic-only thread startup inside outer Bubblewrap on native x64; no model or inference
         required: false
         type: boolean
         default: false
@@ -702,8 +702,10 @@ jobs:
               raise SystemExit("permission profile probe exit status did not match its diagnostic")
           PY
 
-      - name: Probe stable Codex 0.180.0 under outer Bubblewrap
-        if: github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_bwrap_startup_probe
+      - name: Probe stable Codex isolated dynamic-only thread under outer Bubblewrap
+        if: >-
+          github.event_name == 'pull_request' ||
+          (github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_bwrap_startup_probe)
         shell: bash
         run: |
           set -eu
@@ -715,7 +717,7 @@ jobs:
           HABITAT_F0_BWRAP_PATH="$bwrap_path" \
           HABITAT_F0_CODEX_PACKAGE_DIR="$RUNNER_TEMP/codex-f0-stable-x64" \
           HABITAT_F0_NODE="$node_path" \
-            python3 spikes/f0/app_server_bwrap_startup_probe.py \
+            python3 spikes/f0/app_server_bwrap_startup_probe.py --dynamic-only \
               > "$RUNNER_TEMP/f0-app-server-outer-bwrap-startup.json"
           probe_status=$?
           set -e
@@ -733,6 +735,10 @@ jobs:
               "authenticated": report.get("authenticated"),
               "model_catalog_requested": report.get("model_catalog_requested"),
               "thread_started": report.get("thread_started"),
+              "isolated_dynamic_tools_confirmed": report.get("isolated_dynamic_tools_confirmed"),
+              "supplied_dynamic_tool_names": report.get("supplied_dynamic_tool_names"),
+              "app_server_children_readable": report.get("app_server_children_readable"),
+              "app_server_child_count_after_thread_start": report.get("app_server_child_count_after_thread_start"),
               "turn_started": report.get("turn_started"),
               "tool_calls": report.get("tool_calls"),
               "ha_access": report.get("ha_access"),
