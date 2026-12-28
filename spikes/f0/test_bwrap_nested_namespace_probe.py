@@ -5,7 +5,9 @@ from bwrap_nested_namespace_probe import (
     _bwrap_command,
     _read_inner_report,
     capabilities_are_empty,
+    mountinfo_summary,
     profile_category,
+    stderr_errno,
     stderr_category,
 )
 
@@ -23,6 +25,43 @@ class BubblewrapDiagnosticProjectionTests(unittest.TestCase):
         self.assertEqual(stderr_category(b"permission denied"), "permission_denied")
         self.assertEqual(stderr_category(b"private host path /tmp/private"), "other_or_unspecified")
         self.assertEqual(stderr_category(b""), "empty")
+
+    def test_errno_projection_uses_only_fixed_errno_pairs(self):
+        self.assertEqual(
+            stderr_errno(b"bwrap: Can't mount proc on /proc: Operation not permitted"),
+            {"name": "EPERM", "number": 1},
+        )
+        self.assertEqual(
+            stderr_errno(b"mount: Permission denied"),
+            {"name": "EACCES", "number": 13},
+        )
+        self.assertIsNone(stderr_errno(b"private host path /tmp/private"))
+
+    def test_mountinfo_projection_keeps_only_fixed_proc_facts(self):
+        raw = (
+            "1 0 0:1 /synthetic-host-root / rw - overlay overlay "
+            "rw,lowerdir=/synthetic-home/private\n"
+            "2 1 0:5 / /proc rw,nosuid,nodev,noexec - proc proc rw\n"
+            "3 2 0:6 /secret /proc/cmdline ro,nosuid,nodev - tmpfs /private/source ro\n"
+            "4 2 0:7 / /proc/sys rw,nosuid,nodev,noexec - proc proc rw\n"
+        )
+        projected = mountinfo_summary(raw)
+        self.assertTrue(projected["available"])
+        self.assertEqual(projected["entry_count"], 4)
+        self.assertEqual(projected["proc_mount_type"], "proc")
+        self.assertEqual(projected["proc_submount_count"], 2)
+        self.assertTrue(projected["known_proc_overmounts"]["cmdline"])
+        self.assertFalse(projected["raw_mountinfo_retained"])
+        serialized = str(projected)
+        self.assertNotIn("/synthetic-host-root", serialized)
+        self.assertNotIn("/synthetic-home/private", serialized)
+        self.assertNotIn("/private/source", serialized)
+
+    def test_unavailable_mountinfo_has_no_path_or_partial_fields(self):
+        projected = mountinfo_summary(None)
+        self.assertFalse(projected["available"])
+        self.assertEqual(projected["proc_mount_type"], "unavailable")
+        self.assertTrue(all(value is None for value in projected["known_proc_overmounts"].values()))
 
     def test_profile_projection_keeps_only_known_categories(self):
         self.assertEqual(profile_category("unconfined\n"), "unconfined")
@@ -53,13 +92,23 @@ class BubblewrapDiagnosticProjectionTests(unittest.TestCase):
         valid = (
             b'{"apparmor_profile_category":"unpriv_bwrap",'
             b'"effective_capabilities_empty":true,'
+            b'"mountinfo_summary":{"available":true,"entry_count":2,'
+            b'"proc_mount_count":1,"proc_mount_type":"proc",'
+            b'"proc_mount_read_only":false,"proc_mount_root_is_slash":true,'
+            b'"proc_submount_count":0,"known_proc_overmounts":{'
+            b'"cmdline":false,"kcore":false,"keys":false,"kmsg":false,'
+            b'"scsi":false,"sysrq_trigger":false,"timer_list":false},'
+            b'"raw_mountinfo_retained":false},'
             b'"nested_bwrap":{"exit_code":1,"timed_out":false,"stdout_bytes":0,'
-            b'"stderr_bytes":44,"stderr_category":"namespace_setup"}}\n'
+            b'"stderr_bytes":44,"stderr_category":"namespace_setup",'
+            b'"stderr_errno":{"name":"EPERM","number":1}}}\n'
         )
         projected = _read_inner_report(valid)
         self.assertIsNotNone(projected)
         self.assertEqual(projected["apparmor_profile_category"], "unpriv_bwrap")
+        self.assertTrue(projected["mountinfo_summary"]["available"])
         self.assertIsNone(_read_inner_report(b"/private/path\n"))
+        self.assertIsNone(_read_inner_report(valid.replace(b'"number":1', b'"number":true')))
         self.assertIsNone(_read_inner_report(valid + valid))
 
 

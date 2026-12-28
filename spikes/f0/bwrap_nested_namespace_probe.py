@@ -1,9 +1,10 @@
 """Compare a host Bubblewrap launch with Bubblewrap nested in a test sandbox.
 
 This diagnostic does not launch Codex or a worker. It retains only fixed
-namespace error categories, process results, capability emptiness, and a
-coarse AppArmor profile category. Both launch paths are unprivileged, clear the
-child environment, drop capabilities, and isolate child networking.
+namespace error categories, errno pairs, process results, a sanitized mount
+summary, capability emptiness, and a coarse AppArmor profile category. Both
+launch paths are unprivileged, clear the child environment, drop capabilities,
+and isolate child networking.
 """
 
 from __future__ import annotations
@@ -21,6 +22,24 @@ from typing import Any
 
 SAFE_ENVIRONMENT = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
 TIMEOUT_SECONDS = 12
+MOUNTINFO_MAX_BYTES = 1_048_576
+ERRNO_MARKERS = {
+    "operation not permitted": ("EPERM", 1),
+    "permission denied": ("EACCES", 13),
+    "device or resource busy": ("EBUSY", 16),
+    "invalid argument": ("EINVAL", 22),
+    "no such file or directory": ("ENOENT", 2),
+    "resource temporarily unavailable": ("EAGAIN", 11),
+}
+PROC_OVERMOUNT_TARGETS = {
+    "cmdline": "/proc/cmdline",
+    "kcore": "/proc/kcore",
+    "keys": "/proc/keys",
+    "kmsg": "/proc/kmsg",
+    "scsi": "/proc/scsi",
+    "sysrq_trigger": "/proc/sysrq-trigger",
+    "timer_list": "/proc/timer_list",
+}
 
 
 def stderr_category(stderr: bytes) -> str:
@@ -34,6 +53,119 @@ def stderr_category(stderr: bytes) -> str:
     if any(token in sample for token in ("permission denied", "operation not permitted", "eperm")):
         return "permission_denied"
     return "other_or_unspecified"
+
+
+def stderr_errno(stderr: bytes) -> dict[str, int | str] | None:
+    sample = stderr[:8192].decode("utf-8", errors="replace").casefold()
+    for marker, (name, number) in ERRNO_MARKERS.items():
+        if marker in sample:
+            return {"name": name, "number": number}
+    return None
+
+
+def mountinfo_summary(raw: str | None) -> dict[str, Any]:
+    unavailable = {
+        "available": False,
+        "entry_count": None,
+        "proc_mount_count": None,
+        "proc_mount_type": "unavailable",
+        "proc_mount_read_only": None,
+        "proc_mount_root_is_slash": None,
+        "proc_submount_count": None,
+        "known_proc_overmounts": {name: None for name in PROC_OVERMOUNT_TARGETS},
+        "raw_mountinfo_retained": False,
+    }
+    if raw is None or len(raw.encode("utf-8", errors="replace")) > MOUNTINFO_MAX_BYTES:
+        return unavailable
+
+    entries: list[tuple[str, str, set[str], str]] = []
+    for line in raw.splitlines():
+        left, separator, right = line.partition(" - ")
+        before = left.split()
+        after = right.split()
+        if not separator or len(before) < 6 or not after:
+            continue
+        mountpoint = re.sub(
+            r"\\([0-7]{3})", lambda match: chr(int(match.group(1), 8)), before[4]
+        )
+        entries.append((mountpoint, before[3], set(before[5].split(",")), after[0]))
+
+    proc_mounts = [entry for entry in entries if entry[0] == "/proc"]
+    proc_type = "absent"
+    if len(proc_mounts) > 1:
+        proc_type = "multiple"
+    elif proc_mounts:
+        proc_type = "proc" if proc_mounts[0][3] == "proc" else "other"
+    return {
+        "available": True,
+        "entry_count": len(entries),
+        "proc_mount_count": len(proc_mounts),
+        "proc_mount_type": proc_type,
+        "proc_mount_read_only": any("ro" in entry[2] for entry in proc_mounts),
+        "proc_mount_root_is_slash": any(entry[1] == "/" for entry in proc_mounts),
+        "proc_submount_count": sum(entry[0].startswith("/proc/") for entry in entries),
+        "known_proc_overmounts": {
+            name: any(entry[0] == target for entry in entries)
+            for name, target in PROC_OVERMOUNT_TARGETS.items()
+        },
+        "raw_mountinfo_retained": False,
+    }
+
+
+def read_mountinfo_summary() -> dict[str, Any]:
+    try:
+        raw = Path("/proc/self/mountinfo").read_bytes()
+    except OSError:
+        return mountinfo_summary(None)
+    if len(raw) > MOUNTINFO_MAX_BYTES:
+        return mountinfo_summary(None)
+    return mountinfo_summary(raw.decode("utf-8", errors="replace"))
+
+
+def _is_errno_projection(value: Any) -> bool:
+    if value is None:
+        return True
+    if not isinstance(value, dict) or set(value) != {"name", "number"}:
+        return False
+    if not isinstance(value["name"], str) or type(value["number"]) is not int:
+        return False
+    return any(
+        value == {"name": name, "number": number}
+        for name, number in ERRNO_MARKERS.values()
+    )
+
+
+def _is_mountinfo_summary(value: Any) -> bool:
+    if not isinstance(value, dict) or set(value) != {
+        "available", "entry_count", "proc_mount_count", "proc_mount_type",
+        "proc_mount_read_only", "proc_mount_root_is_slash", "proc_submount_count",
+        "known_proc_overmounts", "raw_mountinfo_retained",
+    }:
+        return False
+    if type(value["available"]) is not bool or value["raw_mountinfo_retained"] is not False:
+        return False
+    if not isinstance(value["proc_mount_type"], str) or value["proc_mount_type"] not in {
+        "unavailable", "absent", "proc", "other", "multiple"
+    }:
+        return False
+    numeric = (value["entry_count"], value["proc_mount_count"], value["proc_submount_count"])
+    booleans = (value["proc_mount_read_only"], value["proc_mount_root_is_slash"])
+    if value["available"]:
+        if any(type(number) is not int or number < 0 for number in numeric):
+            return False
+        if any(type(flag) is not bool for flag in booleans):
+            return False
+    else:
+        if value["proc_mount_type"] != "unavailable":
+            return False
+        if any(number is not None for number in numeric) or any(flag is not None for flag in booleans):
+            return False
+    known = value["known_proc_overmounts"]
+    if not isinstance(known, dict) or set(known) != set(PROC_OVERMOUNT_TARGETS):
+        return False
+    if any(flag is not None and type(flag) is not bool for flag in known.values()):
+        return False
+    return value["available"] or all(flag is None for flag in known.values())
 
 
 def profile_category(raw: str | None) -> str:
@@ -100,6 +232,7 @@ def _run(command: list[str], *, capture_stdout: bool = False) -> dict[str, Any]:
             "stdout_bytes": len(error.stdout) if isinstance(error.stdout, bytes) else 0,
             "stderr_bytes": len(stderr),
             "stderr_category": stderr_category(stderr),
+            "stderr_errno": stderr_errno(stderr),
             "_stdout": b"",
         }
     except OSError as error:
@@ -109,6 +242,7 @@ def _run(command: list[str], *, capture_stdout: bool = False) -> dict[str, Any]:
             "stdout_bytes": 0,
             "stderr_bytes": 0,
             "stderr_category": "launch_" + type(error).__name__.casefold(),
+            "stderr_errno": None,
             "_stdout": b"",
         }
     return {
@@ -117,6 +251,7 @@ def _run(command: list[str], *, capture_stdout: bool = False) -> dict[str, Any]:
         "stdout_bytes": len(completed.stdout),
         "stderr_bytes": len(completed.stderr),
         "stderr_category": stderr_category(completed.stderr),
+        "stderr_errno": stderr_errno(completed.stderr),
         "_stdout": completed.stdout if capture_stdout else b"",
     }
 
@@ -135,6 +270,7 @@ def _inner_report(bwrap: str) -> dict[str, Any]:
     return {
         "apparmor_profile_category": profile_category(profile_text),
         "effective_capabilities_empty": capabilities_are_empty(status_text),
+        "mountinfo_summary": read_mountinfo_summary(),
         "nested_bwrap": nested,
     }
 
@@ -159,7 +295,10 @@ def _read_inner_report(stdout: bytes) -> dict[str, Any] | None:
         decoded = json.loads(lines[0])
     except json.JSONDecodeError:
         return None
-    expected = {"apparmor_profile_category", "effective_capabilities_empty", "nested_bwrap"}
+    expected = {
+        "apparmor_profile_category", "effective_capabilities_empty",
+        "mountinfo_summary", "nested_bwrap",
+    }
     if not isinstance(decoded, dict) or set(decoded) != expected:
         return None
     if not isinstance(decoded["apparmor_profile_category"], str) or decoded["apparmor_profile_category"] not in {
@@ -169,10 +308,15 @@ def _read_inner_report(stdout: bytes) -> dict[str, Any] | None:
     cap_empty = decoded["effective_capabilities_empty"]
     if cap_empty is not None and type(cap_empty) is not bool:
         return None
+    if not _is_mountinfo_summary(decoded["mountinfo_summary"]):
+        return None
     nested = decoded["nested_bwrap"]
     if not isinstance(nested, dict) or set(nested) != {
-        "exit_code", "timed_out", "stdout_bytes", "stderr_bytes", "stderr_category"
+        "exit_code", "timed_out", "stdout_bytes", "stderr_bytes", "stderr_category",
+        "stderr_errno",
     }:
+        return None
+    if not _is_errno_projection(nested["stderr_errno"]):
         return None
     if not isinstance(nested["stderr_category"], str) or nested["stderr_category"] not in {
         "empty", "proc_mount", "namespace_setup", "permission_denied",
@@ -221,7 +365,7 @@ def run_probe() -> dict[str, Any]:
         else None
     )
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "probe": "direct versus nested unprivileged Bubblewrap namespace setup",
         "target": {"os": platform.system(), "architecture": platform.machine()},
         "bubblewrap_version": version_match.group(1).decode("ascii"),
@@ -232,6 +376,7 @@ def run_probe() -> dict[str, Any]:
             "timed_out": outer["timed_out"],
             "stderr_bytes": outer["stderr_bytes"],
             "stderr_category": outer["stderr_category"],
+            "stderr_errno": outer["stderr_errno"],
         },
         "inside_outer": inner,
         "scope": {
@@ -259,12 +404,14 @@ def main() -> int:
             report = {
                 "apparmor_profile_category": "other_or_absent",
                 "effective_capabilities_empty": None,
+                "mountinfo_summary": mountinfo_summary(None),
                 "nested_bwrap": {
                     "exit_code": None,
                     "timed_out": False,
                     "stdout_bytes": 0,
                     "stderr_bytes": 0,
                     "stderr_category": "probe_error",
+                    "stderr_errno": None,
                 },
             }
         print(json.dumps(report, sort_keys=True, separators=(",", ":")))
@@ -273,7 +420,7 @@ def main() -> int:
         report = run_probe()
     except (OSError, RuntimeError, subprocess.SubprocessError) as error:
         print(json.dumps({
-            "schema_version": 1,
+            "schema_version": 2,
             "probe": "direct versus nested unprivileged Bubblewrap namespace setup",
             "result": "diagnostic_unavailable",
             "failure_type": type(error).__name__,
