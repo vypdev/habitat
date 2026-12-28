@@ -225,9 +225,14 @@ Manual run [52258431457](https://github.com/vypdev/habitat/actions/runs/52258431
 again failed its local bind preflight on port 2222 with
 `temporary_ssh_port_in_use`; it did not start sshd or contact HA. The probe
 was briefly changed to port 2223 after the bind conflict, then returned to
-2222 for one attempt explicitly authorized by the maintainer. The updated code
-passed its focused local unit suite; the authorized listener has not started
-and HA reachability has not yet been tested.
+2222 for one attempt explicitly authorized by the maintainer. Manual run
+[52268906659](https://github.com/vypdev/habitat/actions/runs/52268906659)
+passed 251/252 native x64 tests (one macOS-only skip), but the local runner
+bind again failed with `temporary_ssh_port_in_use`. `sshd` did not start; HA
+made no SSH connection or App Server RPC. Runner cleanup passed, and HA
+confirmed the one-use key files were removed and the port closed. HAOS
+external-worker transport remains **BLOCKED**. See the
+[sanitized artifact](artifacts/ha-green-openssh-app-server-attempt-20261228-05.json).
 
 ## Protocol-only App Server startup on OrbStack ARM64
 

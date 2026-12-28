@@ -765,9 +765,13 @@ Server RPC. The HAOS transport gate remains **BLOCKED**; see the
 After the 2222 bind conflict, the probe source briefly targeted port 2223,
 which the bind-only x64 snapshot found available. The maintainer later
 authorized one bounded no-auth attempt on `ubuntu.runner:2222`, so the harness
-and manual input now use 2222. The focused local tests pass, but the authorized
-listener has not started and HA reachability remains untested. The product
-transport decision remains **BLOCKED**.
+and manual input used 2222 for run
+[52268906659](https://github.com/vypdev/habitat/actions/runs/52268906659).
+The runner again failed its local bind preflight with
+`temporary_ssh_port_in_use`; `sshd` did not start and HA sent no SSH or App
+Server RPC. HA removed both one-use key files and confirmed the port closed.
+The product transport decision remains **BLOCKED**. See the [sanitized
+attempt record](../../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-05.json).
 
 The same concurrent one-session claim regression passed in native Linux x64 PR
 run [52243320823](https://github.com/vypdev/habitat/actions/runs/52243320823).

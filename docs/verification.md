@@ -832,6 +832,8 @@ passed 248 tests with one macOS-specific skip on macOS ARM64/Python 3.14.6
 after permitting loopback for the existing synthetic HTTP tests. See the
 [sanitized port preflight artifact](../spikes/f0/artifacts/runner-ssh-port-preflight-20261228.json).
 
+The one-shot approved dispatch [52268906659](https://github.com/vypdev/habitat/actions/runs/52268906659) later repeated the test on port 2222. Its native x64 suite passed 251/252 tests (one macOS-only skip), but the local bind again failed with `temporary_ssh_port_in_use` before sshd startup. HA made no SSH connection or App Server RPC. Runner cleanup passed; HA confirmed the key files were removed, port 2222 closed, and no SSH process remained. R-SEC-03 stays **BLOCKED** and F0 stays **NO-GO**. See the [sanitized attempt artifact](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-05.json).
+
 Stable Codex `0.180.0` was also probed on four distinct native x64 `vypdev` runner names. The same AppArmor/user-namespace settings and built-in `namespace_setup` failure appeared on each; this does not establish a direct cause or cover every runner in the group. The evidence is in the [runner comparison artifact](../spikes/f0/artifacts/f0-vypdev-x64-runner-namespace-pool-20261228.json). R-SEC-02 remains **FAIL**.
 
 Source review of the exact `rust-v0.180.0` Linux sandbox contract confirms
