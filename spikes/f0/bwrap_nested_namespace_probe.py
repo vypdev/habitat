@@ -1,0 +1,294 @@
+"""Compare a host Bubblewrap launch with Bubblewrap nested in a test sandbox.
+
+This diagnostic does not launch Codex or a worker. It retains only fixed
+namespace error categories, process results, capability emptiness, and a
+coarse AppArmor profile category. Both launch paths are unprivileged, clear the
+child environment, drop capabilities, and isolate child networking.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+
+SAFE_ENVIRONMENT = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
+TIMEOUT_SECONDS = 12
+
+
+def stderr_category(stderr: bytes) -> str:
+    sample = stderr[:8192].decode("utf-8", errors="replace").casefold()
+    if not sample.strip():
+        return "empty"
+    if "can't mount proc" in sample or "mount proc" in sample:
+        return "proc_mount"
+    if any(token in sample for token in ("namespace", "unshare", "uid map", "gid map")):
+        return "namespace_setup"
+    if any(token in sample for token in ("permission denied", "operation not permitted", "eperm")):
+        return "permission_denied"
+    return "other_or_unspecified"
+
+
+def profile_category(raw: str | None) -> str:
+    value = (raw or "").casefold()
+    if not value:
+        return "other_or_absent"
+    if "unpriv_bwrap" in value:
+        return "unpriv_bwrap"
+    if "unconfined" in value:
+        return "unconfined"
+    return "other_or_absent"
+
+
+def capabilities_are_empty(status_text: str | None) -> bool | None:
+    if status_text is None:
+        return None
+    match = re.search(r"^CapEff:\s*([0-9a-fA-F]+)\s*$", status_text, re.MULTILINE)
+    return int(match.group(1), 16) == 0 if match else None
+
+
+def _bwrap_command(bwrap: str, payload: list[str]) -> list[str]:
+    command = [
+        bwrap,
+        "--die-with-parent",
+        "--new-session",
+        "--unshare-user",
+        "--unshare-pid",
+        "--unshare-net",
+        "--unshare-ipc",
+        "--unshare-uts",
+        "--clearenv",
+        "--cap-drop",
+        "ALL",
+        "--ro-bind",
+        "/usr",
+        "/usr",
+    ]
+    for path in ("/lib", "/lib64"):
+        if Path(path).exists():
+            command.extend(("--ro-bind", path, path))
+    command.extend(("--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp"))
+    command.extend(("--setenv", "PATH", SAFE_ENVIRONMENT["PATH"]))
+    command.extend(("--setenv", "LANG", SAFE_ENVIRONMENT["LANG"]))
+    command.extend(("--", *payload))
+    return command
+
+
+def _run(command: list[str], *, capture_stdout: bool = False) -> dict[str, Any]:
+    try:
+        completed = subprocess.run(
+            command,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=SAFE_ENVIRONMENT,
+            timeout=TIMEOUT_SECONDS,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as error:
+        stderr = error.stderr if isinstance(error.stderr, bytes) else b""
+        return {
+            "exit_code": None,
+            "timed_out": True,
+            "stdout_bytes": len(error.stdout) if isinstance(error.stdout, bytes) else 0,
+            "stderr_bytes": len(stderr),
+            "stderr_category": stderr_category(stderr),
+            "_stdout": b"",
+        }
+    except OSError as error:
+        return {
+            "exit_code": None,
+            "timed_out": False,
+            "stdout_bytes": 0,
+            "stderr_bytes": 0,
+            "stderr_category": "launch_" + type(error).__name__.casefold(),
+            "_stdout": b"",
+        }
+    return {
+        "exit_code": completed.returncode,
+        "timed_out": False,
+        "stdout_bytes": len(completed.stdout),
+        "stderr_bytes": len(completed.stderr),
+        "stderr_category": stderr_category(completed.stderr),
+        "_stdout": completed.stdout if capture_stdout else b"",
+    }
+
+
+def _inner_report(bwrap: str) -> dict[str, Any]:
+    try:
+        profile_text: str | None = Path("/proc/self/attr/current").read_text(encoding="utf-8")
+    except OSError:
+        profile_text = None
+    try:
+        status_text: str | None = Path("/proc/self/status").read_text(encoding="utf-8")
+    except OSError:
+        status_text = None
+    nested = _run(_bwrap_command(bwrap, ["/usr/bin/true"]))
+    nested.pop("_stdout", None)
+    return {
+        "apparmor_profile_category": profile_category(profile_text),
+        "effective_capabilities_empty": capabilities_are_empty(status_text),
+        "nested_bwrap": nested,
+    }
+
+
+def _outer_command(bwrap: str, script: Path) -> list[str]:
+    command = _bwrap_command(
+        bwrap,
+        ["/usr/bin/python3", "/probe.py", "--inside", bwrap],
+    )
+    insertion = command.index("--")
+    command[insertion:insertion] = ["--ro-bind", str(script), "/probe.py"]
+    return command
+
+
+def _read_inner_report(stdout: bytes) -> dict[str, Any] | None:
+    if len(stdout) > 4096:
+        return None
+    lines = stdout.splitlines()
+    if len(lines) != 1:
+        return None
+    try:
+        decoded = json.loads(lines[0])
+    except json.JSONDecodeError:
+        return None
+    expected = {"apparmor_profile_category", "effective_capabilities_empty", "nested_bwrap"}
+    if not isinstance(decoded, dict) or set(decoded) != expected:
+        return None
+    if not isinstance(decoded["apparmor_profile_category"], str) or decoded["apparmor_profile_category"] not in {
+        "unconfined", "unpriv_bwrap", "other_or_absent"
+    }:
+        return None
+    cap_empty = decoded["effective_capabilities_empty"]
+    if cap_empty is not None and type(cap_empty) is not bool:
+        return None
+    nested = decoded["nested_bwrap"]
+    if not isinstance(nested, dict) or set(nested) != {
+        "exit_code", "timed_out", "stdout_bytes", "stderr_bytes", "stderr_category"
+    }:
+        return None
+    if not isinstance(nested["stderr_category"], str) or nested["stderr_category"] not in {
+        "empty", "proc_mount", "namespace_setup", "permission_denied",
+        "other_or_unspecified", "launch_filenotfounderror",
+        "launch_permissionerror", "probe_error",
+    }:
+        return None
+    if nested["exit_code"] is not None and type(nested["exit_code"]) is not int:
+        return None
+    if type(nested["timed_out"]) is not bool:
+        return None
+    if any(type(nested[key]) is not int or nested[key] < 0 for key in ("stdout_bytes", "stderr_bytes")):
+        return None
+    return decoded
+
+
+def run_probe() -> dict[str, Any]:
+    if os.geteuid() == 0:
+        raise RuntimeError("diagnostic requires a non-root runner account")
+    bwrap = shutil.which("bwrap")
+    if bwrap is None or not Path(bwrap).is_absolute():
+        raise RuntimeError("system Bubblewrap is unavailable")
+    version = subprocess.run(
+        [bwrap, "--version"],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        env=SAFE_ENVIRONMENT,
+        timeout=5,
+        check=False,
+    )
+    version_match = re.fullmatch(
+        rb"bubblewrap\s+([0-9]+(?:\.[0-9]+){1,2})\s*", version.stdout.strip()
+    ) if version.returncode == 0 else None
+    if version_match is None:
+        raise RuntimeError("system Bubblewrap version did not match the fixed format")
+    script = Path(__file__).resolve()
+    direct = _run(_bwrap_command(bwrap, ["/usr/bin/true"]))
+    direct.pop("_stdout", None)
+    outer_command = _outer_command(bwrap, script)
+    outer = _run(outer_command, capture_stdout=True)
+    outer_stdout = outer.pop("_stdout", b"")
+    inner = (
+        _read_inner_report(outer_stdout)
+        if outer["exit_code"] == 0 and not outer["timed_out"]
+        else None
+    )
+    return {
+        "schema_version": 1,
+        "probe": "direct versus nested unprivileged Bubblewrap namespace setup",
+        "target": {"os": platform.system(), "architecture": platform.machine()},
+        "bubblewrap_version": version_match.group(1).decode("ascii"),
+        "host_euid_is_root": os.geteuid() == 0,
+        "direct_bwrap": direct,
+        "outer_bwrap": {
+            "exit_code": outer["exit_code"],
+            "timed_out": outer["timed_out"],
+            "stderr_bytes": outer["stderr_bytes"],
+            "stderr_category": outer["stderr_category"],
+        },
+        "inside_outer": inner,
+        "scope": {
+            "codex_started": False,
+            "provider_authenticated": False,
+            "model_catalog_requested": False,
+            "inference_started": False,
+            "home_assistant_accessed": False,
+            "external_network_requested": False,
+            "host_policy_changed": False,
+            "raw_stdout_retained": False,
+            "raw_stderr_retained": False,
+            "runner_process_egress_isolated": False,
+        },
+    }
+
+
+def main() -> int:
+    if len(sys.argv) > 1:
+        if len(sys.argv) != 3 or sys.argv[1] != "--inside":
+            return 2
+        try:
+            report = _inner_report(sys.argv[2])
+        except (OSError, RuntimeError, subprocess.SubprocessError):
+            report = {
+                "apparmor_profile_category": "other_or_absent",
+                "effective_capabilities_empty": None,
+                "nested_bwrap": {
+                    "exit_code": None,
+                    "timed_out": False,
+                    "stdout_bytes": 0,
+                    "stderr_bytes": 0,
+                    "stderr_category": "probe_error",
+                },
+            }
+        print(json.dumps(report, sort_keys=True, separators=(",", ":")))
+        return 0
+    try:
+        report = run_probe()
+    except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+        print(json.dumps({
+            "schema_version": 1,
+            "probe": "direct versus nested unprivileged Bubblewrap namespace setup",
+            "result": "diagnostic_unavailable",
+            "failure_type": type(error).__name__,
+            "raw_stdout_retained": False,
+            "raw_stderr_retained": False,
+        }, sort_keys=True, separators=(",", ":")))
+        return 0
+    report["result"] = (
+        "completed"
+        if report["inside_outer"] is not None
+        else "outer_unavailable"
+    )
+    print(json.dumps(report, sort_keys=True, separators=(",", ":")))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

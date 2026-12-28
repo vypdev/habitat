@@ -73,6 +73,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_bwrap_nested_namespace_diagnostic:
+        description: Compare system Bubblewrap directly and nested under a test-only unprivileged Bubblewrap boundary; no Codex, auth, inference, HA, or external network
+        required: false
+        type: boolean
+        default: false
       run_ha_runner_ssh_identity_probe:
         description: Compare the local Linux runner SSH host key with a fingerprint observed from HA Green; no SSH login
         required: false
@@ -118,6 +123,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  bwrap-nested-namespace-diagnostic:
+    name: Compare direct and nested Bubblewrap namespace setup
+    if: github.event_name == 'workflow_dispatch' && inputs.run_bwrap_nested_namespace_diagnostic
+    needs: synthetic-unit-suite
+    runs-on:
+      group: vypdev
+      labels: [self-hosted, codex, Linux, X64]
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run sanitized no-network namespace comparison
+        shell: bash
+        run: |
+          set -eu
+          test -x /usr/bin/bwrap
+          python3 spikes/f0/bwrap_nested_namespace_probe.py \
+            > "$RUNNER_TEMP/f0-bwrap-nested-namespace.json"
+          cat "$RUNNER_TEMP/f0-bwrap-nested-namespace.json"
+
   ha-runner-app-server-ssh:
     name: HA Green to temporary isolated App Server over OpenSSH
     if: github.event_name == 'workflow_dispatch' && inputs.run_ha_runner_app_server_ssh_probe

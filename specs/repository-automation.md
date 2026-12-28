@@ -105,6 +105,16 @@ marker outside the sandbox is not visible. The step records only availability,
 version, exit codes, and a visibility boolean. It installs no packages and
 does not qualify the Agent Worker or prove all App Server child boundaries.
 
+The manual-only `run_bwrap_nested_namespace_diagnostic` input compares the
+same unprivileged, capability-dropped, network-isolated Bubblewrap launch
+directly on the runner and nested inside an outer test boundary. It retains
+only exit codes, byte counts, fixed stderr categories, effective-capability
+emptiness, and a coarse AppArmor profile category. It runs no Codex process,
+does not inspect kernel logs or change host policy, and makes no external
+network requests. A nested failure with a direct pass would support an
+AppArmor or namespace nesting hypothesis; it would not identify the cause of
+the prior Codex failure or qualify Worker isolation.
+
 A second manual-dispatch-only input can install the same locked App Server
 package and run the existing synthetic stdio MCP probe. That probe registers
 and calls the five broker tools directly without a model turn, while a positive

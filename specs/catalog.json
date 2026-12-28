@@ -134,7 +134,9 @@
         "spikes/f0/test_codex_stable_builtin_arm64_probe.py",
         "spikes/f0/codex_stable_default_profile_auth_probe.py",
         "spikes/f0/runtime_license_snapshot.py",
-        "spikes/f0/test_runtime_license_snapshot.py"
+        "spikes/f0/test_runtime_license_snapshot.py",
+        "spikes/f0/bwrap_nested_namespace_probe.py",
+        "spikes/f0/test_bwrap_nested_namespace_probe.py"
       ],
       "documentation": [
         "specs/README.md",
