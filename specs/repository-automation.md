@@ -117,6 +117,16 @@ network requests. A nested failure with a direct pass would support an
 AppArmor or namespace nesting hypothesis; it would not identify the cause of
 the prior Codex failure or qualify Worker isolation.
 
+Manual run [52338674312](https://github.com/vypdev/habitat/actions/runs/52338674312)
+passed the 271-test suite (270 passed, one macOS-only skip) and the direct and
+outer Bubblewrap controls on native Linux x86_64. All seven nested variants
+failed with the same `namespace_setup` category and 210-byte stderr length,
+including user namespace alone both with and without proc. The errno remained
+unknown. No Codex, provider, HA, or external network was used. This confirms
+the tested runner boundary cannot provide the nested namespace used by this
+probe; it does not qualify product child isolation or a deployment. See the
+[sanitized artifact](../spikes/f0/artifacts/bwrap-nested-namespace-x64-52338674312.json).
+
 A second manual-dispatch-only input can install the same locked App Server
 package and run the existing synthetic stdio MCP probe. That probe registers
 and calls the five broker tools directly without a model turn, while a positive

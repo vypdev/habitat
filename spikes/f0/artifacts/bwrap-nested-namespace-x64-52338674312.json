@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-28T16:38:03Z",
+  "source": "Sanitized GitHub Actions job logs",
+  "workflow": {
+    "run_id": 52338674312,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52338674312",
+    "head_sha": "9937f5f4134a712df9d9b71dcd51da68e4462689",
+    "branch": "f0/openssh-pairing-pr-tests",
+    "event": "workflow_dispatch",
+    "runner_group": "vypdev",
+    "target": "native Linux x86_64",
+    "conclusion": "success"
+  },
+  "jobs": {
+    "synthetic_suite": 161876031591,
+    "nested_bubblewrap_diagnostic": 161876175959,
+    "ha_observed_ssh_identity": "skipped",
+    "ha_to_runner_ssh": "skipped",
+    "stable_codex_license_inventory": "skipped"
+  },
+  "synthetic_suite": {
+    "result": "pass",
+    "tests_run": 271,
+    "tests_passed": 270,
+    "tests_skipped": 1,
+    "skip_reason": "raster rendering requires macOS sips",
+    "duration_seconds": 2.378
+  },
+  "diagnostic": {
+    "bubblewrap_version": "0.11.1",
+    "direct_bubblewrap": {
+      "exit_code": 0,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0,
+      "stderr_category": "empty",
+      "timed_out": false
+    },
+    "outer_unprivileged_bubblewrap": {
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_category": "empty",
+      "timed_out": false
+    },
+    "nested_bubblewrap": {
+      "exit_code": 1,
+      "stderr_bytes": 210,
+      "stderr_category": "namespace_setup",
+      "stderr_errno": null,
+      "timed_out": false
+    },
+    "nested_variants": {
+      "user_only_no_proc": {
+        "exit_code": 1,
+        "stderr_bytes": 210,
+        "stderr_category": "namespace_setup",
+        "stderr_errno": null,
+        "timed_out": false
+      },
+      "user_only_with_proc": {
+        "exit_code": 1,
+        "stderr_bytes": 210,
+        "stderr_category": "namespace_setup",
+        "stderr_errno": null,
+        "timed_out": false
+      },
+      "user_pid_no_proc": {
+        "exit_code": 1,
+        "stderr_bytes": 210,
+        "stderr_category": "namespace_setup",
+        "stderr_errno": null,
+        "timed_out": false
+      },
+      "user_net_no_proc": {
+        "exit_code": 1,
+        "stderr_bytes": 210,
+        "stderr_category": "namespace_setup",
+        "stderr_errno": null,
+        "timed_out": false
+      },
+      "user_ipc_no_proc": {
+        "exit_code": 1,
+        "stderr_bytes": 210,
+        "stderr_category": "namespace_setup",
+        "stderr_errno": null,
+        "timed_out": false
+      },
+      "user_uts_no_proc": {
+        "exit_code": 1,
+        "stderr_bytes": 210,
+        "stderr_category": "namespace_setup",
+        "stderr_errno": null,
+        "timed_out": false
+      },
+      "full": {
+        "exit_code": 1,
+        "stderr_bytes": 210,
+        "stderr_category": "namespace_setup",
+        "stderr_errno": null,
+        "timed_out": false
+      }
+    },
+    "inside_outer": {
+      "apparmor_profile_category": "unpriv_bwrap",
+      "effective_capabilities_empty": true,
+      "mountinfo_summary": {
+        "available": true,
+        "entry_count": 15,
+        "proc_mount_count": 1,
+        "proc_mount_type": "proc",
+        "proc_mount_read_only": false,
+        "proc_mount_root_is_slash": true,
+        "proc_submount_count": 0,
+        "known_proc_overmounts": {
+          "cmdline": false,
+          "kcore": false,
+          "keys": false,
+          "kmsg": false,
+          "scsi": false,
+          "sysrq_trigger": false,
+          "timer_list": false
+        },
+        "raw_mountinfo_retained": false
+      }
+    }
+  },
+  "scope": {
+    "codex_started": false,
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference_started": false,
+    "home_assistant_accessed": false,
+    "external_network_requested": false,
+    "host_policy_changed": false,
+    "runner_process_egress_isolated": false,
+    "raw_stderr_retained": false,
+    "raw_stdout_retained": false
+  },
+  "interpretation": "The synthetic suite passed. Direct and outer Bubblewrap controls passed, but all seven nested variants, including user namespace alone without proc, failed with the same sanitized namespace_setup category and byte count. The current projection does not distinguish the exact failing kernel operation or errno. Empty effective capabilities and the observed mount summary do not identify a cause. This runner diagnostic does not qualify App Server child isolation or any deployment. R-SEC-02 remains FAIL and F0 remains NO-GO."
+}
