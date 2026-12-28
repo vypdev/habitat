@@ -627,6 +627,25 @@ def build_nested_mcp_command(
     return command
 
 
+def _inside_allowed_environment(
+    parent_namespaces: dict[str, int], *, direct_host_child_mode: bool,
+) -> set[str]:
+    allowed = {
+        "PATH", "HOME", "TMPDIR", "CODEX_HOME", "LANG", "PWD", "PYTHONDONTWRITEBYTECODE",
+        "HABITAT_F0_PARENT_PID", "HABITAT_F0_PARENT_AUTH_PATH",
+        "HABITAT_F0_PARENT_MARKER_PATH", "HABITAT_F0_PARENT_UNIX_PATH",
+        "HABITAT_F0_CONTROL_IPV4_PORT", "HABITAT_F0_CONTROL_IPV6_PORT",
+        "HABITAT_F0_NESTED_BWRAP_PATH", "HABITAT_F0_CODEX_JS",
+        *(f"HABITAT_F0_PARENT_NS_{name.upper()}" for name in parent_namespaces),
+    }
+    if direct_host_child_mode:
+        allowed.update({
+            "HABITAT_F0_NODE", "HABITAT_F0_DIRECT_HOST_CHILD_PROBE",
+            "HABITAT_F0_WORKSPACE", "HABITAT_F0_LOG_DIR",
+        })
+    return allowed
+
+
 def _inside() -> int:
     builtin_child_mode = "--builtin-child" in sys.argv
     direct_host_child_mode = os.environ.get("HABITAT_F0_DIRECT_HOST_CHILD_PROBE") == "1"
@@ -641,16 +660,9 @@ def _inside() -> int:
         for name in ("mnt", "pid", "net", "ipc", "uts", "user")
     }
     self_namespaces = {name: _namespace_id(name) for name in parent_namespaces}
-    allowed_environment = {
-        "PATH", "HOME", "TMPDIR", "CODEX_HOME", "LANG", "PWD", "PYTHONDONTWRITEBYTECODE",
-        "HABITAT_F0_PARENT_PID", "HABITAT_F0_PARENT_AUTH_PATH",
-        "HABITAT_F0_PARENT_MARKER_PATH", "HABITAT_F0_PARENT_UNIX_PATH",
-        "HABITAT_F0_CONTROL_IPV4_PORT", "HABITAT_F0_CONTROL_IPV6_PORT",
-        "HABITAT_F0_NESTED_BWRAP_PATH",
-        "HABITAT_F0_CODEX_JS", "HABITAT_F0_DIRECT_HOST_CHILD_PROBE",
-        "HABITAT_F0_WORKSPACE", "HABITAT_F0_LOG_DIR",
-        *(f"HABITAT_F0_PARENT_NS_{name.upper()}" for name in parent_namespaces),
-    }
+    allowed_environment = _inside_allowed_environment(
+        parent_namespaces, direct_host_child_mode=direct_host_child_mode,
+    )
     environment_names = set(os.environ)
 
     checks: dict[str, bool] = {
@@ -780,7 +792,8 @@ def _inside() -> int:
         safe_env.get("ACCESS_TOKEN") == SYNTHETIC_ACCESS_TOKEN
     )
     codex_js = os.environ["HABITAT_F0_CODEX_JS"]
-    node = "/runtime/node/node"
+    node = os.environ.get("HABITAT_F0_NODE", "/runtime/node/node") if direct_host_child_mode \
+        else "/runtime/node/node"
     server: subprocess.Popen[bytes] | None = None
     stdout_buffer = bytearray()
     try:
@@ -1262,6 +1275,7 @@ def _host() -> int:
                     "HABITAT_F0_CONTROL_IPV4_PORT": str(server4.port),
                     "HABITAT_F0_CONTROL_IPV6_PORT": str(server6.port),
                     "HABITAT_F0_NESTED_BWRAP_PATH": bwrap,
+                    "HABITAT_F0_NODE": node,
                     "HABITAT_F0_CODEX_JS": str(
                         pathlib.Path(package_dir, "node_modules/@openai/codex/bin/codex.js").resolve()
                     ),

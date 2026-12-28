@@ -239,6 +239,26 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
             "--ro-bind", "/tmp/private/workspace/probe.py", "/probe.py",
         ])
 
+    def test_direct_host_environment_additions_do_not_break_outer_allowlist(self):
+        namespaces = {"mnt": 1, "pid": 2, "net": 3, "ipc": 4, "uts": 5, "user": 6}
+        outer_environment = probe._inside_allowed_environment(
+            namespaces, direct_host_child_mode=False,
+        )
+        direct_environment = probe._inside_allowed_environment(
+            namespaces, direct_host_child_mode=True,
+        )
+        self.assertNotIn("HABITAT_F0_NODE", outer_environment)
+        self.assertNotIn("HABITAT_F0_WORKSPACE", outer_environment)
+        self.assertIn("HABITAT_F0_NODE", direct_environment)
+        self.assertIn("HABITAT_F0_WORKSPACE", direct_environment)
+        self.assertEqual(
+            direct_environment - outer_environment,
+            {
+                "HABITAT_F0_NODE", "HABITAT_F0_DIRECT_HOST_CHILD_PROBE",
+                "HABITAT_F0_WORKSPACE", "HABITAT_F0_LOG_DIR",
+            },
+        )
+
     def test_child_report_rejects_incomplete_control_arguments(self):
         self.assertIsNone(probe._child_boundary_report("mcp-child", ["synthetic-only"]))
 
