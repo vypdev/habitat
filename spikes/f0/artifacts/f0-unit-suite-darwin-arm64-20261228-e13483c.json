@@ -1,0 +1,34 @@
+{
+  "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+  "external_network_requests": false,
+  "home_assistant_access": false,
+  "household_data_used": false,
+  "inference": false,
+  "loopback": {
+    "authorized_local_retry": "pass",
+    "first_sandboxed_attempt": "blocked by local host policy before test assertions",
+    "required_for_suite": true
+  },
+  "model_catalog_requested": false,
+  "probe": "f0_standard_library_suite_after_alpha_environment_allowlist_fix",
+  "provider_authentication": false,
+  "result": "pass",
+  "schema_version": 1,
+  "suite": {
+    "elapsed_seconds": 2.969,
+    "errors": 0,
+    "failed": 0,
+    "passed": 275,
+    "skip_reason": "kernel enforcement requires Linux",
+    "skipped": 1,
+    "tests_run": 276
+  },
+  "target": {
+    "architecture": "arm64",
+    "os": "macOS",
+    "os_version": "27.2.1",
+    "python": "3.14.6"
+  },
+  "tested_commit": "e13483c725effa2b59f640ead65286e0c066d01a",
+  "working_directory": "spikes/f0"
+}
