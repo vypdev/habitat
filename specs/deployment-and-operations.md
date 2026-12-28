@@ -250,3 +250,13 @@ Domain errors include `AMBIGUOUS_VARIANT`, `CALIBRATION_MISSING`, `GEOMETRY_CONF
 [AC-08](api-and-jobs.md#ac-08), [AC-20](agent-contract.md#ac-20), [AC-23](api-and-jobs.md#ac-23), [AC-28](agent-contract.md#ac-28), [AC-51](home-assistant-integration.md#ac-51), [AC-58](api-and-jobs.md#ac-58).
 
 See the [verification strategy and traceability](../docs/verification.md#requirements-traceability).
+
+A native OrbStack ARM64 test of stable Codex `0.180.0` passed exact package
+installation and App Server initialize, then failed `codex sandbox` and the
+built-in `command/exec` child during namespace setup without a child report.
+The configured synthetic MCP child also reported `failed`. This was a
+no-auth/no-model diagnostic with only `registry.npmjs.org:443` allowed through
+a proxy; the runtime container was non-privileged, read-only, had all
+capabilities dropped, no Docker socket, and cleanup verified zero containers
+and networks. This confirms built-in isolation remains **FAIL** on ARM64. See
+the [sanitized result](../spikes/f0/artifacts/codex-stable-0.180.0-builtin-child-arm64.json).

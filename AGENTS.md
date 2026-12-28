@@ -454,3 +454,12 @@ selected controls. The HA-to-runner SSH job was skipped. No provider auth,
 model listing, inference, or HA request occurred; runner process egress was
 not isolated. Keep the Worker disabled and F0 **NO-GO**. See the [sanitized
 result](spikes/f0/artifacts/f0-pr-52233882086.json).
+
+The 2026-12-28 native OrbStack ARM64 stable `0.180.0` diagnostic passed locked
+package install and App Server initialize, but `codex sandbox` and the built-in
+`command/exec` child failed `namespace_setup` with no child report. The MCP
+status was `failed`. It used synthetic controls and no provider auth, model,
+inference, or HA. The container was non-privileged, read-only, had all
+capabilities dropped, and had no Docker socket; only npm registry egress was
+allowed and cleanup passed. Built-in isolation remains **FAIL** and F0 remains
+**NO-GO**. See `spikes/f0/artifacts/codex-stable-0.180.0-builtin-child-arm64.json`.

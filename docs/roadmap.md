@@ -648,3 +648,10 @@ failed without a typed child report, while the separate MCP child passed
 selected controls. AppArmor remains a possible but unproven nested namespace
 cause; no host policy changed. HA-to-runner SSH remained skipped. F0 remains
 **NO-GO**; see the [sanitized run record](../spikes/f0/artifacts/f0-pr-52233882086.json).
+
+The native OrbStack ARM64 stable `0.180.0` diagnostic passed locked package
+installation and initialize, then failed both standalone Codex sandbox startup
+and the built-in child at `namespace_setup`; no child report appeared and MCP
+status was `failed`. Only the synthetic npm-registry package path was allowed.
+This adds a second architecture with the same built-in isolation **FAIL**; it
+does not change F0 **NO-GO**. See the [sanitized result](../spikes/f0/artifacts/codex-stable-0.180.0-builtin-child-arm64.json).

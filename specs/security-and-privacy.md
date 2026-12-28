@@ -781,6 +781,17 @@ MCP child passed selected controls, which does not satisfy R-SEC-02 or AC-52.
 AppArmor is still only a hypothesis for the nested failure, and no host policy
 was changed. Keep F0 **NO-GO**; see the [sanitized artifact](../spikes/f0/artifacts/f0-pr-52233882086.json).
 
+
+Native OrbStack ARM64 stable `0.180.0` run passed exact locked package
+installation and App Server initialize, then failed `codex sandbox` and the
+built-in `command/exec` child at `namespace_setup` without a child report. The
+synthetic MCP status was `failed`. The probe used a synthetic auth marker,
+registry-only package egress, and a non-privileged read-only container with all
+capabilities dropped and no Docker socket. No authentication, model, inference,
+or HA request occurred. This is **FAIL** for the built-in isolation gate and
+does not satisfy R-SEC-02 or AC-52; keep the Agent Worker disabled. See the
+[sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-builtin-child-arm64.json).
+
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |

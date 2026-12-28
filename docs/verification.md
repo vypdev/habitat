@@ -771,3 +771,10 @@ path failed `namespace_setup`. The custom MCP child passed selected controls,
 but no full built-in isolation or HA-to-runner SSH session was established.
 Runner process egress was not isolated. R-SEC-02 remains **FAIL / NO-GO**; see
 the [sanitized artifact](../spikes/f0/artifacts/f0-pr-52233882086.json).
+
+Native OrbStack ARM64 stable `0.180.0` run passed exact package install and
+App Server initialize, then failed `codex sandbox` and built-in `command/exec`
+with `namespace_setup` and no child report; MCP status was `failed`. It used no
+provider authentication, model listing, inference, or HA, and egress was
+limited to the npm registry proxy. R-SEC-02 remains **FAIL / NO-GO**. See the
+[sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-builtin-child-arm64.json).

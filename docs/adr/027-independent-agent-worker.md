@@ -695,3 +695,14 @@ cause remains unconfirmed. This strengthens the native transport and
 diagnostic evidence but leaves built-in isolation **FAIL**, HAOS worker
 transport blocked, and F0 **NO-GO**. See the
 [sanitized artifact](../../spikes/f0/artifacts/f0-pr-52233882086.json).
+
+The native OrbStack ARM64 stable-runtime diagnostic on 2026-12-28 reproduced
+namespace setup failure without an outer Bubblewrap harness. Exact stable
+`0.180.0` package installation and App Server initialize passed, but
+`codex sandbox -- /usr/bin/true` and the built-in `command/exec` child failed
+with `namespace_setup`; no child report was produced, and the synthetic MCP
+server status was `failed`. The App Server remained in the same namespaces as
+the container probe process. The test used only a synthetic auth marker and a
+proxy permitting `registry.npmjs.org:443`; no provider auth, model listing,
+inference, or HA was used. This confirms the built-in isolation failure on
+ARM64 as well as native x64. See the [sanitized ARM64 result](../../spikes/f0/artifacts/codex-stable-0.180.0-builtin-child-arm64.json).
