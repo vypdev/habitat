@@ -675,4 +675,12 @@ an authorized end-to-end attempt succeeds.
 
 PR run [52243320823](https://github.com/vypdev/habitat/actions/runs/52243320823) confirmed the one-session claim regression on native Linux x64. Stable Codex built-in isolation remains failed and the HA-only job was skipped; the HAOS external-worker gate stays **BLOCKED** and F0 stays **NO-GO**. See the [sanitized run artifact](../spikes/f0/artifacts/f0-pr-52243320823.json).
 
+Run 52243320823 also recorded AppArmor enabled with
+`apparmor_restrict_unprivileged_userns=1`, a failed unprivileged user-namespace
+probe, and a passing host Bubblewrap marker control. Active AppArmor profiles
+were unreadable. This is consistent with the nested-Bubblewrap/AppArmor
+scenario in [upstream issue #48681](https://github.com/openai/codex/issues/48681),
+but it does not prove that the profile caused this runner's Codex failure. No
+host policy changed; the built-in isolation gate remains **FAIL**.
+
 Manual run [52244929689](https://github.com/vypdev/habitat/actions/runs/52244929689) passed 241/242 synthetic tests on native Linux x64, installed the corrected locked runtime, and started the temporary listener. HA Terminal observed `ubuntu.runner:2222` closed, so host-key pinning failed before SSH or App Server RPC. The run was canceled at 5m08s; runtime cleanup passed and HA confirmed the key files absent and port closed. The HAOS external-worker gate remains **BLOCKED** because the TCP path is unresolved; F0 remains **NO-GO**. See the [sanitized attempt record](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-02.json).

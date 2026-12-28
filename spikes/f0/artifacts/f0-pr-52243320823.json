@@ -68,6 +68,20 @@
       "selected_child_and_descendant_checks_passed": true
     }
   },
+  "runner_sandbox_diagnostics": {
+    "apparmor_enabled": true,
+    "apparmor_profiles_readable": false,
+    "apparmor_restrict_unprivileged_userns": 1,
+    "apparmor_bwrap_userns_restrict_active": null,
+    "apparmor_unpriv_bwrap_profile_active": null,
+    "unprivileged_user_namespace_probe_exit_code": 1,
+    "system_bubblewrap_version": "0.11.1",
+    "system_bubblewrap_namespace_marker_control_exit_code": 0,
+    "synthetic_marker_host_readable": true,
+    "synthetic_marker_unavailable_in_bwrap_probe": true,
+    "diagnostic_scope": "read-only availability and namespace probes; no policy change, auth, model, HA, or external network",
+    "interpretation": "nested user-namespace restriction is plausible but unconfirmed; active profiles and kernel audit evidence were unavailable"
+  },
   "ha_to_runner_jobs": "skipped",
   "runner_process_egress_isolated": false,
   "temporary_runtime_and_synthetic_state_cleanup": "passed",

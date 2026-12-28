@@ -1434,3 +1434,16 @@ on native Linux x86_64 passed the direct startup command with stable Codex
 `codex sandbox -- /usr/bin/true`; it does not qualify process egress, child
 descendants, or a Habitat deployment. See
 `artifacts/codex-stable-host-sandbox-x64-run173.json`.
+
+Run [52243320823](https://github.com/vypdev/habitat/actions/runs/52243320823)
+recorded AppArmor enabled with `apparmor_restrict_unprivileged_userns=1`, a
+failed unprivileged user-namespace probe, and a passing host Bubblewrap
+namespace-marker control (`0.11.1`). The AppArmor profile list was unreadable.
+Within the outer test boundary, `codex sandbox -- /usr/bin/true` and the
+built-in App Server child both failed with only fixed `bubblewrap` and
+`namespace` markers; the dynamic-only thread still initialized. This is
+consistent with the nested-Bubblewrap/AppArmor scenario described in upstream
+[issue #48681](https://github.com/openai/codex/issues/48681), but the runner's
+profile and kernel audit evidence were unavailable, so the exact cause remains
+unconfirmed. No host policy was changed. See the
+[sanitized runner report](artifacts/f0-pr-52243320823.json).
