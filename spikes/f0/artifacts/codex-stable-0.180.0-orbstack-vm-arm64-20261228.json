@@ -51,7 +51,15 @@
     "protected_path_remained_absent": true,
     "codex_sandbox_descendant_started": true,
     "synthetic_openai_api_key_parent_environment_present": true,
-    "synthetic_openai_api_key_visible_inside_sandbox_child": true
+    "synthetic_openai_api_key_visible_inside_sandbox_child": true,
+    "app_server_ephemeral_thread_started_without_model": true,
+    "app_server_command_exec_child_started": true,
+    "app_server_command_exec_exit_code": 0,
+    "synthetic_openai_api_key_visible_inside_app_server_child": true,
+    "synthetic_auth_file_readable_by_app_server_child": true,
+    "app_server_parent_pid_kill0_denied": true,
+    "host_loopback_tcp_positive_control_reachable": true,
+    "host_loopback_tcp_denied_from_app_server_child": true
   },
   "commands": [
     "npm install --ignore-scripts --no-save --registry=https://registry.npmjs.org/ @openai/codex@0.180.0",
@@ -61,20 +69,22 @@
     "codex sandbox /usr/bin/touch /etc/habitat-f0-should-not-exist",
     "codex sandbox /bin/sh -c 'sh -c \"printf f0-descendant-ok\"'",
     "env -i HOME=$F0_HOME PATH=$NODE_HOME/bin:/usr/bin:/bin OPENAI_API_KEY=synthetic-f0-only codex sandbox /usr/bin/env",
-    "env -i HOME=$F0_HOME CODEX_HOME=$F0_CODEX_HOME PATH=$NODE_HOME/bin:/usr/bin:/bin codex app-server --stdio <initialize, initialized, EOF>"
+    "env -i HOME=$F0_HOME CODEX_HOME=$F0_CODEX_HOME PATH=$NODE_HOME/bin:/usr/bin:/bin codex app-server --stdio <initialize, initialized, EOF>",
+    "codex app-server --stdio <initialize, initialized, thread/start ephemeral, command/exec synthetic environment/auth-file/PID/loopback check>"
   ],
   "gate_status": {
     "runtime_initialize_only": "PASS",
     "selected_codex_sandbox_controls": "PARTIAL PASS",
-    "synthetic_auth_environment_isolation": "FAIL",
+    "app_server_builtin_child_credential_isolation": "FAIL",
+    "app_server_builtin_child_selected_network_and_pid_controls": "PASS",
     "complete_worker_isolation": "NO-GO",
     "standalone_compose_qualification": "NOT TESTED",
     "haos_external_worker_qualification": "NOT TESTED"
   },
   "limitations": [
-    "The direct codex sandbox checks are not an App Server command/exec or complete built-in and MCP child matrix.",
-    "Bubblewrap preserved a synthetic OPENAI_API_KEY environment marker into the sandbox child. The App Server initialize-only run used a clean environment but did not exercise the authenticated tool path.",
-    "No complete process, IPC, auth-file, DNS/SSRF, IPv6, host/Core/HA/LAN, SSH pairing, restart, cancellation, recovery, or deployment-topology matrix was run.",
+    "One direct App Server command/exec child was tested without inference. It read a synthetic auth.json outside the workspace and inherited a synthetic OPENAI_API_KEY environment marker; this is a credential-isolation failure.",
+    "The same child received a nonzero kill -0 result for the App Server parent PID and could not reach a synthetic host loopback TCP listener whose positive control succeeded before confinement. These selected denials do not establish the full process or network boundary.",
+    "No complete built-in/MCP child matrix, IPC, DNS/SSRF, IPv6, host/Core/HA/LAN, SSH pairing, restart, cancellation, recovery, or deployment-topology matrix was run.",
     "Runtime provider egress was not tested. No provider auth, model listing, inference, Home Assistant request, or household data was used."
   ]
 }

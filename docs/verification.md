@@ -857,13 +857,13 @@ supported deployment remain unqualified. See the
 [sanitized artifact](../spikes/f0/artifacts/openssh-app-server-preflight-arm64-20261228.json).
 
 A disposable OrbStack Ubuntu 24.04.5 ARM64 VM later passed stable Codex
-`0.180.0` initialize-only stdio startup and selected built-in sandbox controls:
-reachable synthetic IPv4 loopback was denied, an outside-workspace write was
-denied, and a descendant started in the sandbox. The same sandbox passed a
-synthetic `OPENAI_API_KEY` environment marker to its child, so Bubblewrap alone
-does not satisfy the environment/auth boundary. A clean `env -i` launch
-initialized App Server but did not exercise authenticated tools. No provider
-authentication, model listing, inference, HA, or household data was used. This
-is **PARTIAL PASS** for selected runtime controls and **FAIL** for synthetic
-auth-environment isolation, not deployment qualification. See the
+`0.180.0` initialize-only stdio startup and a direct no-inference App Server
+`command/exec` child. The child's `kill -0` parent-PID probe and connection to
+a reachable-before-confinement synthetic IPv4 loopback listener were denied,
+but it read a synthetic `auth.json` outside its workspace and inherited a
+synthetic `OPENAI_API_KEY` environment marker. The selected PID and network controls are
+**PASS**; credential isolation is **FAIL**. A clean `env -i` initialize-only
+launch passed, but does not demonstrate authenticated tool-child isolation.
+No provider authentication, model listing, inference, HA, or household data
+was used. This is not deployment qualification. See the
 [sanitized VM artifact](../spikes/f0/artifacts/codex-stable-0.180.0-orbstack-vm-arm64-20261228.json).

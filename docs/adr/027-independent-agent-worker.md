@@ -825,9 +825,13 @@ open. See the [tagged upstream sandbox contract](https://github.com/openai/codex
 A disposable OrbStack Ubuntu 24.04.5 ARM64 VM subsequently passed stable
 `0.180.0` initialize-only stdio startup and selected `codex sandbox` checks for
 local TCP denial, outside-workspace write denial, and a same-sandbox
-descendant. The sandbox child also inherited a synthetic `OPENAI_API_KEY`
-environment marker. The VM's available user namespaces distinguish it from
-the sampled x64 runner host prerequisites, but do not explain their failure.
-This is not a complete App Server child matrix or a deployment pass; keep the
-F0 isolation gate **NO-GO** and the Agent Worker disabled. See the
+descendant. A direct no-inference App Server `command/exec` child could not
+pass a `kill -0` probe against its parent PID or reach a
+reachable-before-confinement synthetic loopback listener, but read a synthetic
+`auth.json` outside its workspace and inherited
+a synthetic `OPENAI_API_KEY` environment marker. The VM's available user
+namespaces distinguish it from the sampled x64 runner host prerequisites, but
+do not explain their failure. This is not a complete App Server/MCP child
+matrix or deployment pass; credential isolation fails. Keep the F0 isolation
+gate **NO-GO** and the Agent Worker disabled. See the
 [sanitized VM artifact](../../spikes/f0/artifacts/codex-stable-0.180.0-orbstack-vm-arm64-20261228.json).

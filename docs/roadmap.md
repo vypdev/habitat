@@ -720,9 +720,11 @@ the **NO-GO** gate. See the [run-specific artifact](../spikes/f0/artifacts/opens
 
 A disposable Ubuntu 24.04.5 ARM64 VM on OrbStack passed stable Codex
 `0.180.0` App Server initialize-only stdio and selected built-in sandbox
-controls, including local TCP and outside-workspace write denial. The sandbox
-child still inherited a synthetic `OPENAI_API_KEY` marker. This demonstrates
-that the runtime can start and sandbox on this VM, while the environment/auth
-boundary fails without an outer environment allowlist. It is not a standalone
-Compose or HAOS deployment pass. F0 remains **NO-GO**; see the
+controls, including local TCP and outside-workspace write denial. A direct
+`command/exec` child's `kill -0` parent-PID probe and connection to the host
+loopback listener were denied, but the child read a synthetic auth file
+outside its workspace and inherited an `OPENAI_API_KEY` marker. This is a
+**FAIL** for child credential isolation, with selected process and network
+probes passing. It is not a standalone Compose
+or HAOS deployment pass. F0 remains **NO-GO**; see the
 [sanitized runtime artifact](../spikes/f0/artifacts/codex-stable-0.180.0-orbstack-vm-arm64-20261228.json).
