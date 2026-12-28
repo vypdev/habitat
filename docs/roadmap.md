@@ -684,3 +684,11 @@ but it does not prove that the profile caused this runner's Codex failure. No
 host policy changed; the built-in isolation gate remains **FAIL**.
 
 Manual run [52244929689](https://github.com/vypdev/habitat/actions/runs/52244929689) passed 241/242 synthetic tests on native Linux x64, installed the corrected locked runtime, and started the temporary listener. HA Terminal observed `ubuntu.runner:2222` closed, so host-key pinning failed before SSH or App Server RPC. The run was canceled at 5m08s; runtime cleanup passed and HA confirmed the key files absent and port closed. The HAOS external-worker gate remains **BLOCKED** because the TCP path is unresolved; F0 remains **NO-GO**. See the [sanitized attempt record](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-02.json).
+
+PR run [52247920849](https://github.com/vypdev/habitat/actions/runs/52247920849)
+again passed the x64 suite and 31 OpenSSH checks but failed stable Codex's
+built-in child startup before a boundary report. Dynamic-only App Server
+startup and the separate custom MCP Bubblewrap slice passed selected controls;
+HA-to-runner jobs were skipped. The runner sandbox diagnostics repeated the
+same unresolved AppArmor/user-namespace restriction. F0 remains **NO-GO**. See
+the [sanitized run record](../spikes/f0/artifacts/f0-pr-52247920849.json).

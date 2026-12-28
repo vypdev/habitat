@@ -841,3 +841,15 @@ Native Linux x64 PR run [52243320823](https://github.com/vypdev/habitat/actions/
 passed the concurrent one-session claim test. Stable Codex built-in isolation
 still failed, and the HA-only job was skipped. This does not close R-SEC-02 or
 qualify R-SEC-03.
+
+Native Linux x64 PR run [52247920849](https://github.com/vypdev/habitat/actions/runs/52247920849)
+again passed the synthetic suite and all 31 OpenSSH transport checks. Stable
+Codex `0.180.0` dynamic-only startup and selected custom MCP Bubblewrap checks
+passed, but the built-in child failed `namespace_setup` before reporting any
+boundary checks. Same-run diagnostics again recorded AppArmor enabled,
+`apparmor_restrict_unprivileged_userns=1`, a failed user-namespace probe, a
+passing system Bubblewrap marker control, and unreadable AppArmor profiles.
+The nested namespace/AppArmor relationship remains a hypothesis. HA-to-runner
+jobs were skipped and runner process egress was not isolated. R-SEC-02 remains
+**FAIL**, R-SEC-03 remains **BLOCKED** for HAOS, and the Agent Worker stays
+disabled. See the [sanitized artifact](../spikes/f0/artifacts/f0-pr-52247920849.json).

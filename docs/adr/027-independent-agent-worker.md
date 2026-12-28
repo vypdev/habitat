@@ -741,3 +741,14 @@ The same concurrent one-session claim regression passed in native Linux x64 PR
 run [52243320823](https://github.com/vypdev/habitat/actions/runs/52243320823).
 The HA-only job was skipped and no SSH session was opened; this does not promote
 the transport from a provisional decision to a deployment-qualified result.
+
+Native x64 PR run [52247920849](https://github.com/vypdev/habitat/actions/runs/52247920849)
+again passed the synthetic suite and all 31 local OpenSSH checks. Stable
+Codex `0.180.0` dynamic-only startup and selected custom MCP controls passed,
+but the built-in child failed before a report with `namespace_setup`. The
+runner again reported AppArmor enabled, unprivileged user namespaces
+restricted, and unreadable AppArmor profiles. The nested-Bubblewrap/AppArmor
+connection remains unconfirmed; no host policy changed. HA-to-runner jobs were
+skipped and runner egress was not isolated. This does not change the selected
+transport decision or close the child-isolation and deployment gates. See the
+[sanitized run record](../../spikes/f0/artifacts/f0-pr-52247920849.json).

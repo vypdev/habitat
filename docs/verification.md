@@ -798,3 +798,11 @@ was run after this source change; R-SEC-03 transport qualification remains
 open.
 
 PR run [52243320823](https://github.com/vypdev/habitat/actions/runs/52243320823) passed 241/242 native x64 tests with one macOS-only skip. The concurrent one-session claim test passed on the runner. Local OpenSSH checks passed, but stable Codex built-in child isolation still failed and the HA-only jobs were skipped. The result does not qualify HAOS transport or R-SEC-02; F0 remains **NO-GO**. See the [sanitized artifact](../spikes/f0/artifacts/f0-pr-52243320823.json).
+
+Native x64 PR run [52247920849](https://github.com/vypdev/habitat/actions/runs/52247920849)
+passed 241/242 standard-library tests (one macOS-only skip) and all 31 local
+OpenSSH checks. Stable `0.180.0` dynamic-only startup and selected custom MCP
+Bubblewrap checks passed, but the built-in child failed before a boundary
+report. HA-to-runner jobs were skipped. R-SEC-02 remains **FAIL**, HAOS R-SEC-03
+remains **BLOCKED**, and F0 remains **NO-GO**. See the
+[sanitized artifact](../spikes/f0/artifacts/f0-pr-52247920849.json).

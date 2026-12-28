@@ -1447,3 +1447,11 @@ consistent with the nested-Bubblewrap/AppArmor scenario described in upstream
 profile and kernel audit evidence were unavailable, so the exact cause remains
 unconfirmed. No host policy was changed. See the
 [sanitized runner report](artifacts/f0-pr-52243320823.json).
+
+PR run [52247920849](https://github.com/vypdev/habitat/actions/runs/52247920849)
+repeated the same native x64 result: the synthetic suite and 31 OpenSSH checks
+passed, dynamic-only thread startup and the separate custom MCP Bubblewrap
+slice passed selected controls, and the stable built-in child again failed
+`namespace_setup` before a report. Runner egress was not isolated, and both
+HA-to-runner jobs were skipped. See the
+[sanitized artifact](artifacts/f0-pr-52247920849.json).
