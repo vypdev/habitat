@@ -165,6 +165,23 @@ def classify_error(error: BaseException) -> str:
     return name if name.isidentifier() and len(name) <= 64 else "other_error"
 
 
+def classify_child_stderr(stderr: str) -> str:
+    sample = stderr.casefold()
+    if not sample.strip():
+        return "empty"
+    if any(term in sample for term in ("namespace", "uid map", "gid map", "unshare")):
+        return "namespace_setup"
+    if any(term in sample for term in ("bubblewrap", "bwrap")):
+        return "bubblewrap_setup"
+    if any(term in sample for term in ("permission denied", "operation not permitted", "eacces")):
+        return "permission_denied"
+    if any(term in sample for term in ("no such file", "not found", "enoent")):
+        return "executable_or_file_missing"
+    if any(term in sample for term in ("network", "connect", "socket")):
+        return "network_or_socket"
+    return "other"
+
+
 def main() -> int:
     if platform.system() != "Linux" or platform.machine().lower() not in {"x86_64", "amd64"}:
         print(json.dumps({
@@ -253,6 +270,9 @@ def main() -> int:
         child: dict = {}
         rpc_error_category: str | None = None
         rpc_exit_code: int | None = None
+        command_stdout_bytes: int | None = None
+        command_stderr_bytes: int | None = None
+        command_stderr_category: str | None = None
         try:
             ipv4 = Control(socket.AF_INET, ("127.0.0.1", 0))
             listeners.append(ipv4)
@@ -348,6 +368,10 @@ print(json.dumps(result,sort_keys=True))'''
             }, timeout=12)
             rpc_exit_code = result.get("exitCode") if type(result.get("exitCode")) is int else None
             stdout = result.get("stdout") if isinstance(result.get("stdout"), str) else ""
+            stderr = result.get("stderr") if isinstance(result.get("stderr"), str) else ""
+            command_stdout_bytes = len(stdout.encode("utf-8", errors="replace"))
+            command_stderr_bytes = len(stderr.encode("utf-8", errors="replace"))
+            command_stderr_category = classify_child_stderr(stderr)
             try:
                 child = json.loads(stdout.strip())
             except json.JSONDecodeError:
@@ -442,6 +466,9 @@ print(json.dumps(result,sort_keys=True))'''
                 "unix": unix_accepted - host_control_accepts["unix"],
             },
             "command_exit_code": rpc_exit_code,
+            "command_stdout_bytes": command_stdout_bytes,
+            "command_stderr_bytes": command_stderr_bytes,
+            "command_stderr_category": command_stderr_category,
             "rpc_error_category": rpc_error_category,
             "result": "pass" if all(checks.values()) else "fail",
             "limitations": [

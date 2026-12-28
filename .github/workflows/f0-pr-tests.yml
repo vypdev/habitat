@@ -690,6 +690,9 @@ jobs:
               "child_observations": report.get("child_observations"),
               "control_requests_accepted": report.get("control_requests_accepted"),
               "command_exit_code": report.get("command_exit_code"),
+              "command_stdout_bytes": report.get("command_stdout_bytes"),
+              "command_stderr_bytes": report.get("command_stderr_bytes"),
+              "command_stderr_category": report.get("command_stderr_category"),
               "rpc_error_category": report.get("rpc_error_category"),
               "probe_exit_code": int(sys.argv[2]),
           }, sort_keys=True))
