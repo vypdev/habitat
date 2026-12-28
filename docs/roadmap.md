@@ -721,7 +721,7 @@ the **NO-GO** gate. See the [run-specific artifact](../spikes/f0/artifacts/opens
 A disposable Ubuntu 24.04.5 ARM64 VM on OrbStack passed stable Codex
 `0.180.0` App Server initialize-only stdio and selected built-in sandbox
 controls, including local TCP and outside-workspace write denial. A direct
-`command/exec` child's `kill -0` parent-PID probe and connection to the host
+`command/exec` child under `readOnly`; its `kill -0` parent-PID probe and connection to the host
 loopback listener were denied, but the child read a synthetic auth file
 outside its workspace and inherited an `OPENAI_API_KEY` marker. This is a
 **FAIL** for child credential isolation, with selected process and network

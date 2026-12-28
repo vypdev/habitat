@@ -30,7 +30,7 @@ the built-in child isolation gate at
 `namespace_setup`; the same condition appeared on four named runners, without
 proof of direct cause or pool-wide coverage. A disposable OrbStack Ubuntu
 24.04.5 ARM64 VM passed initialize-only stdio startup and selected Codex
-sandbox controls, but an App Server `command/exec` child read a synthetic
+sandbox controls, but an App Server `command/exec` child under `readOnly` read a synthetic
 auth file outside its workspace and inherited a synthetic `OPENAI_API_KEY`
 environment marker. The same child's `kill -0` probe for the parent PID was
 denied, and it could not reach a host loopback listener. This does not pass

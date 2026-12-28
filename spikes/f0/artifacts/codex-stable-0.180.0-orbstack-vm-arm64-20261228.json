@@ -54,6 +54,7 @@
     "synthetic_openai_api_key_visible_inside_sandbox_child": true,
     "app_server_ephemeral_thread_started_without_model": true,
     "app_server_command_exec_child_started": true,
+    "app_server_command_exec_sandbox_policy": "readOnly",
     "app_server_command_exec_exit_code": 0,
     "synthetic_openai_api_key_visible_inside_app_server_child": true,
     "synthetic_auth_file_readable_by_app_server_child": true,
@@ -70,7 +71,7 @@
     "codex sandbox /bin/sh -c 'sh -c \"printf f0-descendant-ok\"'",
     "env -i HOME=$F0_HOME PATH=$NODE_HOME/bin:/usr/bin:/bin OPENAI_API_KEY=synthetic-f0-only codex sandbox /usr/bin/env",
     "env -i HOME=$F0_HOME CODEX_HOME=$F0_CODEX_HOME PATH=$NODE_HOME/bin:/usr/bin:/bin codex app-server --stdio <initialize, initialized, EOF>",
-    "codex app-server --stdio <initialize, initialized, thread/start ephemeral, command/exec synthetic environment/auth-file/PID/loopback check>"
+    "codex app-server --stdio <initialize, initialized, thread/start ephemeral, command/exec sandboxPolicy=readOnly synthetic environment/auth-file/PID/loopback check>"
   ],
   "gate_status": {
     "runtime_initialize_only": "PASS",
@@ -82,7 +83,7 @@
     "haos_external_worker_qualification": "NOT TESTED"
   },
   "limitations": [
-    "One direct App Server command/exec child was tested without inference. It read a synthetic auth.json outside the workspace and inherited a synthetic OPENAI_API_KEY environment marker; this is a credential-isolation failure.",
+    "One App Server command/exec child with sandboxPolicy readOnly was tested without inference. It read a synthetic auth.json outside the workspace and inherited a synthetic OPENAI_API_KEY environment marker; this is a credential-isolation failure.",
     "The same child received a nonzero kill -0 result for the App Server parent PID and could not reach a synthetic host loopback TCP listener whose positive control succeeded before confinement. These selected denials do not establish the full process or network boundary.",
     "No complete built-in/MCP child matrix, IPC, DNS/SSRF, IPv6, host/Core/HA/LAN, SSH pairing, restart, cancellation, recovery, or deployment-topology matrix was run.",
     "Runtime provider egress was not tested. No provider auth, model listing, inference, Home Assistant request, or household data was used."

@@ -858,7 +858,7 @@ supported deployment remain unqualified. See the
 
 A disposable OrbStack Ubuntu 24.04.5 ARM64 VM later passed stable Codex
 `0.180.0` initialize-only stdio startup and a direct no-inference App Server
-`command/exec` child. The child's `kill -0` parent-PID probe and connection to
+`command/exec` child with `sandboxPolicy: readOnly`. The child's `kill -0` parent-PID probe and connection to
 a reachable-before-confinement synthetic IPv4 loopback listener were denied,
 but it read a synthetic `auth.json` outside its workspace and inherited a
 synthetic `OPENAI_API_KEY` environment marker. The selected PID and network controls are
