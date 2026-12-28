@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-28T16:12:20Z",
+  "source": "Sanitized GitHub Actions run status and HA Terminal cleanup observations",
+  "workflow": {
+    "run_id": 52332556081,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52332556081",
+    "head_sha": "3bbce4001d3c8f6b69f7a9134e5ecf5ac8a9f9fa",
+    "branch": "f0/openssh-pairing-pr-tests",
+    "event": "workflow_dispatch",
+    "run_number": 236,
+    "runner_group": "vypdev",
+    "target": "native Linux x86_64",
+    "conclusion": "cancelled"
+  },
+  "synthetic_suite": {
+    "result": "pass",
+    "job_id": 161855103909
+  },
+  "ssh_probe": {
+    "job_id": 161856908438,
+    "job_conclusion": "cancelled",
+    "runner_assigned": false,
+    "job_steps_started": false,
+    "session_deadline_seconds": 360,
+    "endpoint_started": false,
+    "listen_socket_started": false,
+    "ssh_client_invoked": false,
+    "client_key_authenticated": false,
+    "ssh_session_started": false,
+    "app_server_initialize_sent": false
+  },
+  "ha_terminal": {
+    "one_use_ed25519_key_generated": true,
+    "only_public_key_supplied_to_workflow": true,
+    "private_key_sent_to_workflow": false,
+    "private_and_public_key_files_removed": true,
+    "known_hosts_files_absent": true,
+    "port_2222_closed_after_cleanup": true
+  },
+  "other_jobs": {
+    "stable_codex_license_inventory": "skipped",
+    "nested_bubblewrap_diagnostic": "skipped",
+    "ha_runner_host_identity_comparison": "skipped"
+  },
+  "scope": {
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "home_assistant_api_accessed": false,
+    "household_data_used": false
+  },
+  "interpretation": "The synthetic native x64 suite passed. The one authorized SSH job remained queued and was cancelled before a runner was assigned or any job step started. HA Terminal confirmed removal of the one-use key files and that port 2222 was closed. No endpoint, SSH session, or App Server RPC occurred. This does not qualify or disprove OpenSSH. The approved one-shot attempt is consumed; no retry or alternate port was attempted. HAOS external-worker transport remains BLOCKED, R-SEC-02 remains FAIL, and F0 remains NO-GO."
+}
