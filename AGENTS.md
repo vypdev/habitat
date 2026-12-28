@@ -389,3 +389,14 @@ Ed25519 host key and found a match. No SSH login or Home Assistant API request
 occurred. This correlates the current endpoint key with the runner, but does
 not verify persistence across restart or qualify an external Worker. See the
 [sanitized reachability record](spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json).
+
+PR run [52200593760](https://github.com/vypdev/habitat/actions/runs/52200593760)
+passed 216/217 tests with one macOS-only skip. The standalone Bubblewrap
+launcher and a separate stable Codex `0.180.0` App Server MCP-child probe
+passed selected synthetic controls; the MCP child registered all five broker
+tool schemas and passed selected boundary and descendant checks. The built-in
+`readOnly` command still failed with `namespace_setup`, and its nested MCP
+status reported failure with zero tools. No auth, model listing, inference,
+or HA was used. Runner process egress was not isolated. Complete built-in and
+MCP-child isolation remains **FAIL**; keep the Agent Worker disabled. See the
+[sanitized artifact](spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52200593760.json).

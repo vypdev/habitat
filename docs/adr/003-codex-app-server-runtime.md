@@ -207,3 +207,10 @@ command. The MCP row was `failed` with zero tools, and its nonempty
 `other_or_unspecified`. No child report or tool-call occurred; runtime and
 worker isolation remain unqualified. See the
 [sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52199328150.json).
+
+PR run [52200593760](https://github.com/vypdev/habitat/actions/runs/52200593760)
+passed a separate stable `0.180.0` MCP-child slice with all five synthetic
+tools and selected boundary checks. The Codex built-in `readOnly` command
+still failed with `namespace_setup`, so the runtime's complete child-isolation
+gate remains **FAIL**. No auth, model, inference, or HA was used. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52200593760.json).

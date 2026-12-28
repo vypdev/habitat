@@ -706,6 +706,17 @@ qualify Agent Worker isolation or complete HAOS deployment. See the [sanitized r
 record](../spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json)
 and [F0 gate status](../docs/f0-validation.md#deployment-qualification-matrix).
 
+PR run [52200593760](https://github.com/vypdev/habitat/actions/runs/52200593760)
+adds native Linux x64 synthetic evidence with stable Codex `0.180.0`: a
+separate App Server MCP-child probe registered all five typed tools and passed
+selected environment, filesystem, process, network, IPC, auth-storage,
+Docker-socket, HA-token-name, and descendant controls. The built-in `readOnly`
+command in the same outer-Bubblewrap probe still exited 1 with
+`namespace_setup` and no child report; its MCP status remained failed with
+zero tools. No auth, model listing, inference, or HA was used, and runner
+process egress was not isolated. This does not satisfy R-SEC-02 or AC-52; keep
+the Agent Worker disabled. See the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52200593760.json).
+
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |

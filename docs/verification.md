@@ -670,6 +670,17 @@ and remained `other_or_unspecified`. No MCP tool-call or child report
 occurred. See the
 [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52199328150.json).
 
+PR run [52200593760](https://github.com/vypdev/habitat/actions/runs/52200593760)
+passed 216/217 tests with one macOS-only skip. The direct Bubblewrap probe and
+the separate stable `0.180.0` App Server MCP-child probe passed selected
+controls; the MCP child connected all five synthetic tools and passed selected
+child and descendant checks. In that run, the Codex built-in `readOnly`
+command still failed with exit 1 and `namespace_setup`, while the nested MCP
+status row remained failed with zero tools. No auth, model listing, inference,
+or HA was used. Runner process egress was not isolated. The complete child
+isolation gate remains **FAIL**. See the
+[sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52200593760.json).
+
 ## Definition of Done
 
 A capability is ready for its phase only after its owning SDD and versioned

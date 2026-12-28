@@ -582,3 +582,14 @@ install the Worker, or qualify isolation or HAOS deployment. See the
 The latest x64 stable `0.180.0` child probe [52183814778](https://github.com/vypdev/habitat/actions/runs/52183814778)
 adds selected Bubblewrap-contained child/grandchild evidence only. F0 remains
 **NO-GO**.
+
+PR run [52200593760](https://github.com/vypdev/habitat/actions/runs/52200593760)
+continued x64 diagnostics after the built-in sandbox failed. Its direct
+Bubblewrap probe and separate stable `0.180.0` App Server MCP-child probe
+passed selected controls; the latter connected all five synthetic tools and
+passed selected child and descendant checks. The built-in `readOnly` command
+still failed with `namespace_setup`, and its nested MCP status reported
+failure with zero tools. The runner's process egress was not isolated. This
+does not close built-in child isolation or qualify either deployment topology.
+F0 remains **NO-GO**. See the
+[sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52200593760.json).

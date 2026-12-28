@@ -147,7 +147,7 @@ jobs:
           PY
 
       - name: Inspect bubblewrap and user namespace support
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           set -eu
@@ -161,6 +161,25 @@ jobs:
 
           bwrap = shutil.which("bwrap")
           unshare = shutil.which("unshare")
+          def read_integer(path):
+              try:
+                  return int(pathlib.Path(path).read_text(encoding="ascii").strip())
+              except (OSError, ValueError):
+                  return None
+
+          apparmor_profiles_path = pathlib.Path("/sys/kernel/security/apparmor/profiles")
+          apparmor_profiles = None
+          try:
+              apparmor_profiles = apparmor_profiles_path.read_text(encoding="utf-8", errors="replace").lower()
+          except OSError:
+              pass
+          apparmor_enabled = None
+          try:
+              apparmor_enabled = pathlib.Path("/sys/module/apparmor/parameters/enabled").read_text(
+                  encoding="ascii"
+              ).strip().lower() == "y"
+          except OSError:
+              pass
           with tempfile.TemporaryDirectory(prefix="habitat-f0-bwrap-", dir=os.environ["RUNNER_TEMP"]) as temp:
               marker = pathlib.Path(temp) / "synthetic-marker"
               marker.write_text("synthetic-only", encoding="ascii")
@@ -218,6 +237,18 @@ jobs:
                   "bwrap_namespace_and_marker_probe_exit_code": bwrap_result,
                   "unshare_available": unshare is not None,
                   "unprivileged_user_namespace_probe_exit_code": userns_result,
+                  "user_max_user_namespaces": read_integer("/proc/sys/user/max_user_namespaces"),
+                  "apparmor_enabled": apparmor_enabled,
+                  "apparmor_restrict_unprivileged_userns": read_integer(
+                      "/proc/sys/kernel/apparmor_restrict_unprivileged_userns"
+                  ),
+                  "apparmor_profiles_readable": apparmor_profiles is not None,
+                  "apparmor_bwrap_userns_restrict_active": (
+                      "bwrap-userns-restrict" in apparmor_profiles if apparmor_profiles is not None else None
+                  ),
+                  "apparmor_unpriv_bwrap_profile_active": (
+                      "unpriv_bwrap" in apparmor_profiles if apparmor_profiles is not None else None
+                  ),
                   "synthetic_marker_host_readable": host_can_read_marker,
                   "synthetic_marker_unavailable_in_bwrap_probe": bwrap_result == 0 if bwrap else None,
                   "probe_effect": "read-only availability and namespace probes; synthetic marker only; no dependency installation, auth, model, Home Assistant, or external network",
