@@ -373,6 +373,16 @@ creation remains denied and Bubblewrap is unavailable in the Worker PATH, so
 this does not qualify MCP or built-in children. See the [run-specific
 artifact](artifacts/openssh-app-server-transport-arm64-20261227T185029Z.json).
 
+On commit `1ec7375e6dabc976f597127f534ee5ace832960f`, the same no-auth,
+no-inference preflight passed 109/109 checks again on OrbStack Linux/ARM64 with
+Docker 29.8.2. The exact five typed broker tools were registered on a
+dynamic-only thread; no provider authentication, model catalog, turn, HA, or
+external package download occurred. Temporary containers, networks, image,
+and key directory were removed. The check remains a transport and guard
+preflight: it intentionally denies child creation and does not qualify
+App Server built-in or MCP child isolation. See the [run-specific sanitized
+artifact](artifacts/openssh-app-server-preflight-arm64-20261228.json).
+
 The authenticated-turn artifact also records the Core-initiated SSH round trip
 as passed: initialization and the five-tool turn completed over that channel.
 Its clean EOF close was not observed because the post-turn Docker auth-copy
