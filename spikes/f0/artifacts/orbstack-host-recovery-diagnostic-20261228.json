@@ -34,6 +34,11 @@
       "action": "check local code-signing baseline",
       "result": "inconclusive",
       "detail": "codesign verification of the system Calculator app returned CSSMERR_TP_NOT_TRUSTED; spctl assessment of OrbStack returned an internal code-signing subsystem error"
+    },
+    {
+      "action": "repeat bounded ARM64 VM start preflight",
+      "result": "fail",
+      "detail": "The sandboxed start aborted during spawn-daemon with operation_not_permitted. A single elevated orbctl start bounded to 30 seconds returned no readiness output and timed out; a follow-up status remained Stopped. No container started, no VM or Docker data deletion command was issued, and no container diagnostic ran."
     }
   ],
   "additional_docker_probe_run": false,
