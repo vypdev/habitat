@@ -728,3 +728,11 @@ Before an eventual release:
 Latest native x64 diagnostic [52211693982](https://github.com/vypdev/habitat/actions/runs/52211693982) passed the standard-library suite and transport checks, then showed `codex sandbox -- /usr/bin/true` passing while the App Server built-in child exposed synthetic host/auth files and shared host namespaces. Its custom Bubblewrap MCP child denied selected controls but failed the environment allowlist and descendant check. No authentication, model listing, inference, or HA was used; runner process egress was not isolated. R-SEC-02 and F0 remain **FAIL / NO-GO**. See the [sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52211693982.json).
 
 PR synchronize run [52213020128](https://github.com/vypdev/habitat/actions/runs/52213020128) repeated the same direct-child leak and MCP environment/descendant failures on the updated PR head. The standard suite, transport checks, and direct system Bubblewrap control passed; R-SEC-02 and F0 remain **FAIL / NO-GO**. See the [run-specific artifact](../spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52213020128.json).
+
+Native x64 run [52214589289](https://github.com/vypdev/habitat/actions/runs/52214589289) passed the selected nested Bubblewrap MCP child and descendant checks after tightening the allowlist. The built-in `command/exec` child continued to read synthetic auth/filesystem controls and share host namespaces. This is a narrow MCP-wrapper PASS and a built-in isolation **FAIL**; R-SEC-02 and F0 remain **NO-GO**. See the [run artifact](../spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52214589289.json).
+
+The exact stable `0.180.0` schema permits a `sandboxPolicy` but does not
+include `permissionProfile`; the runtime marks `command/exec.permissionProfile`
+experimental and rejects the legacy restricted-read policy shape. Therefore
+the passing MCP wrapper checks do not qualify the runtime's built-in path or
+replace per-platform isolation evidence. R-SEC-02 remains **FAIL / NO-GO**.

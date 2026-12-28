@@ -175,6 +175,21 @@ MUST remain disabled there until maintainers approve and verify a solution.
 Manual modeling remains available. Recheck the actual Supervisor credential
 and adapter configuration at F5 before enabling the native connection.
 
+Native x64 stable Codex `0.180.0` run [52214589289](https://github.com/vypdev/habitat/actions/runs/52214589289)
+passed selected controls for a test-only Bubblewrap MCP child and grandchild,
+but its built-in `command/exec` child read synthetic auth and host files and
+shared host namespaces. This is a **FAIL** for complete runtime child
+isolation. Review of the exact [0.180.0 `command/exec` contract](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/app-server-protocol/src/protocol/v2/command_exec.rs)
+found the stable sandbox policy field and a `permissionProfile` field marked
+experimental in the runtime source; the generated stable
+[`CommandExecParams` schema](../spikes/f0/schemas/v2/CommandExecParams.json)
+does not expose that profile selector. The exact release's sandbox deserializer
+rejects legacy restricted-read fields and directs callers to permission
+profiles ([source](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/app-server-protocol/src/protocol/v2/permissions.rs)).
+This source review is not runtime qualification. Do not infer auth-file
+isolation from `readOnly`, an experimental selector, or the successful MCP
+slice; retain the F0 fail-closed gate.
+
 On 2026-12-26, a test-only SQLite pairing registry passed nine standard-library
 tests and the synthetic OpenSSH ARM64 probe denied wrong-home and replayed
 codes, persisted only the code digest, enforced private state-file modes, and

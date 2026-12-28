@@ -246,7 +246,8 @@
         "spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52203395386.json",
         "spikes/f0/artifacts/codex-stable-host-sandbox-x64-run173.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52211693982.json",
-        "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52213020128.json"
+        "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52213020128.json",
+        "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52214589289.json"
       ]
     },
     {
@@ -417,7 +418,8 @@
         "spikes/f0/test_codex_stable_runtime_probe.py",
         "spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52203395386.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52211693982.json",
-        "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52213020128.json"
+        "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52213020128.json",
+        "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52214589289.json"
       ]
     },
     {
@@ -457,7 +459,8 @@
         "spikes/f0/codex-runtime/apk-installed-package-inventory-arm64.json",
         "spikes/f0/run_verify_apk_package_lock_arm64.sh",
         "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52211693982.json",
-        "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52213020128.json"
+        "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52213020128.json",
+        "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52214589289.json"
       ]
     },
     {

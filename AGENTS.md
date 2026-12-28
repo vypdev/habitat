@@ -16,6 +16,10 @@ synthetic checks triggered by `pull_request` or `workflow_dispatch` on the
 separate run-specific maintainer approval; synthetic local SSH keys may be used
 for transport and pairing probes. Only same-repository PRs may run on persistent
 self-hosted runners. Do not add `push`, schedule, release, or issue automation.
+No supported Habitat deployment has passed F0. Native x64 stable Codex
+`0.180.0` still fails the built-in child isolation gate even though a selected
+test-only Bubblewrap MCP child slice passed. Keep the Agent Worker disabled;
+see [F0 validation](docs/f0-validation.md) for run-specific evidence.
 
 ## Documentation and conflicts
 

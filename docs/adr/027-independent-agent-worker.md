@@ -637,3 +637,16 @@ PR run [52203395386](https://github.com/vypdev/habitat/actions/runs/52203395386)
 PR run [52211693982](https://github.com/vypdev/habitat/actions/runs/52211693982) refined the native x64 stable-runtime diagnosis. Stable Codex `0.180.0` direct sandbox startup passed, and both a built-in `command/exec` child and a synthetic Bubblewrap MCP child were reached. The built-in child could still read synthetic host/auth controls and shared host namespaces. The MCP child denied selected controls but failed environment allowlisting and descendant reporting. This keeps the child-isolation decision unqualified and the Agent Worker disabled; see the [sanitized result](../../spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52211693982.json).
 
 PR synchronize run [52213020128](https://github.com/vypdev/habitat/actions/runs/52213020128) repeated the same native x64 result on the updated PR head: the built-in child exposed synthetic host/auth controls, and the Bubblewrap MCP child failed its environment and descendant checks. It confirms the diagnostic is reproducible with the current probe; it does not qualify isolation or change ADR-027's gate. See the [run-specific sanitized result](../../spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52213020128.json).
+
+PR run [52214589289](https://github.com/vypdev/habitat/actions/runs/52214589289) confirmed the nested test-only Bubblewrap MCP child and descendant pass selected synthetic boundary checks after the probe allowed only `PWD` matching its current directory and `CODEX_SANDBOX_NETWORK_DISABLED=1`. The direct App Server built-in child still read synthetic auth and host files and shared host namespaces. No supported runtime boundary is qualified; see the [sanitized artifact](../../spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52214589289.json).
+
+The exact stable `0.180.0` protocol review found that `command/exec`'s stable
+`sandboxPolicy` does not express restricted read roots: its deserializer rejects
+the legacy `readOnly.access=restricted` shape and points callers to permission
+profiles. The runtime's `command/exec.permissionProfile` property is marked
+experimental, and the committed stable `CommandExecParams` schema does not
+contain it. This contract finding does not prove a specific runtime failure
+cause or qualify the built-in boundary. Until a supported, independently
+enforced child policy passes the full synthetic matrix, the Agent Worker remains
+disabled. See the [security SDD](../../specs/security-and-privacy.md#f0-deployment-topology-and-isolation-gate)
+and the [tagged 0.180.0 contract](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/app-server-protocol/src/protocol/v2/permissions.rs).

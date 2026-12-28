@@ -608,3 +608,11 @@ PR run [52203395386](https://github.com/vypdev/habitat/actions/runs/52203395386)
 PR run [52211693982](https://github.com/vypdev/habitat/actions/runs/52211693982) passed its synthetic suite and transport checks. The direct stable `0.180.0` sandbox startup passed, but the App Server `command/exec` child could read synthetic host/auth controls and shared host namespaces. The test-only Bubblewrap MCP child denied selected controls but failed environment allowlisting and descendant reporting. The HA Green read-only observation also confirmed DNS/TCP 22 and a host-key match to the runner used in workflow run 52186776222; the endpoint was not tied to a runner interface and no SSH session was opened. F0 remains **NO-GO**. See the [direct-host artifact](../spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52211693982.json) and [HA reachability artifact](../spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json).
 
 PR synchronize run [52213020128](https://github.com/vypdev/habitat/actions/runs/52213020128) reproduced the built-in child leakage and MCP environment/descendant failures while the standard suite and transport checks passed. This confirms repeatability for this synthetic runner probe but leaves F0 **NO-GO**. See the [run-specific artifact](../spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52213020128.json).
+
+PR run [52214589289](https://github.com/vypdev/habitat/actions/runs/52214589289) shows the custom Bubblewrap MCP child and its descendant passing selected isolation checks with a strict environment allowlist. The built-in child still has host/auth file access and no separate namespaces. This advances one synthetic MCP slice while leaving complete isolation **FAIL** and F0 **NO-GO**. See the [run artifact](../spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52214589289.json).
+
+Source review of exact Codex `0.180.0` found that stable `command/exec`
+cannot express restricted read roots through `sandboxPolicy`; its
+`permissionProfile` selector is experimental and absent from the committed
+stable schema. This does not close the built-in child failure. F0 remains
+**NO-GO** until all child paths pass on each selected deployment topology.
