@@ -687,6 +687,8 @@ Manual run [52244929689](https://github.com/vypdev/habitat/actions/runs/52244929
 
 The next authorized one-shot run [52251112170](https://github.com/vypdev/habitat/actions/runs/52251112170) passed the 242-test native x64 suite (one macOS-only skip) and installed locked Codex `0.180.0`, but its port-2222 bind preflight failed with `temporary_ssh_port_unavailable` before sshd startup. HA received no endpoint; no SSH or App Server RPC occurred. Cleanup passed and HA Terminal confirmed the ephemeral key files were removed and port 2222 closed. The HAOS worker gate remains **BLOCKED**, and F0 remains **NO-GO**. See the [sanitized attempt record](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-03.json).
 
+PR run [52252966217](https://github.com/vypdev/habitat/actions/runs/52252966217) found port 2222 in use and port 2223 locally bindable on the x64 runner using a bind-and-close check with no listener or remote connection. This does not prove HA reachability or qualify the transport. Its x64 suite passed 247/248 tests with one macOS-only skip and its 31 local OpenSSH checks passed; the stable Codex built-in isolation gate still failed. The HAOS worker gate remains **BLOCKED**, and F0 remains **NO-GO**. See the [sanitized port preflight artifact](../spikes/f0/artifacts/runner-ssh-port-preflight-20261228.json).
+
 PR run [52247920849](https://github.com/vypdev/habitat/actions/runs/52247920849)
 again passed the x64 suite and 31 OpenSSH checks but failed stable Codex's
 built-in child startup before a boundary report. Dynamic-only App Server

@@ -746,6 +746,14 @@ removed the one-use key pair and confirmed port 2222 closed. The result leaves
 HAOS transport **BLOCKED** and does not qualify or disprove OpenSSH. See the
 [sanitized attempt record](../../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-03.json).
 
+PR run [52252966217](https://github.com/vypdev/habitat/actions/runs/52252966217)
+later performed a bind-only snapshot on native x64: port 2222 was in use and
+port 2223 was bindable. Both sockets closed immediately; there was no listener,
+HA connection, or SSH session. This clarifies the current runner port state but
+does not prove HA reachability or the exact cause of the earlier manual bind
+failure. The HAOS transport gate remains **BLOCKED**; the sanitized result is
+in the [port preflight artifact](../../spikes/f0/artifacts/runner-ssh-port-preflight-20261228.json).
+
 The same concurrent one-session claim regression passed in native Linux x64 PR
 run [52243320823](https://github.com/vypdev/habitat/actions/runs/52243320823).
 The HA-only job was skipped and no SSH session was opened; this does not promote

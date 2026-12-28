@@ -833,6 +833,8 @@ The one-shot HA Green transport attempt on 2026-12-28 failed before listener sta
 
 The later one-shot run [52251112170](https://github.com/vypdev/habitat/actions/runs/52251112170) installed the locked runtime but failed the SSH port-2222 bind preflight before starting sshd. No HA connection, host-key pin, SSH session, or App Server RPC occurred. Runtime cleanup passed; HA Terminal confirmed the ephemeral key files were removed and port 2222 closed. R-SEC-03 remains **BLOCKED** for HAOS, and F0 remains **NO-GO**. See the [sanitized attempt record](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-03.json).
 
+PR run [52252966217](https://github.com/vypdev/habitat/actions/runs/52252966217) later found port 2222 in use and 2223 locally bindable with a bind-only check that opened no listener. This provides no HA reachability or SSH-session evidence and does not qualify R-SEC-03. See the [sanitized port preflight artifact](../spikes/f0/artifacts/runner-ssh-port-preflight-20261228.json).
+
 The temporary F0 SSH launcher now atomically permits only its first forced
 command to start the isolated App Server. Focused local tests pass, but this
 code-level check is not a live channel test and does not establish R-SEC-03 or

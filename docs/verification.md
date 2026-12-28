@@ -816,11 +816,15 @@ the ephemeral key files were removed and the port closed. R-SEC-03 remains
 **BLOCKED** for HAOS and F0 remains **NO-GO**. See the
 [sanitized attempt record](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-03.json).
 
-To improve the next runner diagnosis without exposing a service, the PR-only
-workflow now bind-checks ports 2222 and 2223 and closes each socket immediately.
-It emits only fixed error categories, never calls `listen()`, and makes no
-remote connection. The full local suite passed 248 tests with one
-macOS-specific skip on macOS ARM64/Python 3.14.6 after permitting loopback for
-the existing synthetic HTTP tests. The native x64 result remains pending.
+To improve the runner diagnosis without exposing a service, PR run
+[52252966217](https://github.com/vypdev/habitat/actions/runs/52252966217)
+bind-checked ports 2222 and 2223 and closed each socket immediately. Port 2222
+was in use; 2223 was locally bindable. The probe emitted only fixed categories,
+never called `listen()`, and made no remote connection. The x64 suite passed
+247/248 tests (one macOS-only skip) and all 31 local OpenSSH checks passed;
+stable Codex built-in isolation still failed. The complete local suite also
+passed 248 tests with one macOS-specific skip on macOS ARM64/Python 3.14.6
+after permitting loopback for the existing synthetic HTTP tests. See the
+[sanitized port preflight artifact](../spikes/f0/artifacts/runner-ssh-port-preflight-20261228.json).
 
 Stable Codex `0.180.0` was also probed on four distinct native x64 `vypdev` runner names. The same AppArmor/user-namespace settings and built-in `namespace_setup` failure appeared on each; this does not establish a direct cause or cover every runner in the group. The evidence is in the [runner comparison artifact](../spikes/f0/artifacts/f0-vypdev-x64-runner-namespace-pool-20261228.json). R-SEC-02 remains **FAIL**.

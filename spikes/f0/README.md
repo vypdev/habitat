@@ -207,7 +207,12 @@ on native Linux x64. It checks only whether the runner can locally bind ports
 2222 and 2223, immediately closes each socket, and reports a fixed category
 without an address or OS error string. It never listens or accepts traffic.
 The diagnostic runs on `pull_request` only; no `push` event is configured.
-Native x64 results are pending.
+Run [52252966217](https://github.com/vypdev/habitat/actions/runs/52252966217)
+found 2222 in use and 2223 bindable on the runner. The same run passed 247/248
+suite tests (one macOS-only skip) and all 31 local OpenSSH checks, while the
+stable Codex built-in isolation gate still failed. This port snapshot does not
+prove HA reachability or permit opening a listener. See the
+[sanitized artifact](artifacts/runner-ssh-port-preflight-20261228.json).
 
 ## Protocol-only App Server startup on OrbStack ARM64
 
