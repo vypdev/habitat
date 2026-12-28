@@ -281,3 +281,5 @@ a proxy; the runtime container was non-privileged, read-only, had all
 capabilities dropped, no Docker socket, and cleanup verified zero containers
 and networks. This confirms built-in isolation remains **FAIL** on ARM64. See
 the [sanitized result](../spikes/f0/artifacts/codex-stable-0.180.0-builtin-child-arm64.json).
+
+The native x64 nested-Bubblewrap diagnostic [52314297276](https://github.com/vypdev/habitat/actions/runs/52314297276) passed an unprivileged outer boundary but failed inner namespace setup with empty effective capabilities. This does not qualify standalone Compose, HAOS plus an external Worker, process egress, budgets, or backup/restore. F0 remains **NO-GO**; see the [sanitized artifact](../spikes/f0/artifacts/bwrap-nested-namespace-x64-52314297276.json).

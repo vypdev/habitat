@@ -398,6 +398,16 @@ both deployment topologies remain blocking F0 evidence. Reopen this decision
 only if product integration or either target disproves the tested OpenSSH
 assumptions.
 
+Manual diagnostic [52314297276](https://github.com/vypdev/habitat/actions/runs/52314297276)
+isolated the sampled native x64 Bubblewrap failure to nested namespace setup:
+the direct system probe and an unprivileged outer Bubblewrap boundary passed,
+then an inner Bubblewrap exited 1 with the sanitized category
+`namespace_setup` and 210 stderr bytes. The outer child had empty effective
+capabilities. This does not establish that AppArmor is causal, does not run
+Codex, and supplies no built-in/MCP isolation evidence. OpenSSH remains the
+selected transport, while product pairing and both deployment qualifications
+remain open.
+
 ## Consequences and verification
 
 This changes F0 qualification from an embedded agent inside each target to an

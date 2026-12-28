@@ -437,3 +437,5 @@ Conversation states are `creating, ready, active, interrupted, auth_required, ar
 [AC-09](security-and-privacy.md#ac-09), [AC-17](security-and-privacy.md#ac-17), [AC-29](security-and-privacy.md#ac-29), [AC-31](security-and-privacy.md#ac-31), [AC-52](security-and-privacy.md#ac-52).
 
 See the [verification strategy and traceability](../docs/verification.md#requirements-traceability).
+
+The no-auth native x64 nested-Bubblewrap diagnostic [52314297276](https://github.com/vypdev/habitat/actions/runs/52314297276) passed the direct and outer-boundary controls, then failed inner namespace setup. It used no Codex or provider, so it does not qualify App Server child isolation or change the R-SEC-02 / R-AGT-07 F0 gate; R-AGT-01 still requires a qualified runtime. Keep the Worker disabled. See the [sanitized artifact](../spikes/f0/artifacts/bwrap-nested-namespace-x64-52314297276.json).

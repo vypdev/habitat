@@ -54,6 +54,8 @@ checks do not qualify the Agent Worker security boundary, container isolation,
 packaging, or a supported deployment. Additional workflow capability remains
 limited to the maintainer-authorized PR and manual-dispatch scope.
 
+The one manual dispatch [52314297276](https://github.com/vypdev/habitat/actions/runs/52314297276) enabled only `run_bwrap_nested_namespace_diagnostic`. Its native Linux x64 suite passed 266/267 tests, with one macOS-only skip; the diagnostic passed direct and outer Bubblewrap controls and projected nested failure as `namespace_setup` without retaining raw stderr. It used no Codex, credentials, model, inference, HA, or external network. This runner diagnostic is not deployment qualification. See the [sanitized artifact](../spikes/f0/artifacts/bwrap-nested-namespace-x64-52314297276.json).
+
 The manual-only `run_ha_runner_app_server_ssh_probe` input starts a temporary
 OpenSSH listener on the current native x64 `vypdev` runner at the candidate
 `ubuntu.runner` address and port 2222. It accepts one supplied Ed25519 public
