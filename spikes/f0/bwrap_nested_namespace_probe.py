@@ -22,6 +22,7 @@ from typing import Any
 
 SAFE_ENVIRONMENT = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
 TIMEOUT_SECONDS = 12
+OUTER_TIMEOUT_SECONDS = 120
 MOUNTINFO_MAX_BYTES = 1_048_576
 ERRNO_MARKERS = {
     "operation not permitted": ("EPERM", 1),
@@ -39,6 +40,18 @@ PROC_OVERMOUNT_TARGETS = {
     "scsi": "/proc/scsi",
     "sysrq_trigger": "/proc/sysrq-trigger",
     "timer_list": "/proc/timer_list",
+}
+NESTED_VARIANTS = {
+    "user_only_no_proc": (("--unshare-user",), False),
+    "user_only_with_proc": (("--unshare-user",), True),
+    "user_pid_no_proc": (("--unshare-user", "--unshare-pid"), False),
+    "user_net_no_proc": (("--unshare-user", "--unshare-net"), False),
+    "user_ipc_no_proc": (("--unshare-user", "--unshare-ipc"), False),
+    "user_uts_no_proc": (("--unshare-user", "--unshare-uts"), False),
+    "full": (
+        ("--unshare-user", "--unshare-pid", "--unshare-net", "--unshare-ipc", "--unshare-uts"),
+        True,
+    ),
 }
 
 
@@ -186,16 +199,20 @@ def capabilities_are_empty(status_text: str | None) -> bool | None:
     return int(match.group(1), 16) == 0 if match else None
 
 
-def _bwrap_command(bwrap: str, payload: list[str]) -> list[str]:
+def _bwrap_command(
+    bwrap: str,
+    payload: list[str],
+    *,
+    namespace_flags: tuple[str, ...] = (
+        "--unshare-user", "--unshare-pid", "--unshare-net", "--unshare-ipc", "--unshare-uts"
+    ),
+    include_proc: bool = True,
+) -> list[str]:
     command = [
         bwrap,
         "--die-with-parent",
         "--new-session",
-        "--unshare-user",
-        "--unshare-pid",
-        "--unshare-net",
-        "--unshare-ipc",
-        "--unshare-uts",
+        *namespace_flags,
         "--clearenv",
         "--cap-drop",
         "ALL",
@@ -206,14 +223,18 @@ def _bwrap_command(bwrap: str, payload: list[str]) -> list[str]:
     for path in ("/lib", "/lib64"):
         if Path(path).exists():
             command.extend(("--ro-bind", path, path))
-    command.extend(("--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp"))
+    if include_proc:
+        command.extend(("--proc", "/proc"))
+    command.extend(("--dev", "/dev", "--tmpfs", "/tmp"))
     command.extend(("--setenv", "PATH", SAFE_ENVIRONMENT["PATH"]))
     command.extend(("--setenv", "LANG", SAFE_ENVIRONMENT["LANG"]))
     command.extend(("--", *payload))
     return command
 
 
-def _run(command: list[str], *, capture_stdout: bool = False) -> dict[str, Any]:
+def _run(
+    command: list[str], *, capture_stdout: bool = False, timeout: int = TIMEOUT_SECONDS
+) -> dict[str, Any]:
     try:
         completed = subprocess.run(
             command,
@@ -221,7 +242,7 @@ def _run(command: list[str], *, capture_stdout: bool = False) -> dict[str, Any]:
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             env=SAFE_ENVIRONMENT,
-            timeout=TIMEOUT_SECONDS,
+            timeout=timeout,
             check=False,
         )
     except subprocess.TimeoutExpired as error:
@@ -267,11 +288,22 @@ def _inner_report(bwrap: str) -> dict[str, Any]:
         status_text = None
     nested = _run(_bwrap_command(bwrap, ["/usr/bin/true"]))
     nested.pop("_stdout", None)
+    nested_variants: dict[str, dict[str, Any]] = {}
+    for name, (namespace_flags, include_proc) in NESTED_VARIANTS.items():
+        result = _run(_bwrap_command(
+            bwrap,
+            ["/usr/bin/true"],
+            namespace_flags=namespace_flags,
+            include_proc=include_proc,
+        ))
+        result.pop("_stdout", None)
+        nested_variants[name] = result
     return {
         "apparmor_profile_category": profile_category(profile_text),
         "effective_capabilities_empty": capabilities_are_empty(status_text),
         "mountinfo_summary": read_mountinfo_summary(),
         "nested_bwrap": nested,
+        "nested_variants": nested_variants,
     }
 
 
@@ -297,7 +329,7 @@ def _read_inner_report(stdout: bytes) -> dict[str, Any] | None:
         return None
     expected = {
         "apparmor_profile_category", "effective_capabilities_empty",
-        "mountinfo_summary", "nested_bwrap",
+        "mountinfo_summary", "nested_bwrap", "nested_variants",
     }
     if not isinstance(decoded, dict) or set(decoded) != expected:
         return None
@@ -310,26 +342,33 @@ def _read_inner_report(stdout: bytes) -> dict[str, Any] | None:
         return None
     if not _is_mountinfo_summary(decoded["mountinfo_summary"]):
         return None
-    nested = decoded["nested_bwrap"]
-    if not isinstance(nested, dict) or set(nested) != {
+    result_keys = {
         "exit_code", "timed_out", "stdout_bytes", "stderr_bytes", "stderr_category",
         "stderr_errno",
-    }:
-        return None
-    if not _is_errno_projection(nested["stderr_errno"]):
-        return None
-    if not isinstance(nested["stderr_category"], str) or nested["stderr_category"] not in {
+    }
+    allowed_categories = {
         "empty", "proc_mount", "namespace_setup", "permission_denied",
         "other_or_unspecified", "launch_filenotfounderror",
         "launch_permissionerror", "probe_error",
-    }:
+    }
+    results = [decoded["nested_bwrap"]]
+    variants = decoded["nested_variants"]
+    if not isinstance(variants, dict) or set(variants) != set(NESTED_VARIANTS):
         return None
-    if nested["exit_code"] is not None and type(nested["exit_code"]) is not int:
-        return None
-    if type(nested["timed_out"]) is not bool:
-        return None
-    if any(type(nested[key]) is not int or nested[key] < 0 for key in ("stdout_bytes", "stderr_bytes")):
-        return None
+    results.extend(variants.values())
+    for result in results:
+        if not isinstance(result, dict) or set(result) != result_keys:
+            return None
+        if not _is_errno_projection(result["stderr_errno"]):
+            return None
+        if not isinstance(result["stderr_category"], str) or result["stderr_category"] not in allowed_categories:
+            return None
+        if result["exit_code"] is not None and type(result["exit_code"]) is not int:
+            return None
+        if type(result["timed_out"]) is not bool:
+            return None
+        if any(type(result[key]) is not int or result[key] < 0 for key in ("stdout_bytes", "stderr_bytes")):
+            return None
     return decoded
 
 
@@ -357,7 +396,11 @@ def run_probe() -> dict[str, Any]:
     direct = _run(_bwrap_command(bwrap, ["/usr/bin/true"]))
     direct.pop("_stdout", None)
     outer_command = _outer_command(bwrap, script)
-    outer = _run(outer_command, capture_stdout=True)
+    outer = _run(
+        outer_command,
+        capture_stdout=True,
+        timeout=OUTER_TIMEOUT_SECONDS,
+    )
     outer_stdout = outer.pop("_stdout", b"")
     inner = (
         _read_inner_report(outer_stdout)
@@ -412,6 +455,17 @@ def main() -> int:
                     "stderr_bytes": 0,
                     "stderr_category": "probe_error",
                     "stderr_errno": None,
+                },
+                "nested_variants": {
+                    name: {
+                        "exit_code": None,
+                        "timed_out": False,
+                        "stdout_bytes": 0,
+                        "stderr_bytes": 0,
+                        "stderr_category": "probe_error",
+                        "stderr_errno": None,
+                    }
+                    for name in NESTED_VARIANTS
                 },
             }
         print(json.dumps(report, sort_keys=True, separators=(",", ":")))

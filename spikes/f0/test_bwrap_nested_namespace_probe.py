@@ -88,6 +88,23 @@ class BubblewrapDiagnosticProjectionTests(unittest.TestCase):
         self.assertNotIn("--share-net", command)
         self.assertEqual(SAFE_ENVIRONMENT, {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"})
 
+    def test_namespace_matrix_variants_keep_fixed_payload_and_sandbox_basics(self):
+        command = _bwrap_command(
+            "/usr/bin/bwrap",
+            ["/usr/bin/true"],
+            namespace_flags=("--unshare-user", "--unshare-pid"),
+            include_proc=False,
+        )
+        self.assertIn("--unshare-user", command)
+        self.assertIn("--unshare-pid", command)
+        self.assertNotIn("--proc", command)
+        self.assertIn("--clearenv", command)
+        self.assertIn("--cap-drop", command)
+        self.assertIn("ALL", command)
+        self.assertIn("--dev", command)
+        self.assertIn("--tmpfs", command)
+        self.assertEqual(command[-2:], ["--", "/usr/bin/true"])
+
     def test_inner_report_requires_one_fixed_json_line_and_categories(self):
         valid = (
             b'{"apparmor_profile_category":"unpriv_bwrap",'
@@ -101,12 +118,29 @@ class BubblewrapDiagnosticProjectionTests(unittest.TestCase):
             b'"raw_mountinfo_retained":false},'
             b'"nested_bwrap":{"exit_code":1,"timed_out":false,"stdout_bytes":0,'
             b'"stderr_bytes":44,"stderr_category":"namespace_setup",'
-            b'"stderr_errno":{"name":"EPERM","number":1}}}\n'
+            b'"stderr_errno":{"name":"EPERM","number":1}},'
+            b'"nested_variants":{'
+            b'"user_only_no_proc":{"exit_code":0,"timed_out":false,"stdout_bytes":0,'
+            b'"stderr_bytes":0,"stderr_category":"empty","stderr_errno":null},'
+            b'"user_only_with_proc":{"exit_code":1,"timed_out":false,"stdout_bytes":0,'
+            b'"stderr_bytes":44,"stderr_category":"proc_mount","stderr_errno":null},'
+            b'"user_pid_no_proc":{"exit_code":0,"timed_out":false,"stdout_bytes":0,'
+            b'"stderr_bytes":0,"stderr_category":"empty","stderr_errno":null},'
+            b'"user_net_no_proc":{"exit_code":0,"timed_out":false,"stdout_bytes":0,'
+            b'"stderr_bytes":0,"stderr_category":"empty","stderr_errno":null},'
+            b'"user_ipc_no_proc":{"exit_code":0,"timed_out":false,"stdout_bytes":0,'
+            b'"stderr_bytes":0,"stderr_category":"empty","stderr_errno":null},'
+            b'"user_uts_no_proc":{"exit_code":0,"timed_out":false,"stdout_bytes":0,'
+            b'"stderr_bytes":0,"stderr_category":"empty","stderr_errno":null},'
+            b'"full":{"exit_code":1,"timed_out":false,"stdout_bytes":0,'
+            b'"stderr_bytes":44,"stderr_category":"namespace_setup",'
+            b'"stderr_errno":{"name":"EPERM","number":1}}}}\n'
         )
         projected = _read_inner_report(valid)
         self.assertIsNotNone(projected)
         self.assertEqual(projected["apparmor_profile_category"], "unpriv_bwrap")
         self.assertTrue(projected["mountinfo_summary"]["available"])
+        self.assertEqual(len(projected["nested_variants"]), 7)
         self.assertIsNone(_read_inner_report(b"/private/path\n"))
         self.assertIsNone(_read_inner_report(valid.replace(b'"number":1', b'"number":true')))
         self.assertIsNone(_read_inner_report(valid + valid))
