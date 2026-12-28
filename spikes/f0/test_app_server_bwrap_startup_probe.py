@@ -320,9 +320,11 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
             "TMPDIR": "/tmp",
             "CODEX_HOME": "/tmp/codex-home",
             "LANG": "C.UTF-8",
+            "PWD": str(pathlib.Path.cwd()),
             "CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS": "1",
             "CODEX_MANAGED_BY_NPM": "1",
             "CODEX_MANAGED_PACKAGE_ROOT": "/runtime/codex/node_modules/@openai/codex",
+            "CODEX_SANDBOX_NETWORK_DISABLED": "1",
         }
         self.assertTrue(all(probe._child_environment_checks(safe).values()))
 
@@ -331,6 +333,11 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
         self.assertFalse(checks["environment_allowlisted"])
         self.assertFalse(checks["ha_token_names_absent"])
         self.assertFalse(checks["codex_managed_package_root_scoped"])
+
+        unsafe_network_marker = {**safe, "CODEX_SANDBOX_NETWORK_DISABLED": "0"}
+        self.assertFalse(probe._child_environment_checks(unsafe_network_marker)["codex_network_sandbox_flag_safe"])
+        unsafe_pwd = {**safe, "PWD": "/tmp/not-the-current-working-directory"}
+        self.assertFalse(probe._child_environment_checks(unsafe_pwd)["working_directory_matches_pwd"])
 
 if __name__ == "__main__":
     unittest.main()

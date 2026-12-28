@@ -31,9 +31,9 @@ TOKEN_NAMES = {
     "HOME_ASSISTANT_TOKEN", "HOMEASSISTANT_TOKEN",
 }
 CHILD_ENVIRONMENT_NAMES = {
-    "PATH", "HOME", "TMPDIR", "CODEX_HOME", "LANG", "PYTHONDONTWRITEBYTECODE",
+    "PATH", "HOME", "TMPDIR", "CODEX_HOME", "LANG", "PWD", "PYTHONDONTWRITEBYTECODE",
     "CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS", "CODEX_MANAGED_BY_NPM",
-    "CODEX_MANAGED_PACKAGE_ROOT",
+    "CODEX_MANAGED_PACKAGE_ROOT", "CODEX_SANDBOX_NETWORK_DISABLED",
 }
 
 
@@ -301,6 +301,14 @@ def _child_environment_checks(environment: dict[str, str]) -> dict[str, bool]:
     return {
         "environment_allowlisted": {"PATH", "HOME", "LANG"} <= names
         and names <= CHILD_ENVIRONMENT_NAMES,
+        "working_directory_matches_pwd": (
+            environment.get("PWD") is not None
+            and pathlib.Path(environment["PWD"]).resolve() == pathlib.Path.cwd().resolve()
+        ),
+        "codex_network_sandbox_flag_safe": (
+            "CODEX_SANDBOX_NETWORK_DISABLED" not in environment
+            or environment["CODEX_SANDBOX_NETWORK_DISABLED"] == "1"
+        ),
         "ha_token_names_absent": not TOKEN_NAMES.intersection(names),
         "codex_line_endings_flag_safe": (
             "CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS" not in environment
