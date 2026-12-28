@@ -853,3 +853,5 @@ The nested namespace/AppArmor relationship remains a hypothesis. HA-to-runner
 jobs were skipped and runner process egress was not isolated. R-SEC-02 remains
 **FAIL**, R-SEC-03 remains **BLOCKED** for HAOS, and the Agent Worker stays
 disabled. See the [sanitized artifact](../spikes/f0/artifacts/f0-pr-52247920849.json).
+
+The same no-auth stable `0.180.0` diagnostic was repeated across four observed native x64 `vypdev` runner names (`ubuntu-runner-1` through `ubuntu-runner-4`). All four had AppArmor enabled, `apparmor_restrict_unprivileged_userns=1`, unreadable profile data, an unsuccessful unprivileged user-namespace probe, a passing host Bubblewrap marker control, and a built-in `namespace_setup` failure before a child report. This is repeatable across sampled nodes; it remains a hypothesis that the same host policy directly causes the Codex failure, and it does not prove the sample is the whole group. R-SEC-02 remains **FAIL**. See the [sanitized comparison](../spikes/f0/artifacts/f0-vypdev-x64-runner-namespace-pool-20261228.json).

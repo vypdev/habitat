@@ -752,3 +752,12 @@ connection remains unconfirmed; no host policy changed. HA-to-runner jobs were
 skipped and runner egress was not isolated. This does not change the selected
 transport decision or close the child-isolation and deployment gates. See the
 [sanitized run record](../../spikes/f0/artifacts/f0-pr-52247920849.json).
+
+A separate x64 runner comparison covered four observed names: runs 52238443220,
+52241284230, 52243320823, and 52247920849 on `ubuntu-runner-1` through
+`ubuntu-runner-4`. All four recorded the same AppArmor/user-namespace settings
+and the same stable built-in `namespace_setup` failure before a child report.
+This shows repeatability across the sampled instances, not that those names
+exhaust the runner group or that AppArmor is the direct cause. No host policy
+changed. The complete worker isolation gate remains **FAIL**. See the
+[sanitized comparison](../../spikes/f0/artifacts/f0-vypdev-x64-runner-namespace-pool-20261228.json).

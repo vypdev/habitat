@@ -692,3 +692,5 @@ startup and the separate custom MCP Bubblewrap slice passed selected controls;
 HA-to-runner jobs were skipped. The runner sandbox diagnostics repeated the
 same unresolved AppArmor/user-namespace restriction. F0 remains **NO-GO**. See
 the [sanitized run record](../spikes/f0/artifacts/f0-pr-52247920849.json).
+
+The same stable `0.180.0` failure and AppArmor/user-namespace settings were then compared across four distinct native x64 runner names, `ubuntu-runner-1` through `ubuntu-runner-4`. All four runs reported the same namespace probe results and failed the built-in child before a report. This broadens the evidence beyond one machine but does not prove the sampled names exhaust `vypdev` or identify AppArmor as the direct cause. See the [sanitized comparison](../spikes/f0/artifacts/f0-vypdev-x64-runner-namespace-pool-20261228.json).

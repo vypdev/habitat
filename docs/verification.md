@@ -806,3 +806,5 @@ Bubblewrap checks passed, but the built-in child failed before a boundary
 report. HA-to-runner jobs were skipped. R-SEC-02 remains **FAIL**, HAOS R-SEC-03
 remains **BLOCKED**, and F0 remains **NO-GO**. See the
 [sanitized artifact](../spikes/f0/artifacts/f0-pr-52247920849.json).
+
+Stable Codex `0.180.0` was also probed on four distinct native x64 `vypdev` runner names. The same AppArmor/user-namespace settings and built-in `namespace_setup` failure appeared on each; this does not establish a direct cause or cover every runner in the group. The evidence is in the [runner comparison artifact](../spikes/f0/artifacts/f0-vypdev-x64-runner-namespace-pool-20261228.json). R-SEC-02 remains **FAIL**.

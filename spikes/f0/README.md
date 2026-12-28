@@ -1455,3 +1455,5 @@ slice passed selected controls, and the stable built-in child again failed
 `namespace_setup` before a report. Runner egress was not isolated, and both
 HA-to-runner jobs were skipped. See the
 [sanitized artifact](artifacts/f0-pr-52247920849.json).
+
+The comparison across four observed x64 runner names (`ubuntu-runner-1` through `ubuntu-runner-4`) reproduced the same user-namespace restriction and stable built-in `namespace_setup` failure on each. AppArmor profiles remained unreadable, so its causal role is unproven, and the sample is not claimed to exhaust the runner group. See the [sanitized comparison](artifacts/f0-vypdev-x64-runner-namespace-pool-20261228.json).

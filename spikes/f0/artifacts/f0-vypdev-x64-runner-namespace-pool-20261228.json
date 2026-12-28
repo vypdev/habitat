@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "source": "Sanitized GitHub Actions workflow metadata and job logs",
+  "observation_date": "2026-12-28",
+  "target": {
+    "runner_group": "vypdev",
+    "os": "Linux",
+    "architecture": "x86_64",
+    "runtime": "Codex CLI 0.180.0",
+    "bubblewrap": "0.11.1"
+  },
+  "sampled_runners": [
+    {
+      "runner_name": "ubuntu-runner-1",
+      "run_id": 52238443220,
+      "event": "pull_request",
+      "head_sha": "2f31975ee6869a89850e37180206e117acd20583"
+    },
+    {
+      "runner_name": "ubuntu-runner-2",
+      "run_id": 52241284230,
+      "event": "pull_request",
+      "head_sha": "102fffbdc4ac3a8eba926946f0d3ed4d16ad9085"
+    },
+    {
+      "runner_name": "ubuntu-runner-3",
+      "run_id": 52243320823,
+      "event": "pull_request",
+      "head_sha": "7730499ad0dd3f8d26473a7ebbe394f8b121abbe"
+    },
+    {
+      "runner_name": "ubuntu-runner-4",
+      "run_id": 52247920849,
+      "event": "pull_request",
+      "head_sha": "508ad4040775e7b7910603b7a1a77a0391097550"
+    }
+  ],
+  "consistent_host_observations_on_all_sampled_runners": {
+    "apparmor_enabled": true,
+    "apparmor_profiles_readable": false,
+    "apparmor_restrict_unprivileged_userns": 1,
+    "apparmor_bwrap_userns_restrict_active": null,
+    "apparmor_unpriv_bwrap_profile_active": null,
+    "unprivileged_user_namespace_probe_exit_code": 1,
+    "system_bubblewrap_namespace_marker_probe_exit_code": 0,
+    "synthetic_marker_host_readable": true,
+    "synthetic_marker_unavailable_in_bwrap_probe": true
+  },
+  "consistent_codex_observations_on_all_sampled_runners": {
+    "outer_bubblewrap_dynamic_only_startup": "pass; exact five broker schemas supplied; no child process started",
+    "outer_bubblewrap_builtin_child": "fail before child report; exit 1; stderr category namespace_setup; markers bubblewrap and namespace",
+    "codex_sandbox_command_inside_outer_bubblewrap": "fail; exit 1; stderr category namespace_setup",
+    "custom_bubblewrap_mcp_child": "pass selected synthetic child and descendant checks"
+  },
+  "network_and_auth_scope": {
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "home_assistant_api_accessed": false,
+    "runner_process_egress_isolated": false,
+    "host_policy_changed": false
+  },
+  "interpretation": "The failure and host restriction were reproduced across four named runner instances. This is not proof that the sampled names exhaust the runner group, nor that AppArmor is the direct cause; profiles and kernel audit evidence were unavailable.",
+  "f0_builtin_isolation_gate": "fail",
+  "f0_status": "NO-GO"
+}
