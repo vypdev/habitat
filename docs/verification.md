@@ -750,3 +750,14 @@ failing. These observations are consistent with a Bubblewrap prerequisite
 failure but do not prove causation. The tagged [Codex Linux sandbox
 notes](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/linux-sandbox/README.md)
 describe Bubblewrap and user-namespace requirements; no host policy changed.
+
+PR run [52230597586](https://github.com/vypdev/habitat/actions/runs/52230597586)
+passed 237 standard-library tests with one macOS-only skip and all 31 native
+x64 loopback OpenSSH checks. Its stable `0.180.0` outer-Bubblewrap direct
+built-in child failed `namespace_setup` with no child report; a separate
+synthetic MCP child passed selected checks with the five broker schemas. Both
+manual HA-to-runner jobs were skipped. The run did not open SSH or access HA,
+and the runner's process egress was outside the tested boundary. The selected
+suite and transport checks pass, but R-SEC-02 remains **FAIL / NO-GO**. See
+[F0 validation](f0-validation.md) and
+[repository automation](../specs/repository-automation.md).

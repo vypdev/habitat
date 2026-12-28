@@ -238,6 +238,37 @@ jobs:
           if sys.version_info[:2] != (3, 11):
               raise SystemExit("F0 PR suite requires Python 3.11")
           PY
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          def read_map(name):
+              try:
+                  rows = Path(f"/proc/self/{name}").read_text(encoding="ascii").splitlines()
+                  parsed = [tuple(int(value) for value in row.split()) for row in rows]
+              except (OSError, UnicodeError, ValueError):
+                  return {"readable": False, "shape": "unavailable"}
+              if not parsed or any(len(row) != 3 for row in parsed):
+                  return {"readable": bool(rows), "shape": "invalid"}
+              if len(parsed) != 1:
+                  shape = "multiple_ranges"
+              elif parsed[0] == (0, 0, 4294967295):
+                  shape = "identity_full_32bit"
+              else:
+                  shape = "single_range_other"
+              return {"readable": True, "shape": shape}
+
+          report = {
+              "uid_class": "above_int32" if os.getuid() > 2147483647 else "int32_or_below",
+              "euid_class": "above_int32" if os.geteuid() > 2147483647 else "int32_or_below",
+              "gid_class": "above_int32" if os.getgid() > 2147483647 else "int32_or_below",
+              "egid_class": "above_int32" if os.getegid() > 2147483647 else "int32_or_below",
+              "uid_map": read_map("uid_map"),
+              "gid_map": read_map("gid_map"),
+          }
+          print(json.dumps({"runner_identity_mapping": report}, sort_keys=True))
+          PY
 
       - name: Compare ubuntu.runner DNS with this runner's interfaces
         if: github.event_name == 'pull_request'

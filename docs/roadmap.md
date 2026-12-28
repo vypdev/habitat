@@ -628,3 +628,13 @@ Same-run AppArmor and user-namespace diagnostics are consistent with a
 Bubblewrap prerequisite failure but do not prove causation. The tagged [Codex
 Linux sandbox notes](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/linux-sandbox/README.md)
 describe those prerequisites. No host policy was changed.
+
+PR run [52230597586](https://github.com/vypdev/habitat/actions/runs/52230597586)
+passed the native x64 237-test synthetic suite (one macOS-only skip) and all
+31 loopback OpenSSH transport checks. It also reproduced the stable `0.180.0`
+built-in child `namespace_setup` failure; the custom Bubblewrap MCP child
+passed only its selected synthetic checks. The manual HA-to-runner SSH job was
+skipped, so endpoint correlation has not become an authenticated SSH session
+or external Worker deployment. F0 remains **NO-GO**; see the
+[run record](f0-validation.md) and
+[automation contract](../specs/repository-automation.md).

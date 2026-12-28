@@ -430,3 +430,15 @@ are consistent with a Bubblewrap prerequisite failure but do not prove
 causation. The tagged [Codex Linux sandbox notes](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/linux-sandbox/README.md)
 describe Bubblewrap and user-namespace requirements. No host policy was
 changed.
+
+PR run [52230597586](https://github.com/vypdev/habitat/actions/runs/52230597586)
+on commit `6e6d3453a515c2228c7446bd0403a69a741bb314` passed 237 standard-library
+tests with one macOS-only skip and all 31 native x64 loopback OpenSSH checks.
+The exact stable Codex `0.180.0` outer-Bubblewrap direct built-in child again
+failed `namespace_setup` before child evidence; the separate MCP child passed
+selected controls with the five synthetic broker tools. The manual HA-to-runner
+SSH job was skipped on this PR run, so there is still no SSH session, worker
+pairing, or HAOS qualification. No provider auth, model listing, inference, or
+HA request occurred; runner process egress was not isolated. Keep the Worker
+disabled and F0 **NO-GO**. See [F0 validation](docs/f0-validation.md) and
+[repository automation](specs/repository-automation.md).

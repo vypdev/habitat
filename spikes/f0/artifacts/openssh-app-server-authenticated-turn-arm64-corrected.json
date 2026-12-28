@@ -279,7 +279,7 @@
     "allowed_output": [
       "loopback including Docker's local embedded resolver",
       "ESTABLISHED,RELATED replies",
-      "restricted CONNECT proxy 192.168.97.2:3128"
+      "restricted CONNECT proxy local-proxy:3128"
     ],
     "dns_egress": "direct DNS drop rules are installed; Docker's embedded resolver resolved a synthetic alias and the resulting SSRF connection was blocked; external forwarding was not tested",
     "enforcer_container": "separate network-guard sidecar",
@@ -403,7 +403,7 @@
       "sdmntprwestus3.oaiusercontent.com:443"
     ],
     "proxy_container": "separate restricted CONNECT proxy",
-    "worker_destination": "192.168.97.2:3128",
+    "worker_destination": "local-proxy:3128",
     "worker_direct_provider_route": "blocked by network guard"
   },
   "proxy_endpoints_configured": [
@@ -520,5 +520,8 @@
     "core": true,
     "ha": true,
     "lan": true
-  }
+  },
+  "redactions": [
+    "RFC1918 proxy address replaced with local-proxy:3128"
+  ]
 }

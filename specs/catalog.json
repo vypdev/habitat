@@ -112,6 +112,8 @@
         "spikes/f0/test_mcp_http.py",
         "spikes/f0/test_worker_pairing.py",
         "spikes/f0/test_openssh_local_transport_probe.py",
+        "spikes/f0/openssh_ha_runner_server_probe.py",
+        "spikes/f0/test_openssh_ha_runner_server_probe.py",
         "spikes/f0/test_mcp_landlock_launcher.py",
         "spikes/f0/test_registry_connect_proxy.py",
         "spikes/f0/test_restricted_connect_proxy.py",
@@ -194,6 +196,7 @@
         "spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52200593760.json",
         "spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52201839670.json",
         "spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json",
+        "spikes/f0/artifacts/f0-pr-52230597586.json",
         "spikes/f0/app_server_bwrap_startup_probe.py",
         "spikes/f0/mcp_bwrap_launcher_probe.py",
         "spikes/f0/mcp_bwrap_launcher.py",
@@ -370,6 +373,8 @@
         "spikes/f0/test_mcp_stdio.py",
         "spikes/f0/test_app_server_mcp_probe.py",
         "spikes/f0/test_app_server_bwrap_startup_probe.py",
+        "spikes/f0/openssh_ha_runner_server_probe.py",
+        "spikes/f0/test_openssh_ha_runner_server_probe.py",
         "spikes/f0/test_mcp_http.py",
         "spikes/f0/test_mcp_landlock_launcher.py",
         "spikes/f0/test_restricted_connect_proxy.py",
@@ -424,7 +429,8 @@
         "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52211693982.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52213020128.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52214589289.json",
-        "spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json"
+        "spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json",
+        "spikes/f0/artifacts/f0-pr-52230597586.json"
       ]
     },
     {
@@ -474,7 +480,7 @@
       "id": "habitat-repository-automation",
       "title": "Repository automation",
       "status": "proposed",
-      "scope": "PR-only synthetic F0 tests and native x64 App Server protocol, MCP-child, outer Bubblewrap, selected built-in/MCP descendant, and read-only SSH host-identity diagnostics on vypdev; local OrbStack ARM64 stable-candidate lock and no-model MCP validation; packaging, release, and repository documentation.",
+      "scope": "PR-only synthetic F0 tests and native x64 App Server protocol, MCP-child, outer Bubblewrap, selected built-in/MCP descendant, read-only SSH host-identity, and manual HA-to-runner forced-stdio SSH diagnostics on vypdev; local OrbStack ARM64 stable-candidate lock and no-model MCP validation; packaging, release, and repository documentation.",
       "owner": "Habitat maintainers",
       "lastVerified": "2026-12-28",
       "specs": [
@@ -491,6 +497,8 @@
         "spikes/f0/verify_apk_package_lock.py",
         "spikes/f0/test_app_server_bwrap_startup_probe.py",
         "spikes/f0/test_openssh_local_transport_probe.py",
+        "spikes/f0/openssh_ha_runner_server_probe.py",
+        "spikes/f0/test_openssh_ha_runner_server_probe.py",
         "spikes/f0/test_codex_stable_runtime_probe.py",
         "spikes/f0/test_docker_stats_summary.py",
         "spikes/f0/codex_stable_permission_profile_probe.py"
@@ -556,7 +564,8 @@
         "spikes/f0/compose/codex-stable-mcp-runtime.override.yaml",
         "spikes/f0/compose/run-codex-stable-mcp-runtime.sh",
         "spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52203395386.json",
-        "spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json"
+        "spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json",
+        "spikes/f0/artifacts/f0-pr-52230597586.json"
       ]
     }
   ]

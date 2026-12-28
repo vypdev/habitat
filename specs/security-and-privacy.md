@@ -761,6 +761,16 @@ notes](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/linux-sandbox
 describe Bubblewrap and user-namespace requirements. No host policy was
 changed.
 
+PR run [52230597586](https://github.com/vypdev/habitat/actions/runs/52230597586)
+passed the native x64 test suite and loopback OpenSSH channel checks. The
+test-only stable Codex `0.180.0` built-in child again failed before child
+evidence with `namespace_setup`; the separate Bubblewrap MCP child passed
+selected synthetic controls. The HA-to-runner SSH job was skipped, so no
+external Worker session was tested. Runner process egress was not isolated.
+This does not satisfy R-SEC-02 or AC-52; keep the Worker disabled and F0
+**NO-GO**. See the [run record](../docs/f0-validation.md) and
+[manual workflow contract](repository-automation.md).
+
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |

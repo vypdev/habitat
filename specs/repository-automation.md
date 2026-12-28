@@ -41,15 +41,45 @@ integrity-checked below.
 
 The PR-triggered standard-library suite uses synthetic fixtures and makes no
 external network requests. The OpenSSH probe uses synthetic keys and binds
-only to loopback. If OpenSSH tools are missing, the workflow installs the
-exact current Ubuntu apt candidate for `openssh-server`, blocks package
-service startup, runs the probe, then purges the package and any new host keys.
-That package retrieval is the probe workflow's only external package fetch.
+only to loopback. If OpenSSH tools are missing, the loopback transport job
+installs the exact current Ubuntu apt candidate for `openssh-server`, blocks
+package service startup, runs the probe, then purges the package and any new
+host keys. That apt retrieval is the loopback transport job's only external
+package fetch.
 Neither check uses secrets, provider authentication, inference, or Home
 Assistant. The workflow retrieves the PR source through GitHub Actions. These
 checks do not qualify the Agent Worker security boundary, container isolation,
 packaging, or a supported deployment. Additional workflow capability remains
 limited to the maintainer-authorized PR and manual-dispatch scope.
+
+The manual-only `run_ha_runner_app_server_ssh_probe` input starts a temporary
+OpenSSH listener on the current native x64 `vypdev` runner at the candidate
+`ubuntu.runner` address and port 2222. It accepts one supplied Ed25519 public
+key, emits an ephemeral host-key fingerprint for the client to pin before
+connecting, rejects shell/command, PTY, forwarding, password, and root access,
+and forces a fixed Bubblewrap
+launcher for stable Codex `0.180.0` App Server `--stdio`. The temporary SSHD,
+keys, runtime, and state are removed after the bounded probe. No HA API, entity,
+service, provider authentication, model listing, inference, or household data
+is part of this job. On PR run
+[52230597586](https://github.com/vypdev/habitat/actions/runs/52230597586), the
+synthetic x64 suite passed 237 tests with one macOS-only skip and the local
+OpenSSH transport probe passed all 31 checks; this HA-to-runner job was skipped
+because the run was PR-triggered rather than manually dispatched. Local unit
+coverage for the new server probe passed 5/5 on the developer host. No HA SSH
+session has yet been opened, and these checks do not qualify product pairing,
+external-worker persistence, child isolation, or HAOS deployment. Keep the
+Agent Worker disabled and F0 **NO-GO**.
+See the [sanitized workflow evidence](../spikes/f0/artifacts/f0-pr-52230597586.json)
+and the [run log](https://github.com/vypdev/habitat/actions/runs/52230597586).
+
+The native x64 target-verification step now reports only whether the runner's
+UID, effective UID, GID, and effective GID exceed `INT32_MAX`, plus the shape
+of `/proc/self/uid_map` and `gid_map`. It never prints the numeric IDs or raw
+mapping rows. This distinguishes the high-UID UID-map report in upstream
+Codex issue [#71275](https://github.com/openai/codex/issues/71275) from a
+restricted nested-user-namespace path without changing host policy. The
+previous run did not capture these fields, so no cause is assigned yet.
 
 For `workflow_dispatch`, an opt-in boolean input can also set up Node 24.20.0,
 install the exact package graph from `spikes/f0/codex-runtime/package-lock.json`
@@ -92,9 +122,10 @@ product dependency. Package retrieval is pinned to the exact npm registry;
 provider auth, inference, and HA are not used. The runner itself does not
 enforce process-level egress isolation.
 
-A fifth manual-dispatch-only input starts stable `0.180.0` App Server inside
-an outer test-only Bubblewrap boundary and sends only `initialize` and
-`initialized`. Synthetic host controls for auth/file access, parent PID,
+A fifth manual-dispatch input starts stable `0.180.0` App Server inside an
+outer test-only Bubblewrap boundary and sends only `initialize` and
+`initialized`. The same startup probe also runs on same-repository PR events.
+Synthetic host controls for auth/file access, parent PID,
 IPv4, IPv6, and Unix IPC are reachable before the boundary and checked for
 denial inside it. The probe checks the minimal environment, separate user,
 mount, PID, network, IPC, and UTS namespaces, loopback-only networking, and
