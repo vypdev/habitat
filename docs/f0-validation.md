@@ -610,6 +610,11 @@ user email, personal `/Users/...` path, or tracked auth/credential fixture;
 test files are ignored. This is a repository hygiene check, not an isolation
 qualification.
 
+A read-only tracked-text scan on 2026-12-28 again found no maintainer email,
+Nabu Casa hostname, SSH private-key header, or non-example email address. Its
+single `/Users/` match was the existing redacted placeholder in this audit
+paragraph, not a personal path.
+
 The geometry and Codex capability entries remain `proposed`. The catalog JSON
 links their synthetic test runners and current result artifacts without
 listing the spikes as core product code. `specs/CATALOG.md` remains stale: the
