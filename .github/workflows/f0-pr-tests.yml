@@ -78,6 +78,11 @@ on:
         required: false
         type: string
         default: ""
+      run_runner_ssh_port_preflight:
+        description: Check local bind availability for runner ports 2222 and 2223 without listening or connecting to HA
+        required: false
+        type: boolean
+        default: false
   pull_request:
     branches:
       - master
@@ -337,7 +342,7 @@ jobs:
           PY
 
       - name: Check temporary SSH port bind availability without listening
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || inputs.run_runner_ssh_port_preflight
         shell: bash
         run: python3 spikes/f0/runner_ssh_port_preflight_probe.py
 

@@ -69,6 +69,8 @@ class OpenSSHHaRunnerServerProbeTests(unittest.TestCase):
         repository = pathlib.Path(__file__).resolve().parents[2]
         workflow = (repository / ".github/workflows/f0-pr-tests.yml").read_text(encoding="utf-8")
         self.assertNotRegex(workflow, r"(?m)^\s*push:")
+        self.assertIn("run_runner_ssh_port_preflight:", workflow)
+        self.assertIn("if: github.event_name == 'pull_request' || inputs.run_runner_ssh_port_preflight", workflow)
         self.assertIn("python3 spikes/f0/runner_ssh_port_preflight_probe.py", workflow)
         probe_source = (repository / "spikes/f0/runner_ssh_port_preflight_probe.py").read_text(encoding="utf-8")
         self.assertNotIn(".listen(", probe_source)
