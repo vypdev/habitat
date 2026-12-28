@@ -68,6 +68,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_codex_stable_x64_license_inventory:
+        description: Inventory the exact stable Codex 0.180.0 Linux x64 package graph and bundled notice hashes; no auth, inference, or HA
+        required: false
+        type: boolean
+        default: false
       run_ha_runner_ssh_identity_probe:
         description: Compare the local Linux runner SSH host key with a fingerprint observed from HA Green; no SSH login
         required: false
@@ -227,6 +232,88 @@ jobs:
           fi
           printf '{"result":"observed","runner_local_ed25519_host_key_available":%s,"fingerprint_matches_ha_observation":%s,"ssh_auth_attempted":false,"ssh_login_attempted":false}\n' \
             "$local_key_available" "$fingerprint_match"
+
+  codex-stable-x64-license-inventory:
+    name: Stable Codex license inventory on native x64
+    if: github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_license_inventory
+    needs: synthetic-unit-suite
+    runs-on:
+      group: vypdev
+      labels: [self-hosted, codex, Linux, X64]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.20.0
+          check-latest: false
+          package-manager-cache: false
+      - name: Install exact stable runtime from the committed lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          node_version="$(node --version)"
+          npm_version="$(npm --version)"
+          test "$node_version" = v24.20.0
+          test "$npm_version" = 11.19.0
+          install_dir="$RUNNER_TEMP/codex-f0-license-x64"
+          npm_home="$RUNNER_TEMP/f0-license-npm-home"
+          npm_cache="$RUNNER_TEMP/f0-license-npm-cache"
+          npm_config="$RUNNER_TEMP/f0-license-empty.npmrc"
+          expected_lock_sha256=fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299
+          mkdir -m 700 -p "$install_dir" "$npm_home" "$npm_cache" "$RUNNER_TEMP/f0-license-tmp"
+          : > "$npm_config"
+          cp spikes/f0/codex-runtime/stable-candidate/package.json "$install_dir/package.json"
+          cp spikes/f0/codex-runtime/stable-candidate/package-lock.json "$install_dir/package-lock.json"
+          actual_lock_sha256="$(sha256sum "$install_dir/package-lock.json" | cut -d ' ' -f 1)"
+          test "$actual_lock_sha256" = "$expected_lock_sha256"
+          (
+            cd "$install_dir"
+            env -i PATH="$PATH" HOME="$npm_home" TMPDIR="$RUNNER_TEMP/f0-license-tmp" \
+              NPM_CONFIG_USERCONFIG="$npm_config" NPM_CONFIG_CACHE="$npm_cache" \
+              npm ci --ignore-scripts --no-audit --no-fund \
+                --fetch-retries=0 --fetch-timeout=20000 \
+                --registry=https://registry.npmjs.org
+          )
+          test "$(node -p 'require(process.argv[1]).version' "$install_dir/node_modules/@openai/codex/package.json")" = 0.180.0
+          test "$(node -p 'require(process.argv[1]).version' "$install_dir/node_modules/@openai/codex-linux-x64/package.json")" = 0.180.0-linux-x64
+      - name: Verify and print sanitized package and notice inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/f0-codex-stable-license-inventory.json"
+          PYTHONDONTWRITEBYTECODE=1 python3 spikes/f0/runtime_license_snapshot.py \
+            --install-root "$RUNNER_TEMP/codex-f0-license-x64" \
+            --lock "$RUNNER_TEMP/codex-f0-license-x64/package-lock.json" \
+            --node-version "$(node --version)" \
+            --npm-version "$(npm --version)" \
+            --output "$report" > "$RUNNER_TEMP/f0-codex-stable-license-inventory.stdout.json"
+          cmp "$report" "$RUNNER_TEMP/f0-codex-stable-license-inventory.stdout.json"
+          cat "$report"
+          {
+            echo '### Stable Codex 0.180.0 x64 package and notice inventory'
+            echo
+            echo 'No provider authentication, model listing, inference, HA access, or household data was used.'
+            echo
+            echo '```json'
+            cat "$report"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove temporary stable runtime and npm state
+        if: always()
+        shell: bash
+        run: |
+          set -eu
+          rm -rf -- \
+            "$RUNNER_TEMP/codex-f0-license-x64" \
+            "$RUNNER_TEMP/f0-license-npm-home" \
+            "$RUNNER_TEMP/f0-license-npm-cache" \
+            "$RUNNER_TEMP/f0-license-empty.npmrc" \
+            "$RUNNER_TEMP/f0-license-tmp" \
+            "$RUNNER_TEMP/f0-codex-stable-license-inventory.json" \
+            "$RUNNER_TEMP/f0-codex-stable-license-inventory.stdout.json"
 
   synthetic-unit-suite:
     name: Synthetic suite on native Linux x64
