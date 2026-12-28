@@ -139,8 +139,7 @@ PR follow-up [52191539722](https://github.com/vypdev/habitat/actions/runs/521915
 requested the normal `readOnly` Codex sandbox for the direct built-in child,
 but no child report returned. The error was not safely classified in that run,
 so no cause is inferred. The unwrapped MCP child still read the App Server
-parent environment. The probe now projects a fixed RPC-error category before
-the next run; see the
+parent environment. See the
 [sanitized result](../spikes/f0/artifacts/app-server-outer-bwrap-readonly-stable-x64-52191539722.json).
 
 PR follow-up [52192171079](https://github.com/vypdev/habitat/actions/runs/52192171079)
@@ -149,6 +148,14 @@ returned a typed result without a parseable child report or an RPC error
 object. The unwrapped MCP child still read the App Server parent environment.
 The probe does not infer a cause and keeps the x64 isolation gate failed. See
 the [sanitized diagnostic](../spikes/f0/artifacts/app-server-outer-bwrap-readonly-diagnostic-stable-x64-52192171079.json).
+
+PR follow-up [52193435023](https://github.com/vypdev/habitat/actions/runs/52193435023)
+passed 215/216 tests with one macOS-only skip. The temporary launcher called
+`PR_SET_DUMPABLE=0` before Node exec, but the App Server environment remained
+readable through procfs and its MCP child saw the synthetic marker. Linux
+`execve` resets dumpability for an ordinary executable. This attempt failed to
+close the parent-environment boundary; see the
+[sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-predumpable-stable-x64-52193435023.json).
 
 A seventh manual-dispatch-only input compares an Ed25519 host-key fingerprint
 observed from the user-provided Home Assistant Green terminal with the local

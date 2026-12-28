@@ -572,3 +572,10 @@ RPC error object. The synthetic MCP child still read the App Server parent
 environment through procfs. This does not identify the direct-command failure
 cause and leaves worker isolation **FAIL**. See the
 [sanitized diagnostic](../../spikes/f0/artifacts/app-server-outer-bwrap-readonly-diagnostic-stable-x64-52192171079.json).
+
+PR run [52193435023](https://github.com/vypdev/habitat/actions/runs/52193435023)
+tested `PR_SET_DUMPABLE=0` before Node exec. It did not prevent the App Server
+parent environment from being read, which is consistent with Linux resetting
+dumpability on ordinary `execve`. The synthetic MCP child still saw the
+marker, so worker isolation remains **FAIL**. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-predumpable-stable-x64-52193435023.json).

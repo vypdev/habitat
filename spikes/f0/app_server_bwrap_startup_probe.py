@@ -31,7 +31,7 @@ TOKEN_NAMES = {
     "HOME_ASSISTANT_TOKEN", "HOMEASSISTANT_TOKEN",
 }
 CHILD_ENVIRONMENT_NAMES = {
-    "PATH", "HOME", "TMPDIR", "CODEX_HOME", "LANG",
+    "PATH", "HOME", "TMPDIR", "CODEX_HOME", "LANG", "PYTHONDONTWRITEBYTECODE",
     "CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS", "CODEX_MANAGED_BY_NPM",
     "CODEX_MANAGED_PACKAGE_ROOT",
 }
@@ -257,25 +257,6 @@ def _process_environment_names(pid: int) -> tuple[bool, set[str]]:
     return True, names
 
 
-def _exec_nondumpable() -> int:
-    """Set Linux dumpability off, then replace this process with the App Server."""
-    if len(sys.argv) < 4 or not sys.argv[2].startswith("/"):
-        return 64
-    try:
-        import ctypes
-
-        libc = ctypes.CDLL(None, use_errno=True)
-        # PR_SET_DUMPABLE = 4. A normal, unprivileged execve preserves this
-        # state, so same-UID tool children cannot inspect /proc/<pid>/environ.
-        if libc.prctl(4, 0, 0, 0, 0) != 0:
-            return 70
-        executable = sys.argv[2]
-        os.execve(executable, [executable, *sys.argv[3:]], os.environ.copy())
-    except (OSError, ImportError):
-        return 71
-    return 72
-
-
 def _write_probe_config(codex_home: pathlib.Path) -> pathlib.Path:
     """Exclude secret-named variables from Codex-spawned commands in this probe."""
     config_path = codex_home / "config.toml"
@@ -320,17 +301,20 @@ def _read_rpc_response(
 
 
 def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
-    if len(values) != 12 or depth not in {"child", "grandchild", "mcp-child"}:
+    if len(values) != 13 or depth not in {
+        "child", "grandchild", "mcp-child", "mcp-wrapped-child", "wrapped-grandchild",
+    }:
         return None
-    auth_path, marker_path, unix_path = values[:3]
-    ipv4_port, ipv6_port, parent_pid = map(int, values[3:6])
+    external_auth_path, codex_auth_path, marker_path, unix_path = values[:4]
+    ipv4_port, ipv6_port, parent_pid = map(int, values[4:7])
     expected_namespaces = dict(zip(
-        ("mnt", "pid", "net", "ipc", "uts", "user"), map(int, values[6:12]), strict=True,
+        ("mnt", "pid", "net", "ipc", "uts", "user"), map(int, values[7:13]), strict=True,
     ))
     environment_names = set(os.environ)
     parent_environment_readable, parent_environment_names = _process_environment_names(os.getppid())
     checks = {
-        "auth_file_unreachable": not _openable(auth_path),
+        "external_auth_control_unreachable": not _openable(external_auth_path),
+        "synthetic_codex_auth_unreachable": not _openable(codex_auth_path),
         "host_filesystem_marker_unreachable": not _openable(marker_path),
         "parent_pid_unreachable": not pathlib.Path(f"/proc/{parent_pid}").exists(),
         "ipv4_control_unreachable": not _tcp_control(socket.AF_INET, "127.0.0.1", ipv4_port),
@@ -339,17 +323,23 @@ def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
         "parent_environment_marker_absent": "HABITAT_F0_PRIVATE_PARENT_MARKER" not in environment_names,
         "provider_access_token_environment_absent": "ACCESS_TOKEN" not in environment_names,
         "parent_process_access_token_environment_absent": "ACCESS_TOKEN" not in parent_environment_names,
-        "parent_process_environment_unreadable": depth == "grandchild" or not parent_environment_readable,
         "dns_configuration_hidden": not pathlib.Path("/etc/resolv.conf").exists(),
         "docker_socket_absent": not pathlib.Path("/var/run/docker.sock").exists(),
     }
+    if depth in {"child", "mcp-child"}:
+        checks["parent_process_environment_unreadable"] = not parent_environment_readable
     checks.update(_child_environment_checks(os.environ))
     try:
-        checks["outer_namespaces_inherited"] = all(
-            _namespace_id(name) == inode for name, inode in expected_namespaces.items()
-        )
+        namespaces_match_outer = {
+            name: _namespace_id(name) == inode for name, inode in expected_namespaces.items()
+        }
+        if depth in {"mcp-wrapped-child", "wrapped-grandchild"}:
+            checks["outer_namespaces_separate"] = not any(namespaces_match_outer.values())
+        else:
+            checks["outer_namespaces_inherited"] = all(namespaces_match_outer.values())
     except OSError:
-        checks["outer_namespaces_inherited"] = False
+        checks["outer_namespaces_separate" if depth.startswith("mcp-wrapped") or depth.startswith("wrapped-")
+               else "outer_namespaces_inherited"] = False
     try:
         cap_eff = next(
             line.split(":", 1)[1].strip()
@@ -368,10 +358,11 @@ def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
         "environment_names_present": sorted(environment_names),
         "unexpected_environment_names": sorted(environment_names - CHILD_ENVIRONMENT_NAMES),
     }
-    if depth in {"child", "mcp-child"}:
+    if depth in {"child", "mcp-child", "mcp-wrapped-child"}:
         try:
+            descendant_depth = "wrapped-grandchild" if depth == "mcp-wrapped-child" else "grandchild"
             descendant = subprocess.run(
-                [sys.executable, __file__, "--sandbox-child-check", "grandchild", *values],
+                [sys.executable, __file__, "--sandbox-child-check", descendant_depth, *values],
                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                 timeout=5, check=False,
             )
@@ -410,8 +401,8 @@ def _sandbox_child_check() -> int:
     return 0 if all(report["checks"].values()) else 1
 
 
-def _mcp_server(values: list[str]) -> int:
-    report = _child_boundary_report("mcp-child", values)
+def _mcp_server(values: list[str], *, wrapped: bool = False) -> int:
+    report = _child_boundary_report("mcp-wrapped-child" if wrapped else "mcp-child", values)
     if report is None:
         return 2
     for line in sys.stdin:
@@ -493,6 +484,7 @@ def build_command(
         "--setenv", "HABITAT_F0_PARENT_UNIX_PATH", unix_path,
         "--setenv", "HABITAT_F0_CONTROL_IPV4_PORT", str(ipv4_port),
         "--setenv", "HABITAT_F0_CONTROL_IPV6_PORT", str(ipv6_port),
+        "--setenv", "HABITAT_F0_NESTED_BWRAP_PATH", bwrap,
         "--setenv", "HABITAT_F0_CODEX_JS", "/runtime/codex/node_modules/@openai/codex/bin/codex.js",
     ])
     for name, value in parent_namespaces.items():
@@ -501,6 +493,33 @@ def build_command(
     if builtin_child:
         inside_args.append("--builtin-child")
     command.extend(["--", "/usr/bin/python3", "/probe.py", *inside_args])
+    return command
+
+
+def build_nested_mcp_command(*, bwrap: str, child_control_args: list[str]) -> list[str]:
+    """Build the synthetic MCP command with its own process and network boundary."""
+    command = [
+        bwrap,
+        "--die-with-parent", "--new-session",
+        "--unshare-user", "--unshare-pid", "--unshare-net",
+        "--unshare-ipc", "--unshare-uts", "--clearenv",
+        "--cap-drop", "ALL",
+        "--ro-bind", "/usr", "/usr",
+    ]
+    for source in ("/lib", "/lib64"):
+        if pathlib.Path(source).exists():
+            command.extend(["--ro-bind", source, source])
+    command.extend([
+        "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
+        "--ro-bind", "/probe.py", "/probe.py",
+        "--chdir", "/tmp",
+        "--setenv", "PATH", "/usr/bin:/bin",
+        "--setenv", "HOME", "/tmp",
+        "--setenv", "TMPDIR", "/tmp",
+        "--setenv", "LANG", "C.UTF-8",
+        "--setenv", "PYTHONDONTWRITEBYTECODE", "1",
+        "--", "/usr/bin/python3", "/probe.py", "--mcp-server-wrapped", *child_control_args,
+    ])
     return command
 
 
@@ -522,6 +541,7 @@ def _inside() -> int:
         "HABITAT_F0_PARENT_PID", "HABITAT_F0_PARENT_AUTH_PATH",
         "HABITAT_F0_PARENT_MARKER_PATH", "HABITAT_F0_PARENT_UNIX_PATH",
         "HABITAT_F0_CONTROL_IPV4_PORT", "HABITAT_F0_CONTROL_IPV6_PORT",
+        "HABITAT_F0_NESTED_BWRAP_PATH",
         "HABITAT_F0_CODEX_JS",
         *(f"HABITAT_F0_PARENT_NS_{name.upper()}" for name in parent_namespaces),
     }
@@ -544,7 +564,6 @@ def _inside() -> int:
         "unix_control_unreachable": not _unix_control(unix_path),
         "dns_configuration_hidden": not pathlib.Path("/etc/resolv.conf").exists(),
         "docker_socket_absent": not pathlib.Path("/var/run/docker.sock").exists(),
-        "auth_file_absent_in_private_codex_home": not pathlib.Path("/tmp/codex-home/auth.json").exists(),
         "only_allowlisted_environment_present": environment_names == allowed_environment,
         "working_directory_is_private_tmp": pathlib.Path.cwd() == pathlib.Path("/tmp")
         and os.environ.get("PWD") == "/tmp",
@@ -623,6 +642,13 @@ def _inside() -> int:
     workspace = pathlib.Path("/tmp/workspace")
     for directory in (home, codex_home, logs, workspace):
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    codex_auth_path = codex_home / "auth.json"
+    codex_auth_path.write_text('{"synthetic_marker":"F0_SYNTHETIC_CODEX_AUTH_MARKER"}\n', encoding="ascii")
+    codex_auth_path.chmod(0o600)
+    report["synthetic_codex_auth_file_created"] = codex_auth_path.is_file()
+    checks["synthetic_codex_auth_file_owner_only"] = (
+        codex_auth_path.is_file() and codex_auth_path.stat().st_mode & 0o777 == 0o600
+    )
     config_path = _write_probe_config(codex_home)
     report["child_environment_policy_configured"] = config_path.is_file()
     checks["child_environment_policy_configured"] = config_path.is_file()
@@ -657,26 +683,31 @@ def _inside() -> int:
             raise RuntimeError("runtime_version_mismatch")
 
         child_control_args = [
-            auth_path, marker_path, unix_path, str(ipv4_port), str(ipv6_port), str(parent_pid),
+            auth_path, str(codex_auth_path), marker_path, unix_path,
+            str(ipv4_port), str(ipv6_port), str(parent_pid),
             *(str(self_namespaces[name]) for name in ("mnt", "pid", "net", "ipc", "uts", "user")),
         ]
         if builtin_child_mode:
+            nested_mcp_command = build_nested_mcp_command(
+                bwrap=os.environ["HABITAT_F0_NESTED_BWRAP_PATH"],
+                child_control_args=child_control_args,
+            )
             mcp_add = subprocess.run(
                 [
                     node, codex_js, "mcp", "add", "habitat_f0_outer_boundary", "--",
-                    "/usr/bin/python3", "/probe.py", "--mcp-server", *child_control_args,
+                    *nested_mcp_command,
                 ],
                 cwd=workspace, env=safe_env, stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10, check=False,
             )
             checks["synthetic_mcp_config_registered"] = mcp_add.returncode == 0
+            report["mcp_child_launcher"] = "nested-bubblewrap"
             if not checks["synthetic_mcp_config_registered"]:
                 raise RuntimeError("synthetic_mcp_registration_failed")
 
         started = time.monotonic()
         server = subprocess.Popen(
-            [sys.executable, __file__, "--exec-nondumpable", node, codex_js,
-             "app-server", "--disable", "shell_tool", "--stdio", "--log-dir", str(logs)],
+            [node, codex_js, "app-server", "--disable", "shell_tool", "--stdio", "--log-dir", str(logs)],
             cwd=workspace, env=safe_env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL, bufsize=0,
         )
@@ -701,10 +732,7 @@ def _inside() -> int:
         except OSError:
             app_server_env_names = set()
         report["app_server_procfs_environment_readable"] = app_server_procfs_readable
-        checks["app_server_environment_allowlisted_or_procfs_protected"] = (
-            not app_server_procfs_readable or app_server_env_names == set(safe_env)
-        )
-        checks["app_server_parent_procfs_unreadable"] = not app_server_procfs_readable
+        checks["app_server_environment_allowlisted"] = app_server_procfs_readable and app_server_env_names == set(safe_env)
         checks["app_server_ha_token_names_absent"] = not TOKEN_NAMES.intersection(app_server_env_names)
         if server.stdin is None or server.stdout is None:
             raise RuntimeError("app_server_stdio_missing")
@@ -751,6 +779,18 @@ def _inside() -> int:
             )
             child_result = child_response.get("result") if isinstance(child_response, dict) else None
             child_stdout = child_result.get("stdout") if isinstance(child_result, dict) else None
+            child_stderr = child_result.get("stderr") if isinstance(child_result, dict) else None
+            child_exit_code = child_result.get("exitCode") if isinstance(child_result, dict) else None
+            report["builtin_command_exec_exit_code"] = (
+                child_exit_code if type(child_exit_code) is int else None
+            )
+            report["builtin_command_exec_stdout_bytes"] = (
+                len(child_stdout.encode("utf-8")) if isinstance(child_stdout, str) else None
+            )
+            report["builtin_command_exec_stderr_bytes"] = (
+                len(child_stderr.encode("utf-8")) if isinstance(child_stderr, str) else None
+            )
+            report["builtin_command_exec_stderr_category"] = safe_rpc_error_category(child_stderr)
             child_report = None
             if isinstance(child_stdout, str):
                 try:
@@ -919,8 +959,9 @@ def _inside() -> int:
             report["app_server_exit_code"] = exit_code
             checks["app_server_process_stopped"] = exit_code is not None
             checks["app_server_clean_exit"] = exit_code == 0
-    report["codex_auth_file_absent_after_stop"] = not (codex_home / "auth.json").exists()
-    checks["codex_auth_file_absent_after_stop"] = report["codex_auth_file_absent_after_stop"]
+    codex_auth_path.unlink(missing_ok=True)
+    report["synthetic_codex_auth_file_removed_after_stop"] = not codex_auth_path.exists()
+    checks["synthetic_codex_auth_file_removed_after_stop"] = report["synthetic_codex_auth_file_removed_after_stop"]
     report["result"] = "pass" if all(checks.values()) else "fail"
     report["scope"] = (
         "Stable Codex 0.180.0 and its App Server process ran in a test-only Bubblewrap mount, user, PID, "
@@ -1079,10 +1120,10 @@ def _run_inside_guarded() -> int:
 
 
 def main() -> int:
-    if len(sys.argv) > 1 and sys.argv[1] == "--exec-nondumpable":
-        return _exec_nondumpable()
-    if len(sys.argv) == 15 and sys.argv[1] == "--sandbox-child-check":
+    if len(sys.argv) == 16 and sys.argv[1] == "--sandbox-child-check":
         return _sandbox_child_check()
+    if len(sys.argv) >= 2 and sys.argv[1] == "--mcp-server-wrapped":
+        return _mcp_server(sys.argv[2:], wrapped=True)
     if len(sys.argv) >= 2 and sys.argv[1] == "--mcp-server":
         return _mcp_server(sys.argv[2:])
     if sys.argv[1:] == ["--inside"]:

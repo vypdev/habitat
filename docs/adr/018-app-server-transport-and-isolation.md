@@ -370,3 +370,10 @@ RPC error object. The synthetic MCP child still read the App Server parent
 environment. This leaves the direct child result unexplained and keeps the
 all-child gate **FAIL**. See the
 [sanitized diagnostic](../../spikes/f0/artifacts/app-server-outer-bwrap-readonly-diagnostic-stable-x64-52192171079.json).
+
+PR run [52193435023](https://github.com/vypdev/habitat/actions/runs/52193435023)
+showed that setting `PR_SET_DUMPABLE=0` before Node exec did not protect the
+App Server environment: Linux resets dumpability during ordinary `execve`,
+and the MCP child still read the synthetic marker. This pre-exec wrapper is
+not a usable fix. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-predumpable-stable-x64-52193435023.json).

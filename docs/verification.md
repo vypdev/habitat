@@ -614,6 +614,15 @@ and saw the fixed synthetic marker. The missing report's cause remains unknown;
 this does not establish that the normal Codex sandbox failed. See the
 [sanitized diagnostic](../spikes/f0/artifacts/app-server-outer-bwrap-readonly-diagnostic-stable-x64-52192171079.json).
 
+PR run [52193435023](https://github.com/vypdev/habitat/actions/runs/52193435023)
+passed 215/216 tests with one macOS-only skip. The temporary launcher called
+`PR_SET_DUMPABLE=0` before replacing itself with Node. App Server still
+exposed its environment through procfs, and the MCP child saw the synthetic
+marker. Linux `execve` resets dumpability to 1 for an ordinary executable, so
+the pre-exec setting cannot protect this runtime path. The direct `readOnly`
+command result still had no parseable child report; no cause was captured.
+See the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-predumpable-stable-x64-52193435023.json).
+
 ## Definition of Done
 
 A capability is ready for its phase only after its owning SDD and versioned

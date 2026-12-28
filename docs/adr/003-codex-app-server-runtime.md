@@ -159,3 +159,11 @@ error object. The synthetic MCP child still read the App Server parent
 environment through procfs. The child-report cause remains unknown; this run
 does not qualify the runtime. See the
 [sanitized diagnostic](../../spikes/f0/artifacts/app-server-outer-bwrap-readonly-diagnostic-stable-x64-52192171079.json).
+
+PR run [52193435023](https://github.com/vypdev/habitat/actions/runs/52193435023)
+passed 215/216 tests with one macOS-only skip. A pre-exec `PR_SET_DUMPABLE=0`
+launcher did not prevent procfs access after Node startup; the MCP child still
+saw the synthetic marker. Linux `execve` resets dumpability for an ordinary
+executable. The direct command result again had no parseable child report, so
+the runtime remains provisional. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-predumpable-stable-x64-52193435023.json).
