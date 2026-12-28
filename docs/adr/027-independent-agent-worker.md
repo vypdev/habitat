@@ -718,14 +718,24 @@ artifact](../../spikes/f0/artifacts/f0-pr-52238443220.json).
 
 ### F0 follow-up: HA-to-runner attempt (2026-12-28)
 
-The single approved HA Green-to-runner attempt stopped during runtime installation because the runner job had no `npm` in its PATH (exit 127). The temporary sshd was not started; no SSH session or App Server RPC occurred. HA Terminal confirmed removal of the one-use key files. The PR-only workflow now sets up Node 24.20.0 before installing the locked runtime; it has not been exercised by another HA dispatch. This is a tooling failure, not evidence for or against the transport design. The independent Worker decision and deployment qualification remain provisional and open. See the [sanitized attempt record](../../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228.json).
+The first approved HA Green-to-runner attempt stopped during runtime installation because the runner job had no `npm` in its PATH (exit 127). The temporary sshd was not started; no SSH session or App Server RPC occurred. HA Terminal confirmed removal of the one-use key files. The PR-only workflow now sets up Node 24.20.0 before installing the locked runtime. This tooling failure is not evidence for or against the transport design. The follow-up attempt and current connectivity result are recorded below. The independent Worker decision and deployment qualification remain provisional and open. See the [sanitized attempt record](../../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228.json).
 
 The temporary SSH probe launcher now atomically claims its one allowed forced
 command before starting Bubblewrap; later invocations exit before App Server
 startup. Seven focused unit tests passed on macOS ARM64/Python 3.14.6, including
-an eight-process concurrent claim check with exactly one winner. No sshd session was run after this change, so the
-result does not qualify one-time SSH execution or change the ADR's provisional
-status.
+an eight-process concurrent claim check with exactly one winner. No sshd
+session was run after this change, so the result does not qualify one-time SSH
+execution or change the ADR's provisional status.
+
+The follow-up manual workflow [52244929689](https://github.com/vypdev/habitat/actions/runs/52244929689)
+set up Node 24.20.0, installed the locked stable Codex `0.180.0`, and started
+the bounded listener on the native x64 `vypdev` runner. HA Terminal observed
+`ubuntu.runner:2222` closed and received no host key, so it did not invoke SSH
+or send App Server RPC. The workflow was canceled at 5m08s; the runner runtime
+cleanup step passed, and HA confirmed that the ephemeral key files were absent
+and port 2222 was closed. This leaves the HAOS transport gate **BLOCKED** for
+unresolved connectivity; it provides no pass or fail evidence about the SSH
+protocol itself. See the [sanitized attempt record](../../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-02.json).
 
 The same concurrent one-session claim regression passed in native Linux x64 PR
 run [52243320823](https://github.com/vypdev/habitat/actions/runs/52243320823).

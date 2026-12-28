@@ -180,6 +180,18 @@ and npm state after one session or timeout. This probes the live HA-to-runner
 transport and App Server boundary; it is not the Habitat Core/Worker product
 pairing and cannot pass the F0 deployment gate by itself.
 
+Manual run [52244929689](https://github.com/vypdev/habitat/actions/runs/52244929689)
+passed 241/242 native Linux x64 synthetic tests (one macOS-only skip; Python
+3.11.17). Node 24.20.0, npm 11.19.0, and the locked stable Codex `0.180.0`
+runtime installed successfully, and the runner reported its temporary listener
+ready on port 2222. From HA Terminal, `ubuntu.runner:2222` was closed and
+`ssh-keyscan` returned no host key, so host pinning failed before `ssh` or any
+App Server RPC ran. The run was canceled after 5m08s; the runner runtime/npm
+cleanup step passed. HA confirmed the temporary key files absent and port 2222
+closed after cancellation. No provider auth, model listing, inference, HA API,
+or household data was used. This is **BLOCKED** for HAOS transport, not an SSH
+session result. See the [sanitized attempt record](artifacts/ha-green-openssh-app-server-attempt-20261228-02.json).
+
 ## Protocol-only App Server startup on OrbStack ARM64
 
 To start the pinned App Server with a fresh temporary Codex home, send only
