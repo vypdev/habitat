@@ -1356,3 +1356,10 @@ status, and fixed error category/markers. It does not authenticate, request
 models, start a turn, or access HA. The runner process egress remains outside
 the tested boundary. Its workflow input is manual-dispatch-only and defaults
 to false.
+
+Manual run [52208024644](https://github.com/vypdev/habitat/actions/runs/52208024644)
+on native Linux x86_64 passed the direct startup command with stable Codex
+`0.180.0` and a private empty `CODEX_HOME`. This result covers only
+`codex sandbox -- /usr/bin/true`; it does not qualify process egress, child
+descendants, or a Habitat deployment. See
+`artifacts/codex-stable-host-sandbox-x64-run173.json`.
