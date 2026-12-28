@@ -792,7 +792,7 @@ or HA request occurred. This is **FAIL** for the built-in isolation gate and
 does not satisfy R-SEC-02 or AC-52; keep the Agent Worker disabled. See the
 [sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-builtin-child-arm64.json).
 
-Native x64 PR run [52237068463](https://github.com/vypdev/habitat/actions/runs/52237068463)
+Native x64 PR run [52238443220](https://github.com/vypdev/habitat/actions/runs/52238443220)
 passed 239 standard-library tests with one macOS-only skip and all 31 loopback
 OpenSSH checks. The exact stable Codex `0.180.0` built-in child still produced
 no report on the host or inside outer Bubblewrap; the latter failed at the
@@ -800,7 +800,7 @@ sanitized `namespace_setup` stage. Dynamic-only startup and a separate custom
 MCP child passed selected synthetic controls, which does not satisfy R-SEC-02
 or AC-52. HA-to-runner jobs were skipped. No provider auth, model listing,
 inference, or HA was used; runner process egress was not isolated. See the
-[sanitized artifact](../spikes/f0/artifacts/f0-pr-52237068463.json). Keep F0
+[sanitized artifact](../spikes/f0/artifacts/f0-pr-52238443220.json). Keep F0
 **NO-GO** and the Agent Worker disabled.
 
 ## Requirements

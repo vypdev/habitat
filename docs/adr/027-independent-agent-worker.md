@@ -707,11 +707,11 @@ proxy permitting `registry.npmjs.org:443`; no provider auth, model listing,
 inference, or HA was used. This confirms the built-in isolation failure on
 ARM64 as well as native x64. See the [sanitized ARM64 result](../../spikes/f0/artifacts/codex-stable-0.180.0-builtin-child-arm64.json).
 
-The following PR run [52237068463](https://github.com/vypdev/habitat/actions/runs/52237068463)
+The following PR run [52238443220](https://github.com/vypdev/habitat/actions/runs/52238443220)
 passed the native x64 suite and loopback OpenSSH checks, but stable Codex
 `0.180.0` again failed to report a built-in child under outer Bubblewrap with
 `namespace_setup`. The dynamic-only thread and separate custom MCP Bubblewrap
 child passed selected controls; neither satisfies the complete built-in and
 all-descendant isolation requirement. HA-to-runner SSH jobs were skipped. Keep
 the Worker disabled and F0 **NO-GO**. See the [sanitized run
-artifact](../../spikes/f0/artifacts/f0-pr-52237068463.json).
+artifact](../../spikes/f0/artifacts/f0-pr-52238443220.json).

@@ -464,7 +464,7 @@ capabilities dropped, and had no Docker socket; only npm registry egress was
 allowed and cleanup passed. Built-in isolation remains **FAIL** and F0 remains
 **NO-GO**. See `spikes/f0/artifacts/codex-stable-0.180.0-builtin-child-arm64.json`.
 
-PR run [52237068463](https://github.com/vypdev/habitat/actions/runs/52237068463)
+PR run [52238443220](https://github.com/vypdev/habitat/actions/runs/52238443220)
 passed 239 of 240 native Linux x64 standard-library tests (one macOS-only skip)
 and all 31 loopback OpenSSH checks. Stable Codex `0.180.0` still failed to
 produce a built-in child report directly and under outer Bubblewrap; the
@@ -474,4 +474,4 @@ The required built-in gate failed. Both HA-to-runner SSH jobs were skipped, so
 there is no HAOS worker transport evidence. No auth, model listing, inference,
 or HA request occurred; runner process egress was not isolated and cleanup
 passed. Keep the Worker disabled and F0 **NO-GO**. See the [sanitized run
-artifact](spikes/f0/artifacts/f0-pr-52237068463.json).
+artifact](spikes/f0/artifacts/f0-pr-52238443220.json).
