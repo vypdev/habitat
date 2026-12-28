@@ -2082,3 +2082,5 @@ orbctl run -m habitat-f0-worker-arm64 \
   HABITAT_F0_CODEX=/tmp/codex-f0/node_modules/.bin/codex \
   python3 - < spikes/f0/codex_stable_default_profile_auth_probe.py
 ```
+
+- Manual workflow dispatch [52286683945](https://github.com/vypdev/habitat/actions/runs/52286683945), head `d5fb80d4227bee94bf3f0d0c0e22e30bfe1107a7`, ran the same exact script on native Linux x86_64/Python `3.11.17` with locked Codex `0.180.0`, Node `24.20.0`, and Bubblewrap `0.11.1`. It passed the default-profile direct-child check: active profile `f0-isolation`, command exit 0, synthetic auth unreadable, provider-key marker absent. The 252-test suite had zero failures/errors and one macOS-only skip. The runner process had no egress guard; provider auth, model catalog, inference, and HA access were false, and HA jobs were skipped. See the [sanitized x64 artifact](../spikes/f0/artifacts/codex-stable-0.180.0-default-profile-auth-deny-x64-52286683945.json). This does not qualify the full child matrix or a deployment; R-SEC-02 remains **FAIL** and F0 remains **NO-GO**.

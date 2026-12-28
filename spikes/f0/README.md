@@ -1519,3 +1519,5 @@ orbctl run -m habitat-f0-worker-arm64 \
 ```
 
 The sanitized observation is in [the artifact](artifacts/codex-stable-0.180.0-default-profile-auth-deny-arm64-20261228.json). This one-child result does not qualify MCP descendants, the full isolation gate, or any deployment.
+
+The exact script also passed on native Linux x86_64 in [manual run 52286683945](https://github.com/vypdev/habitat/actions/runs/52286683945), with 252 tests, one macOS-only skip, and no failures. The sanitized run data is in [the x64 artifact](artifacts/codex-stable-0.180.0-default-profile-auth-deny-x64-52286683945.json). The runner's process egress was not isolated; this remains a direct-child check, not an MCP descendant or deployment pass.

@@ -279,7 +279,8 @@
         "spikes/f0/artifacts/f0-pr-52243320823.json",
         "spikes/f0/artifacts/f0-pr-52247920849.json",
         "spikes/f0/artifacts/f0-vypdev-x64-runner-namespace-pool-20261228.json",
-        "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-auth-deny-arm64-20261228.json"
+        "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-auth-deny-arm64-20261228.json",
+        "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-auth-deny-x64-52286683945.json"
       ]
     },
     {
@@ -479,7 +480,8 @@
         "spikes/f0/artifacts/f0-pr-52247920849.json",
         "spikes/f0/artifacts/f0-vypdev-x64-runner-namespace-pool-20261228.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-orbstack-vm-arm64-20261228.json",
-        "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-auth-deny-arm64-20261228.json"
+        "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-auth-deny-arm64-20261228.json",
+        "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-auth-deny-x64-52286683945.json"
       ]
     },
     {
