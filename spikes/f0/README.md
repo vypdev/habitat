@@ -202,6 +202,13 @@ removed the temporary key pair and confirmed port 2222 closed. The HAOS
 external-worker transport remains **BLOCKED**. See the
 [sanitized attempt record](artifacts/ha-green-openssh-app-server-attempt-20261228-03.json).
 
+The PR workflow also runs `python3 spikes/f0/runner_ssh_port_preflight_probe.py`
+on native Linux x64. It checks only whether the runner can locally bind ports
+2222 and 2223, immediately closes each socket, and reports a fixed category
+without an address or OS error string. It never listens or accepts traffic.
+The diagnostic runs on `pull_request` only; no `push` event is configured.
+Native x64 results are pending.
+
 ## Protocol-only App Server startup on OrbStack ARM64
 
 To start the pinned App Server with a fresh temporary Codex home, send only

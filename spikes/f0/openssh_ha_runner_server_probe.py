@@ -9,6 +9,7 @@ No model, provider authentication, HA API, or household data is used.
 """
 from __future__ import annotations
 
+import errno
 import ipaddress
 import json
 import os
@@ -93,6 +94,17 @@ def _effective_settings(output: str) -> dict[str, str]:
         if separator:
             settings[key.casefold()] = value.strip()
     return settings
+
+
+def _port_bind_failure_category(error: OSError) -> str:
+    """Return a fixed diagnostic category without retaining OS error text."""
+    if error.errno == errno.EADDRINUSE:
+        return "temporary_ssh_port_in_use"
+    if error.errno == errno.EADDRNOTAVAIL:
+        return "temporary_ssh_address_unavailable"
+    if error.errno in (errno.EACCES, errno.EPERM):
+        return "temporary_ssh_port_permission_denied"
+    return "temporary_ssh_port_bind_error"
 
 
 def _matched_runner_address() -> str:
@@ -304,7 +316,7 @@ def run_probe() -> int:
                 port_check.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
                 port_check.bind((bind_address, PORT))
         except OSError as error:
-            raise ProbeError("temporary_ssh_port_unavailable") from error
+            raise ProbeError(_port_bind_failure_category(error)) from error
 
         safe_env = {"PATH": "/usr/bin:/bin", "HOME": str(home), "TMPDIR": str(temp), "LANG": "C.UTF-8"}
         with server_log.open("wb") as log_file:

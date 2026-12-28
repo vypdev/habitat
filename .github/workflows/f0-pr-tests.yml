@@ -337,6 +337,11 @@ jobs:
           }, sort_keys=True))
           PY
 
+      - name: Check temporary SSH port bind availability without listening
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: python3 spikes/f0/runner_ssh_port_preflight_probe.py
+
       - name: Inspect bubblewrap and user namespace support
         if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
         shell: bash

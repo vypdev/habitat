@@ -15,6 +15,7 @@ from openssh_ha_runner_server_probe import (  # noqa: E402
     _effective_settings,
     _one_shot_claim_statement,
     _parse_public_key,
+    _port_bind_failure_category,
     _write_launcher,
 )
 import openssh_ha_runner_server_probe as probe  # noqa: E402
@@ -56,6 +57,23 @@ class OpenSSHHaRunnerServerProbeTests(unittest.TestCase):
         )
         self.assertIn('test "$(node --version)" = v24.20.0', job)
         self.assertIn("npm --version", job)
+
+    def test_runner_port_diagnostic_is_bind_only_and_has_no_push_trigger(self) -> None:
+        repository = pathlib.Path(__file__).resolve().parents[2]
+        workflow = (repository / ".github/workflows/f0-pr-tests.yml").read_text(encoding="utf-8")
+        self.assertNotRegex(workflow, r"(?m)^\s*push:")
+        self.assertIn("python3 spikes/f0/runner_ssh_port_preflight_probe.py", workflow)
+        probe_source = (repository / "spikes/f0/runner_ssh_port_preflight_probe.py").read_text(encoding="utf-8")
+        self.assertNotIn(".listen(", probe_source)
+        self.assertIn("PORTS = (2222, 2223)", probe_source)
+
+    def test_port_bind_failures_have_safe_fixed_categories(self) -> None:
+        import errno
+
+        self.assertEqual(
+            _port_bind_failure_category(OSError(errno.EADDRINUSE, "private detail")),
+            "temporary_ssh_port_in_use",
+        )
 
     def test_public_key_accepts_only_one_ed25519_line(self) -> None:
         self.assertEqual(
