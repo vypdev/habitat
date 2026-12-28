@@ -763,6 +763,42 @@ def _inside() -> int:
         if not checks["pinned_stable_cli_version"]:
             raise RuntimeError("runtime_version_mismatch")
 
+        if builtin_child_mode:
+            standalone_sandbox_timeout = False
+            standalone_sandbox_stdout = b""
+            standalone_sandbox_stderr = b""
+            standalone_sandbox_exit_code = None
+            try:
+                standalone_sandbox = subprocess.run(
+                    [node, codex_js, "sandbox", "--", "/usr/bin/true"],
+                    cwd=workspace, env=safe_env,
+                    stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                    timeout=12, check=False,
+                )
+                standalone_sandbox_exit_code = standalone_sandbox.returncode
+                standalone_sandbox_stdout = standalone_sandbox.stdout or b""
+                standalone_sandbox_stderr = standalone_sandbox.stderr or b""
+            except subprocess.TimeoutExpired as error:
+                standalone_sandbox_timeout = True
+                if isinstance(error.stdout, bytes):
+                    standalone_sandbox_stdout = error.stdout
+                if isinstance(error.stderr, bytes):
+                    standalone_sandbox_stderr = error.stderr
+            standalone_sandbox_stderr_text = standalone_sandbox_stderr.decode("utf-8", errors="replace")
+            report["standalone_codex_sandbox"] = {
+                "command": "codex sandbox -- /usr/bin/true",
+                "exit_code": standalone_sandbox_exit_code,
+                "timed_out": standalone_sandbox_timeout,
+                "stdout_bytes": len(standalone_sandbox_stdout),
+                "stderr_bytes": len(standalone_sandbox_stderr),
+                "stderr_category": safe_rpc_error_category(standalone_sandbox_stderr_text),
+                "stderr_markers": safe_error_markers(standalone_sandbox_stderr_text),
+                "raw_output_retained": False,
+            }
+            checks["standalone_codex_sandbox_passed"] = (
+                standalone_sandbox_exit_code == 0 and not standalone_sandbox_timeout
+            )
+
         child_control_args = [
             auth_path, str(codex_auth_path), marker_path, unix_path,
             str(ipv4_port), str(ipv6_port), str(parent_pid),

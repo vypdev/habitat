@@ -610,6 +610,7 @@ jobs:
               "thread_start_rpc_error_present": report.get("thread_start_rpc_error_present"),
               "thread_start_rpc_error_code": report.get("thread_start_rpc_error_code"),
               "thread_start_rpc_error_category": report.get("thread_start_rpc_error_category"),
+              "standalone_codex_sandbox": report.get("standalone_codex_sandbox"),
               "app_server_procfs_environment_readable": report.get("app_server_procfs_environment_readable"),
               "mcp_child_launcher": report.get("mcp_child_launcher"),
               "builtin_child_sandbox_policy": report.get("builtin_child_sandbox_policy"),
