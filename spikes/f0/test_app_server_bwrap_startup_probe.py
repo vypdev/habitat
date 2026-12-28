@@ -151,10 +151,18 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary_directory:
             script = pathlib.Path(temporary_directory) / "probe.py"
             script.write_text(pathlib.Path(probe.__file__).read_text(encoding="utf-8"), encoding="utf-8")
+            child_environment = {
+                "PATH": os.environ.get("PATH", ""),
+                "HOME": temporary_directory,
+                "LANG": "C.UTF-8",
+            }
+            for name in ("LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH"):
+                if name in os.environ:
+                    child_environment[name] = os.environ[name]
             result = subprocess.run(
                 [sys.executable, str(script), "--sandbox-child-check"],
                 cwd=temporary_directory,
-                env={"PATH": os.environ.get("PATH", ""), "HOME": temporary_directory, "LANG": "C.UTF-8"},
+                env=child_environment,
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
