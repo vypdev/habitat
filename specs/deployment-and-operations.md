@@ -113,6 +113,25 @@ runtime-package evidence only: the runner had no process-level egress guard,
 and the probe did not deploy Core, the HA Adapter, or an Agent Worker. See the
 [sanitized x64 result](../spikes/f0/artifacts/codex-stable-0.180.0-mcp-landlock-lock-x64-52173333264.json).
 
+The latest native x64 PR run [52233882086](https://github.com/vypdev/habitat/actions/runs/52233882086)
+passed the synthetic suite and 31 loopback OpenSSH checks. Its stable Codex
+`0.180.0` built-in child failed before producing a child report; the separate
+test-only MCP child passed selected controls. The HA-to-runner SSH job was
+skipped, so this run did not deploy or connect an external Worker. Runner
+process egress remained unisolated. Keep standalone and HAOS Worker deployment
+qualification blocked until the complete runtime and topology gates pass. See
+the [sanitized run result](../spikes/f0/artifacts/f0-pr-52233882086.json).
+
+Read-only checks from the authenticated Home Assistant Green terminal resolved
+`ubuntu.runner`, reached TCP port 22, and returned the same Ed25519 host key in
+two scans. A native x64 `vypdev` job later confirmed that the resolved endpoint
+matched one of its current runner interfaces. These observations correlate a
+currently reachable endpoint with a runner; they do not prove that the runner
+is persistent across job or host restart, authenticate SSH, deploy a Worker,
+or qualify the HAOS topology. See the [sanitized HA reachability
+result](../spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json)
+and [interface correlation](../spikes/f0/artifacts/home-assistant-ubuntu-runner-interface-correlation-20261228.json).
+
 Do not treat an internal shared Docker network as directional isolation; a
 topology-specific firewall or network policy must block new Worker-originated
 connections while preserving the established Core channel and approved

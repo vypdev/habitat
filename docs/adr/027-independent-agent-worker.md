@@ -669,3 +669,19 @@ prerequisite failure but does not prove causation. The tagged [Codex Linux
 sandbox notes](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/linux-sandbox/README.md)
 describe Bubblewrap and user-namespace requirements. No host policy was
 changed.
+
+Follow-up PR run [52233882086](https://github.com/vypdev/habitat/actions/runs/52233882086)
+passed 237 standard-library checks (236 passed, one macOS-only skip) and all
+31 native x64 loopback OpenSSH checks. Its redacted UID/GID classes and full
+identity maps rule out the high-UID condition described by upstream Codex
+issue #71275 on this runner. Stable Codex `0.180.0` still failed before
+producing a built-in child report both directly and under outer Bubblewrap;
+the custom Bubblewrap MCP child passed only selected controls. The direct
+probe also observed that App Server remained in host namespaces. Both
+HA-to-runner SSH jobs were skipped, so no SSH session or external Worker was
+tested. No provider auth, model listing, inference, or HA request occurred,
+and runner process egress was not isolated. The nested namespace failure's
+cause remains unconfirmed. This strengthens the native transport and
+diagnostic evidence but leaves built-in isolation **FAIL**, HAOS worker
+transport blocked, and F0 **NO-GO**. See the
+[sanitized artifact](../../spikes/f0/artifacts/f0-pr-52233882086.json).
