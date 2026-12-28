@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "source": "Sanitized GitHub Actions PR run logs",
+  "run": {
+    "id": 52241284230,
+    "job_id": 161551114538,
+    "event": "pull_request:synchronize",
+    "head_sha": "102fffbdc4ac3a8eba926946f0d3ed4d16ad9085"
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "execution_mode": "native",
+    "runner_group": "vypdev",
+    "python": "3.11.17"
+  },
+  "suite": {
+    "result": "pass",
+    "tests_run": 240,
+    "tests_passed": 239,
+    "tests_skipped": 1,
+    "skip_reason_class": "macOS_only",
+    "duration_seconds": 2.560
+  },
+  "openssh_transport": {
+    "result": "pass",
+    "checks_passed": 31,
+    "openssh_version": "10.2p1",
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "home_assistant_api_accessed": false
+  },
+  "node_toolchain": {
+    "setup_node_action": "actions/setup-node@v7.1.0",
+    "node": "24.20.0",
+    "npm": "11.19.0",
+    "stable_runtime_install": "pass",
+    "codex_version": "0.180.0",
+    "linux_x64_package_version": "0.180.0-linux-x64",
+    "package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+    "scope": "The synthetic x64 diagnostics job confirmed the pinned toolchain and locked install. The separate HA-to-runner job was skipped, so its Node setup and SSH listener were not exercised."
+  },
+  "codex_probes": {
+    "direct_builtin_child": {
+      "result": "fail",
+      "failure_category": "probe_exception",
+      "command_error_category": "message_absent_or_nonstring",
+      "child_report_observed": false,
+      "provider_authenticated": false,
+      "model_selected": false
+    },
+    "outer_bubblewrap_dynamic_only_startup": {
+      "result": "pass",
+      "bubblewrap_version": "0.11.1",
+      "exact_five_broker_schemas_supplied": true,
+      "isolated_dynamic_thread_started": true,
+      "tool_child_processes_started": 0,
+      "selected_environment_filesystem_process_network_ipc_namespace_checks_passed": true
+    },
+    "outer_bubblewrap_builtin_child": {
+      "result": "fail",
+      "failure_category": "bubblewrap_setup",
+      "command_exit_code": 1,
+      "child_report_observed": false
+    },
+    "custom_bubblewrap_mcp_child": {
+      "result": "pass",
+      "runtime_status": "connected",
+      "tool_names": [
+        "get_home_model",
+        "list_sources",
+        "propose_patch",
+        "request_clarification",
+        "validate_model"
+      ],
+      "selected_child_and_descendant_checks_passed": true
+    }
+  },
+  "ha_to_runner_jobs": "skipped",
+  "runner_process_egress_isolated": false,
+  "temporary_runtime_and_synthetic_state_cleanup": "passed",
+  "f0_builtin_isolation_gate": "fail",
+  "f0_status": "NO-GO"
+}

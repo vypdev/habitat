@@ -18,6 +18,21 @@ import openssh_ha_runner_server_probe as probe  # noqa: E402
 
 
 class OpenSSHHaRunnerServerProbeTests(unittest.TestCase):
+    def test_ha_runner_job_sets_up_node_before_locked_runtime_install(self) -> None:
+        repository = pathlib.Path(__file__).resolve().parents[2]
+        workflow = (repository / ".github/workflows/f0-pr-tests.yml").read_text(encoding="utf-8")
+        self.assertNotRegex(workflow, r"(?m)^\s*push:")
+
+        job = workflow.split("  ha-runner-app-server-ssh:", 1)[1]
+        job = job.split("\n  ha-runner-ssh-identity:", 1)[0]
+        self.assertIn("if: github.event_name == 'workflow_dispatch' && inputs.run_ha_runner_app_server_ssh_probe", job)
+        self.assertLess(
+            job.index("actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1"),
+            job.index("npm ci --ignore-scripts"),
+        )
+        self.assertIn('test "$(node --version)" = v24.20.0', job)
+        self.assertIn("npm --version", job)
+
     def test_public_key_accepts_only_one_ed25519_line(self) -> None:
         self.assertEqual(
             _parse_public_key("ssh-ed25519 YWJj synthetic-comment"),
