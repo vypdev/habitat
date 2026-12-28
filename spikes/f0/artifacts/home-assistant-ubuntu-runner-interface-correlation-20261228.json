@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-28",
+  "workflow_run": {
+    "id": 52226547675,
+    "job_id": 161504374096,
+    "event": "pull_request",
+    "head_sha": "02ca4680acad4aa823f7c20a39391c3ebd718b1e",
+    "url": "https://github.com/vypdev/habitat/actions/runs/52226547675"
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "native_architecture": true,
+    "runner_group": "vypdev"
+  },
+  "endpoint": {
+    "hostname": "ubuntu.runner",
+    "resolved_address_count": 1,
+    "runner_global_interface_address_count": 1,
+    "resolved_address_matches_this_runner_interface": true,
+    "raw_addresses_retained": false
+  },
+  "home_assistant_observation": {
+    "dns_resolution_succeeded": true,
+    "tcp_port_22_open": true,
+    "ed25519_host_key_scans_stable": true,
+    "host_key_matched_runner_run": 52186776222,
+    "raw_host_key_fingerprint_retained": false
+  },
+  "checks": {
+    "runner_side_dns_resolution_succeeded": true,
+    "runner_side_interface_inventory_available": true,
+    "runner_side_address_matched_local_interface": true,
+    "ssh_authentication_attempted": false,
+    "ssh_login_attempted": false,
+    "provider_authenticated": false,
+    "home_assistant_api_accessed": false,
+    "raw_addresses_or_fingerprints_retained": false
+  },
+  "result": "pass_for_endpoint_correlation_only",
+  "limitations": [
+    "The current PR job established that ubuntu.runner resolved to an address configured on that native x64 runner; only counts and the boolean match were logged.",
+    "The HA-observed host key matched a runner-side key in earlier workflow run 52186776222; this current job did not perform a new key comparison.",
+    "Host-key and address persistence across runner restart or replacement was not tested.",
+    "No SSH session was opened; no Habitat Worker was installed, paired, or deployed.",
+    "This does not qualify HAOS plus external Worker isolation or any Habitat deployment."
+  ]
+}
