@@ -754,6 +754,14 @@ does not prove HA reachability or the exact cause of the earlier manual bind
 failure. The HAOS transport gate remains **BLOCKED**; the sanitized result is
 in the [port preflight artifact](../../spikes/f0/artifacts/runner-ssh-port-preflight-20261228.json).
 
+Manual run [52258431457](https://github.com/vypdev/habitat/actions/runs/52258431457)
+again failed its local bind preflight on port 2222, this time with the fixed
+category `temporary_ssh_port_in_use`. The locked runtime installed and runner
+cleanup passed; `sshd` never started. HA Terminal removed its one-use key pair
+and confirmed the port closed. This does not test SSH authentication or App
+Server RPC. The HAOS transport gate remains **BLOCKED**; see the
+[sanitized attempt record](../../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-04.json).
+
 The same concurrent one-session claim regression passed in native Linux x64 PR
 run [52243320823](https://github.com/vypdev/habitat/actions/runs/52243320823).
 The HA-only job was skipped and no SSH session was opened; this does not promote
