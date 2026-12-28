@@ -126,6 +126,13 @@ This establishes tested-revision unit-suite and selected wrapper evidence; it
 does not qualify all child isolation, App Server startup, Agent Worker
 isolation, or a deployment.
 
+Manual dispatch [52262847522](https://github.com/vypdev/habitat/actions/runs/52262847522)
+rechecked the full suite at exact head `050378674d02600b14758c95dabc92415c866286`
+on native Linux x86_64 / Python 3.11.17. It passed 249/250 tests in 2.299
+seconds with only the macOS `sips` raster test skipped. Optional Codex and HA
+probes were disabled. See the sanitized
+[`run 220 artifact`](artifacts/f0-unit-suite-linux-x64-52262847522.json).
+
 ## Forced-command OpenSSH transport on native Linux x64
 
 The PR-only OpenSSH transport probe runs directly on native Linux x86_64. To
