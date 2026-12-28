@@ -778,3 +778,11 @@ with `namespace_setup` and no child report; MCP status was `failed`. It used no
 provider authentication, model listing, inference, or HA, and egress was
 limited to the npm registry proxy. R-SEC-02 remains **FAIL / NO-GO**. See the
 [sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-builtin-child-arm64.json).
+
+PR run [52237068463](https://github.com/vypdev/habitat/actions/runs/52237068463)
+passed 239/240 native x64 standard-library tests and all 31 loopback OpenSSH
+checks. The dynamic-only startup and selected custom MCP Bubblewrap checks
+passed, but stable `0.180.0` produced no built-in child report under outer
+Bubblewrap and failed `namespace_setup`. Both HA-to-runner jobs were skipped.
+No auth, model listing, inference, or HA was used; runner process egress was
+not isolated. R-SEC-02 remains **FAIL / NO-GO**. See the [sanitized result](../spikes/f0/artifacts/f0-pr-52237068463.json).

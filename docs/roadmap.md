@@ -655,3 +655,11 @@ and the built-in child at `namespace_setup`; no child report appeared and MCP
 status was `failed`. Only the synthetic npm-registry package path was allowed.
 This adds a second architecture with the same built-in isolation **FAIL**; it
 does not change F0 **NO-GO**. See the [sanitized result](../spikes/f0/artifacts/codex-stable-0.180.0-builtin-child-arm64.json).
+
+PR run [52237068463](https://github.com/vypdev/habitat/actions/runs/52237068463)
+passed 239 of 240 native x64 standard-library tests and all 31 loopback
+OpenSSH checks. Stable `0.180.0` again failed to report the built-in child
+under outer Bubblewrap with `namespace_setup`; the dynamic-only thread and
+separate custom MCP child passed selected controls. The required built-in gate
+failed and HA-to-runner SSH jobs were skipped. These results leave R-SEC-02
+and F0 **FAIL / NO-GO**. See the [sanitized run record](../spikes/f0/artifacts/f0-pr-52237068463.json).
