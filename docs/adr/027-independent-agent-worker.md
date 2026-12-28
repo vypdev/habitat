@@ -661,3 +661,11 @@ this runner; it does not identify a more specific cause. No provider auth,
 model listing, inference, HA, or external request occurred. Worker isolation
 remains **FAIL**, F0 **NO-GO**, and the Agent Worker stays disabled. See the
 [sanitized artifact](../../spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json).
+Same-run diagnostics found AppArmor enabled with unreadable profiles, an
+unprivileged user-namespace restriction, system Bubblewrap `0.11.1`, a passing
+system Bubblewrap namespace-marker control, and a failing separate
+unprivileged user-namespace probe. This is consistent with a Bubblewrap
+prerequisite failure but does not prove causation. The tagged [Codex Linux
+sandbox notes](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/linux-sandbox/README.md)
+describe Bubblewrap and user-namespace requirements. No host policy was
+changed.

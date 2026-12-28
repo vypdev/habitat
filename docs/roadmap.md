@@ -624,3 +624,7 @@ the child report with the sanitized category `bubblewrap_setup`. The profile
 did not establish a denial and is not a replacement for independently enforced
 isolation. F0 remains **NO-GO**; see the
 [run artifact](../spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json).
+Same-run AppArmor and user-namespace diagnostics are consistent with a
+Bubblewrap prerequisite failure but do not prove causation. The tagged [Codex
+Linux sandbox notes](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/linux-sandbox/README.md)
+describe those prerequisites. No host policy was changed.

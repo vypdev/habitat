@@ -752,6 +752,14 @@ catalog, inference, HA, or external request occurred, although runner process
 egress was not isolated. Treat this as a runtime-path **FAIL**, not as
 confinement evidence. The complete F0 gate remains **NO-GO**. See the
 [sanitized profile result](../spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json).
+Same-run diagnostics recorded AppArmor enabled with unreadable profiles,
+unprivileged user namespaces restricted, system Bubblewrap `0.11.1` present,
+the system namespace-marker control passing, and a separate user-namespace
+probe failing. This is consistent with a Bubblewrap prerequisite failure but
+does not prove causation; the tagged [Codex Linux sandbox
+notes](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/linux-sandbox/README.md)
+describe Bubblewrap and user-namespace requirements. No host policy was
+changed.
 
 ## Requirements
 

@@ -19,6 +19,15 @@
     "experimental_api_enabled": true,
     "permission_profile": "f0-isolation"
   },
+  "host_sandbox_diagnostics": {
+    "apparmor_enabled": true,
+    "apparmor_profiles_readable": false,
+    "apparmor_restrict_unprivileged_userns": 1,
+    "system_bwrap_available": true,
+    "system_bwrap_version": "bubblewrap 0.11.1",
+    "system_bwrap_namespace_marker_probe_exit_code": 0,
+    "unprivileged_user_namespace_probe_exit_code": 1
+  },
   "positive_controls": {
     "ipv4_loopback_reachable_before_child": true,
     "ipv6_loopback_reachable_before_child": true,
@@ -62,6 +71,7 @@
   "limitations": [
     "The experimental profile was selected, but command/exec exited before the child report; no isolation denial is established.",
     "The stderr projection identifies bubblewrap_setup only and does not establish a more specific cause.",
+    "The host user-namespace and AppArmor observations are consistent with a Bubblewrap prerequisite failure, but do not prove causation.",
     "Runner process egress was not isolated; the probe made no provider or Home Assistant request.",
     "This probe does not qualify HAOS or standalone deployment topologies."
   ]

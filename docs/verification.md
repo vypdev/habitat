@@ -743,3 +743,10 @@ The built-in child failed before its report with the safe `bubblewrap_setup`
 category, despite reachable IPv4, IPv6, and Unix positive controls. No denial
 was observed. This leaves R-SEC-02 **FAIL / NO-GO**; see the
 [sanitized profile result](../spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json).
+Same-run diagnostics found AppArmor enabled with unreadable profiles,
+unprivileged user namespaces restricted, system Bubblewrap `0.11.1` present,
+its namespace-marker control passing, and a separate user-namespace probe
+failing. These observations are consistent with a Bubblewrap prerequisite
+failure but do not prove causation. The tagged [Codex Linux sandbox
+notes](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/linux-sandbox/README.md)
+describe Bubblewrap and user-namespace requirements; no host policy changed.

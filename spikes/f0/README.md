@@ -629,7 +629,14 @@ selected `f0-isolation`, and all three host positive controls were reachable.
 Its built-in `command/exec` child exited 1 before a child report, with 186
 stderr bytes projected to the fixed `bubblewrap_setup` category. The result is
 **FAIL**: the profile did not establish any child denial, and the precise
-Bubblewrap failure cause remains unknown. No auth, model catalog, inference,
+Bubblewrap failure cause remains unknown. Same-run host diagnostics recorded
+AppArmor enabled, unreadable AppArmor profiles, unprivileged user namespaces
+restricted, system Bubblewrap `0.11.1` present, its namespace marker control
+passing, and a separate unprivileged user-namespace probe failing. These
+observations are consistent with a Bubblewrap prerequisite failure but do not
+prove causation; the tagged [Codex Linux sandbox notes](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/linux-sandbox/README.md)
+describe Bubblewrap and user-namespace requirements. No host policy was
+changed. No auth, model catalog, inference,
 Home Assistant, or external network request was used by the probe. Runner
 process egress was not isolated. The sanitized result is in
 [`codex-stable-0.180.0-experimental-profile-x64-52218639249.json`](artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json).
