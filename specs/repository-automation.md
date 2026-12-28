@@ -104,6 +104,17 @@ uses the exact npm registry only to retrieve the pinned stable package. This
 startup slice does not establish isolation of every App Server built-in or
 tool/MCP descendant, production egress policy, or deployment qualification.
 
+A separate opt-in manual-dispatch input runs stable `0.180.0`'s
+`codex sandbox -- /usr/bin/true` directly on the native x64 runner host, with
+an empty temporary `CODEX_HOME`, `HOME`, and XDG directories. It compares the
+host sandbox path with failures observed under the outer test Bubblewrap
+boundary. The probe records only exit status, output byte counts, timeout,
+and fixed namespace/error markers; it does not retain stdout or stderr. It
+does not authenticate, request a model catalog, start a turn, access HA, or
+isolate the runner process's egress. The package is installed from the
+committed stable lock with lifecycle scripts disabled and exact registry
+retrieval as above. The probe runs only when its manual input is true.
+
 A sixth manual-dispatch input extends that stable `0.180.0` outer Bubblewrap
 probe to a direct `command/exec` child and one App Server-launched
 synthetic stdio MCP child. Each child starts a descendant. The probe uses

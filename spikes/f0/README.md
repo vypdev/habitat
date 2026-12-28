@@ -1344,3 +1344,15 @@ inference, cancellation, full child isolation, production packaging, and either
 Habitat deployment. The project stays pinned to `0.180.0-alpha.5.1`.
 
 Native x64 follow-up [52203395386](https://github.com/vypdev/habitat/actions/runs/52203395386) ran stable Codex `0.180.0` from the committed lock under the test-only outer Bubblewrap harness. Before creating the synthetic auth marker or starting App Server, it invoked `codex sandbox -- /usr/bin/true`; this exited 1 with 496 stderr bytes projected only to `namespace_setup` and fixed `bubblewrap`/`namespace` markers. The App Server built-in `readOnly` child failed with the same category and no child report. Its nested MCP child status was failed with zero tools. The direct system Bubblewrap probe and separate custom MCP wrapper still passed selected synthetic controls. The run did not use provider authentication, model listing, inference, or HA and did not retain raw stderr. The exact cause remains unknown; see `artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52203395386.json`.
+
+## Direct host stable sandbox diagnostic
+
+`codex_stable_host_sandbox_probe.py` runs stable Codex `0.180.0` directly on
+the x64 runner host, outside the test-only outer Bubblewrap used by the
+App Server comparison. It uses a fresh empty `CODEX_HOME`, `HOME`, and XDG
+directories and runs only `codex sandbox -- /usr/bin/true`. It captures stdout
+and stderr in memory, then emits only the command status, byte counts, timeout
+status, and fixed error category/markers. It does not authenticate, request
+models, start a turn, or access HA. The runner process egress remains outside
+the tested boundary. Its workflow input is manual-dispatch-only and defaults
+to false.

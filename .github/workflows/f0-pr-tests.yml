@@ -43,6 +43,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_codex_stable_x64_host_sandbox_probe:
+        description: Run stable Codex 0.180.0 sandbox directly on the native x64 runner host with a private empty Codex home
+        required: false
+        type: boolean
+        default: false
       run_ha_runner_ssh_identity_probe:
         description: Compare the local Linux runner SSH host key with a fingerprint observed from HA Green; no SSH login
         required: false
@@ -440,7 +445,7 @@ jobs:
         if: >-
           github.event_name == 'pull_request' ||
           (github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe))
+          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe))
         with:
           node-version: 24.20.0
           check-latest: false
@@ -450,7 +455,7 @@ jobs:
         if: >-
           github.event_name == 'pull_request' ||
           (github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe))
+          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe))
         shell: bash
         run: |
           set -eu
@@ -491,7 +496,7 @@ jobs:
         if: >-
           github.event_name == 'pull_request' ||
           (github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe))
+          (inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe))
         shell: bash
         run: |
           set -eu
@@ -523,6 +528,56 @@ jobs:
             printf 'native_package=@openai/codex-linux-x64@%s\n' \
               "$(node -p 'require("./node_modules/@openai/codex-linux-x64/package.json").version')"
           )
+
+      - name: Probe stable Codex sandbox directly on native Linux x64 host
+        if: github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_host_sandbox_probe
+        shell: bash
+        run: |
+          set -eu
+          node_path="$(command -v node)"
+          test -x "$node_path"
+          set +e
+          HABITAT_F0_CODEX_PACKAGE_DIR="$RUNNER_TEMP/codex-f0-stable-x64" \
+          HABITAT_F0_NODE="$node_path" \
+            python3 spikes/f0/codex_stable_host_sandbox_probe.py \
+              > "$RUNNER_TEMP/f0-codex-host-sandbox.json"
+          probe_status=$?
+          set -e
+          python3 - "$RUNNER_TEMP/f0-codex-host-sandbox.json" "$probe_status" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as report_file:
+              report = json.load(report_file)
+          print(json.dumps({
+              "result": report.get("result"),
+              "runtime_version_expected": report.get("runtime_version_expected"),
+              "runtime_version_probe_exit_code": report.get("runtime_version_probe_exit_code"),
+              "runtime_version_matches_lock": report.get("runtime_version_matches_lock"),
+              "command": report.get("command"),
+              "sandbox_command_started": report.get("sandbox_command_started"),
+              "sandbox_exit_code": report.get("sandbox_exit_code"),
+              "sandbox_stdout_bytes": report.get("sandbox_stdout_bytes"),
+              "sandbox_stderr_bytes": report.get("sandbox_stderr_bytes"),
+              "sandbox_stderr_category": report.get("sandbox_stderr_category"),
+              "sandbox_stderr_markers": report.get("sandbox_stderr_markers"),
+              "sandbox_timed_out": report.get("sandbox_timed_out"),
+              "sandbox_launch_error_type": report.get("sandbox_launch_error_type"),
+              "private_codex_home_used": report.get("private_codex_home_used"),
+              "private_auth_file_present": report.get("private_auth_file_present"),
+              "authenticated": report.get("authenticated"),
+              "model_catalog_requested": report.get("model_catalog_requested"),
+              "turn_started": report.get("turn_started"),
+              "ha_access": report.get("ha_access"),
+              "runner_process_egress_isolated": report.get("runner_process_egress_isolated"),
+              "raw_stdout_retained": report.get("raw_stdout_retained"),
+              "raw_stderr_retained": report.get("raw_stderr_retained"),
+              "probe_exit_code": int(sys.argv[2]),
+          }, sort_keys=True))
+          expected_status = 0 if report.get("result") == "pass" else 1
+          if report.get("result") not in {"pass", "fail"} or int(sys.argv[2]) != expected_status:
+              raise SystemExit("stable host sandbox probe did not produce a consistent diagnostic")
+          PY
 
       - name: Probe stable Codex 0.180.0 under outer Bubblewrap
         if: github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_bwrap_startup_probe
