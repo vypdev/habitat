@@ -670,6 +670,16 @@ sandbox notes](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/linux
 describe Bubblewrap and user-namespace requirements. No host policy was
 changed.
 
+Upstream status was rechecked on 2026-12-28. The high-UID report in Codex
+[#71275](https://github.com/openai/codex/issues/71275) remains in Backlog, and
+the runner's identity-map evidence does not match that report's trigger.
+Codex [#48681](https://github.com/openai/codex/issues/48681) remains open; its
+nested Bubblewrap/AppArmor symptoms are a plausible comparison, not a proven
+cause on `vypdev`. The latest stable package remains `0.180.0`, while the
+upstream release page lists `0.181.0-alpha` builds. No alpha was substituted:
+there is no evidence that one fixes this failure, and changing the pinned
+runtime requires maintainer approval and a separate qualification run.
+
 Follow-up PR run [52233882086](https://github.com/vypdev/habitat/actions/runs/52233882086)
 passed 237 standard-library checks (236 passed, one macOS-only skip) and all
 31 native x64 loopback OpenSSH checks. Its redacted UID/GID classes and full
