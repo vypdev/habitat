@@ -221,3 +221,5 @@ failed while system Bubblewrap and the custom MCP child passed. The active
 profiles were unreadable, so this does not establish why the built-in command
 failed `namespace_setup`. Runtime child isolation remains **FAIL**. See the
 [sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52201839670.json).
+
+PR run [52203395386](https://github.com/vypdev/habitat/actions/runs/52203395386) found that stable Codex `0.180.0`'s standalone `codex sandbox -- /usr/bin/true` and App Server built-in `readOnly` child both fail with safe `namespace_setup` markers and no child report. Its nested MCP status reported failure with zero tools, while direct system Bubblewrap and the custom MCP wrapper passed selected controls. The failure cause is not established, and the complete runtime child-isolation gate remains **FAIL**. No auth, model, inference, or HA was used. See the [sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52203395386.json).

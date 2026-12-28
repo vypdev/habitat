@@ -691,6 +691,8 @@ confirm AppArmor as the cause or close R-SEC-02. No auth, model listing,
 inference, or HA was used. See the
 [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52201839670.json).
 
+PR run [52203395386](https://github.com/vypdev/habitat/actions/runs/52203395386) passed 216/217 standard-library tests with one macOS-only skip. Stable Codex `0.180.0` failed the standalone `codex sandbox -- /usr/bin/true` probe with exit 1, no stdout, and 496 stderr bytes projected to `namespace_setup`; the App Server `readOnly` command also failed with exit 1, no stdout, and 210 bytes in that category. Neither produced a child report. The nested MCP status reported failure and zero tools, while the independent direct Bubblewrap probe and custom MCP-child slice passed selected controls. No auth, model, inference, HA, or household data was used. Runner process egress was not isolated. This does not close R-SEC-02 or qualify a deployment; see the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52203395386.json).
+
 ## Definition of Done
 
 A capability is ready for its phase only after its owning SDD and versioned

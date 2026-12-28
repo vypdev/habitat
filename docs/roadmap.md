@@ -602,3 +602,5 @@ The separate custom MCP child again passed selected synthetic controls, but
 the Codex built-in `readOnly` command still failed `namespace_setup`. No host
 policy changed and the complete gate remains **NO-GO**. See the
 [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52201839670.json).
+
+PR run [52203395386](https://github.com/vypdev/habitat/actions/runs/52203395386) added a standalone stable `0.180.0` sandbox check on native Linux x64. `codex sandbox -- /usr/bin/true` and the App Server built-in `readOnly` child both failed with safe `namespace_setup` markers and no child report; MCP status was failed with zero tools. The direct system Bubblewrap control and custom App Server MCP wrapper passed selected synthetic checks. This narrows the failure to the stable Codex sandbox paths tested, without identifying its exact cause or proving that all nested namespace creation is unavailable. Runner egress was not isolated. F0 remains **NO-GO**. See the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52203395386.json).

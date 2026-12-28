@@ -240,7 +240,8 @@
         "spikes/f0/test_app_server_bwrap_startup_probe.py",
         "spikes/f0/codex_stable_runtime_probe.py",
         "spikes/f0/test_codex_stable_runtime_probe.py",
-        "spikes/f0/app_server_mcp_landlock_probe.py"
+        "spikes/f0/app_server_mcp_landlock_probe.py",
+        "spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52203395386.json"
       ]
     },
     {
@@ -408,7 +409,8 @@
         "spikes/f0/test_app_server_mcp_probe.py",
         "spikes/f0/codex_stable_mcp_runtime_probe.py",
         "spikes/f0/codex_stable_runtime_probe.py",
-        "spikes/f0/test_codex_stable_runtime_probe.py"
+        "spikes/f0/test_codex_stable_runtime_probe.py",
+        "spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52203395386.json"
       ]
     },
     {
@@ -532,7 +534,8 @@
         "spikes/f0/codex_stable_runtime_probe.py",
         "spikes/f0/test_codex_stable_runtime_probe.py",
         "spikes/f0/compose/codex-stable-mcp-runtime.override.yaml",
-        "spikes/f0/compose/run-codex-stable-mcp-runtime.sh"
+        "spikes/f0/compose/run-codex-stable-mcp-runtime.sh",
+        "spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52203395386.json"
       ]
     }
   ]
