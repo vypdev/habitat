@@ -19,9 +19,33 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
             "category": "user_namespace_unavailable",
             "bytes": 73,
             "exception_type": None,
-            "diagnostic_markers": ["bwrap", "namespace", "permission"],
+            "diagnostic_markers": [
+                "bwrap", "namespace", "uid_map", "permission", "permission_denied",
+            ],
         })
         self.assertNotIn("/private/synthetic-host", repr(summary))
+
+    def test_bubblewrap_stderr_projects_allowlisted_namespace_failure_details(self):
+        summary = probe.summarize_bwrap_stderr(
+            b"bwrap: setting up uid map failed: Invalid argument; AppArmor permission denied /private/path\n"
+        )
+        self.assertEqual(summary["category"], "user_namespace_unavailable")
+        self.assertEqual(summary["diagnostic_markers"], [
+            "bwrap", "namespace", "uid_map", "permission", "permission_denied",
+            "invalid_argument", "apparmor",
+        ])
+        self.assertNotIn("/private/path", repr(summary))
+
+    def test_rpc_error_markers_project_namespace_errno_details(self):
+        markers = probe.safe_error_markers(
+            "bwrap setting up uid_map failed: EINVAL in /private/path"
+        )
+        self.assertEqual(markers, ["bubblewrap", "namespace", "uid_map", "invalid_argument"])
+        self.assertNotIn("/private/path", repr(markers))
+        self.assertEqual(
+            probe.safe_error_markers("bwrap: user namespace setup: Operation not permitted"),
+            ["bubblewrap", "permission", "namespace", "operation_not_permitted"],
+        )
 
     def test_bubblewrap_stderr_classifies_missing_payload_without_retaining_text(self):
         summary = probe.summarize_bwrap_stderr(
@@ -57,7 +81,7 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
         self.assertNotIn("/private/path", summary)
         self.assertEqual(probe.safe_rpc_error_category(None), "message_absent_or_nonstring")
         self.assertEqual(probe.safe_error_markers("bubblewrap failed for /private/path: permission denied"), [
-            "bubblewrap", "permission",
+            "bubblewrap", "permission", "permission_denied",
         ])
         self.assertNotIn("/private/path", repr(probe.safe_error_markers(
             "bubblewrap failed for /private/path: permission denied",
@@ -107,7 +131,7 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
             "server_error_present": True,
             "server_error_category": "sandbox_setup",
             "server_error_bytes": len("bubblewrap failed for /private/path: permission denied"),
-            "server_error_markers": ["bubblewrap", "permission"],
+            "server_error_markers": ["bubblewrap", "permission", "permission_denied"],
             "tool_count": 1,
             "connected": False,
         })
