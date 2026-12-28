@@ -125,7 +125,9 @@ concurrency:
 jobs:
   bwrap-nested-namespace-diagnostic:
     name: Compare direct and nested Bubblewrap namespace setup
-    if: github.event_name == 'workflow_dispatch' && inputs.run_bwrap_nested_namespace_diagnostic
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && inputs.run_bwrap_nested_namespace_diagnostic)
     needs: synthetic-unit-suite
     runs-on:
       group: vypdev

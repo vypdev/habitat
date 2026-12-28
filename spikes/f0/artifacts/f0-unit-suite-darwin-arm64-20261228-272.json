@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-28",
+  "source": "local standard-library unittest summary",
+  "target": {
+    "os": "macOS",
+    "product_version": "27.2.1",
+    "build_version": "26B131",
+    "architecture": "arm64",
+    "python_version": "3.14.6"
+  },
+  "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+  "tested_file_sha256": {
+    "spikes/f0/bwrap_nested_namespace_probe.py": "1b187d0d11ead989787b2256c7bdc8c65bfff58e37cc3da50f37b09d9fdc0bf7",
+    "spikes/f0/test_bwrap_nested_namespace_probe.py": "879731dc950a9bc06eac5cfc9edef9f4a181620e1d2544962776ad556d0ec1ca"
+  },
+  "suite": {
+    "result": "pass",
+    "tests_run": 272,
+    "tests_passed": 271,
+    "tests_skipped": 1,
+    "tests_failed": 0,
+    "tests_errored": 0,
+    "duration_seconds": 2.996,
+    "skip": {
+      "test": "test_child_denies_synthetic_auth_process_network_ipc_and_docker",
+      "reason": "kernel enforcement requires Linux"
+    }
+  },
+  "scope": {
+    "synthetic_tests_only": true,
+    "loopback_only_network_checks": true,
+    "external_network_requested": false,
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference_started": false,
+    "home_assistant_accessed": false,
+    "household_data_used": false
+  },
+  "interpretation": "The complete local standard-library suite passed. The new Bubblewrap stderr signature projection is covered by fixed-input tests. This is native macOS ARM64 unit evidence only; it does not rerun or qualify the native x64 Codex runtime, a deployment, child isolation, or an F0 gate."
+}

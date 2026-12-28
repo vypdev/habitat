@@ -9,6 +9,7 @@ from bwrap_nested_namespace_probe import (
     profile_category,
     stderr_errno,
     stderr_category,
+    stderr_signature,
 )
 
 
@@ -25,6 +26,33 @@ class BubblewrapDiagnosticProjectionTests(unittest.TestCase):
         self.assertEqual(stderr_category(b"permission denied"), "permission_denied")
         self.assertEqual(stderr_category(b"private host path /tmp/private"), "other_or_unspecified")
         self.assertEqual(stderr_category(b""), "empty")
+
+    def test_stderr_signature_projects_specific_failures_without_retaining_text(self):
+        cases = (
+            (
+                b"bwrap: No permissions to create a new namespace, likely because the kernel "
+                b"does not allow non-privileged user namespaces.",
+                "user_namespace_permission_denied",
+            ),
+            (b"bwrap: No permissions to create new namespace.", "user_namespace_permission_denied"),
+            (b"bwrap: setting up uid map: Invalid argument", "uid_map_invalid_argument"),
+            (b"bwrap: setting up gid map: Invalid argument", "gid_map_invalid_argument"),
+            (b"bwrap: setting up uid map: Operation not permitted", "uid_map_permission_denied"),
+            (b"bwrap: setting up gid map: Permission denied", "gid_map_permission_denied"),
+            (
+                b"bwrap: Creating new namespace failed: nesting depth exceeded (ENOSPC)",
+                "namespace_limit_exceeded",
+            ),
+            (
+                b"bwrap: Can't mount proc on /newroot/proc: Operation not permitted",
+                "proc_mount_failed",
+            ),
+            (b"private host path /tmp/private", "other_or_unspecified"),
+            (b"", "none"),
+        )
+        for raw, expected in cases:
+            with self.subTest(raw=raw):
+                self.assertEqual(stderr_signature(raw), expected)
 
     def test_errno_projection_uses_only_fixed_errno_pairs(self):
         self.assertEqual(
@@ -118,22 +146,24 @@ class BubblewrapDiagnosticProjectionTests(unittest.TestCase):
             b'"raw_mountinfo_retained":false},'
             b'"nested_bwrap":{"exit_code":1,"timed_out":false,"stdout_bytes":0,'
             b'"stderr_bytes":44,"stderr_category":"namespace_setup",'
+            b'"stderr_signature":"user_namespace_permission_denied",'
             b'"stderr_errno":{"name":"EPERM","number":1}},'
             b'"nested_variants":{'
             b'"user_only_no_proc":{"exit_code":0,"timed_out":false,"stdout_bytes":0,'
-            b'"stderr_bytes":0,"stderr_category":"empty","stderr_errno":null},'
+            b'"stderr_bytes":0,"stderr_category":"empty","stderr_signature":"none","stderr_errno":null},'
             b'"user_only_with_proc":{"exit_code":1,"timed_out":false,"stdout_bytes":0,'
-            b'"stderr_bytes":44,"stderr_category":"proc_mount","stderr_errno":null},'
+            b'"stderr_bytes":44,"stderr_category":"proc_mount","stderr_signature":"proc_mount_failed","stderr_errno":null},'
             b'"user_pid_no_proc":{"exit_code":0,"timed_out":false,"stdout_bytes":0,'
-            b'"stderr_bytes":0,"stderr_category":"empty","stderr_errno":null},'
+            b'"stderr_bytes":0,"stderr_category":"empty","stderr_signature":"none","stderr_errno":null},'
             b'"user_net_no_proc":{"exit_code":0,"timed_out":false,"stdout_bytes":0,'
-            b'"stderr_bytes":0,"stderr_category":"empty","stderr_errno":null},'
+            b'"stderr_bytes":0,"stderr_category":"empty","stderr_signature":"none","stderr_errno":null},'
             b'"user_ipc_no_proc":{"exit_code":0,"timed_out":false,"stdout_bytes":0,'
-            b'"stderr_bytes":0,"stderr_category":"empty","stderr_errno":null},'
+            b'"stderr_bytes":0,"stderr_category":"empty","stderr_signature":"none","stderr_errno":null},'
             b'"user_uts_no_proc":{"exit_code":0,"timed_out":false,"stdout_bytes":0,'
-            b'"stderr_bytes":0,"stderr_category":"empty","stderr_errno":null},'
+            b'"stderr_bytes":0,"stderr_category":"empty","stderr_signature":"none","stderr_errno":null},'
             b'"full":{"exit_code":1,"timed_out":false,"stdout_bytes":0,'
             b'"stderr_bytes":44,"stderr_category":"namespace_setup",'
+            b'"stderr_signature":"user_namespace_permission_denied",'
             b'"stderr_errno":{"name":"EPERM","number":1}}}}\n'
         )
         projected = _read_inner_report(valid)
@@ -142,6 +172,11 @@ class BubblewrapDiagnosticProjectionTests(unittest.TestCase):
         self.assertTrue(projected["mountinfo_summary"]["available"])
         self.assertEqual(len(projected["nested_variants"]), 7)
         self.assertIsNone(_read_inner_report(b"/private/path\n"))
+        self.assertIsNone(
+            _read_inner_report(valid.replace(
+                b'"user_namespace_permission_denied"', b'"/private/host-path"',
+            ))
+        )
         self.assertIsNone(_read_inner_report(valid.replace(b'"number":1', b'"number":true')))
         self.assertIsNone(_read_inner_report(valid + valid))
 

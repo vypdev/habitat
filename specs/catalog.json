@@ -302,7 +302,8 @@
         "spikes/f0/artifacts/openssh-app-server-preflight-arm64-20261228T144207Z.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-schema-compatibility-arm64-20261228.json",
         "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-c349fe5.json",
-        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52338674312.json"
+        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52338674312.json",
+        "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-272.json"
       ]
     },
     {
@@ -432,7 +433,9 @@
         "spikes/f0/test_restricted_connect_proxy.py",
         "spikes/f0/codex_stable_permission_profile_probe.py",
         "spikes/f0/test_codex_stable_builtin_arm64_probe.py",
-        "spikes/f0/codex_stable_default_profile_auth_probe.py"
+        "spikes/f0/codex_stable_default_profile_auth_probe.py",
+        "spikes/f0/bwrap_nested_namespace_probe.py",
+        "spikes/f0/test_bwrap_nested_namespace_probe.py"
       ],
       "documentation": [
         "specs/README.md",
@@ -517,7 +520,8 @@
         "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-child-matrix-x64-52325691325.json",
         "spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-09.json",
         "spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-10.json",
-        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52338674312.json"
+        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52338674312.json",
+        "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-272.json"
       ]
     },
     {
@@ -689,7 +693,8 @@
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52314297276.json",
         "spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-09.json",
         "spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-10.json",
-        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52338674312.json"
+        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52338674312.json",
+        "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-272.json"
       ]
     }
   ]

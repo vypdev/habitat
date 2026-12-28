@@ -76,6 +76,37 @@ def stderr_errno(stderr: bytes) -> dict[str, int | str] | None:
     return None
 
 
+def stderr_signature(stderr: bytes) -> str:
+    """Project known Bubblewrap failures to fixed, path-free signatures."""
+    sample = stderr[:8192].decode("utf-8", errors="replace").casefold()
+    if not sample.strip():
+        return "none"
+    if (
+        "no permissions to create a new namespace" in sample
+        or "no permissions to create new namespace" in sample
+    ):
+        return "user_namespace_permission_denied"
+    if "setting up uid map" in sample and "invalid argument" in sample:
+        return "uid_map_invalid_argument"
+    if "setting up gid map" in sample and "invalid argument" in sample:
+        return "gid_map_invalid_argument"
+    if "setting up uid map" in sample and (
+        "operation not permitted" in sample or "permission denied" in sample
+    ):
+        return "uid_map_permission_denied"
+    if "setting up gid map" in sample and (
+        "operation not permitted" in sample or "permission denied" in sample
+    ):
+        return "gid_map_permission_denied"
+    if "user namespaces" in sample and "does not support" in sample:
+        return "user_namespace_unsupported"
+    if "nesting depth" in sample or "max_user_namespaces" in sample:
+        return "namespace_limit_exceeded"
+    if "can't mount proc" in sample or "cannot mount proc" in sample:
+        return "proc_mount_failed"
+    return "other_or_unspecified"
+
+
 def mountinfo_summary(raw: str | None) -> dict[str, Any]:
     unavailable = {
         "available": False,
@@ -253,6 +284,7 @@ def _run(
             "stdout_bytes": len(error.stdout) if isinstance(error.stdout, bytes) else 0,
             "stderr_bytes": len(stderr),
             "stderr_category": stderr_category(stderr),
+            "stderr_signature": stderr_signature(stderr),
             "stderr_errno": stderr_errno(stderr),
             "_stdout": b"",
         }
@@ -263,6 +295,7 @@ def _run(
             "stdout_bytes": 0,
             "stderr_bytes": 0,
             "stderr_category": "launch_" + type(error).__name__.casefold(),
+            "stderr_signature": "launch_failed",
             "stderr_errno": None,
             "_stdout": b"",
         }
@@ -272,6 +305,7 @@ def _run(
         "stdout_bytes": len(completed.stdout),
         "stderr_bytes": len(completed.stderr),
         "stderr_category": stderr_category(completed.stderr),
+        "stderr_signature": stderr_signature(completed.stderr),
         "stderr_errno": stderr_errno(completed.stderr),
         "_stdout": completed.stdout if capture_stdout else b"",
     }
@@ -344,7 +378,7 @@ def _read_inner_report(stdout: bytes) -> dict[str, Any] | None:
         return None
     result_keys = {
         "exit_code", "timed_out", "stdout_bytes", "stderr_bytes", "stderr_category",
-        "stderr_errno",
+        "stderr_signature", "stderr_errno",
     }
     allowed_categories = {
         "empty", "proc_mount", "namespace_setup", "permission_denied",
@@ -362,6 +396,14 @@ def _read_inner_report(stdout: bytes) -> dict[str, Any] | None:
         if not _is_errno_projection(result["stderr_errno"]):
             return None
         if not isinstance(result["stderr_category"], str) or result["stderr_category"] not in allowed_categories:
+            return None
+        if not isinstance(result["stderr_signature"], str) or result["stderr_signature"] not in {
+            "none", "user_namespace_permission_denied", "uid_map_invalid_argument",
+            "gid_map_invalid_argument", "uid_map_permission_denied",
+            "gid_map_permission_denied", "user_namespace_unsupported",
+            "namespace_limit_exceeded", "proc_mount_failed", "other_or_unspecified",
+            "launch_failed",
+        }:
             return None
         if result["exit_code"] is not None and type(result["exit_code"]) is not int:
             return None
@@ -454,6 +496,7 @@ def main() -> int:
                     "stdout_bytes": 0,
                     "stderr_bytes": 0,
                     "stderr_category": "probe_error",
+                    "stderr_signature": "launch_failed",
                     "stderr_errno": None,
                 },
                 "nested_variants": {
@@ -463,6 +506,7 @@ def main() -> int:
                         "stdout_bytes": 0,
                         "stderr_bytes": 0,
                         "stderr_category": "probe_error",
+                        "stderr_signature": "launch_failed",
                         "stderr_errno": None,
                     }
                     for name in NESTED_VARIANTS
