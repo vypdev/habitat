@@ -197,6 +197,7 @@
         "spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52201839670.json",
         "spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json",
         "spikes/f0/artifacts/f0-pr-52230597586.json",
+        "spikes/f0/artifacts/f0-pr-52233882086.json",
         "spikes/f0/app_server_bwrap_startup_probe.py",
         "spikes/f0/mcp_bwrap_launcher_probe.py",
         "spikes/f0/mcp_bwrap_launcher.py",
@@ -430,7 +431,8 @@
         "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52213020128.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52214589289.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json",
-        "spikes/f0/artifacts/f0-pr-52230597586.json"
+        "spikes/f0/artifacts/f0-pr-52230597586.json",
+        "spikes/f0/artifacts/f0-pr-52233882086.json"
       ]
     },
     {
@@ -565,7 +567,8 @@
         "spikes/f0/compose/run-codex-stable-mcp-runtime.sh",
         "spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52203395386.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json",
-        "spikes/f0/artifacts/f0-pr-52230597586.json"
+        "spikes/f0/artifacts/f0-pr-52230597586.json",
+        "spikes/f0/artifacts/f0-pr-52233882086.json"
       ]
     }
   ]

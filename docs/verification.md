@@ -761,3 +761,13 @@ and the runner's process egress was outside the tested boundary. The selected
 suite and transport checks pass, but R-SEC-02 remains **FAIL / NO-GO**. See
 [F0 validation](f0-validation.md) and
 [repository automation](../specs/repository-automation.md).
+
+Follow-up PR run [52233882086](https://github.com/vypdev/habitat/actions/runs/52233882086)
+passed the standard suite and 31 native x64 OpenSSH checks. The new redacted
+identity probe showed UID/GID classes within 32-bit range and full identity
+maps, so upstream issue #71275's high-UID condition does not match. The direct
+Codex built-in child still failed without a typed report; its outer-Bubblewrap
+path failed `namespace_setup`. The custom MCP child passed selected controls,
+but no full built-in isolation or HA-to-runner SSH session was established.
+Runner process egress was not isolated. R-SEC-02 remains **FAIL / NO-GO**; see
+the [sanitized artifact](../spikes/f0/artifacts/f0-pr-52233882086.json).

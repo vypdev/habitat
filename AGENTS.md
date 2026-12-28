@@ -442,3 +442,15 @@ pairing, or HAOS qualification. No provider auth, model listing, inference, or
 HA request occurred; runner process egress was not isolated. Keep the Worker
 disabled and F0 **NO-GO**. See [F0 validation](docs/f0-validation.md) and
 [repository automation](specs/repository-automation.md).
+
+PR run [52233882086](https://github.com/vypdev/habitat/actions/runs/52233882086)
+passed the 237-test native x64 suite (one macOS-only skip) and all 31 loopback
+OpenSSH transport checks. The added redacted runner diagnostic reported
+UID/EUID/GID/EGID within the 32-bit range and full identity maps, so the
+upstream high-UID report does not match this host. Stable Codex `0.180.0`
+still failed its direct built-in before child evidence and failed again at
+`namespace_setup` inside outer Bubblewrap; the custom MCP child passed only
+selected controls. The HA-to-runner SSH job was skipped. No provider auth,
+model listing, inference, or HA request occurred; runner process egress was
+not isolated. Keep the Worker disabled and F0 **NO-GO**. See the [sanitized
+result](spikes/f0/artifacts/f0-pr-52233882086.json).

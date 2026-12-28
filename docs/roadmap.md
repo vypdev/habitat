@@ -638,3 +638,13 @@ skipped, so endpoint correlation has not become an authenticated SSH session
 or external Worker deployment. F0 remains **NO-GO**; see the
 [run record](f0-validation.md) and
 [automation contract](../specs/repository-automation.md).
+
+Follow-up PR run [52233882086](https://github.com/vypdev/habitat/actions/runs/52233882086)
+captured only runner ID classes and mapping shapes. All IDs were within the
+32-bit range and both maps were full identity mappings, which rules out the
+high-UID condition in upstream Codex issue #71275 for this runner. The built-in
+still failed `namespace_setup` inside Bubblewrap; the direct-host probe also
+failed without a typed child report, while the separate MCP child passed
+selected controls. AppArmor remains a possible but unproven nested namespace
+cause; no host policy changed. HA-to-runner SSH remained skipped. F0 remains
+**NO-GO**; see the [sanitized run record](../spikes/f0/artifacts/f0-pr-52233882086.json).

@@ -771,6 +771,16 @@ This does not satisfy R-SEC-02 or AC-52; keep the Worker disabled and F0
 **NO-GO**. See the [run record](../docs/f0-validation.md) and
 [manual workflow contract](repository-automation.md).
 
+Follow-up PR run [52233882086](https://github.com/vypdev/habitat/actions/runs/52233882086)
+showed that the runner UID/GID classes are within 32-bit range with full
+identity maps. This does not match the high-UID UID-map report in upstream
+issue [#71275](https://github.com/openai/codex/issues/71275). The built-in
+child still failed `namespace_setup` inside outer Bubblewrap and produced no
+child report; direct-host built-in isolation also remained failed. A custom
+MCP child passed selected controls, which does not satisfy R-SEC-02 or AC-52.
+AppArmor is still only a hypothesis for the nested failure, and no host policy
+was changed. Keep F0 **NO-GO**; see the [sanitized artifact](../spikes/f0/artifacts/f0-pr-52233882086.json).
+
 ## Requirements
 
 | ID | Phase | Required behavior | Acceptance summary |

@@ -73,13 +73,16 @@ Agent Worker disabled and F0 **NO-GO**.
 See the [sanitized workflow evidence](../spikes/f0/artifacts/f0-pr-52230597586.json)
 and the [run log](https://github.com/vypdev/habitat/actions/runs/52230597586).
 
-The native x64 target-verification step now reports only whether the runner's
-UID, effective UID, GID, and effective GID exceed `INT32_MAX`, plus the shape
-of `/proc/self/uid_map` and `gid_map`. It never prints the numeric IDs or raw
-mapping rows. This distinguishes the high-UID UID-map report in upstream
-Codex issue [#71275](https://github.com/openai/codex/issues/71275) from a
-restricted nested-user-namespace path without changing host policy. The
-previous run did not capture these fields, so no cause is assigned yet.
+The native x64 target-verification step reports only whether the runner's UID,
+effective UID, GID, and effective GID exceed `INT32_MAX`, plus the shape of
+`/proc/self/uid_map` and `gid_map`. It never prints numeric IDs or raw mapping
+rows. PR run [52233882086](https://github.com/vypdev/habitat/actions/runs/52233882086)
+reported all four ID classes within the 32-bit range and both maps as
+`identity_full_32bit`, so the high-UID condition in Codex issue
+[#71275](https://github.com/openai/codex/issues/71275) does not match this
+runner. The built-in still failed `namespace_setup` inside outer Bubblewrap;
+the nested cause remains unconfirmed and no host policy changed. See the
+[sanitized diagnostic](../spikes/f0/artifacts/f0-pr-52233882086.json).
 
 For `workflow_dispatch`, an opt-in boolean input can also set up Node 24.20.0,
 install the exact package graph from `spikes/f0/codex-runtime/package-lock.json`
