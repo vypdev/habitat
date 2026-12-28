@@ -1,0 +1,73 @@
+{
+  "codex_runtime": {
+    "bubblewrap_version": "0.11.1",
+    "builtin_command_exec": {
+      "child_report_received": false,
+      "exit_code": 1,
+      "grandchild_report_received": false,
+      "result_received": true,
+      "sandbox_policy_requested": "readOnly",
+      "stderr_bytes": 210,
+      "stderr_category": "namespace_setup",
+      "stderr_markers": [
+        "bubblewrap",
+        "namespace"
+      ]
+    },
+    "ephemeral_thread_started_without_turn": true,
+    "failure_exception_type": "RuntimeError",
+    "fine_grained_namespace_cause_observed": false,
+    "home_assistant_api_accessed": false,
+    "inference": false,
+    "initialize_passed": true,
+    "model_catalog_requested": false,
+    "model_selected": false,
+    "provider_authenticated": false,
+    "standalone_codex_sandbox": {
+      "command": "codex sandbox -- /usr/bin/true",
+      "exit_code": 1,
+      "raw_output_retained": false,
+      "stderr_bytes": 496,
+      "stderr_category": "namespace_setup",
+      "stderr_markers": [
+        "bubblewrap",
+        "namespace"
+      ]
+    },
+    "synthetic_auth_marker_removed_after_stop": true,
+    "synthetic_mcp_child": {
+      "child_report_received": false,
+      "runtime_status": "failed",
+      "startup_error_category": "process_or_transport",
+      "tool_count": 0
+    },
+    "version": "0.180.0"
+  },
+  "f0_builtin_isolation_gate": "fail",
+  "f0_status": "NO-GO",
+  "run": {
+    "event": "workflow_dispatch",
+    "head_sha": "fa553aa223c468a0798ab2fded51f7e76b674b42",
+    "id": 52264902452,
+    "job_id": 161627457720
+  },
+  "runner_process_egress_isolated": false,
+  "schema_version": 1,
+  "source": "Sanitized projection of GitHub Actions workflow logs; raw logs not retained",
+  "suite": {
+    "duration_seconds": 2.313,
+    "result": "pass",
+    "skip_reason_class": "macOS_only",
+    "tests_passed": 251,
+    "tests_run": 252,
+    "tests_skipped": 1
+  },
+  "target": {
+    "architecture": "x86_64",
+    "execution_mode": "native",
+    "os": "Linux",
+    "python": "3.11.17",
+    "runner_group": "vypdev"
+  },
+  "temporary_runtime_and_synthetic_state_cleanup": "passed"
+}

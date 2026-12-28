@@ -521,7 +521,8 @@
         "spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json",
         "spikes/f0/codex_stable_builtin_arm64_probe.py",
         "spikes/f0/compose/codex-stable-builtin-arm64.override.yaml",
-        "spikes/f0/artifacts/codex-stable-0.180.0-builtin-child-arm64.json"
+        "spikes/f0/artifacts/codex-stable-0.180.0-builtin-child-arm64.json",
+        "spikes/f0/artifacts/f0-stable-bwrap-diagnostic-x64-52264902452.json"
       ]
     },
     {
@@ -622,7 +623,8 @@
         "spikes/f0/artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json",
         "spikes/f0/artifacts/f0-pr-52230597586.json",
         "spikes/f0/artifacts/f0-pr-52233882086.json",
-        "spikes/f0/artifacts/f0-pr-52255471365.json"
+        "spikes/f0/artifacts/f0-pr-52255471365.json",
+        "spikes/f0/artifacts/f0-stable-bwrap-diagnostic-x64-52264902452.json"
       ]
     }
   ]
