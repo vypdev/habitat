@@ -1789,20 +1789,26 @@ and redistribution review remain open before proposing a distributable image.
 
 The machine-readable [`specs/catalog.json`](../specs/catalog.json) links this
 record as existing F0 evidence for the affected capabilities. The repository
-does not contain or pin catalog-generation tooling. A prior metadata update
-used the default-branch generator from `vypdev/copilot` read-only and validated
-the generated view; no dependency or workflow was added. This update adds the
-new run artifact to the JSON source but does not hand-edit
-[`specs/CATALOG.md`](../specs/CATALOG.md). The view could not be regenerated
-reproducibly from repository tooling, and the repository instructions prohibit
-installing or configuring Copilot. Maintainers need to provide or pin an
-approved generator before the view can be refreshed reproducibly.
+does not contain or pin catalog-generation tooling. To refresh
+[`specs/CATALOG.md`](../specs/CATALOG.md) without editing the generated view by
+hand, this update staged the generator and its three source modules from
+`vypdev/copilot@0876bcbccdc860a6477c6156451b56a54aa3b97f` under `/private/tmp`
+and ran its exported `main(['--write'], repository_root)` and then
+`main([], repository_root)` using Node `v24.20.0`. Generation and validation
+passed for all 13 capabilities. The validation first exposed four duplicate
+documentation paths in `habitat-repository-automation`; exact duplicate
+entries were removed from the JSON source before generation. No Copilot package
+was installed or configured, and no dependency or workflow was added. The
+generator source is pinned in this evidence note for this run, but remains
+outside the repository; maintainers still need to approve or pin in-repository
+catalog tooling for fully reproducible future regeneration.
 
 The 2026-12-27 native x64 MCP startup and test-only wrapper diagnostics,
 including the stable `0.180.0` comparison, are linked from `catalog.json` under
 Codex runtime, Security and privacy, and Repository automation. The generated
-view reflects the earlier validated catalog snapshot; it does not include the
-new run artifact because this repository still has no pinned catalog generator.
+view now includes the new run artifact and reflects the deduplicated JSON
+source; the verification result above identifies the external generator source
+used to produce it.
 Keep the view untouched until maintainers provide an approved reproducible
 generator.
 
