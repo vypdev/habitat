@@ -395,3 +395,10 @@ nested Bubblewrap MCP server connected. No MCP tool-call or child report was
 received, so this run does not qualify the nested child boundary. The launch
 failure remains unclassified. See the
 [sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52197334081.json).
+
+Run [52198108313](https://github.com/vypdev/habitat/actions/runs/52198108313)
+showed `runtimeStatus: failed` in a typed MCP status row after thread start.
+That diagnostic did not read the schema's `toolsError` field, so it did not
+identify the nested launcher cause. No MCP call or child report was received;
+transport and isolation remain unqualified. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52198108313.json).

@@ -73,8 +73,8 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
             "result": {"data": [{
                 "name": "habitat_f0_outer_boundary",
                 "runtimeStatus": "failed",
-                "errorMessage": "bubblewrap failed for /private/path: permission denied",
-                "tools": [],
+                "toolsError": "bubblewrap failed for /private/path: permission denied",
+                "tools": {"synthetic_tool": {}},
                 "privateDetails": "synthetic secret text",
             }]},
         }, "habitat_f0_outer_boundary")
@@ -87,7 +87,7 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
             "runtime_category": "failed",
             "server_error_present": True,
             "server_error_category": "sandbox_setup",
-            "tool_count": 0,
+            "tool_count": 1,
             "connected": False,
         })
         self.assertNotIn("/private/path", repr(summary))

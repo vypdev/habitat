@@ -644,6 +644,14 @@ child report occurred. The launcher failure was not safely classified. No
 provider auth, model listing, inference, HA, or household data was used. See
 the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52197334081.json).
 
+PR run [52198108313](https://github.com/vypdev/habitat/actions/runs/52198108313)
+passed 216/217 tests with one macOS-only skip. The synthetic thread started,
+and the direct `readOnly` command again failed with `sandbox_setup`. MCP
+status returned a typed row with runtime status `failed`; the probe version
+did not project the schema's `toolsError` or count object-shaped tools, so no
+safe launch cause was available. No tool-call or child report occurred. See
+the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52198108313.json).
+
 ## Definition of Done
 
 A capability is ready for its phase only after its owning SDD and versioned

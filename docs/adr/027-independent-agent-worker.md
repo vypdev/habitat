@@ -595,3 +595,10 @@ failed the `readOnly` built-in child and did not report the nested MCP server
 connected. No MCP tool-call or child report occurred. This leaves the
 all-child isolation gate **FAIL** and the Agent Worker disabled. See the
 [sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52197334081.json).
+
+Run [52198108313](https://github.com/vypdev/habitat/actions/runs/52198108313)
+started the synthetic thread but received MCP status `failed`. The probe did
+not inspect `toolsError`, and no MCP tool-call or child report was received.
+The Worker isolation gate remains **FAIL** and the Agent Worker stays disabled.
+See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52198108313.json).

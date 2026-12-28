@@ -137,11 +137,16 @@ def safe_mcp_status_summary(response: object, server_name: str) -> dict:
         None,
     ) if isinstance(rows, list) else None
     runtime = row.get("runtimeStatus") if isinstance(row, dict) else None
-    detail = row.get("errorMessage") if isinstance(row, dict) else None
+    detail = None
+    if isinstance(row, dict):
+        detail = row.get("toolsError")
+        if not isinstance(detail, str) or not detail:
+            detail = row.get("errorMessage")
     tools = row.get("tools") if isinstance(row, dict) else None
     runtime_category = (
         runtime if isinstance(runtime, str) and runtime in {
-            "connected", "starting", "failed", "stopped", "disabled",
+            "notStarted", "starting", "connected", "authenticationRequired",
+            "failed", "cancelled", "disabled",
         }
         else "other_or_absent"
     )
@@ -154,7 +159,7 @@ def safe_mcp_status_summary(response: object, server_name: str) -> dict:
         "runtime_category": runtime_category,
         "server_error_present": isinstance(detail, str) and bool(detail),
         "server_error_category": safe_rpc_error_category(detail) if isinstance(detail, str) and detail else None,
-        "tool_count": len(tools) if isinstance(tools, list) else None,
+        "tool_count": len(tools) if isinstance(tools, (dict, list)) else None,
         "connected": runtime_category == "connected",
     }
 

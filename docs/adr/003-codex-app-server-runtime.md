@@ -185,3 +185,10 @@ failed `readOnly` built-in command and did not report the nested MCP server
 connected. No MCP tool-call or child report was received; the launcher cause
 remains unknown. Runtime child isolation is still unqualified. See the
 [sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52197334081.json).
+
+PR run [52198108313](https://github.com/vypdev/habitat/actions/runs/52198108313)
+received MCP status `failed` after the ephemeral thread started. This probe
+version did not inspect the schema's `toolsError` field or count object-shaped
+tool catalogs, so it could not safely identify the startup cause. The direct
+child and overall runtime remain **FAIL / unqualified**. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52198108313.json).
