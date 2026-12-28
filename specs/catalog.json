@@ -297,6 +297,7 @@
         "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-child-matrix-x64-52293348565.json",
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52314297276.json",
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52321980975.json",
+        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52324645047.json",
         "spikes/f0/artifacts/openssh-app-server-preflight-arm64-20261228T144207Z.json"
       ]
     },
@@ -507,7 +508,8 @@
         "spikes/f0/artifacts/bwrap-container-seccomp-diagnostic-arm64-20261228.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-child-matrix-x64-52293348565.json",
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52314297276.json",
-        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52321980975.json"
+        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52321980975.json",
+        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52324645047.json"
       ]
     },
     {
@@ -567,6 +569,7 @@
         "spikes/f0/artifacts/f0-stable-bwrap-diagnostic-x64-52264902452.json",
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52314297276.json",
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52321980975.json",
+        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52324645047.json",
         "spikes/f0/artifacts/openssh-app-server-preflight-arm64-20261228T144207Z.json"
       ]
     },
