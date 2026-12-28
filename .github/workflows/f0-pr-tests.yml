@@ -262,17 +262,19 @@ jobs:
           install_dir="$RUNNER_TEMP/codex-f0-alpha-x64"
           npm_home="$RUNNER_TEMP/f0-alpha-npm-home"
           npm_cache="$RUNNER_TEMP/f0-alpha-npm-cache"
-          npm_config="$RUNNER_TEMP/f0-alpha-empty.npmrc"
+          npm_user_config="$RUNNER_TEMP/f0-alpha-user.npmrc"
+          npm_global_config="$RUNNER_TEMP/f0-alpha-global.npmrc"
           npm_tmp="$RUNNER_TEMP/f0-alpha-npm-tmp"
           mkdir -m 700 -p "$install_dir" "$npm_home" "$npm_cache" "$npm_tmp"
-          : > "$npm_config"
+          : > "$npm_user_config"
+          : > "$npm_global_config"
           printf '%s\n' \
             '{"name":"habitat-f0-codex-alpha-probe","version":"0.0.0","private":true,"dependencies":{"@openai/codex":"0.181.0-alpha.33"}}' \
             > "$install_dir/package.json"
           (
             cd "$install_dir"
             env -i PATH="$PATH" HOME="$npm_home" TMPDIR="$npm_tmp" \
-              NPM_CONFIG_USERCONFIG="$npm_config" NPM_CONFIG_GLOBALCONFIG="$npm_config" \
+              NPM_CONFIG_USERCONFIG="$npm_user_config" NPM_CONFIG_GLOBALCONFIG="$npm_global_config" \
               NPM_CONFIG_CACHE="$npm_cache" \
               npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-exact \
                 --fetch-retries=0 --fetch-timeout=20000 \
@@ -301,7 +303,7 @@ jobs:
           print(json.dumps({"resolved_package_count": len(resolved), "registry_host": "registry.npmjs.org"}))
           PY
             env -i PATH="$PATH" HOME="$npm_home" TMPDIR="$npm_tmp" \
-              NPM_CONFIG_USERCONFIG="$npm_config" NPM_CONFIG_GLOBALCONFIG="$npm_config" \
+              NPM_CONFIG_USERCONFIG="$npm_user_config" NPM_CONFIG_GLOBALCONFIG="$npm_global_config" \
               NPM_CONFIG_CACHE="$npm_cache" \
               npm ci --ignore-scripts --no-audit --no-fund \
                 --fetch-retries=0 --fetch-timeout=20000 \
@@ -380,7 +382,8 @@ jobs:
             "$RUNNER_TEMP/codex-f0-alpha-x64" \
             "$RUNNER_TEMP/f0-alpha-npm-home" \
             "$RUNNER_TEMP/f0-alpha-npm-cache" \
-            "$RUNNER_TEMP/f0-alpha-empty.npmrc" \
+            "$RUNNER_TEMP/f0-alpha-user.npmrc" \
+            "$RUNNER_TEMP/f0-alpha-global.npmrc" \
             "$RUNNER_TEMP/f0-alpha-npm-tmp" \
             "$RUNNER_TEMP/f0-codex-alpha-license-inventory.json" \
             "$RUNNER_TEMP/f0-codex-alpha-license-inventory.stdout.json" \
