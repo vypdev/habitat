@@ -635,6 +635,15 @@ is **FAIL** evidence for the tested direct child and no evidence for nested
 MCP-child isolation. See the
 [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52195303790.json).
 
+PR run [52197334081](https://github.com/vypdev/habitat/actions/runs/52197334081)
+passed 215/216 tests with one macOS-only skip. Delaying the synthetic auth
+file until after `thread/start` allowed the ephemeral thread to start, but the
+`readOnly` built-in command still exited 1 with `sandbox_setup`, and App
+Server did not report the nested MCP server connected. No MCP tool-call or
+child report occurred. The launcher failure was not safely classified. No
+provider auth, model listing, inference, HA, or household data was used. See
+the [sanitized artifact](../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52197334081.json).
+
 ## Definition of Done
 
 A capability is ready for its phase only after its owning SDD and versioned

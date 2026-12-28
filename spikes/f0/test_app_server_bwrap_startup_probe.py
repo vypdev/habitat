@@ -68,6 +68,31 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
             "present": False, "code": None, "category": "message_absent_or_nonstring",
         })
 
+    def test_mcp_status_summary_drops_error_text_and_unknown_fields(self):
+        summary = probe.safe_mcp_status_summary({
+            "result": {"data": [{
+                "name": "habitat_f0_outer_boundary",
+                "runtimeStatus": "failed",
+                "errorMessage": "bubblewrap failed for /private/path: permission denied",
+                "tools": [],
+                "privateDetails": "synthetic secret text",
+            }]},
+        }, "habitat_f0_outer_boundary")
+        self.assertEqual(summary, {
+            "response_typed": True,
+            "rpc_error_present": False,
+            "rpc_error_code": None,
+            "rpc_error_category": None,
+            "server_row_present": True,
+            "runtime_category": "failed",
+            "server_error_present": True,
+            "server_error_category": "sandbox_setup",
+            "tool_count": 0,
+            "connected": False,
+        })
+        self.assertNotIn("/private/path", repr(summary))
+        self.assertNotIn("synthetic secret text", repr(summary))
+
     def test_probe_config_excludes_secret_named_child_environment_variables(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             path = probe._write_probe_config(pathlib.Path(temporary_directory))

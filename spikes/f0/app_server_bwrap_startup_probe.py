@@ -127,6 +127,38 @@ def safe_rpc_error_summary(response: object) -> dict:
     }
 
 
+def safe_mcp_status_summary(response: object, server_name: str) -> dict:
+    """Project one MCP status row to a fixed, non-content-bearing summary."""
+    result = response.get("result") if isinstance(response, dict) else None
+    error_summary = safe_rpc_error_summary(response)
+    rows = result.get("data", []) if isinstance(result, dict) else []
+    row = next(
+        (item for item in rows if isinstance(item, dict) and item.get("name") == server_name),
+        None,
+    ) if isinstance(rows, list) else None
+    runtime = row.get("runtimeStatus") if isinstance(row, dict) else None
+    detail = row.get("errorMessage") if isinstance(row, dict) else None
+    tools = row.get("tools") if isinstance(row, dict) else None
+    runtime_category = (
+        runtime if isinstance(runtime, str) and runtime in {
+            "connected", "starting", "failed", "stopped", "disabled",
+        }
+        else "other_or_absent"
+    )
+    return {
+        "response_typed": isinstance(result, dict),
+        "rpc_error_present": error_summary["present"],
+        "rpc_error_code": error_summary["code"],
+        "rpc_error_category": error_summary["category"] if error_summary["present"] else None,
+        "server_row_present": isinstance(row, dict),
+        "runtime_category": runtime_category,
+        "server_error_present": isinstance(detail, str) and bool(detail),
+        "server_error_category": safe_rpc_error_category(detail) if isinstance(detail, str) and detail else None,
+        "tool_count": len(tools) if isinstance(tools, list) else None,
+        "connected": runtime_category == "connected",
+    }
+
+
 class _Listener:
     def __init__(self, family: int, address):
         self.socket = socket.socket(family, socket.SOCK_STREAM)
@@ -897,18 +929,22 @@ def _inside() -> int:
                 "jsonrpc": "2.0", "id": 4, "method": "mcpServerStatus/list",
                 "params": {"serverName": "habitat_f0_outer_boundary", "threadId": thread_id, "detail": "full", "limit": 10},
             }
+            report["protocol_methods_sent"].append("mcpServerStatus/list")
             server.stdin.write((json.dumps(status_request, separators=(",", ":")) + "\n").encode())
             server.stdin.flush()
             status_response = _read_rpc_response(server, 4, stdout_buffer, timeout=10.0)
-            status_result = status_response.get("result") if isinstance(status_response, dict) else None
-            status_rows = status_result.get("data", []) if isinstance(status_result, dict) else []
-            status_row = next(
-                (row for row in status_rows if isinstance(row, dict) and row.get("name") == "habitat_f0_outer_boundary"),
-                None,
-            )
-            checks["app_server_connected_to_synthetic_mcp_child"] = (
-                isinstance(status_row, dict) and status_row.get("runtimeStatus") == "connected"
-            )
+            status_summary = safe_mcp_status_summary(status_response, "habitat_f0_outer_boundary")
+            report["mcp_status_response_typed"] = status_summary["response_typed"]
+            report["mcp_status_rpc_error_present"] = status_summary["rpc_error_present"]
+            report["mcp_status_rpc_error_code"] = status_summary["rpc_error_code"]
+            report["mcp_status_rpc_error_category"] = status_summary["rpc_error_category"]
+            report["mcp_status_server_row_present"] = status_summary["server_row_present"]
+            report["mcp_status_runtime_category"] = status_summary["runtime_category"]
+            report["mcp_status_server_error_present"] = status_summary["server_error_present"]
+            report["mcp_status_server_error_category"] = status_summary["server_error_category"]
+            report["mcp_status_tool_count"] = status_summary["tool_count"]
+            checks["mcp_status_response_typed"] = report["mcp_status_response_typed"]
+            checks["app_server_connected_to_synthetic_mcp_child"] = status_summary["connected"]
             if not checks["app_server_connected_to_synthetic_mcp_child"]:
                 raise RuntimeError("synthetic_mcp_child_not_connected")
 
@@ -919,6 +955,7 @@ def _inside() -> int:
                     "tool": "f0_boundary_report", "arguments": {},
                 },
             }
+            report["protocol_methods_sent"].append("mcpServer/tool/call")
             server.stdin.write((json.dumps(mcp_call_request, separators=(",", ":")) + "\n").encode())
             server.stdin.flush()
             mcp_response = _read_rpc_response(server, 5, stdout_buffer, timeout=10.0)
@@ -966,7 +1003,6 @@ def _inside() -> int:
                 mcp_child_report and mcp_child_report.get("descendant_result_received") is True
             )
             checks["mcp_grandchild_result_received"] = report["mcp_grandchild_result_received"]
-            report["protocol_methods_sent"].extend(["mcpServerStatus/list", "mcpServer/tool/call"])
             report["tool_calls"] = 1
         else:
             checks["no_account_model_thread_or_tool_rpc_sent"] = True

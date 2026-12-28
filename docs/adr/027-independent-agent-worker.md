@@ -588,3 +588,10 @@ Because the thread-start response was not safely classified, the cause remains
 unknown; this run supplies no nested MCP isolation evidence and keeps the
 Worker disabled. See the
 [sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52195303790.json).
+
+Follow-up run [52197334081](https://github.com/vypdev/habitat/actions/runs/52197334081)
+started an ephemeral thread after delaying the synthetic auth file, but still
+failed the `readOnly` built-in child and did not report the nested MCP server
+connected. No MCP tool-call or child report occurred. This leaves the
+all-child isolation gate **FAIL** and the Agent Worker disabled. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52197334081.json).

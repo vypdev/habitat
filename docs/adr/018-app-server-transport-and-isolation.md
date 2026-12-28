@@ -387,3 +387,11 @@ thread-start cause was not safely classified and remains unknown. The direct
 child probe failed and the nested MCP child's isolation was not exercised;
 no provider auth, model, inference, or HA was used. See the
 [sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52195303790.json).
+
+Follow-up run [52197334081](https://github.com/vypdev/habitat/actions/runs/52197334081)
+started the thread after delaying the synthetic auth file, but the
+`readOnly` direct command still failed and App Server did not report the
+nested Bubblewrap MCP server connected. No MCP tool-call or child report was
+received, so this run does not qualify the nested child boundary. The launch
+failure remains unclassified. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52197334081.json).

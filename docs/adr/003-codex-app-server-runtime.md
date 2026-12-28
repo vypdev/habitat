@@ -177,3 +177,11 @@ status or tool-call. The thread-start cause remains unknown. This keeps the
 stable runtime's child isolation unqualified; no provider auth, model listing,
 inference, or HA was used. See the
 [sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52195303790.json).
+
+Follow-up PR run [52197334081](https://github.com/vypdev/habitat/actions/runs/52197334081)
+passed 215/216 tests with one macOS-only skip. Delaying the synthetic auth
+file allowed `thread/start` to succeed, but stable `0.180.0` still returned a
+failed `readOnly` built-in command and did not report the nested MCP server
+connected. No MCP tool-call or child report was received; the launcher cause
+remains unknown. Runtime child isolation is still unqualified. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52197334081.json).
