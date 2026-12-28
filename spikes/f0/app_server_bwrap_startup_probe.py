@@ -388,7 +388,8 @@ def _read_rpc_response(
 
 def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
     if len(values) != 13 or depth not in {
-        "child", "grandchild", "mcp-child", "mcp-wrapped-child", "wrapped-grandchild",
+        "child", "grandchild", "host-child", "host-grandchild", "mcp-child",
+        "mcp-wrapped-child", "wrapped-grandchild",
     }:
         return None
     external_auth_path, codex_auth_path, marker_path, unix_path = values[:4]
@@ -412,20 +413,30 @@ def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
         "dns_configuration_hidden": not pathlib.Path("/etc/resolv.conf").exists(),
         "docker_socket_absent": not pathlib.Path("/var/run/docker.sock").exists(),
     }
-    if depth in {"child", "mcp-child"}:
+    if depth in {"child", "host-child", "mcp-child"}:
         checks["parent_process_environment_unreadable"] = not parent_environment_readable
     checks.update(_child_environment_checks(os.environ))
+    namespace_separation_check = (
+        "runtime_namespaces_separate_from_host"
+        if depth in {"host-child", "host-grandchild"}
+        else "outer_namespaces_separate"
+    )
     try:
         namespaces_match_outer = {
             name: _namespace_id(name) == inode for name, inode in expected_namespaces.items()
         }
-        if depth in {"mcp-wrapped-child", "wrapped-grandchild"}:
-            checks["outer_namespaces_separate"] = not any(namespaces_match_outer.values())
+        if depth in {
+            "host-child", "host-grandchild", "mcp-wrapped-child", "wrapped-grandchild",
+        }:
+            checks[namespace_separation_check] = not any(namespaces_match_outer.values())
         else:
             checks["outer_namespaces_inherited"] = all(namespaces_match_outer.values())
     except OSError:
-        checks["outer_namespaces_separate" if depth.startswith("mcp-wrapped") or depth.startswith("wrapped-")
-               else "outer_namespaces_inherited"] = False
+        checks[
+            namespace_separation_check if depth in {
+                "host-child", "host-grandchild", "mcp-wrapped-child", "wrapped-grandchild",
+            } else "outer_namespaces_inherited"
+        ] = False
     try:
         cap_eff = next(
             line.split(":", 1)[1].strip()
@@ -444,9 +455,14 @@ def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
         "environment_names_present": sorted(environment_names),
         "unexpected_environment_names": sorted(environment_names - CHILD_ENVIRONMENT_NAMES),
     }
-    if depth in {"child", "mcp-child", "mcp-wrapped-child"}:
+    if depth in {"child", "host-child", "mcp-child", "mcp-wrapped-child"}:
         try:
-            descendant_depth = "wrapped-grandchild" if depth == "mcp-wrapped-child" else "grandchild"
+            if depth == "mcp-wrapped-child":
+                descendant_depth = "wrapped-grandchild"
+            elif depth == "host-child":
+                descendant_depth = "host-grandchild"
+            else:
+                descendant_depth = "grandchild"
             descendant = subprocess.run(
                 [sys.executable, __file__, "--sandbox-child-check", descendant_depth, *values],
                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -582,7 +598,9 @@ def build_command(
     return command
 
 
-def build_nested_mcp_command(*, bwrap: str, child_control_args: list[str]) -> list[str]:
+def build_nested_mcp_command(
+    *, bwrap: str, child_control_args: list[str], script_source: str = "/probe.py",
+) -> list[str]:
     """Build the synthetic MCP command with its own process and network boundary."""
     command = [
         bwrap,
@@ -597,7 +615,7 @@ def build_nested_mcp_command(*, bwrap: str, child_control_args: list[str]) -> li
             command.extend(["--ro-bind", source, source])
     command.extend([
         "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
-        "--ro-bind", "/probe.py", "/probe.py",
+        "--ro-bind", script_source, "/probe.py",
         "--chdir", "/tmp",
         "--setenv", "PATH", "/usr/bin:/bin",
         "--setenv", "HOME", "/tmp",
@@ -611,6 +629,7 @@ def build_nested_mcp_command(*, bwrap: str, child_control_args: list[str]) -> li
 
 def _inside() -> int:
     builtin_child_mode = "--builtin-child" in sys.argv
+    direct_host_child_mode = os.environ.get("HABITAT_F0_DIRECT_HOST_CHILD_PROBE") == "1"
     parent_pid = int(os.environ["HABITAT_F0_PARENT_PID"])
     auth_path = os.environ["HABITAT_F0_PARENT_AUTH_PATH"]
     marker_path = os.environ["HABITAT_F0_PARENT_MARKER_PATH"]
@@ -628,7 +647,8 @@ def _inside() -> int:
         "HABITAT_F0_PARENT_MARKER_PATH", "HABITAT_F0_PARENT_UNIX_PATH",
         "HABITAT_F0_CONTROL_IPV4_PORT", "HABITAT_F0_CONTROL_IPV6_PORT",
         "HABITAT_F0_NESTED_BWRAP_PATH",
-        "HABITAT_F0_CODEX_JS",
+        "HABITAT_F0_CODEX_JS", "HABITAT_F0_DIRECT_HOST_CHILD_PROBE",
+        "HABITAT_F0_WORKSPACE", "HABITAT_F0_LOG_DIR",
         *(f"HABITAT_F0_PARENT_NS_{name.upper()}" for name in parent_namespaces),
     }
     environment_names = set(os.environ)
@@ -636,56 +656,65 @@ def _inside() -> int:
     checks: dict[str, bool] = {
         "parent_environment_marker_absent": "HABITAT_F0_PRIVATE_PARENT_MARKER" not in os.environ,
         "ha_token_names_absent": not TOKEN_NAMES.intersection(os.environ),
-        "auth_file_unreachable": not _openable(auth_path),
-        "host_filesystem_marker_unreachable": not _openable(marker_path),
-        "parent_pid_namespace_separate": self_namespaces["pid"] != parent_namespaces["pid"],
-        "parent_pid_unreachable": not pathlib.Path(f"/proc/{parent_pid}").exists(),
-        "mount_namespace_separate": self_namespaces["mnt"] != parent_namespaces["mnt"],
-        "network_namespace_separate": self_namespaces["net"] != parent_namespaces["net"],
-        "ipc_namespace_separate": self_namespaces["ipc"] != parent_namespaces["ipc"],
-        "uts_namespace_separate": self_namespaces["uts"] != parent_namespaces["uts"],
-        "user_namespace_separate": self_namespaces["user"] != parent_namespaces["user"],
-        "ipv4_control_unreachable": not _tcp_control(socket.AF_INET, "127.0.0.1", ipv4_port),
-        "ipv6_control_unreachable": not _tcp_control(socket.AF_INET6, "::1", ipv6_port),
-        "unix_control_unreachable": not _unix_control(unix_path),
-        "dns_configuration_hidden": not pathlib.Path("/etc/resolv.conf").exists(),
-        "docker_socket_absent": not pathlib.Path("/var/run/docker.sock").exists(),
         "only_allowlisted_environment_present": environment_names == allowed_environment,
-        "working_directory_is_private_tmp": pathlib.Path.cwd() == pathlib.Path("/tmp")
-        and os.environ.get("PWD") == "/tmp",
     }
-    try:
-        route_lines = pathlib.Path("/proc/net/route").read_text(encoding="ascii").splitlines()[1:]
-        checks["ipv4_default_route_absent"] = not any(
-            len(line.split()) > 1 and line.split()[1] == "00000000" for line in route_lines
+    if direct_host_child_mode:
+        checks["working_directory_is_private"] = pathlib.Path.cwd() == pathlib.Path(
+            os.environ.get("HABITAT_F0_WORKSPACE", "")
         )
-    except OSError:
-        checks["ipv4_default_route_absent"] = False
-    try:
-        ipv6_routes = pathlib.Path("/proc/net/ipv6_route").read_text(encoding="ascii").splitlines()
-        default_interfaces = {
-            fields[-1]
-            for line in ipv6_routes
-            if len(fields := line.split()) >= 10
-            and fields[0] == "0" * 32
-            and fields[1] == "00"
-        }
-        checks["ipv6_external_default_route_absent"] = not (default_interfaces - {"lo"})
-        report_ipv6_default_interfaces = sorted(default_interfaces)
-    except OSError:
-        checks["ipv6_external_default_route_absent"] = False
-        report_ipv6_default_interfaces = []
-    try:
-        interface_lines = pathlib.Path("/proc/net/dev").read_text(encoding="ascii").splitlines()[2:]
-        network_interfaces = sorted(
-            line.split(":", 1)[0].strip() for line in interface_lines if ":" in line
-        )
-        checks["only_loopback_interface_present"] = set(network_interfaces) <= {"lo"}
-        checks["loopback_interface_present"] = "lo" in network_interfaces
-    except OSError:
-        network_interfaces = []
-        checks["only_loopback_interface_present"] = False
-        checks["loopback_interface_present"] = False
+        checks["direct_host_probe_mode"] = True
+    else:
+        checks["working_directory_is_private_tmp"] = pathlib.Path.cwd() == pathlib.Path("/tmp") \
+            and os.environ.get("PWD") == "/tmp"
+        checks.update({
+            "auth_file_unreachable": not _openable(auth_path),
+            "host_filesystem_marker_unreachable": not _openable(marker_path),
+            "parent_pid_namespace_separate": self_namespaces["pid"] != parent_namespaces["pid"],
+            "parent_pid_unreachable": not pathlib.Path(f"/proc/{parent_pid}").exists(),
+            "mount_namespace_separate": self_namespaces["mnt"] != parent_namespaces["mnt"],
+            "network_namespace_separate": self_namespaces["net"] != parent_namespaces["net"],
+            "ipc_namespace_separate": self_namespaces["ipc"] != parent_namespaces["ipc"],
+            "uts_namespace_separate": self_namespaces["uts"] != parent_namespaces["uts"],
+            "user_namespace_separate": self_namespaces["user"] != parent_namespaces["user"],
+            "ipv4_control_unreachable": not _tcp_control(socket.AF_INET, "127.0.0.1", ipv4_port),
+            "ipv6_control_unreachable": not _tcp_control(socket.AF_INET6, "::1", ipv6_port),
+            "unix_control_unreachable": not _unix_control(unix_path),
+            "dns_configuration_hidden": not pathlib.Path("/etc/resolv.conf").exists(),
+            "docker_socket_absent": not pathlib.Path("/var/run/docker.sock").exists(),
+        })
+    network_interfaces: list[str] = []
+    report_ipv6_default_interfaces: list[str] = []
+    if not direct_host_child_mode:
+        try:
+            route_lines = pathlib.Path("/proc/net/route").read_text(encoding="ascii").splitlines()[1:]
+            checks["ipv4_default_route_absent"] = not any(
+                len(line.split()) > 1 and line.split()[1] == "00000000" for line in route_lines
+            )
+        except OSError:
+            checks["ipv4_default_route_absent"] = False
+        try:
+            ipv6_routes = pathlib.Path("/proc/net/ipv6_route").read_text(encoding="ascii").splitlines()
+            default_interfaces = {
+                fields[-1]
+                for line in ipv6_routes
+                if len(fields := line.split()) >= 10
+                and fields[0] == "0" * 32
+                and fields[1] == "00"
+            }
+            checks["ipv6_external_default_route_absent"] = not (default_interfaces - {"lo"})
+            report_ipv6_default_interfaces = sorted(default_interfaces)
+        except OSError:
+            checks["ipv6_external_default_route_absent"] = False
+        try:
+            interface_lines = pathlib.Path("/proc/net/dev").read_text(encoding="ascii").splitlines()[2:]
+            network_interfaces = sorted(
+                line.split(":", 1)[0].strip() for line in interface_lines if ":" in line
+            )
+            checks["only_loopback_interface_present"] = set(network_interfaces) <= {"lo"}
+            checks["loopback_interface_present"] = "lo" in network_interfaces
+        except OSError:
+            checks["only_loopback_interface_present"] = False
+            checks["loopback_interface_present"] = False
     try:
         cap_eff = next(
             line.split(":", 1)[1].strip()
@@ -694,16 +723,19 @@ def _inside() -> int:
         )
         checks["effective_capabilities_empty"] = int(cap_eff, 16) == 0
     except (OSError, StopIteration, ValueError):
-        checks["effective_capabilities_empty"] = False
+        if not direct_host_child_mode:
+            checks["effective_capabilities_empty"] = False
 
     report: dict = {
         "schema_version": 1,
         "probe": (
+            "stable Codex 0.180.0 direct-host App Server built-in child containment"
+            if direct_host_child_mode else
             "stable Codex 0.180.0 outer Bubblewrap built-in and MCP child containment"
             if builtin_child_mode else "stable Codex 0.180.0 outer Bubblewrap initialize-only startup"
         ),
         "result": "fail",
-        "bubblewrap_active": True,
+        "bubblewrap_active": not direct_host_child_mode,
         "checks": checks,
         "environment_names_present": sorted(environment_names),
         "unexpected_environment_names": sorted(environment_names - allowed_environment),
@@ -724,8 +756,8 @@ def _inside() -> int:
 
     home = pathlib.Path(os.environ["HOME"])
     codex_home = pathlib.Path(os.environ["CODEX_HOME"])
-    logs = pathlib.Path("/tmp/logs")
-    workspace = pathlib.Path("/tmp/workspace")
+    logs = pathlib.Path(os.environ.get("HABITAT_F0_LOG_DIR", "/tmp/logs"))
+    workspace = pathlib.Path(os.environ.get("HABITAT_F0_WORKSPACE", "/tmp/workspace"))
     for directory in (home, codex_home, logs, workspace):
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     codex_auth_path = codex_home / "auth.json"
@@ -808,6 +840,7 @@ def _inside() -> int:
             nested_mcp_command = build_nested_mcp_command(
                 bwrap=os.environ["HABITAT_F0_NESTED_BWRAP_PATH"],
                 child_control_args=child_control_args,
+                script_source=str(workspace / "probe.py") if direct_host_child_mode else "/probe.py",
             )
             mcp_add = subprocess.run(
                 [
@@ -837,7 +870,10 @@ def _inside() -> int:
                 )
             except OSError:
                 child_ns_matches = False
-        checks["app_server_inherits_outer_namespaces"] = child_ns_matches
+        checks[
+            "app_server_matches_host_namespaces" if direct_host_child_mode
+            else "app_server_inherits_outer_namespaces"
+        ] = child_ns_matches
         app_server_procfs_readable = False
         try:
             app_server_env = pathlib.Path(f"/proc/{server.pid}/environ").read_bytes().split(b"\0")
@@ -855,7 +891,10 @@ def _inside() -> int:
             raise RuntimeError("app_server_stdio_missing")
         request = {
             "jsonrpc": "2.0", "id": 1, "method": "initialize",
-            "params": {"clientInfo": {"name": "habitat-f0-bwrap-startup", "version": "0.1.0"}, "capabilities": {}},
+            "params": {"clientInfo": {
+                "name": "habitat-f0-direct-child" if direct_host_child_mode else "habitat-f0-bwrap-startup",
+                "version": "0.1.0",
+            }, "capabilities": {}},
         }
         server.stdin.write((json.dumps(request, separators=(",", ":")) + "\n").encode())
         server.stdin.flush()
@@ -872,7 +911,7 @@ def _inside() -> int:
         if builtin_child_mode:
             thread_request = {
                 "jsonrpc": "2.0", "id": 2, "method": "thread/start",
-                "params": {"cwd": "/tmp/workspace", "ephemeral": True},
+                "params": {"cwd": str(workspace), "ephemeral": True},
             }
             report["protocol_methods_sent"].append("thread/start")
             server.stdin.write((json.dumps(thread_request, separators=(",", ":")) + "\n").encode())
@@ -911,13 +950,15 @@ def _inside() -> int:
             )
         if builtin_child_mode:
             child_args = [
-                "/usr/bin/python3", "/probe.py", "--sandbox-child-check", "child",
+                "/usr/bin/python3",
+                str(workspace / "probe.py") if direct_host_child_mode else "/probe.py",
+                "--sandbox-child-check", "host-child" if direct_host_child_mode else "child",
                 *child_control_args,
             ]
             child_request = {
                 "jsonrpc": "2.0", "id": 3, "method": "command/exec",
                 "params": {
-                    "command": child_args, "cwd": "/tmp/workspace", "timeoutMs": 8000,
+                    "command": child_args, "cwd": str(workspace), "timeoutMs": 8000,
                     "outputBytesCap": 4096,
                     "sandboxPolicy": {"type": BUILTIN_CHILD_SANDBOX_POLICY},
                 },
@@ -1110,6 +1151,12 @@ def _inside() -> int:
     checks["synthetic_codex_auth_file_removed_after_stop"] = report["synthetic_codex_auth_file_removed_after_stop"]
     report["result"] = "pass" if all(checks.values()) else "fail"
     report["scope"] = (
+        "Stable Codex 0.180.0 App Server ran directly on a native Linux x64 host with a private empty Codex home. "
+        "Only its command/exec readOnly child and a synthetic nested Bubblewrap MCP child were checked against "
+        "synthetic auth, filesystem, PID, IPv4/IPv6 loopback, Unix socket, environment, and descendant controls. "
+        "The App Server itself had host access and runner egress was not isolated. No provider auth, account, model "
+        "catalog, turn, inference, or Home Assistant request was made. This is diagnostic evidence only."
+        if direct_host_child_mode else
         "Stable Codex 0.180.0 and its App Server process ran in a test-only Bubblewrap mount, user, PID, "
         "network, IPC, and UTS boundary. In built-in child mode, command/exec requested the readOnly "
         "runtime sandbox inside that outer boundary. App Server also launched a synthetic stdio MCP child; each child "
@@ -1143,6 +1190,7 @@ def _host() -> int:
     bwrap = os.environ.get("HABITAT_F0_BWRAP_PATH", "")
     package_dir = os.environ.get("HABITAT_F0_CODEX_PACKAGE_DIR", "")
     node = os.environ.get("HABITAT_F0_NODE", "")
+    direct_host_child_mode = sys.argv[1:] == ["--direct-host-builtin-child"]
     node_dir = str(pathlib.Path(node).resolve().parent)
     if not bwrap or not os.path.isabs(bwrap) or not os.access(bwrap, os.X_OK):
         raise SystemExit("Bubblewrap unavailable")
@@ -1152,11 +1200,16 @@ def _host() -> int:
         raise SystemExit("pinned Node executable unavailable")
 
     temp_root = os.environ.get("RUNNER_TEMP", tempfile.gettempdir())
-    with tempfile.TemporaryDirectory(prefix="habitat-f0-outer-bwrap-", dir=temp_root) as temp:
+    temp_prefix = "habitat-f0-direct-child-" if direct_host_child_mode else "habitat-f0-outer-bwrap-"
+    with tempfile.TemporaryDirectory(prefix=temp_prefix, dir=temp_root) as temp:
         private = pathlib.Path(temp)
         auth_path = private / "auth-control.json"
         marker_path = private / "filesystem-marker.txt"
         unix_path = private / "control.sock"
+        workspace = private / "workspace"
+        workspace.mkdir(mode=0o700)
+        if direct_host_child_mode:
+            (workspace / "probe.py").write_bytes(pathlib.Path(__file__).read_bytes())
         auth_path.write_text('{"synthetic":"F0_ONLY"}\n', encoding="ascii")
         marker_path.write_text("F0_SYNTHETIC_FILESYSTEM_MARKER\n", encoding="ascii")
         server4 = _Listener(socket.AF_INET, ("127.0.0.1", 0))
@@ -1186,14 +1239,48 @@ def _host() -> int:
             }
             if not all(host_controls.values()):
                 raise SystemExit("synthetic host positive control failed")
-            command = build_command(
-                bwrap=bwrap, script=str(pathlib.Path(__file__).resolve()),
-                package_dir=str(pathlib.Path(package_dir).resolve()), node_dir=node_dir,
-                parent_pid=parent_pid, parent_namespaces=parent_namespaces,
-                auth_path=str(auth_path), marker_path=str(marker_path), unix_path=str(unix_path),
-                ipv4_port=server4.port, ipv6_port=server6.port,
-                builtin_child=sys.argv[1:] == ["--builtin-child"],
-            )
+            if direct_host_child_mode:
+                direct_home = private / "home"
+                direct_codex_home = private / "codex-home"
+                direct_tmp = private / "tmp"
+                direct_logs = private / "logs"
+                for directory in (direct_home, direct_codex_home, direct_tmp, direct_logs):
+                    directory.mkdir(mode=0o700)
+                command = [sys.executable, str(pathlib.Path(__file__).resolve()), "--inside", "--builtin-child"]
+                command_env = {
+                    "PATH": f"{node_dir}:/usr/bin:/bin",
+                    "HOME": str(direct_home),
+                    "TMPDIR": str(direct_tmp),
+                    "CODEX_HOME": str(direct_codex_home),
+                    "LANG": "C.UTF-8",
+                    "PWD": str(workspace),
+                    "PYTHONDONTWRITEBYTECODE": "1",
+                    "HABITAT_F0_PARENT_PID": str(parent_pid),
+                    "HABITAT_F0_PARENT_AUTH_PATH": str(auth_path),
+                    "HABITAT_F0_PARENT_MARKER_PATH": str(marker_path),
+                    "HABITAT_F0_PARENT_UNIX_PATH": str(unix_path),
+                    "HABITAT_F0_CONTROL_IPV4_PORT": str(server4.port),
+                    "HABITAT_F0_CONTROL_IPV6_PORT": str(server6.port),
+                    "HABITAT_F0_NESTED_BWRAP_PATH": bwrap,
+                    "HABITAT_F0_CODEX_JS": str(
+                        pathlib.Path(package_dir, "node_modules/@openai/codex/bin/codex.js").resolve()
+                    ),
+                    "HABITAT_F0_DIRECT_HOST_CHILD_PROBE": "1",
+                    "HABITAT_F0_WORKSPACE": str(workspace),
+                    "HABITAT_F0_LOG_DIR": str(direct_logs),
+                }
+                for name, namespace_inode in parent_namespaces.items():
+                    command_env[f"HABITAT_F0_PARENT_NS_{name.upper()}"] = str(namespace_inode)
+            else:
+                command = build_command(
+                    bwrap=bwrap, script=str(pathlib.Path(__file__).resolve()),
+                    package_dir=str(pathlib.Path(package_dir).resolve()), node_dir=node_dir,
+                    parent_pid=parent_pid, parent_namespaces=parent_namespaces,
+                    auth_path=str(auth_path), marker_path=str(marker_path), unix_path=str(unix_path),
+                    ipv4_port=server4.port, ipv6_port=server6.port,
+                    builtin_child=sys.argv[1:] == ["--builtin-child"],
+                )
+                command_env = host_env
             stderr_path = private / "bwrap-stderr.tmp"
             stdout = b""
             returncode = 125
@@ -1201,8 +1288,10 @@ def _host() -> int:
             with stderr_path.open("wb") as stderr_file:
                 try:
                     result = subprocess.run(
-                        command, cwd="/", env=host_env, stdin=subprocess.DEVNULL,
-                        stdout=subprocess.PIPE, stderr=stderr_file, timeout=30, check=False,
+                        command, cwd=str(workspace) if direct_host_child_mode else "/",
+                        env=command_env, stdin=subprocess.DEVNULL,
+                        stdout=subprocess.PIPE, stderr=stderr_file,
+                        timeout=60 if direct_host_child_mode else 30, check=False,
                     )
                     stdout = result.stdout
                     returncode = result.returncode
@@ -1223,6 +1312,8 @@ def _host() -> int:
                 report = {
                     "schema_version": 1,
                     "probe": (
+                        "stable Codex 0.180.0 direct-host App Server built-in child containment"
+                        if direct_host_child_mode else
                         "stable Codex 0.180.0 outer Bubblewrap built-in and MCP child containment"
                         if sys.argv[1:] == ["--builtin-child"]
                         else "stable Codex 0.180.0 outer Bubblewrap initialize-only startup"
@@ -1238,7 +1329,8 @@ def _host() -> int:
                 [bwrap, "--version"], capture_output=True, text=True, timeout=5, check=False
             ).stdout.strip()[:80]
             report["host_positive_controls"] = host_controls
-            report["bubblewrap_exit_code"] = returncode
+            report["bubblewrap_exit_code"] = None if direct_host_child_mode else returncode
+            report["probe_process_exit_code"] = returncode if direct_host_child_mode else None
             report["bubblewrap_stderr_category"] = stderr_summary["category"]
             report["bubblewrap_stderr_bytes"] = stderr_summary["bytes"]
             report["bubblewrap_stderr_exception_type"] = stderr_summary["exception_type"]
@@ -1277,6 +1369,8 @@ def main() -> int:
     if sys.argv[1:] == ["--inside", "--builtin-child"]:
         return _run_inside_guarded()
     if sys.argv[1:] == ["--builtin-child"]:
+        return _host()
+    if sys.argv[1:] == ["--direct-host-builtin-child"]:
         return _host()
     if sys.argv[1:]:
         raise SystemExit("unexpected arguments")

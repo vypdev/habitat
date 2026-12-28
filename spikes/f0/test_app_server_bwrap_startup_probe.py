@@ -1,6 +1,7 @@
 import io
 import json
 import pathlib
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -227,12 +228,61 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
             "/usr/bin/python3", "/probe.py", "--mcp-server-wrapped", *child_control_args,
         ])
 
+    def test_nested_mcp_command_can_bind_the_copied_host_probe_script(self):
+        command = probe.build_nested_mcp_command(
+            bwrap="/usr/bin/bwrap",
+            child_control_args=[f"/synthetic/{index}" for index in range(13)],
+            script_source="/tmp/private/workspace/probe.py",
+        )
+        script_bind = command.index("/tmp/private/workspace/probe.py")
+        self.assertEqual(command[script_bind - 1:script_bind + 2], [
+            "--ro-bind", "/tmp/private/workspace/probe.py", "/probe.py",
+        ])
+
     def test_child_report_rejects_incomplete_control_arguments(self):
         self.assertIsNone(probe._child_boundary_report("mcp-child", ["synthetic-only"]))
+
+    def test_direct_host_child_checks_its_grandchild_in_the_child_boundary(self):
+        values = [
+            "/synthetic/auth", "/synthetic/codex-auth", "/synthetic/marker",
+            "/synthetic/control.sock", "1234", "1235", "234",
+            "1", "2", "3", "4", "5", "6",
+        ]
+        descendant_report = {
+            "checks": {"synthetic_descendant_control": True},
+            "environment_names_present": ["PATH"],
+            "parent_process_environment_readable": False,
+            "parent_process_access_token_environment_present": False,
+        }
+        descendant_run = subprocess.CompletedProcess(
+            args=["python3"], returncode=0,
+            stdout=json.dumps(descendant_report).encode("utf-8"), stderr=b"",
+        )
+        with patch.object(probe, "_openable", return_value=False), patch.object(
+            probe, "_tcp_control", return_value=False,
+        ), patch.object(probe, "_unix_control", return_value=False), patch.object(
+            probe, "_process_environment_names", return_value=(False, set()),
+        ), patch.object(probe, "_namespace_id", return_value=99), patch.object(
+            probe.subprocess, "run", return_value=descendant_run,
+        ) as descendant_process:
+            report = probe._child_boundary_report("host-child", values)
+
+        self.assertIsNotNone(report)
+        self.assertTrue(report["checks"]["runtime_namespaces_separate_from_host"])
+        self.assertTrue(report["checks"]["parent_process_environment_unreadable"])
+        self.assertTrue(report["descendant_result_received"])
+        self.assertIn("host-grandchild", descendant_process.call_args.args[0])
 
     def test_builtin_child_option_dispatches_to_host_mode(self):
         with patch.object(probe, "_host", return_value=0) as host, patch.object(
             sys, "argv", ["app_server_bwrap_startup_probe.py", "--builtin-child"],
+        ):
+            self.assertEqual(probe.main(), 0)
+        host.assert_called_once_with()
+
+    def test_direct_host_builtin_child_option_dispatches_to_host_mode(self):
+        with patch.object(probe, "_host", return_value=0) as host, patch.object(
+            sys, "argv", ["app_server_bwrap_startup_probe.py", "--direct-host-builtin-child"],
         ):
             self.assertEqual(probe.main(), 0)
         host.assert_called_once_with()

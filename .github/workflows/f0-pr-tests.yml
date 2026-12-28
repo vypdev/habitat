@@ -48,6 +48,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_codex_stable_x64_direct_builtin_probe:
+        description: Run stable Codex 0.180.0 App Server directly on native x64 and inspect only its synthetic readOnly command child
+        required: false
+        type: boolean
+        default: false
       run_ha_runner_ssh_identity_probe:
         description: Compare the local Linux runner SSH host key with a fingerprint observed from HA Green; no SSH login
         required: false
@@ -445,7 +450,7 @@ jobs:
         if: >-
           github.event_name == 'pull_request' ||
           (github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe))
+          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe))
         with:
           node-version: 24.20.0
           check-latest: false
@@ -455,7 +460,7 @@ jobs:
         if: >-
           github.event_name == 'pull_request' ||
           (github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe))
+          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe))
         shell: bash
         run: |
           set -eu
@@ -496,7 +501,7 @@ jobs:
         if: >-
           github.event_name == 'pull_request' ||
           (github.event_name == 'workflow_dispatch' &&
-          (inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe))
+          (inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe))
         shell: bash
         run: |
           set -eu
@@ -577,6 +582,65 @@ jobs:
           expected_status = 0 if report.get("result") == "pass" else 1
           if report.get("result") not in {"pass", "fail"} or int(sys.argv[2]) != expected_status:
               raise SystemExit("stable host sandbox probe did not produce a consistent diagnostic")
+          PY
+
+      - name: Probe stable Codex built-in child directly on native Linux x64 host
+        if: >-
+          github.event_name == 'pull_request' ||
+          (github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_direct_builtin_probe)
+        shell: bash
+        run: |
+          set -eu
+          node_path="$(command -v node)"
+          bwrap_path="$(command -v bwrap)"
+          test -x "$node_path"
+          test -x "$bwrap_path"
+          set +e
+          HABITAT_F0_BWRAP_PATH="$bwrap_path" \
+          HABITAT_F0_CODEX_PACKAGE_DIR="$RUNNER_TEMP/codex-f0-stable-x64" \
+          HABITAT_F0_NODE="$node_path" \
+            python3 spikes/f0/app_server_bwrap_startup_probe.py --direct-host-builtin-child \
+              > "$RUNNER_TEMP/f0-app-server-direct-host-builtin.json"
+          probe_status=$?
+          set -e
+          python3 - "$RUNNER_TEMP/f0-app-server-direct-host-builtin.json" "$probe_status" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as report_file:
+              report = json.load(report_file)
+          checks = report.get("checks") if isinstance(report.get("checks"), dict) else {}
+          print(json.dumps({
+              "result": report.get("result"),
+              "runtime_version": report.get("runtime_version"),
+              "bubblewrap_active_for_app_server": report.get("bubblewrap_active"),
+              "bubblewrap_version_for_synthetic_mcp_child": report.get("bubblewrap_version"),
+              "protocol_methods_sent": report.get("protocol_methods_sent"),
+              "synthetic_codex_auth_file_created": report.get("synthetic_codex_auth_file_created"),
+              "synthetic_codex_auth_file_removed_after_stop": report.get("synthetic_codex_auth_file_removed_after_stop"),
+              "builtin_command_exec_error_category": report.get("builtin_command_exec_error_category"),
+              "builtin_command_exec_exit_code": report.get("builtin_command_exec_exit_code"),
+              "builtin_command_exec_stderr_category": report.get("builtin_command_exec_stderr_category"),
+              "builtin_command_exec_stderr_markers": report.get("builtin_command_exec_stderr_markers"),
+              "builtin_child_checks": report.get("builtin_child_checks"),
+              "builtin_grandchild_checks": report.get("builtin_grandchild_checks"),
+              "mcp_status_runtime_category": report.get("mcp_status_runtime_category"),
+              "mcp_child_checks": report.get("mcp_child_checks"),
+              "host_positive_controls": report.get("host_positive_controls"),
+              "checks": checks,
+              "failure_category": report.get("failure_category"),
+              "failure_exception_type": report.get("failure_exception_type"),
+              "probe_process_exit_code": report.get("probe_process_exit_code"),
+              "runner_process_egress_isolated": False,
+              "authenticated": report.get("authenticated"),
+              "model_catalog_requested": report.get("model_catalog_requested"),
+              "turn_started": report.get("turn_started"),
+              "ha_access": report.get("ha_access"),
+              "probe_exit_code": int(sys.argv[2]),
+          }, sort_keys=True))
+          expected_status = 0 if report.get("result") == "pass" else 1
+          if report.get("result") not in {"pass", "fail"} or int(sys.argv[2]) != expected_status:
+              raise SystemExit("direct-host built-in child probe did not produce a consistent diagnostic")
           PY
 
       - name: Probe stable Codex 0.180.0 under outer Bubblewrap
@@ -1148,7 +1212,7 @@ jobs:
         if: >-
           always() &&
           (github.event_name == 'pull_request' ||
-          inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe)
+          inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe)
         shell: bash
         run: |
           set -eu
