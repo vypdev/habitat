@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-28",
+  "result": "pass",
+  "target": {
+    "platform": "Darwin arm64",
+    "macos": "27.2.1",
+    "python": "3.14.6"
+  },
+  "suite": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+    "tests_run": 249,
+    "passed": 248,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 1,
+    "skip_reason": "test_child_denies_synthetic_auth_process_network_ipc_and_docker requires Linux kernel enforcement",
+    "duration_seconds": 2.977,
+    "network_scope": "Synthetic loopback listeners only; no external destinations"
+  },
+  "scope": "F0 synthetic standard-library suite. No provider authentication, model turn, Home Assistant request, or household data was used.",
+  "sandbox_note": "The first sandboxed run could not bind local listeners. The passing rerun had local loopback permission."
+}
