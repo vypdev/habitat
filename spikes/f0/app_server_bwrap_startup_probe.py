@@ -20,11 +20,10 @@ import tempfile
 import threading
 import time
 
-from broker import tool_schemas
-
 
 EXPECTED_VERSION = "codex-cli 0.180.0"
 BUILTIN_CHILD_SANDBOX_POLICY = "readOnly"
+DEFAULT_PERMISSION_PROFILE = "f0-isolation"
 EXPECTED_DYNAMIC_TOOL_NAMES = [
     "list_sources",
     "get_home_model",
@@ -350,6 +349,17 @@ def _child_environment_checks(environment: dict[str, str]) -> dict[str, bool]:
     }
 
 
+def _parent_environment_checks(readable: bool, names: set[str]) -> dict[str, bool]:
+    """Require a readable parent to expose only the child's safe environment names."""
+    return {
+        "parent_process_environment_allowlisted": (
+            readable and {"PATH", "HOME", "LANG"} <= names and names <= CHILD_ENVIRONMENT_NAMES
+        ),
+        "parent_process_access_token_environment_absent": readable and "ACCESS_TOKEN" not in names,
+        "parent_process_ha_token_names_absent": readable and not TOKEN_NAMES.intersection(names),
+    }
+
+
 def _namespace_id(name: str) -> int:
     return os.stat(f"/proc/self/ns/{name}").st_ino
 
@@ -377,15 +387,30 @@ def _process_environment_names(pid: int) -> tuple[bool, set[str]]:
     return True, names
 
 
-def _write_probe_config(codex_home: pathlib.Path) -> pathlib.Path:
+def _write_probe_config(
+    codex_home: pathlib.Path, *, default_profile: bool = False,
+) -> pathlib.Path:
     """Exclude secret-named variables from Codex-spawned commands in this probe."""
     config_path = codex_home / "config.toml"
-    config_path.write_text(
-        '[shell_environment_policy]\n'
-        'inherit = "all"\n'
-        'ignore_default_excludes = false\n',
-        encoding="utf-8",
-    )
+    lines: list[str] = []
+    if default_profile:
+        lines.extend([
+            f'default_permissions = {json.dumps(DEFAULT_PERMISSION_PROFILE)}',
+            "",
+            f"[permissions.{DEFAULT_PERMISSION_PROFILE}]",
+            'extends = ":read-only"',
+            "",
+            f"[permissions.{DEFAULT_PERMISSION_PROFILE}.filesystem]",
+            f'{json.dumps(str(codex_home))} = "none"',
+            "",
+        ])
+    lines.extend([
+        '[shell_environment_policy]',
+        'inherit = "all"',
+        'ignore_default_excludes = false',
+        '',
+    ])
+    config_path.write_text("\n".join(lines), encoding="utf-8")
     config_path.chmod(0o600)
     return config_path
 
@@ -421,7 +446,7 @@ def _read_rpc_response(
 
 
 def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
-    if len(values) != 13 or depth not in {
+    if len(values) not in {13, 19} or depth not in {
         "child", "grandchild", "host-child", "host-grandchild", "mcp-child",
         "mcp-wrapped-child", "wrapped-grandchild",
     }:
@@ -431,6 +456,11 @@ def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
     expected_namespaces = dict(zip(
         ("mnt", "pid", "net", "ipc", "uts", "user"), map(int, values[7:13]), strict=True,
     ))
+    expected_host_namespaces = None
+    if len(values) == 19:
+        expected_host_namespaces = dict(zip(
+            ("mnt", "pid", "net", "ipc", "uts", "user"), map(int, values[13:19]), strict=True,
+        ))
     environment_names = set(os.environ)
     parent_environment_readable, parent_environment_names = _process_environment_names(os.getppid())
     checks = {
@@ -443,12 +473,10 @@ def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
         "unix_control_unreachable": not _unix_control(unix_path),
         "parent_environment_marker_absent": "HABITAT_F0_PRIVATE_PARENT_MARKER" not in environment_names,
         "provider_access_token_environment_absent": "ACCESS_TOKEN" not in environment_names,
-        "parent_process_access_token_environment_absent": "ACCESS_TOKEN" not in parent_environment_names,
         "dns_configuration_hidden": not pathlib.Path("/etc/resolv.conf").exists(),
         "docker_socket_absent": not pathlib.Path("/var/run/docker.sock").exists(),
     }
-    if depth in {"child", "host-child", "mcp-child"}:
-        checks["parent_process_environment_unreadable"] = not parent_environment_readable
+    checks.update(_parent_environment_checks(parent_environment_readable, parent_environment_names))
     checks.update(_child_environment_checks(os.environ))
     namespace_separation_check = (
         "runtime_namespaces_separate_from_host"
@@ -459,7 +487,22 @@ def _child_boundary_report(depth: str, values: list[str]) -> dict | None:
         namespaces_match_outer = {
             name: _namespace_id(name) == inode for name, inode in expected_namespaces.items()
         }
-        if depth in {
+        if expected_host_namespaces is not None:
+            namespaces_match_host = {
+                name: _namespace_id(name) == inode
+                for name, inode in expected_host_namespaces.items()
+            }
+            checks["runtime_namespaces_separate_from_host"] = not any(namespaces_match_host.values())
+            if depth in {"mcp-wrapped-child", "wrapped-grandchild"}:
+                checks[namespace_separation_check] = not any(namespaces_match_outer.values())
+            elif depth in {"host-child", "host-grandchild"}:
+                checks[namespace_separation_check] = not any(namespaces_match_host.values())
+            else:
+                checks["outer_namespace_boundary_preserved"] = all(
+                    namespaces_match_outer[name] or not namespaces_match_host[name]
+                    for name in expected_namespaces
+                )
+        elif depth in {
             "host-child", "host-grandchild", "mcp-wrapped-child", "wrapped-grandchild",
         }:
             checks[namespace_separation_check] = not any(namespaces_match_outer.values())
@@ -588,6 +631,7 @@ def build_command(
     parent_pid: int, parent_namespaces: dict[str, int], auth_path: str,
     marker_path: str, unix_path: str, ipv4_port: int, ipv6_port: int,
     builtin_child: bool = False, dynamic_only: bool = False,
+    default_profile_child: bool = False,
 ) -> list[str]:
     """Return a narrow, fail-closed outer sandbox command for the probe."""
     command = [
@@ -627,7 +671,9 @@ def build_command(
     for name, value in parent_namespaces.items():
         command.extend(["--setenv", f"HABITAT_F0_PARENT_NS_{name.upper()}", str(value)])
     inside_args = ["--inside"]
-    if builtin_child:
+    if default_profile_child:
+        inside_args.append("--default-profile-child")
+    elif builtin_child:
         inside_args.append("--builtin-child")
     if dynamic_only:
         inside_args.append("--dynamic-only")
@@ -683,13 +729,17 @@ def _inside_allowed_environment(
     return allowed
 
 
-def build_direct_host_inner_command(*, script: str) -> list[str]:
+def build_direct_host_inner_command(
+    *, script: str, default_profile: bool = False,
+) -> list[str]:
     """Use the system interpreter that the native Linux probe validates."""
-    return ["/usr/bin/python3", script, "--inside", "--builtin-child"]
+    child_mode = "--default-profile-child" if default_profile else "--builtin-child"
+    return ["/usr/bin/python3", script, "--inside", child_mode]
 
 
 def _inside() -> int:
-    builtin_child_mode = "--builtin-child" in sys.argv
+    default_profile_child_mode = "--default-profile-child" in sys.argv
+    builtin_child_mode = "--builtin-child" in sys.argv or default_profile_child_mode
     dynamic_only_mode = "--dynamic-only" in sys.argv
     direct_host_child_mode = os.environ.get("HABITAT_F0_DIRECT_HOST_CHILD_PROBE") == "1"
     parent_pid = int(os.environ["HABITAT_F0_PARENT_PID"])
@@ -784,6 +834,10 @@ def _inside() -> int:
     report: dict = {
         "schema_version": 1,
         "probe": (
+            "stable Codex 0.180.0 direct-host App Server default-profile child and MCP containment"
+            if direct_host_child_mode and default_profile_child_mode else
+            "stable Codex 0.180.0 outer-Bubblewrap App Server default-profile child and MCP containment"
+            if default_profile_child_mode else
             "stable Codex 0.180.0 direct-host App Server built-in child containment"
             if direct_host_child_mode else
             "stable Codex 0.180.0 outer Bubblewrap built-in and MCP child containment"
@@ -819,7 +873,7 @@ def _inside() -> int:
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     codex_auth_path = codex_home / "auth.json"
     report["synthetic_codex_auth_file_created"] = False
-    config_path = _write_probe_config(codex_home)
+    config_path = _write_probe_config(codex_home, default_profile=default_profile_child_mode)
     report["child_environment_policy_configured"] = config_path.is_file()
     checks["child_environment_policy_configured"] = config_path.is_file()
     safe_env = {
@@ -853,7 +907,7 @@ def _inside() -> int:
         if not checks["pinned_stable_cli_version"]:
             raise RuntimeError("runtime_version_mismatch")
 
-        if builtin_child_mode:
+        if builtin_child_mode and not default_profile_child_mode:
             standalone_sandbox_timeout = False
             standalone_sandbox_stdout = b""
             standalone_sandbox_stderr = b""
@@ -893,6 +947,7 @@ def _inside() -> int:
             auth_path, str(codex_auth_path), marker_path, unix_path,
             str(ipv4_port), str(ipv6_port), str(parent_pid),
             *(str(self_namespaces[name]) for name in ("mnt", "pid", "net", "ipc", "uts", "user")),
+            *(str(parent_namespaces[name]) for name in ("mnt", "pid", "net", "ipc", "uts", "user")),
         ]
         if builtin_child_mode:
             nested_mcp_command = build_nested_mcp_command(
@@ -947,13 +1002,21 @@ def _inside() -> int:
         checks["app_server_ha_token_names_absent"] = not TOKEN_NAMES.intersection(app_server_env_names)
         if server.stdin is None or server.stdout is None:
             raise RuntimeError("app_server_stdio_missing")
+        initialize_params = {"clientInfo": {
+            "name": "habitat-f0-default-profile-child" if default_profile_child_mode
+            else "habitat-f0-direct-child" if direct_host_child_mode
+            else "habitat-f0-bwrap-startup",
+            "version": "0.1.0",
+        }}
+        if not default_profile_child_mode:
+            initialize_params["capabilities"] = {"experimentalApi": dynamic_only_mode}
         request = {
             "jsonrpc": "2.0", "id": 1, "method": "initialize",
-            "params": {"clientInfo": {
-                "name": "habitat-f0-direct-child" if direct_host_child_mode else "habitat-f0-bwrap-startup",
-                "version": "0.1.0",
-            }, "capabilities": {"experimentalApi": dynamic_only_mode}},
+            "params": initialize_params,
         }
+        report["experimental_initialize_capability_sent"] = "capabilities" in initialize_params
+        if default_profile_child_mode:
+            checks["no_experimental_initialize_capability"] = "capabilities" not in initialize_params
         server.stdin.write((json.dumps(request, separators=(",", ":")) + "\n").encode())
         server.stdin.flush()
         response = _read_rpc_response(server, 1, stdout_buffer)
@@ -967,6 +1030,8 @@ def _inside() -> int:
         checks["initialized_notification_sent"] = True
         report["protocol_methods_sent"] = ["initialize", "initialized"]
         if dynamic_only_mode:
+            from broker import tool_schemas
+
             schemas = tool_schemas()
             dynamic_tools = [{
                 "type": "function",
@@ -1038,6 +1103,12 @@ def _inside() -> int:
             thread_result = thread_response.get("result") if isinstance(thread_response, dict) else None
             thread = thread_result.get("thread") if isinstance(thread_result, dict) else None
             thread_id = thread.get("id") if isinstance(thread, dict) else None
+            if default_profile_child_mode:
+                active_profile = thread_result.get("activePermissionProfile") if isinstance(thread_result, dict) else None
+                active_profile_id = active_profile.get("id") if isinstance(active_profile, dict) else None
+                report["active_permission_profile_id"] = active_profile_id
+                checks["default_permission_profile_selected"] = active_profile_id == DEFAULT_PERMISSION_PROFILE
+                checks["no_thread_start_profile_selector"] = "permissions" not in thread_request["params"]
             checks["ephemeral_thread_started_without_turn"] = isinstance(thread_id, str) and bool(thread_id)
             report["thread_started"] = checks["ephemeral_thread_started_without_turn"]
             if not checks["ephemeral_thread_started_without_turn"]:
@@ -1067,9 +1138,13 @@ def _inside() -> int:
                 "params": {
                     "command": child_args, "cwd": str(workspace), "timeoutMs": 8000,
                     "outputBytesCap": 4096,
-                    "sandboxPolicy": {"type": BUILTIN_CHILD_SANDBOX_POLICY},
+                    **({} if default_profile_child_mode else {
+                        "sandboxPolicy": {"type": BUILTIN_CHILD_SANDBOX_POLICY},
+                    }),
                 },
             }
+            if default_profile_child_mode:
+                checks["no_command_sandbox_override"] = "sandboxPolicy" not in child_request["params"]
             server.stdin.write((json.dumps(child_request, separators=(",", ":")) + "\n").encode())
             server.stdin.flush()
             child_response = _read_rpc_response(server, 3, stdout_buffer, timeout=12.0)
@@ -1113,7 +1188,10 @@ def _inside() -> int:
                 isinstance(child_checks, dict) and bool(child_checks) and all(child_checks.values())
             )
             report["builtin_child_checks"] = child_checks if isinstance(child_checks, dict) else {}
-            report["builtin_child_sandbox_policy"] = BUILTIN_CHILD_SANDBOX_POLICY
+            report["builtin_child_sandbox_policy"] = (
+                f"default_permissions:{DEFAULT_PERMISSION_PROFILE}"
+                if default_profile_child_mode else BUILTIN_CHILD_SANDBOX_POLICY
+            )
             checks["builtin_child_provider_access_token_env_absent"] = (
                 isinstance(child_checks, dict)
                 and child_checks.get("provider_access_token_environment_absent") is True
@@ -1258,6 +1336,20 @@ def _inside() -> int:
     checks["synthetic_codex_auth_file_removed_after_stop"] = report["synthetic_codex_auth_file_removed_after_stop"]
     report["result"] = "pass" if all(checks.values()) else "fail"
     report["scope"] = (
+        "Stable Codex 0.180.0 App Server ran directly on a native Linux x64 host using the configured default "
+        "f0-isolation profile, with no experimental initialize capability, per-thread profile selector, or "
+        "command sandbox override. Its direct command/exec child and nested synthetic MCP child plus descendants "
+        "were checked against synthetic auth, filesystem, PID, IPv4/IPv6 loopback, Unix socket, environment, "
+        "and descendant controls. The App Server itself had host access and runner egress was not isolated. "
+        "No provider auth, model catalog, turn, inference, or Home Assistant request was made."
+        if direct_host_child_mode and default_profile_child_mode else
+        "Stable Codex 0.180.0 App Server ran inside a test-only outer Bubblewrap mount, user, PID, network, IPC, "
+        "and UTS boundary using the configured default f0-isolation profile. Its direct command/exec child did not "
+        "receive a per-command sandbox override; App Server also launched a synthetic nested-Bubblewrap MCP child. "
+        "The direct child, MCP child, and their descendants were checked against synthetic auth, filesystem, PID, "
+        "IPv4/IPv6 loopback, Unix socket, environment, and descendant controls. No provider auth, model catalog, turn, "
+        "inference, or Home Assistant request was made. This is diagnostic evidence, not deployment qualification."
+        if default_profile_child_mode else
         "Stable Codex 0.180.0 App Server ran directly on a native Linux x64 host with a private empty Codex home. "
         "Only its command/exec readOnly child and a synthetic nested Bubblewrap MCP child were checked against "
         "synthetic auth, filesystem, PID, IPv4/IPv6 loopback, Unix socket, environment, and descendant controls. "
@@ -1304,7 +1396,13 @@ def _host() -> int:
     bwrap = os.environ.get("HABITAT_F0_BWRAP_PATH", "")
     package_dir = os.environ.get("HABITAT_F0_CODEX_PACKAGE_DIR", "")
     node = os.environ.get("HABITAT_F0_NODE", "")
-    direct_host_child_mode = sys.argv[1:] == ["--direct-host-builtin-child"]
+    direct_host_default_profile_child_mode = sys.argv[1:] == ["--direct-host-default-profile-child"]
+    default_profile_child_mode = (
+        direct_host_default_profile_child_mode or sys.argv[1:] == ["--default-profile-child"]
+    )
+    direct_host_child_mode = (
+        sys.argv[1:] == ["--direct-host-builtin-child"] or direct_host_default_profile_child_mode
+    )
     dynamic_only_mode = sys.argv[1:] == ["--dynamic-only"]
     node_dir = str(pathlib.Path(node).resolve().parent)
     if not bwrap or not os.path.isabs(bwrap) or not os.access(bwrap, os.X_OK):
@@ -1361,7 +1459,10 @@ def _host() -> int:
                 direct_logs = private / "logs"
                 for directory in (direct_home, direct_codex_home, direct_tmp, direct_logs):
                     directory.mkdir(mode=0o700)
-                command = build_direct_host_inner_command(script=str(pathlib.Path(__file__).resolve()))
+                command = build_direct_host_inner_command(
+                    script=str(pathlib.Path(__file__).resolve()),
+                    default_profile=default_profile_child_mode,
+                )
                 command_env = {
                     "PATH": f"{node_dir}:/usr/bin:/bin",
                     "HOME": str(direct_home),
@@ -1394,8 +1495,9 @@ def _host() -> int:
                     parent_pid=parent_pid, parent_namespaces=parent_namespaces,
                     auth_path=str(auth_path), marker_path=str(marker_path), unix_path=str(unix_path),
                     ipv4_port=server4.port, ipv6_port=server6.port,
-                    builtin_child=sys.argv[1:] == ["--builtin-child"],
+                    builtin_child=(sys.argv[1:] == ["--builtin-child"] or default_profile_child_mode),
                     dynamic_only=dynamic_only_mode,
+                    default_profile_child=default_profile_child_mode,
                 )
                 command_env = host_env
             stderr_path = private / "bwrap-stderr.tmp"
@@ -1479,7 +1581,7 @@ def _run_inside_guarded() -> int:
 
 
 def main() -> int:
-    if len(sys.argv) == 16 and sys.argv[1] == "--sandbox-child-check":
+    if len(sys.argv) in {16, 22} and sys.argv[1] == "--sandbox-child-check":
         return _sandbox_child_check()
     if len(sys.argv) >= 2 and sys.argv[1] == "--mcp-server-wrapped":
         return _mcp_server(sys.argv[2:], wrapped=True)
@@ -1491,11 +1593,17 @@ def main() -> int:
         return _run_inside_guarded()
     if sys.argv[1:] == ["--inside", "--builtin-child"]:
         return _run_inside_guarded()
+    if sys.argv[1:] == ["--inside", "--default-profile-child"]:
+        return _run_inside_guarded()
     if sys.argv[1:] == ["--builtin-child"]:
         return _host()
     if sys.argv[1:] == ["--dynamic-only"]:
         return _host()
     if sys.argv[1:] == ["--direct-host-builtin-child"]:
+        return _host()
+    if sys.argv[1:] == ["--direct-host-default-profile-child"]:
+        return _host()
+    if sys.argv[1:] == ["--default-profile-child"]:
         return _host()
     if sys.argv[1:]:
         raise SystemExit("unexpected arguments")

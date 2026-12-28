@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -8,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 import app_server_bwrap_startup_probe as probe
+from broker import tool_schemas
 
 
 class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
@@ -145,6 +147,38 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
                              '[shell_environment_policy]\ninherit = "all"\nignore_default_excludes = false\n')
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
 
+    def test_child_probe_startup_does_not_require_broker_module(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            script = pathlib.Path(temporary_directory) / "probe.py"
+            script.write_text(pathlib.Path(probe.__file__).read_text(encoding="utf-8"), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(script), "--sandbox-child-check"],
+                cwd=temporary_directory,
+                env={"PATH": os.environ.get("PATH", ""), "HOME": temporary_directory, "LANG": "C.UTF-8"},
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=5,
+                check=False,
+            )
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(result.stderr.strip(), "unexpected arguments")
+
+    def test_default_profile_probe_config_denies_codex_home(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            codex_home = pathlib.Path(temporary_directory)
+            path = probe._write_probe_config(codex_home, default_profile=True)
+            self.assertEqual(path.read_text(encoding="utf-8"),
+                             'default_permissions = "f0-isolation"\n\n'
+                             '[permissions.f0-isolation]\nextends = ":read-only"\n\n'
+                             '[permissions.f0-isolation.filesystem]\n'
+                             f'"{codex_home}" = "none"\n\n'
+                             '[shell_environment_policy]\ninherit = "all"\n'
+                             'ignore_default_excludes = false\n')
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+
     def test_process_environment_probe_emits_names_without_values(self):
         with patch.object(probe.os, "getppid", return_value=123) as get_parent, patch.object(
             probe.pathlib.Path, "read_bytes", return_value=b"PATH=/bin\0ACCESS_TOKEN=synthetic-secret\0",
@@ -234,6 +268,32 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
             "/usr/bin/python3", "/probe.py", "--inside", "--builtin-child",
         ])
 
+    def test_default_profile_child_mode_runs_inside_outer_boundary(self):
+        command = probe.build_command(
+            bwrap="/usr/bin/bwrap",
+            script="/tmp/f0/app_server_bwrap_startup_probe.py",
+            package_dir="/tmp/f0/codex",
+            node_dir="/opt/node/bin",
+            parent_pid=234,
+            parent_namespaces={"mnt": 1, "pid": 2, "net": 3, "ipc": 4, "uts": 5, "user": 6},
+            auth_path="/tmp/f0/private/auth.json",
+            marker_path="/tmp/f0/private/marker.txt",
+            unix_path="/tmp/f0/control.sock",
+            ipv4_port=1234,
+            ipv6_port=1235,
+            builtin_child=True,
+            default_profile_child=True,
+        )
+
+        self.assertIn("--unshare-user", command)
+        self.assertIn("--unshare-pid", command)
+        self.assertIn("--unshare-net", command)
+        self.assertIn("--unshare-ipc", command)
+        self.assertIn("--unshare-uts", command)
+        self.assertEqual(command[command.index("--") + 1:], [
+            "/usr/bin/python3", "/probe.py", "--inside", "--default-profile-child",
+        ])
+
     def test_dynamic_only_mode_is_explicit_and_runs_inside_outer_boundary(self):
         command = probe.build_command(
             bwrap="/usr/bin/bwrap",
@@ -261,7 +321,7 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
             "list_sources", "get_home_model", "propose_patch", "validate_model",
             "request_clarification",
         ])
-        self.assertEqual([item["name"] for item in probe.tool_schemas()], probe.EXPECTED_DYNAMIC_TOOL_NAMES)
+        self.assertEqual([item["name"] for item in tool_schemas()], probe.EXPECTED_DYNAMIC_TOOL_NAMES)
 
     def test_nested_mcp_command_has_private_network_process_and_filesystem_boundary(self):
         child_control_args = [f"/synthetic/{index}" for index in range(13)]
@@ -320,8 +380,32 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
             ["/usr/bin/python3", "/tmp/private/probe.py", "--inside", "--builtin-child"],
         )
 
+    def test_default_profile_direct_host_probe_omits_sandbox_policy_mode(self):
+        self.assertEqual(
+            probe.build_direct_host_inner_command(
+                script="/tmp/private/probe.py", default_profile=True,
+            ),
+            ["/usr/bin/python3", "/tmp/private/probe.py", "--inside", "--default-profile-child"],
+        )
+
     def test_child_report_rejects_incomplete_control_arguments(self):
         self.assertIsNone(probe._child_boundary_report("mcp-child", ["synthetic-only"]))
+
+    def test_parent_environment_must_be_readable_and_allowlisted(self):
+        safe_names = {
+            "PATH", "HOME", "LANG", "TMPDIR", "CODEX_HOME", "PWD",
+            "CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS", "CODEX_MANAGED_BY_NPM",
+            "CODEX_MANAGED_PACKAGE_ROOT", "CODEX_SANDBOX_NETWORK_DISABLED",
+        }
+        self.assertTrue(all(probe._parent_environment_checks(True, safe_names).values()))
+
+        for unsafe_names in (
+            safe_names | {"ACCESS_TOKEN"},
+            safe_names | {"SUPERVISOR_TOKEN"},
+            safe_names | {"UNEXPECTED_PRIVATE_SETTING"},
+        ):
+            self.assertFalse(all(probe._parent_environment_checks(True, unsafe_names).values()))
+        self.assertFalse(all(probe._parent_environment_checks(False, safe_names).values()))
 
     def test_direct_host_child_checks_its_grandchild_in_the_child_boundary(self):
         values = [
@@ -339,10 +423,15 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
             args=["python3"], returncode=0,
             stdout=json.dumps(descendant_report).encode("utf-8"), stderr=b"",
         )
+        parent_environment_names = {
+            "PATH", "HOME", "LANG", "TMPDIR", "CODEX_HOME", "PWD",
+            "CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS", "CODEX_MANAGED_BY_NPM",
+            "CODEX_MANAGED_PACKAGE_ROOT", "CODEX_SANDBOX_NETWORK_DISABLED",
+        }
         with patch.object(probe, "_openable", return_value=False), patch.object(
             probe, "_tcp_control", return_value=False,
         ), patch.object(probe, "_unix_control", return_value=False), patch.object(
-            probe, "_process_environment_names", return_value=(False, set()),
+            probe, "_process_environment_names", return_value=(True, parent_environment_names),
         ), patch.object(probe, "_namespace_id", return_value=99), patch.object(
             probe.subprocess, "run", return_value=descendant_run,
         ) as descendant_process:
@@ -350,7 +439,7 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
 
         self.assertIsNotNone(report)
         self.assertTrue(report["checks"]["runtime_namespaces_separate_from_host"])
-        self.assertTrue(report["checks"]["parent_process_environment_unreadable"])
+        self.assertTrue(report["checks"]["parent_process_environment_allowlisted"])
         self.assertTrue(report["descendant_result_received"])
         self.assertIn("host-grandchild", descendant_process.call_args.args[0])
 
@@ -371,6 +460,20 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
     def test_direct_host_builtin_child_option_dispatches_to_host_mode(self):
         with patch.object(probe, "_host", return_value=0) as host, patch.object(
             sys, "argv", ["app_server_bwrap_startup_probe.py", "--direct-host-builtin-child"],
+        ):
+            self.assertEqual(probe.main(), 0)
+        host.assert_called_once_with()
+
+    def test_direct_host_default_profile_child_option_dispatches_to_host_mode(self):
+        with patch.object(probe, "_host", return_value=0) as host, patch.object(
+            sys, "argv", ["app_server_bwrap_startup_probe.py", "--direct-host-default-profile-child"],
+        ):
+            self.assertEqual(probe.main(), 0)
+        host.assert_called_once_with()
+
+    def test_outer_default_profile_child_option_dispatches_to_host_mode(self):
+        with patch.object(probe, "_host", return_value=0) as host, patch.object(
+            sys, "argv", ["app_server_bwrap_startup_probe.py", "--default-profile-child"],
         ):
             self.assertEqual(probe.main(), 0)
         host.assert_called_once_with()
