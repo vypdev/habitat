@@ -726,3 +726,8 @@ startup. Seven focused unit tests passed on macOS ARM64/Python 3.14.6, including
 an eight-process concurrent claim check with exactly one winner. No sshd session was run after this change, so the
 result does not qualify one-time SSH execution or change the ADR's provisional
 status.
+
+The same concurrent one-session claim regression passed in native Linux x64 PR
+run [52243320823](https://github.com/vypdev/habitat/actions/runs/52243320823).
+The HA-only job was skipped and no SSH session was opened; this does not promote
+the transport from a provisional decision to a deployment-qualified result.

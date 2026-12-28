@@ -836,3 +836,8 @@ command to start the isolated App Server. Focused local tests pass, but this
 code-level check is not a live channel test and does not establish R-SEC-03 or
 close R-SEC-02. Keep the Worker disabled until the full HAOS and standalone
 isolation scenarios pass.
+
+Native Linux x64 PR run [52243320823](https://github.com/vypdev/habitat/actions/runs/52243320823)
+passed the concurrent one-session claim test. Stable Codex built-in isolation
+still failed, and the HA-only job was skipped. This does not close R-SEC-02 or
+qualify R-SEC-03.

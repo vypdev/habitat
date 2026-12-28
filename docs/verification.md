@@ -796,3 +796,5 @@ session cannot start another App Server during the probe window. Seven focused
 unit tests passed, including repeated invocation rejection. No sshd/HA session
 was run after this source change; R-SEC-03 transport qualification remains
 open.
+
+PR run [52243320823](https://github.com/vypdev/habitat/actions/runs/52243320823) passed 241/242 native x64 tests with one macOS-only skip. The concurrent one-session claim test passed on the runner. Local OpenSSH checks passed, but stable Codex built-in child isolation still failed and the HA-only jobs were skipped. The result does not qualify HAOS transport or R-SEC-02; F0 remains **NO-GO**. See the [sanitized artifact](../spikes/f0/artifacts/f0-pr-52243320823.json).

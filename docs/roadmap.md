@@ -672,3 +672,5 @@ The temporary test launcher also now rejects every forced-command invocation
 after the first atomic claim. Seven focused tests pass, but no live SSH session
 has exercised the change. The HAOS external-worker gate stays **BLOCKED** until
 an authorized end-to-end attempt succeeds.
+
+PR run [52243320823](https://github.com/vypdev/habitat/actions/runs/52243320823) confirmed the one-session claim regression on native Linux x64. Stable Codex built-in isolation remains failed and the HA-only job was skipped; the HAOS external-worker gate stays **BLOCKED** and F0 stays **NO-GO**. See the [sanitized run artifact](../spikes/f0/artifacts/f0-pr-52243320823.json).

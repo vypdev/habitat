@@ -487,3 +487,5 @@ one-session claim before Bubblewrap starts. Its focused tests confirm that the
 first forced command can claim the slot while seven simultaneous later
 invocations exit before App Server startup. This is local unit evidence only; the HA listener/session
 path remains unverified.
+
+PR run `52243320823` passed 241/242 native x64 tests with one macOS-only skip; the concurrent one-session claim test passed on Linux x64. The same run still failed stable `0.180.0` built-in child isolation, and the HA-only job was skipped. F0 remains **NO-GO**. See [F0 validation](docs/f0-validation.md).
