@@ -1415,6 +1415,8 @@ def _host() -> int:
                         if direct_host_child_mode else
                         "stable Codex 0.180.0 outer Bubblewrap built-in and MCP child containment"
                         if sys.argv[1:] == ["--builtin-child"]
+                        else "stable Codex 0.180.0 outer Bubblewrap isolated dynamic-only thread startup"
+                        if dynamic_only_mode
                         else "stable Codex 0.180.0 outer Bubblewrap initialize-only startup"
                     ),
                     "result": "fail",
@@ -1422,8 +1424,10 @@ def _host() -> int:
                         "sandbox_timeout" if timed_out else "sandbox_report_unavailable"
                     ),
                     "bubblewrap_exit_code": returncode,
+                    "bubblewrap_stdout_bytes": len(stdout),
                     "checks": {},
                 }
+            report.setdefault("bubblewrap_stdout_bytes", len(stdout))
             report["bubblewrap_version"] = subprocess.run(
                 [bwrap, "--version"], capture_output=True, text=True, timeout=5, check=False
             ).stdout.strip()[:80]

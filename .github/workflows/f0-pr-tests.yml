@@ -750,6 +750,12 @@ jobs:
               "network_interfaces": report.get("network_interfaces"),
               "ipv6_default_route_interfaces": report.get("ipv6_default_route_interfaces"),
               "failure_category": report.get("failure_category"),
+              "bubblewrap_exit_code": report.get("bubblewrap_exit_code"),
+              "bubblewrap_stdout_bytes": report.get("bubblewrap_stdout_bytes"),
+              "bubblewrap_stderr_category": report.get("bubblewrap_stderr_category"),
+              "bubblewrap_stderr_bytes": report.get("bubblewrap_stderr_bytes"),
+              "bubblewrap_stderr_exception_type": report.get("bubblewrap_stderr_exception_type"),
+              "bubblewrap_stderr_markers": report.get("bubblewrap_stderr_markers"),
               "probe_exit_code": int(sys.argv[2]),
           }, sort_keys=True))
           if report.get("result") != "pass" or sys.argv[2] != "0":
