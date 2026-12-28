@@ -724,3 +724,5 @@ Before an eventual release:
 - Confirm asset export exclusions, packaging, version compatibility,
   migration and rollback, dependency review, and maintainer authorization
   for release once the relevant delivery process is approved.
+
+Latest native x64 diagnostic [52211693982](https://github.com/vypdev/habitat/actions/runs/52211693982) passed the standard-library suite and transport checks, then showed `codex sandbox -- /usr/bin/true` passing while the App Server built-in child exposed synthetic host/auth files and shared host namespaces. Its custom Bubblewrap MCP child denied selected controls but failed the environment allowlist and descendant check. No authentication, model listing, inference, or HA was used; runner process egress was not isolated. R-SEC-02 and F0 remain **FAIL / NO-GO**. See the [sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-direct-host-child-x64-52211693982.json).

@@ -2,7 +2,15 @@
   "schema_version": 1,
   "observed_on": "2026-12-28",
   "probe": "Read-only SSH endpoint reachability from the authenticated Home Assistant Green Terminal & SSH add-on",
-  "qualification": "PASS for DNS/TCP reachability and current runner host-key correlation; no SSH authentication, Worker, or deployment qualification",
+  "qualification": "PASS for DNS/TCP reachability and host-key correlation to workflow run 52186776222; no SSH authentication, Worker, or deployment qualification",
+  "home_assistant_runtime": {
+    "machine": "green",
+    "architecture": "aarch64",
+    "operating_system": "Home Assistant OS 18.4",
+    "core": "2026.12.3",
+    "supervisor": "2026.12.4",
+    "docker_engine": "29.8.2"
+  },
   "source": {
     "home_assistant_target": "user-provided Home Assistant Green session",
     "hostname_recorded": false,
@@ -36,8 +44,9 @@
     "ssh_login_attempted": false
   },
   "limitations": [
-    "The Home Assistant-observed key matched the local Ed25519 host key on the current native Linux x64 runner, but the endpoint address was not correlated with a runner interface.",
+    "The Home Assistant-observed key matched the local Ed25519 host key available in workflow run 52186776222; the endpoint address was not correlated with a runner interface.",
     "Host-key persistence across runner restart or replacement was not tested.",
-    "No SSH session was opened and no Habitat Worker was installed or deployed."
+    "No SSH session was opened and no Habitat Worker was installed or deployed.",
+    "The Home Assistant machine, OS, Core, Supervisor, and Docker versions were read from the read-only ha info command; no entity state or service was accessed."
   ]
 }
