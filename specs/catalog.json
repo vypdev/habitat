@@ -313,7 +313,8 @@
         "spikes/f0/artifacts/codex-alpha-thread-start-x64-52591229626.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-child-arm64-20261229-orbstack.json",
         "spikes/f0/artifacts/codex-alpha-thread-start-x64-52613192760.json",
-        "spikes/f0/artifacts/codex-bwrap-deny-read-upstream-diff-20261229.json"
+        "spikes/f0/artifacts/codex-bwrap-deny-read-upstream-diff-20261229.json",
+        "spikes/f0/artifacts/f0-unit-suite-orbstack-arm64-20261229-noegress.json"
       ]
     },
     {
@@ -322,7 +323,7 @@
       "status": "proposed",
       "scope": "Native HA Core observation, manual bindings, behaviors, simulation, and later human actions.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-27",
+      "lastVerified": "2026-12-29",
       "specs": [
         "specs/home-assistant-integration.md"
       ],
@@ -336,7 +337,8 @@
         "docs/f0-validation.md",
         "spikes/f0/supervisor-harness/README.md",
         "spikes/f0/artifacts/home-assistant-f0-harness-ui-20261227.json",
-        "spikes/f0/artifacts/ha-green-readonly-system-info-20261228.json"
+        "spikes/f0/artifacts/ha-green-readonly-system-info-20261228.json",
+        "spikes/f0/artifacts/home-assistant-green-inventory-20261229.json"
       ]
     },
     {
@@ -535,7 +537,8 @@
         "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-272.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52588835941.json",
         "spikes/f0/artifacts/codex-alpha-thread-start-x64-52591229626.json",
-        "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-child-arm64-20261229-orbstack.json"
+        "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-child-arm64-20261229-orbstack.json",
+        "spikes/f0/artifacts/f0-unit-suite-orbstack-arm64-20261229-noegress.json"
       ]
     },
     {
