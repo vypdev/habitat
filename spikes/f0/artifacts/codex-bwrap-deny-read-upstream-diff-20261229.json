@@ -78,5 +78,23 @@
       "/usr",
       "/var"
     ]
+  },
+  "latest_runtime_tag_review": {
+    "reviewed_at_utc": "2026-12-29T21:46:52Z",
+    "npm_versions_url": "https://www.npmjs.com/package/%40openai/codex?activeTab=versions",
+    "npm_dist_tags_observed": {
+      "latest": "0.180.0",
+      "alpha": "0.181.0-alpha.34"
+    },
+    "latest_alpha_release_url": "https://github.com/openai/codex/releases/tag/rust-v0.181.0-alpha.34",
+    "linux_sandbox_source_blob_shas": {
+      "rust-v0.180.0": "62f67ac7e2421f85a5cc6c0c078e758756922c4d",
+      "rust-v0.181.0-alpha.33": "3f7d72374858a67c8fe40bb236c0ee13c9334b73",
+      "rust-v0.181.0-alpha.34": "3f7d72374858a67c8fe40bb236c0ee13c9334b73"
+    },
+    "alpha33_alpha34_bwrap_source_identical": true,
+    "alpha34_runtime_probe": "not_run",
+    "stable_pin_changed": false,
+    "interpretation": "The npm latest tag remains 0.180.0 and alpha is 0.181.0-alpha.34. The exact Linux sandbox bwrap.rs Git blob is identical in alpha.33 and alpha.34 and differs from stable 0.180.0. This confirms the observed source change persists in the latest alpha, but it does not qualify alpha.34 runtime behavior, child isolation, or a deployment."
   }
 }
