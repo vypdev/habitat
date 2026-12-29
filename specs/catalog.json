@@ -306,6 +306,7 @@
         "spikes/f0/artifacts/codex-stable-0.180.0-schema-compatibility-arm64-20261228.json",
         "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-c349fe5.json",
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52338674312.json",
+        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52608234368.json",
         "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-272.json",
         "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-e13483c.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52588835941.json",
@@ -419,7 +420,7 @@
       "status": "proposed",
       "scope": "Threats, roles, data consent, credential isolation, worker channel, and confinement.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-28",
+      "lastVerified": "2026-12-29",
       "specs": [
         "specs/security-and-privacy.md"
       ],
@@ -528,6 +529,7 @@
         "spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-09.json",
         "spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-10.json",
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52338674312.json",
+        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52608234368.json",
         "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-272.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52588835941.json",
         "spikes/f0/artifacts/codex-alpha-thread-start-x64-52591229626.json",
@@ -540,7 +542,7 @@
       "status": "proposed",
       "scope": "Core and Agent Worker topologies, observability, budgets, failure recovery, and migrations.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-28",
+      "lastVerified": "2026-12-29",
       "specs": [
         "specs/deployment-and-operations.md"
       ],
@@ -598,6 +600,7 @@
         "spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-09.json",
         "spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-10.json",
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52338674312.json",
+        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52608234368.json",
         "spikes/f0/artifacts/codex-alpha-thread-start-x64-52355596846.json",
         "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-alpha-allowlist-fix.json",
         "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-e13483c.json",
@@ -611,7 +614,7 @@
       "status": "proposed",
       "scope": "PR-only synthetic F0 tests and native x64 App Server protocol, MCP-child, outer Bubblewrap, selected built-in/MCP descendant, read-only SSH host-identity, and manual HA-to-runner forced-stdio SSH diagnostics on vypdev; local OrbStack ARM64 stable-candidate lock and no-model MCP validation; packaging, release, and repository documentation.",
       "owner": "Habitat maintainers",
-      "lastVerified": "2026-12-28",
+      "lastVerified": "2026-12-29",
       "specs": [
         "specs/repository-automation.md"
       ],
@@ -710,6 +713,7 @@
         "spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-09.json",
         "spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-10.json",
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52338674312.json",
+        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52608234368.json",
         "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-272.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52588835941.json"
       ]
