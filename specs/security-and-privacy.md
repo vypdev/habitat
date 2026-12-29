@@ -288,6 +288,13 @@ not close dependency, licensing, or redistribution review. See the
 [locked startup](../spikes/f0/artifacts/app-server-protocol-startup-locked-arm64.json)
 and [APK check](../spikes/f0/artifacts/apk-installed-package-inventory-check-arm64.json).
 
+The native x64 follow-up installed the wrapper and platform package from the
+exact seven-record npm lock, verified all 38 bundle manifest hashes, and
+captured hashes for the bundled voice notice and seven license files. This
+confirms those files and package metadata for the tested x64 package only; it
+does not reconcile all notices, close base-image dependency closure, or grant
+redistribution approval. See the [sanitized x64 inventory](../spikes/f0/artifacts/codex-stable-0.180.0-license-inventory-x64-52626300202.json).
+
 A later source-scope audit found that the in-memory broker exposed the full
 two-floor semantic draft to a grant containing only the ground-floor source;
 the same grant could edit an upper-floor wall and receive upper-floor
@@ -928,3 +935,6 @@ The approved alpha `0.181.0-alpha.33` x64 startup probe [52613192760](https://gi
 Manual no-auth run [52611970853](https://github.com/vypdev/habitat/actions/runs/52611970853) passed the synthetic suite on native Linux x86_64 after the fixed-port update. All optional probes were disabled; the HA SSH job was skipped and no endpoint started. This verifies the synthetic change, not SSH reachability or transport qualification. R-SEC-03 remains **BLOCKED**, R-SEC-02 **FAIL**, and F0 **NO-GO**. See the [sanitized run summary](../spikes/f0/artifacts/f0-synthetic-validation-x64-52611970853.json).
 
 The latest local standard-library run passed in the cached ARM64 F0 image on OrbStack with container networking disabled, a read-only root and workspace, non-root UID `65534`, and all capabilities dropped: 281 of 282 tests passed, with the macOS-only raster test skipped. This is synthetic test-suite evidence, not Agent Worker or deployment isolation evidence. A separate read-only UI inventory identified the target hardware as Home Assistant Green and Core `2026.12.3`, with no HAOS, Supervisor, or CPU architecture version established; HAOS external Worker qualification remains **BLOCKED**. See the [suite artifact](../spikes/f0/artifacts/f0-unit-suite-orbstack-arm64-20261229-noegress.json), [HA inventory](../spikes/f0/artifacts/home-assistant-green-inventory-20261229.json), and [F0 validation](../docs/f0-validation.md).
+
+
+Manual stable x64 follow-up [52627455548](https://github.com/vypdev/habitat/actions/runs/52627455548) passed all 282 native Linux x64 synthetic tests and initialized stable Codex `0.180.0` under outer Bubblewrap. An ephemeral thread started, but the `readOnly` built-in `command/exec` failed with `namespace_setup` before child evidence, and nested MCP status failed with zero tools. No provider authentication, model catalog, turn, inference, or HA access occurred; runner process egress was not isolated. This is **FAIL** for the tested child path, not proof of the specific namespace cause. R-SEC-02 remains **FAIL**, F0 **NO-GO**, and the Worker disabled. See the [sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-outer-bwrap-builtin-x64-52627455548.json).

@@ -1,0 +1,193 @@
+{
+  "assessment": "Exact pinned npm graph and bundled notice metadata snapshot. This is not a legal review or redistribution approval.",
+  "codex_bundle": {
+    "app_target": "x86_64-unknown-linux-musl",
+    "app_version": "0.180.0",
+    "codex_binary_sha256": "046cfe6da4cb02263537141873d63f8a7b457062aabc4a47d99a08c37ccec51b",
+    "manifest_sha256": "02f34fa5bd11aaa1f229fa2696758b62071a88fc2561755bc6c05f3f1fb803ea",
+    "source_manifest_hash_entries": 38,
+    "source_manifest_hashes_verified": 38,
+    "voice_license_files": [
+      {
+        "bytes": 26431,
+        "path": "licenses/LGPL-2.1.txt",
+        "sha256": "ad2eec519ebd4b5df86ea84dff24ae3bfa2edea846a703b58902dd221ae375db"
+      },
+      {
+        "bytes": 1945,
+        "path": "licenses/Opus.txt",
+        "sha256": "01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551"
+      },
+      {
+        "bytes": 4011,
+        "path": "licenses/PCRE2.md",
+        "sha256": "197d8a73ffee0d6b09adba2f9c677b5f5aede24edf89258a68e48248d010d811"
+      },
+      {
+        "bytes": 1132,
+        "path": "licenses/libffi.txt",
+        "sha256": "17b64dc60f3b6897a60f971e288b973f655c2edcdf08b25f3c3dd5549857881c"
+      },
+      {
+        "bytes": 25292,
+        "path": "licenses/proxy-libintl.txt",
+        "sha256": "d245807f90032872d1438d741ed21e2490e1175dc8aa3afa5ddb6c8e529b58e5"
+      },
+      {
+        "bytes": 1444,
+        "path": "licenses/sljit.txt",
+        "sha256": "5f216505c0f6ea3273caec89e766eef93cdeb7bbb0c429f9360116d7c938feeb"
+      },
+      {
+        "bytes": 1002,
+        "path": "licenses/zlib.txt",
+        "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2"
+      }
+    ],
+    "voice_notice": {
+      "bytes": 2403,
+      "path": "NOTICE.md",
+      "sha256": "40097a1799441051aa0b6645cdc819cceb19be73cdd265eb602aa2b15e0b1f48"
+    }
+  },
+  "install_method": "npm ci --ignore-scripts",
+  "installed_package_count": 2,
+  "lock_package_count": 7,
+  "observed_at_utc": "2026-12-29T22:20:58.520680+00:00",
+  "package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+  "packages": [
+    {
+      "declared_license": "Apache-2.0",
+      "installed": true,
+      "installed_metadata": {
+        "legacy_licenses": null,
+        "license": "Apache-2.0",
+        "license_files": [],
+        "manifest_sha256": "deda8be0bf268351c41ee8d9be3210c1ae0aeeafed382992b7751f151ea9b067",
+        "name": "@openai/codex",
+        "version": "0.180.0"
+      },
+      "integrity": "sha512-zzTQhaseqFwVMeOSQmZEsNfdB/WfNwntpu2AQ9LBpolgdCPJswsdPSbjqT4e4jzrUjM/bcNyCtzoVEfk3UUNXA==",
+      "lock_path": "node_modules/@openai/codex",
+      "optional": false,
+      "resolved": "https://registry.npmjs.org/@openai/codex/-/codex-0.180.0.tgz",
+      "version": "0.180.0"
+    },
+    {
+      "declared_license": "Apache-2.0",
+      "installed": false,
+      "installed_metadata": null,
+      "integrity": "sha512-19IG8fNGmwNPqdkP9EusfDJKCP1iexr+WqpgUMSBD5fSstK25p4G+g4w43G1Mlu286PI+nFEDWyA1bjVSTxAJA==",
+      "lock_path": "node_modules/@openai/codex-darwin-arm64",
+      "optional": true,
+      "resolved": "https://registry.npmjs.org/@openai/codex/-/codex-0.180.0-darwin-arm64.tgz",
+      "version": "0.180.0-darwin-arm64"
+    },
+    {
+      "declared_license": "Apache-2.0",
+      "installed": false,
+      "installed_metadata": null,
+      "integrity": "sha512-ActayWiZ1sOVQCZkZEMFzRB5eEYi8Baiesav+QLZSkwjH8ZTPMRVVM/9mRkHRXv0LYdsjYrEr8okKSPNiqmHCA==",
+      "lock_path": "node_modules/@openai/codex-darwin-x64",
+      "optional": true,
+      "resolved": "https://registry.npmjs.org/@openai/codex/-/codex-0.180.0-darwin-x64.tgz",
+      "version": "0.180.0-darwin-x64"
+    },
+    {
+      "declared_license": "Apache-2.0",
+      "installed": false,
+      "installed_metadata": null,
+      "integrity": "sha512-8biBqj5XLrjfB1PKB5/WlZjKUGhQ8koRBVi5CIRwg97ZXlcd039vizJ3gOfr/3z/0sUaI+9Rx8GVEtS+fsQ5sA==",
+      "lock_path": "node_modules/@openai/codex-linux-arm64",
+      "optional": true,
+      "resolved": "https://registry.npmjs.org/@openai/codex/-/codex-0.180.0-linux-arm64.tgz",
+      "version": "0.180.0-linux-arm64"
+    },
+    {
+      "declared_license": "Apache-2.0",
+      "installed": true,
+      "installed_metadata": {
+        "legacy_licenses": null,
+        "license": "Apache-2.0",
+        "license_files": [
+          {
+            "bytes": 2403,
+            "path": "vendor/x86_64-unknown-linux-musl/codex-resources/voice/NOTICE.md",
+            "sha256": "40097a1799441051aa0b6645cdc819cceb19be73cdd265eb602aa2b15e0b1f48"
+          },
+          {
+            "bytes": 26431,
+            "path": "vendor/x86_64-unknown-linux-musl/codex-resources/voice/licenses/LGPL-2.1.txt",
+            "sha256": "ad2eec519ebd4b5df86ea84dff24ae3bfa2edea846a703b58902dd221ae375db"
+          },
+          {
+            "bytes": 1945,
+            "path": "vendor/x86_64-unknown-linux-musl/codex-resources/voice/licenses/Opus.txt",
+            "sha256": "01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551"
+          },
+          {
+            "bytes": 4011,
+            "path": "vendor/x86_64-unknown-linux-musl/codex-resources/voice/licenses/PCRE2.md",
+            "sha256": "197d8a73ffee0d6b09adba2f9c677b5f5aede24edf89258a68e48248d010d811"
+          },
+          {
+            "bytes": 1132,
+            "path": "vendor/x86_64-unknown-linux-musl/codex-resources/voice/licenses/libffi.txt",
+            "sha256": "17b64dc60f3b6897a60f971e288b973f655c2edcdf08b25f3c3dd5549857881c"
+          },
+          {
+            "bytes": 25292,
+            "path": "vendor/x86_64-unknown-linux-musl/codex-resources/voice/licenses/proxy-libintl.txt",
+            "sha256": "d245807f90032872d1438d741ed21e2490e1175dc8aa3afa5ddb6c8e529b58e5"
+          },
+          {
+            "bytes": 1444,
+            "path": "vendor/x86_64-unknown-linux-musl/codex-resources/voice/licenses/sljit.txt",
+            "sha256": "5f216505c0f6ea3273caec89e766eef93cdeb7bbb0c429f9360116d7c938feeb"
+          },
+          {
+            "bytes": 1002,
+            "path": "vendor/x86_64-unknown-linux-musl/codex-resources/voice/licenses/zlib.txt",
+            "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2"
+          }
+        ],
+        "manifest_sha256": "a8e6e34d13381f1354997a1095d54a15c1729bf938a1845d16a98b94566cc0a2",
+        "name": "@openai/codex-linux-x64",
+        "version": "0.180.0-linux-x64"
+      },
+      "integrity": "sha512-J4NDVus5omTCK+onN+a8KFUcXmP2ddc3FB/FPikrGQfIU5eJyMZ/5gu5bvp49+9pbbvx2YwO6VDMqmT+arcyQg==",
+      "lock_path": "node_modules/@openai/codex-linux-x64",
+      "optional": true,
+      "resolved": "https://registry.npmjs.org/@openai/codex/-/codex-0.180.0-linux-x64.tgz",
+      "version": "0.180.0-linux-x64"
+    },
+    {
+      "declared_license": "Apache-2.0",
+      "installed": false,
+      "installed_metadata": null,
+      "integrity": "sha512-Xgm/yL/aXoyP3AGMPKCGf7n0MK6svAjEr9KZCjodbGnhESTLEpxgw13Qotc4swycbqmRVLOTMvArq/jrVOFbcw==",
+      "lock_path": "node_modules/@openai/codex-win32-arm64",
+      "optional": true,
+      "resolved": "https://registry.npmjs.org/@openai/codex/-/codex-0.180.0-win32-arm64.tgz",
+      "version": "0.180.0-win32-arm64"
+    },
+    {
+      "declared_license": "Apache-2.0",
+      "installed": false,
+      "installed_metadata": null,
+      "integrity": "sha512-d2lvL89PG2IqUOoF66EeGOUP9swhXcXDrjcEUqf0oEwa6jUWbGGpi6pnZWugr4UsqsHNcPgMlA5JnHINRH6g0Q==",
+      "lock_path": "node_modules/@openai/codex-win32-x64",
+      "optional": true,
+      "resolved": "https://registry.npmjs.org/@openai/codex/-/codex-0.180.0-win32-x64.tgz",
+      "version": "0.180.0-win32-x64"
+    }
+  ],
+  "registry": "https://registry.npmjs.org",
+  "runtime_version": "0.180.0",
+  "schema_version": 1,
+  "target": "linux-x64-native",
+  "toolchain": {
+    "node": "v24.20.0",
+    "npm": "11.19.0"
+  }
+}

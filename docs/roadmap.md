@@ -474,12 +474,20 @@ remain follow-up decisions.
    inventory does not pin Alpine repository inputs. The 147 npm manifests are
    still an installed-image snapshot. Keep dependency closure, notices,
    licensing, redistribution, and target support open with maintainers.
-   A separate native Linux x64 snapshot for the stable `0.180.0` candidate
-   installed exactly two packages from the seven-record cross-platform lock,
-   verified all 38 bundle source-manifest hashes, and recorded the bundled
-   voice `NOTICE.md` and seven license-file hashes. It does not replace the
-   ARM64 image inventory or resolve base-image dependencies, notice
-   reconciliation, or redistribution approval. See the [x64 inventory](../spikes/f0/artifacts/codex-stable-0.180.0-license-inventory-x64-52309947557.json).
+   A follow-up native Linux x64 snapshot for stable `0.180.0` on commit
+   `b24b182` passed the 282-test synthetic suite, installed exactly two
+   packages from the seven-record cross-platform lock, verified all 38 bundle
+   source-manifest hashes, and recorded the bundled voice `NOTICE.md` and
+   seven license-file hashes. It does not replace the ARM64 image inventory
+   or resolve base-image dependencies, notice reconciliation, or redistribution
+   approval. See the [x64 inventory](../spikes/f0/artifacts/codex-stable-0.180.0-license-inventory-x64-52626300202.json).
+   A separate stable x64 child probe on the same commit started an ephemeral
+   thread under outer Bubblewrap, then failed the `readOnly` built-in
+   `command/exec` at `namespace_setup` before child evidence; the nested MCP
+   status also failed with zero tools. This records a current **FAIL** for
+   that tested child path and does not identify the Bubblewrap operation or
+   qualify any boundary. Keep R-SEC-02 **FAIL** and F0 **NO-GO**. See the
+   [sanitized child artifact](../spikes/f0/artifacts/codex-stable-0.180.0-outer-bwrap-builtin-x64-52627455548.json).
 5. Keep F1 blocked until the evidence and required maintainer approvals are
    complete. The [F0 validation record](f0-validation.md) lists the observed
    results and exact remaining qualification gaps.
