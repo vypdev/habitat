@@ -1,0 +1,33 @@
+{
+  "schema": "habitat.f0.home_assistant_target_inventory.v1",
+  "observed_at_utc": "2026-12-29T21:52:33Z",
+  "source": {
+    "kind": "read_only_authenticated_browser_ui",
+    "pages_reviewed": [
+      "Configuration > System > Hardware > Overview",
+      "Configuration > About"
+    ],
+    "home_assistant_api_request": false
+  },
+  "observed": {
+    "hardware_label": "Home Assistant Green",
+    "core_version": "2026.12.3",
+    "core_update_offered": "2026.12.4",
+    "installation_method": "not_observed; UI showed a loading placeholder",
+    "processor_architecture": "not_observed",
+    "haos_version": "not_observed",
+    "supervisor_version": "not_observed",
+    "external_worker_host": "not_observed"
+  },
+  "actions": {
+    "settings_changed": false,
+    "system_restarted": false,
+    "software_installed": false,
+    "entity_or_service_action": false,
+    "household_entity_details_retained": false
+  },
+  "qualification": {
+    "haos_external_worker": "BLOCKED",
+    "evidence_scope": "Read-only UI inventory only. This does not establish HAOS/Supervisor versions, processor architecture, SSH reachability, Worker pairing, isolation, or deployment qualification."
+  }
+}
