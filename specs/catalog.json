@@ -305,7 +305,8 @@
         "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-c349fe5.json",
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52338674312.json",
         "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-272.json",
-        "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-e13483c.json"
+        "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-e13483c.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52588835941.json"
       ]
     },
     {
@@ -523,7 +524,8 @@
         "spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-09.json",
         "spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-10.json",
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52338674312.json",
-        "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-272.json"
+        "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-272.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52588835941.json"
       ]
     },
     {
@@ -700,7 +702,8 @@
         "spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-09.json",
         "spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-10.json",
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52338674312.json",
-        "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-272.json"
+        "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-272.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52588835941.json"
       ]
     }
   ]

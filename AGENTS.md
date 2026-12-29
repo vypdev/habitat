@@ -148,6 +148,8 @@ and release evidence.
 
 ## Current F0 transport evidence
 
+Manual suite-only dispatch [52588835941](https://github.com/vypdev/habitat/actions/runs/52588835941) passed 275/276 synthetic tests on native Linux x86_64 / Python `3.11.17`. All Codex, alpha, licensing, and HA job inputs were disabled. Its read-only host preflight recorded Bubblewrap `0.11.1`, Landlock ABI 8, and restricted unprivileged user namespaces; it did not alter host policy or establish the cause of `namespace_setup`. This adds x64 suite evidence only. Keep the Worker disabled and F0 **NO-GO**; see the [sanitized artifact](spikes/f0/artifacts/f0-unit-suite-linux-x64-52588835941.json).
+
 The 2026-12-26 OrbStack ARM64 OpenSSH spike passed synthetic host-key pin
 rotation, client-key rotation, forced-command, forwarding-denial, remote-root
 denial, new-session revocation, and fail-closed network-guard checks. A
