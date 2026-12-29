@@ -38,6 +38,18 @@ the credential, full child, or deployment gates. Keep the Agent Worker
 disabled;
 see [F0 validation](docs/f0-validation.md) for run-specific evidence.
 
+Later ARM64 evidence is narrower and configuration-specific: stable `0.180.0`
+under test-only outer Bubblewrap passed 61 outer checks, one selected built-in
+child and descendant (25/24), and one synthetic MCP child and descendant
+(25/24), including synthetic auth-file denial. The earlier `readOnly` child
+exposure remains a failure for that tested path, and the initial
+`executable_missing` result remains unexplained. A separate native x64 alpha
+`0.181.0-alpha.33` run passed only initialize/initialized/thread-start and
+selected outer-boundary checks; the stable pin remains `0.180.0`. Neither
+result qualifies every child, parent egress, model-originated tool calls, or
+an integrated deployment. Keep the Agent Worker disabled; see
+[F0 validation](docs/f0-validation.md).
+
 ## Documentation and conflicts
 
 | Document | Use |

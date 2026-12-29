@@ -41,6 +41,11 @@ PROC_OVERMOUNT_TARGETS = {
     "sysrq_trigger": "/proc/sysrq-trigger",
     "timer_list": "/proc/timer_list",
 }
+NAMESPACE_POLICY_PATHS = {
+    "apparmor_restrict_unprivileged_userns": "/proc/sys/kernel/apparmor_restrict_unprivileged_userns",
+    "unprivileged_userns_clone": "/proc/sys/kernel/unprivileged_userns_clone",
+    "max_user_namespaces": "/proc/sys/user/max_user_namespaces",
+}
 NESTED_VARIANTS = {
     "user_only_no_proc": (("--unshare-user",), False),
     "user_only_with_proc": (("--unshare-user",), True),
@@ -53,6 +58,49 @@ NESTED_VARIANTS = {
         True,
     ),
 }
+
+
+def read_sysctl_integer(path: str) -> int | None:
+    """Return only a bounded decimal sysctl value; never retain source text."""
+    try:
+        candidate = Path(path).read_text(encoding="ascii").strip()
+    except (OSError, UnicodeError):
+        return None
+    if not re.fullmatch(r"[0-9]{1,10}", candidate):
+        return None
+    value = int(candidate)
+    return value if value <= 4_294_967_295 else None
+
+
+def namespace_policy_snapshot() -> dict[str, int | None]:
+    return {
+        name: read_sysctl_integer(path)
+        for name, path in NAMESPACE_POLICY_PATHS.items()
+    }
+
+
+def user_namespace_probe(unshare_path: str | None) -> dict[str, Any]:
+    """Attempt one short-lived user namespace and keep only fixed result fields."""
+    if unshare_path is None or not Path(unshare_path).is_absolute():
+        return {
+            "available": False,
+            "exit_code": None,
+            "timed_out": False,
+            "stdout_bytes": 0,
+            "stderr_bytes": 0,
+            "stderr_category": "unshare_unavailable",
+            "stderr_signature": "unshare_unavailable",
+            "stderr_errno": None,
+        }
+    result = _run([
+        unshare_path,
+        "--user",
+        "--map-root-user",
+        "/usr/bin/true",
+    ])
+    result.pop("_stdout", None)
+    result["available"] = True
+    return result
 
 
 def stderr_category(stderr: bytes) -> str:
@@ -212,6 +260,56 @@ def _is_mountinfo_summary(value: Any) -> bool:
     return value["available"] or all(flag is None for flag in known.values())
 
 
+def _is_namespace_policy(value: Any) -> bool:
+    if not isinstance(value, dict) or set(value) != set(NAMESPACE_POLICY_PATHS):
+        return False
+    return all(
+        item is None or (type(item) is int and 0 <= item <= 4_294_967_295)
+        for item in value.values()
+    )
+
+
+def _is_user_namespace_probe(value: Any) -> bool:
+    if not isinstance(value, dict) or set(value) != {
+        "available", "exit_code", "timed_out", "stdout_bytes", "stderr_bytes",
+        "stderr_category", "stderr_signature", "stderr_errno",
+    }:
+        return False
+    if type(value["available"]) is not bool or type(value["timed_out"]) is not bool:
+        return False
+    if not _is_errno_projection(value["stderr_errno"]):
+        return False
+    if any(type(value[key]) is not int or value[key] < 0 for key in ("stdout_bytes", "stderr_bytes")):
+        return False
+    if not value["available"]:
+        return (
+            value["exit_code"] is None
+            and value["timed_out"] is False
+            and value["stdout_bytes"] == 0
+            and value["stderr_bytes"] == 0
+            and value["stderr_category"] == "unshare_unavailable"
+            and value["stderr_signature"] == "unshare_unavailable"
+            and value["stderr_errno"] is None
+        )
+    if value["exit_code"] is not None and type(value["exit_code"]) is not int:
+        return False
+    if not isinstance(value["stderr_category"], str) or not isinstance(value["stderr_signature"], str):
+        return False
+    return (
+        value["stderr_category"] in {
+            "empty", "proc_mount", "namespace_setup", "permission_denied",
+            "other_or_unspecified", "launch_filenotfounderror", "launch_permissionerror",
+        }
+        and value["stderr_signature"] in {
+            "none", "user_namespace_permission_denied", "uid_map_invalid_argument",
+            "gid_map_invalid_argument", "uid_map_permission_denied",
+            "gid_map_permission_denied", "user_namespace_unsupported",
+            "namespace_limit_exceeded", "proc_mount_failed", "other_or_unspecified",
+            "launch_failed",
+        }
+    )
+
+
 def profile_category(raw: str | None) -> str:
     value = (raw or "").casefold()
     if not value:
@@ -336,6 +434,10 @@ def _inner_report(bwrap: str) -> dict[str, Any]:
         "apparmor_profile_category": profile_category(profile_text),
         "effective_capabilities_empty": capabilities_are_empty(status_text),
         "mountinfo_summary": read_mountinfo_summary(),
+        "namespace_policy": namespace_policy_snapshot(),
+        "user_namespace_probe": user_namespace_probe(
+            shutil.which("unshare", path=SAFE_ENVIRONMENT["PATH"])
+        ),
         "nested_bwrap": nested,
         "nested_variants": nested_variants,
     }
@@ -363,7 +465,8 @@ def _read_inner_report(stdout: bytes) -> dict[str, Any] | None:
         return None
     expected = {
         "apparmor_profile_category", "effective_capabilities_empty",
-        "mountinfo_summary", "nested_bwrap", "nested_variants",
+        "mountinfo_summary", "namespace_policy", "user_namespace_probe",
+        "nested_bwrap", "nested_variants",
     }
     if not isinstance(decoded, dict) or set(decoded) != expected:
         return None
@@ -375,6 +478,10 @@ def _read_inner_report(stdout: bytes) -> dict[str, Any] | None:
     if cap_empty is not None and type(cap_empty) is not bool:
         return None
     if not _is_mountinfo_summary(decoded["mountinfo_summary"]):
+        return None
+    if not _is_namespace_policy(decoded["namespace_policy"]):
+        return None
+    if not _is_user_namespace_probe(decoded["user_namespace_probe"]):
         return None
     result_keys = {
         "exit_code", "timed_out", "stdout_bytes", "stderr_bytes", "stderr_category",
@@ -450,11 +557,15 @@ def run_probe() -> dict[str, Any]:
         else None
     )
     return {
-        "schema_version": 2,
+        "schema_version": 3,
         "probe": "direct versus nested unprivileged Bubblewrap namespace setup",
         "target": {"os": platform.system(), "architecture": platform.machine()},
         "bubblewrap_version": version_match.group(1).decode("ascii"),
         "host_euid_is_root": os.geteuid() == 0,
+        "host_namespace_policy": namespace_policy_snapshot(),
+        "host_user_namespace_probe": user_namespace_probe(
+            shutil.which("unshare", path=SAFE_ENVIRONMENT["PATH"])
+        ),
         "direct_bwrap": direct,
         "outer_bwrap": {
             "exit_code": outer["exit_code"],
@@ -490,6 +601,10 @@ def main() -> int:
                 "apparmor_profile_category": "other_or_absent",
                 "effective_capabilities_empty": None,
                 "mountinfo_summary": mountinfo_summary(None),
+                "namespace_policy": namespace_policy_snapshot(),
+                "user_namespace_probe": user_namespace_probe(
+                    shutil.which("unshare", path=SAFE_ENVIRONMENT["PATH"])
+                ),
                 "nested_bwrap": {
                     "exit_code": None,
                     "timed_out": False,
@@ -518,7 +633,7 @@ def main() -> int:
         report = run_probe()
     except (OSError, RuntimeError, subprocess.SubprocessError) as error:
         print(json.dumps({
-            "schema_version": 2,
+            "schema_version": 3,
             "probe": "direct versus nested unprivileged Bubblewrap namespace setup",
             "result": "diagnostic_unavailable",
             "failure_type": type(error).__name__,

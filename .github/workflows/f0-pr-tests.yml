@@ -79,7 +79,7 @@ on:
         type: boolean
         default: false
       run_bwrap_nested_namespace_diagnostic:
-        description: Map Bubblewrap user/mount/PID/network/IPC/UTS and proc setup inside an unprivileged outer boundary; no Codex, auth, inference, HA, or external network
+        description: Compare host and nested user namespaces, Bubblewrap, fixed policy sysctls, and proc setup; no Codex, auth, inference, HA, or external network
         required: false
         type: boolean
         default: false
@@ -142,7 +142,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Run sanitized no-network comparison with mount and errno projection
+      - name: Compare host and nested user-namespace controls with sanitized projection
         shell: bash
         run: |
           set -eu

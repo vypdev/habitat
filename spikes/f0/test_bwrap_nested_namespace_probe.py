@@ -1,15 +1,21 @@
 import unittest
+from unittest.mock import patch
 
 from bwrap_nested_namespace_probe import (
     SAFE_ENVIRONMENT,
     _bwrap_command,
+    _is_namespace_policy,
+    _is_user_namespace_probe,
     _read_inner_report,
     capabilities_are_empty,
     mountinfo_summary,
+    namespace_policy_snapshot,
     profile_category,
+    read_sysctl_integer,
     stderr_errno,
     stderr_category,
     stderr_signature,
+    user_namespace_probe,
 )
 
 
@@ -103,6 +109,78 @@ class BubblewrapDiagnosticProjectionTests(unittest.TestCase):
         self.assertIsNone(capabilities_are_empty("Name:\tpython\n"))
         self.assertIsNone(capabilities_are_empty(None))
 
+    def test_sysctl_projection_keeps_only_bounded_decimal_integers(self):
+        with patch("bwrap_nested_namespace_probe.Path.read_text", return_value="1\n"):
+            self.assertEqual(read_sysctl_integer("/private/sysctl"), 1)
+        for sample in ("", "1\nprivate", "-1", "4294967296", "x" * 50):
+            with self.subTest(sample=sample), patch(
+                "bwrap_nested_namespace_probe.Path.read_text", return_value=sample,
+            ):
+                self.assertIsNone(read_sysctl_integer("/private/sysctl"))
+        with patch(
+            "bwrap_nested_namespace_probe.Path.read_text", side_effect=PermissionError,
+        ):
+            self.assertIsNone(read_sysctl_integer("/private/sysctl"))
+
+    def test_namespace_policy_snapshot_uses_only_fixed_names_and_integer_values(self):
+        with patch(
+            "bwrap_nested_namespace_probe.read_sysctl_integer",
+            side_effect=(1, 0, 100000),
+        ):
+            snapshot = namespace_policy_snapshot()
+        self.assertEqual(snapshot, {
+            "apparmor_restrict_unprivileged_userns": 1,
+            "unprivileged_userns_clone": 0,
+            "max_user_namespaces": 100000,
+        })
+        self.assertTrue(_is_namespace_policy(snapshot))
+        self.assertFalse(_is_namespace_policy({**snapshot, "private_path": "/tmp/private"}))
+        self.assertFalse(_is_namespace_policy({**snapshot, "max_user_namespaces": True}))
+
+    def test_user_namespace_probe_emits_only_fixed_result_fields(self):
+        with patch(
+            "bwrap_nested_namespace_probe._run",
+            return_value={
+                "exit_code": 1,
+                "timed_out": False,
+                "stdout_bytes": 0,
+                "stderr_bytes": 44,
+                "stderr_category": "namespace_setup",
+                "stderr_signature": "user_namespace_permission_denied",
+                "stderr_errno": {"name": "EPERM", "number": 1},
+                "_stdout": b"",
+            },
+        ):
+            result = user_namespace_probe("/usr/bin/unshare")
+        self.assertEqual(result, {
+            "available": True,
+            "exit_code": 1,
+            "timed_out": False,
+            "stdout_bytes": 0,
+            "stderr_bytes": 44,
+            "stderr_category": "namespace_setup",
+            "stderr_signature": "user_namespace_permission_denied",
+            "stderr_errno": {"name": "EPERM", "number": 1},
+        })
+        self.assertTrue(_is_user_namespace_probe(result))
+        self.assertFalse(_is_user_namespace_probe({**result, "raw_stderr": "private"}))
+        self.assertFalse(_is_user_namespace_probe({**result, "stderr_errno": {"number": 1}}))
+        self.assertFalse(_is_user_namespace_probe({**result, "stderr_category": []}))
+
+    def test_missing_unshare_binary_is_reported_without_host_paths(self):
+        result = user_namespace_probe(None)
+        self.assertEqual(result, {
+            "available": False,
+            "exit_code": None,
+            "timed_out": False,
+            "stdout_bytes": 0,
+            "stderr_bytes": 0,
+            "stderr_category": "unshare_unavailable",
+            "stderr_signature": "unshare_unavailable",
+            "stderr_errno": None,
+        })
+        self.assertTrue(_is_user_namespace_probe(result))
+
     def test_command_is_unprivileged_network_isolated_and_environment_cleared(self):
         command = _bwrap_command("/usr/bin/bwrap", ["/usr/bin/true"])
         self.assertIn("--unshare-user", command)
@@ -137,6 +215,8 @@ class BubblewrapDiagnosticProjectionTests(unittest.TestCase):
         valid = (
             b'{"apparmor_profile_category":"unpriv_bwrap",'
             b'"effective_capabilities_empty":true,'
+            b'"namespace_policy":{"apparmor_restrict_unprivileged_userns":1,'
+            b'"unprivileged_userns_clone":null,"max_user_namespaces":100000},'
             b'"mountinfo_summary":{"available":true,"entry_count":2,'
             b'"proc_mount_count":1,"proc_mount_type":"proc",'
             b'"proc_mount_read_only":false,"proc_mount_root_is_slash":true,'
@@ -144,6 +224,11 @@ class BubblewrapDiagnosticProjectionTests(unittest.TestCase):
             b'"cmdline":false,"kcore":false,"keys":false,"kmsg":false,'
             b'"scsi":false,"sysrq_trigger":false,"timer_list":false},'
             b'"raw_mountinfo_retained":false},'
+            b'"user_namespace_probe":{"available":true,"exit_code":1,'
+            b'"timed_out":false,"stdout_bytes":0,"stderr_bytes":44,'
+            b'"stderr_category":"namespace_setup",'
+            b'"stderr_signature":"user_namespace_permission_denied",'
+            b'"stderr_errno":{"name":"EPERM","number":1}},'
             b'"nested_bwrap":{"exit_code":1,"timed_out":false,"stdout_bytes":0,'
             b'"stderr_bytes":44,"stderr_category":"namespace_setup",'
             b'"stderr_signature":"user_namespace_permission_denied",'
