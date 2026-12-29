@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "probe_name": "f0_standard_library_suite_orbstack_arm64",
+  "observed_date_utc": "2026-12-29",
+  "head_sha": "1b66606c1eb2825ede23547cd33ce2e606f771ba",
+  "target": {
+    "platform": "OrbStack Linux VM",
+    "os": "Ubuntu 24.04.5",
+    "architecture": "arm64",
+    "native_guest_architecture": true,
+    "python": "3.12.3",
+    "bubblewrap": "0.9.0"
+  },
+  "command": "python3 -m unittest discover -s spikes/f0 -p 'test_*.py'",
+  "synthetic_suite": {
+    "result": "pass",
+    "tests_run": 276,
+    "passed": 275,
+    "skipped": 1,
+    "skip_reason": "macOS-only raster test",
+    "elapsed_seconds": 2.060
+  },
+  "selected_observations": {
+    "synthetic_mcp_http_loopback_test": "pass",
+    "minimal_bubblewrap_python_exec_control": "pass",
+    "full_codex_default_profile_child_probe": "not_run_in_this_suite"
+  },
+  "provider_authentication": false,
+  "model_catalog_requested": false,
+  "inference": false,
+  "home_assistant_access": false,
+  "household_data_used": false,
+  "external_egress_monitored": false,
+  "temporary_suite_copy_cleanup": "pass",
+  "interpretation": "The complete synthetic standard-library suite passed on native ARM64 Ubuntu, including the loopback MCP HTTP test that could not become ready in the local macOS run. A minimal Bubblewrap command could execute Python, but that does not identify the cause of the earlier full default-profile probe failure; its raw stderr was discarded and its exact cause remains unknown. This suite is not Codex child-isolation or deployment qualification."
+}
