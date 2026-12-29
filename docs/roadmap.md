@@ -204,6 +204,14 @@ remain follow-up decisions.
   records which auth-copy phase failed. Synthetic regressions pass; the prior
   event remains unclassified until a separately authorized turn can exercise
   that path.
+  The read-only review of `vypdev/homeassistant-gateway` at commit
+  `9d4e159182f7c955406c37fd372ee3ec50ed2b87` found that its Linux CI labels do
+  not assert `X64`, its HA integration test is a fake, and its `linux/amd64`
+  Docker packaging is built from macOS ARM64 using QEMU/Buildx with
+  publication disabled. This is a useful workflow pattern but no native x64,
+  live HA, or Habitat Worker evidence. Keep Habitat's native x64 qualification
+  on the explicit Linux/X64 runner and do not copy the sibling's push trigger.
+  See the [sanitized workflow review](../spikes/f0/artifacts/sibling-runner-workflow-review-20261229.json).
 - **Agent Worker channel and pairing (F0).** ADR-027 selects the trust
   topology, OpenSSH transport, and Core-initiated private authenticated
   encrypted typed RPC. The pairing wire format,
