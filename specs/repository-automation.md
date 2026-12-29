@@ -419,6 +419,8 @@ tooling exists and has been verified.
 
 The [machine-readable catalog](catalog.json) assigns one primary owner to each area specification. The [generated catalog](CATALOG.md) records its status and existing evidence. For each feature, update the contract and plan an acceptance check before implementation. Record only evidence that exists.
 
+This checkout has no verified repository command or generator entrypoint for rebuilding `CATALOG.md`. Keep `catalog.json` authoritative, do not edit the generated view by hand, and regenerate it only after repository tooling has been located and verified.
+
 ## Related acceptance scenarios
 
 [AC-24](deployment-and-operations.md#ac-24).
@@ -436,3 +438,5 @@ Manual x64 run [52591229626](https://github.com/vypdev/habitat/actions/runs/5259
 The manual-only nested Bubblewrap diagnostic now compares a fixed `unshare --user --map-root-user /usr/bin/true` probe on the host and inside the outer boundary, and records three fixed namespace-policy sysctls as bounded integers. It keeps only fixed result categories, signatures, and errno labels; it makes no Codex, auth, model, HA, or external network request. This is a cause-finding diagnostic, not child or deployment qualification.
 
 Manual-only diagnostic run [52608234368](https://github.com/vypdev/habitat/actions/runs/52608234368) on head `835e25759a917788a56189ea303b30e1946ff391` passed the 282-test native Linux x86_64 synthetic suite (281 passed, one macOS-only skip) and the host-versus-nested Bubblewrap probe. Only the nested-namespace input was enabled; alpha, license, SSH identity, and HA SSH jobs were skipped. The new report records bounded host and inner sysctl values plus fixed `unshare` and Bubblewrap result projections; no raw output is retained. It used no Codex, provider auth, model, inference, HA, or external network, and made no host-policy change. See the [sanitized artifact](../spikes/f0/artifacts/bwrap-nested-namespace-x64-52608234368.json).
+
+Manual workflow dispatch [52613192760](https://github.com/vypdev/habitat/actions/runs/52613192760) on head `dd881232478dc31e70ef15e625994d5434e02dd7` passed the synthetic suite and the one approved Codex `0.181.0-alpha.33` native x64 initialize/initialized/thread-start probe. The alpha job installed from `registry.npmjs.org` with lifecycle scripts disabled, recorded the seven-record package graph, supplied the five synthetic broker schemas, and passed 41 selected outer-Bubblewrap checks. It used no provider authentication, model catalog, turn, tool child, HA request, or household data; runner process egress was not isolated. All other optional jobs, including HA SSH, were skipped and cleanup passed. This is a bounded startup result, not child or deployment qualification; the stable pin is unchanged and F0 remains **NO-GO**. See the [sanitized artifact](../spikes/f0/artifacts/codex-alpha-thread-start-x64-52613192760.json).

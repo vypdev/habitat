@@ -788,16 +788,18 @@ and manual input used 2222 for run
 The runner again failed its local bind preflight with
 `temporary_ssh_port_in_use`; `sshd` did not start and HA sent no SSH or App
 Server RPC. HA removed both one-use key files and confirmed the port closed.
-The product transport decision remains **BLOCKED**. See the [sanitized
-attempt record](../../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-05.json).
+That attempt left HAOS transport qualification **BLOCKED**; this historical
+status statement does not replace the later OpenSSH architecture decision.
+See the [sanitized attempt record](../../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261228-05.json).
 
 Manual run [52270556359](https://github.com/vypdev/habitat/actions/runs/52270556359)
 enabled only a bind-and-close preflight on native x64. Port 2222 was in use and
 2223 was locally bindable on the selected runner instance; the SSH and identity
 jobs were skipped, and no listener or remote connection was created. This does
 not establish HA reachability or stable availability across the runner group.
-The transport remains **BLOCKED** pending an authorized session and the other
-F0 gates. See the [sanitized preflight artifact](../../spikes/f0/artifacts/runner-ssh-port-preflight-20261228-manual-02.json).
+HAOS transport qualification remains **BLOCKED** pending a successful
+authorized session and the other F0 gates. See the [sanitized preflight
+artifact](../../spikes/f0/artifacts/runner-ssh-port-preflight-20261228-manual-02.json).
 
 The same concurrent one-session claim regression passed in native Linux x64 PR
 run [52243320823](https://github.com/vypdev/habitat/actions/runs/52243320823).
@@ -880,3 +882,5 @@ Native x64 run [52591229626](https://github.com/vypdev/habitat/actions/runs/5259
 On native ARM64, a later stable `0.180.0` probe under test-only outer Bubblewrap passed selected built-in and synthetic MCP child/grandchild checks and one direct synthetic MCP tool call. The earlier explicit `readOnly` auth-file/environment exposure remains a failure for that tested path. The pass does not establish all built-ins or descendants, a model-originated broker turn, product guard integration, or deployment qualification. OpenSSH remains the selected transport architecture; product Core/Worker integration, native x64 child isolation, HAOS transport, and both deployment gates remain open. The Worker stays disabled and F0 remains **NO-GO**. See the [alpha artifact](../../spikes/f0/artifacts/codex-alpha-thread-start-x64-52591229626.json), [ARM64 child artifact](../../spikes/f0/artifacts/codex-stable-0.180.0-default-profile-child-arm64-followup-20261229.json), and [F0 validation](../f0-validation.md).
 
 Manual no-auth run [52608234368](https://github.com/vypdev/habitat/actions/runs/52608234368) on commit `835e25759a917788a56189ea303b30e1946ff391` passed the native Linux x86_64 synthetic suite: 282 tests, 281 passed and one macOS-only skip, in 2.434 seconds on Python `3.11.17`. Bubblewrap `0.11.1` passed the direct and outer-boundary checks. Host `unshare --user --map-root-user /usr/bin/true` and the same command inside the outer boundary both exited 1 with `EPERM`; the host and inner snapshots reported `apparmor_restrict_unprivileged_userns=1` and `unprivileged_userns_clone=1`. All seven nested Bubblewrap variants, including user namespace alone without proc, failed with the fixed `namespace_setup` / `user_namespace_permission_denied` projection. The outer child had empty effective capabilities and the bounded mount summary showed no checked proc overmounts. The runner did not run Codex, provider authentication, model listing, inference, HA, or external requests; it changed no host policy, retained no raw stdout/stderr, and had no process egress guard. The observations support a nested user-namespace restriction on this sampled runner but do not prove that AppArmor or either sysctl caused Codex `0.180.0`'s failure. Native x64 child isolation remains **FAIL**, HAOS remains **BLOCKED**, the Worker stays disabled, and F0 remains **NO-GO**. See the [sanitized artifact](../../spikes/f0/artifacts/bwrap-nested-namespace-x64-52608234368.json).
+
+Manual native x64 run [52613192760](https://github.com/vypdev/habitat/actions/runs/52613192760) passed the 282-test synthetic suite and one separately approved startup probe for Codex `0.181.0-alpha.33`. The probe sent only initialize, initialized, and ephemeral thread/start, supplied the five synthetic broker schemas, and passed 41 selected outer-Bubblewrap checks. No provider authentication, model catalog, turn, tool child, HA request, or household data was used; runner process egress was not isolated. The HA SSH and other optional jobs were skipped. OpenSSH remains the selected architecture, while HAOS transport and the complete isolation and deployment gates remain **BLOCKED/FAIL**; the stable `0.180.0` pin is unchanged and F0 remains **NO-GO**. See the [sanitized artifact](../../spikes/f0/artifacts/codex-alpha-thread-start-x64-52613192760.json).
