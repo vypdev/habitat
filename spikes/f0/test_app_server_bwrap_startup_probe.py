@@ -74,6 +74,23 @@ class AppServerOuterBubblewrapCommandTests(unittest.TestCase):
         self.assertEqual(summary["category"], "executable_missing")
         self.assertNotIn("/private/f0/runtime", repr(summary))
 
+    def test_bubblewrap_source_failure_maps_only_fixed_path_role(self):
+        private_path = "/private/f0/runtime/codex"
+        stderr = f"bwrap: Can't find source path {private_path}: No such file or directory\n".encode()
+        roles = probe.safe_bwrap_path_roles(stderr, {
+            "codex_package": private_path,
+            "probe_script": "/private/f0/probe.py",
+            "private_path": private_path,
+        })
+        self.assertEqual(roles, ["codex_package"])
+        self.assertNotIn(private_path, repr(roles))
+
+    def test_bubblewrap_stderr_source_path_marker_is_allowlisted(self):
+        summary = probe.summarize_bwrap_stderr(
+            b"bwrap: Can't find source path /private/f0/codex: No such file or directory\n"
+        )
+        self.assertIn("source_path", summary["diagnostic_markers"])
+
     def test_bubblewrap_stderr_extracts_only_allowlisted_python_exception_type(self):
         summary = probe.summarize_bwrap_stderr(
             b"Traceback (most recent call last):\n  File '/private/path/probe.py'\nRuntimeError: private detail\n"

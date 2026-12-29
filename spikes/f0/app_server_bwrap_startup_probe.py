@@ -85,6 +85,7 @@ def summarize_bwrap_stderr(stderr: bytes) -> dict[str, int | str | None | list[s
             ("operation_not_permitted", r"operation not permitted|\beperm\b"),
             ("invalid_argument", r"invalid argument|\beinval\b"),
             ("apparmor", r"apparmor"),
+            ("source_path", r"(?:can't|cannot|unable to) find source path|source path"),
             ("exec", r"execve|execvp|executable"),
             ("pipe", r"broken pipe|failed to sync|connection reset"),
             ("codex", r"codex|app-server"),
@@ -118,6 +119,19 @@ def summarize_bwrap_stderr(stderr: bytes) -> dict[str, int | str | None | list[s
         "exception_type": exception_type,
         "diagnostic_markers": diagnostic_markers,
     }
+
+
+def safe_bwrap_path_roles(stderr: bytes, role_paths: dict[str, str]) -> list[str]:
+    """Map a diagnostic's exact paths to a small fixed role allowlist."""
+    sample = stderr[:8192].decode("utf-8", errors="replace").casefold()
+    allowed_roles = {
+        "bwrap_executable", "outer_python", "node_bundle", "codex_package",
+        "probe_script", "broker_module",
+    }
+    return sorted(
+        role for role, path in role_paths.items()
+        if role in allowed_roles and isinstance(path, str) and path and path.casefold() in sample
+    )
 
 
 def safe_exception_name(error: BaseException) -> str:
@@ -1546,6 +1560,15 @@ def _host() -> int:
             stderr_path.unlink(missing_ok=True)
             stderr_summary = summarize_bwrap_stderr(stderr_sample)
             stderr_summary["bytes"] = stderr_bytes
+            probe_script = str(pathlib.Path(__file__).resolve())
+            report_path_roles = safe_bwrap_path_roles(stderr_sample, {
+                "bwrap_executable": bwrap,
+                "outer_python": "/usr/bin/python3",
+                "node_bundle": node_dir,
+                "codex_package": str(pathlib.Path(package_dir).resolve()),
+                "probe_script": probe_script,
+                "broker_module": str(pathlib.Path(probe_script).with_name("broker.py")),
+            })
             try:
                 report = json.loads(stdout.decode("utf-8"))
             except (UnicodeDecodeError, json.JSONDecodeError):
@@ -1579,6 +1602,7 @@ def _host() -> int:
             report["bubblewrap_stderr_bytes"] = stderr_summary["bytes"]
             report["bubblewrap_stderr_exception_type"] = stderr_summary["exception_type"]
             report["bubblewrap_stderr_markers"] = stderr_summary["diagnostic_markers"]
+            report["bubblewrap_stderr_path_roles"] = report_path_roles
             report["bubblewrap_stderr_retained"] = False
             report["result"] = "pass" if returncode == 0 and report.get("result") == "pass" else "fail"
             print(json.dumps(report, indent=2, sort_keys=True))
