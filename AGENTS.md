@@ -253,12 +253,18 @@ requested, set up Node 24.20.0 and resolve the exact `0.181.0-alpha.33` package
 in runner temp from `registry.npmjs.org`, with lifecycle scripts disabled. The
 alpha probe is limited to `initialize`, `initialized`, and ephemeral
 `thread/start` inside outer Bubblewrap; it uses no provider auth, model turn,
-tool call, or Home Assistant. The one authorized x64 run installed the exact
-package but stopped before App Server execution because its synthetic expected
-version variable was missing from the harness environment allowlist. No alpha
-runtime result exists, and that one-shot approval is consumed. Stable
-`0.180.0` remains pinned. The run did not establish process-level egress
-isolation. Temporary runtime and state were cleaned up.
+tool call, or Home Assistant. Run 241 installed the package but stopped before
+App Server execution because its synthetic expected-version variable was
+missing from the harness environment allowlist. Manual run 243
+([52591229626](https://github.com/vypdev/habitat/actions/runs/52591229626))
+then passed the exact three-method startup probe on native Linux x86_64 under
+Bubblewrap `0.11.1`; it confirmed the five synthetic broker schemas and
+selected synthetic namespace, file, environment, and network controls. No
+tool child ran. No provider auth, model catalog, turn, tool call, or HA access
+occurred. Runner process egress was not isolated. The one-shot alpha approval
+is consumed; stable `0.180.0` remains pinned. This does not resolve the stable
+`namespace_setup` cause or qualify all children or either deployment. See the
+[sanitized artifact](spikes/f0/artifacts/codex-alpha-thread-start-x64-52591229626.json).
 Another manual-only input starts a synthetic stdio MCP child and uses direct
 App Server MCP RPCs without a model turn. On native Linux x64 run
 `52068805617`, the standalone `bwrap` namespace marker probe passed, but the
