@@ -28,9 +28,12 @@
     "stable_x64_startup_failure_run": "https://github.com/vypdev/habitat/actions/runs/52325691325",
     "stable_observed_failure": "thread/start failed with namespace_setup before a thread or child started",
     "alpha_x64_startup_pass_run": "https://github.com/vypdev/habitat/actions/runs/52613192760",
-    "alpha_observed_result": "initialize, initialized, and ephemeral thread/start passed; five synthetic broker schemas supplied; no tool child launched"
+    "alpha_observed_result": "initialize, initialized, and ephemeral thread/start passed; five synthetic broker schemas supplied; no tool child launched",
+    "stable_runner_name": "ubuntu-runner-3",
+    "alpha_runner_name": "ubuntu-runner-2",
+    "same_named_runner": false
   },
-  "interpretation": "The source difference and later alpha startup pass are consistent with the missing deny_read mask change being relevant to the stable x64 thread/start failure. The exact failing path and errno were not captured, the runtime probes did not isolate the changed code path, and the runner identity was not recorded as the same host across runs; causation remains unproven.",
+  "interpretation": "The source difference and later alpha startup pass are consistent with the missing deny_read mask change being relevant to the stable x64 thread/start failure. The exact failing path and errno were not captured. The stable failure ran on ubuntu-runner-3 and the alpha pass on ubuntu-runner-2, so these runs were not a same-host A/B comparison and do not isolate the changed code path; causation remains unproven.",
   "status": {
     "stable_codex_pin_changed": false,
     "native_x64_child_isolation": "FAIL",

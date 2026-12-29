@@ -18,7 +18,8 @@
     "python": "3.11.17",
     "node": "24.20.0",
     "npm": "11.19.0",
-    "bubblewrap": "0.11.1"
+    "bubblewrap": "0.11.1",
+    "runner_name": "ubuntu-runner-2"
   },
   "synthetic_suite": {
     "result": "pass",
