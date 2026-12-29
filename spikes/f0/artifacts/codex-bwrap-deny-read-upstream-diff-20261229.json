@@ -30,10 +30,27 @@
     "alpha_x64_startup_pass_run": "https://github.com/vypdev/habitat/actions/runs/52613192760",
     "alpha_observed_result": "initialize, initialized, and ephemeral thread/start passed; five synthetic broker schemas supplied; no tool child launched",
     "stable_runner_name": "ubuntu-runner-3",
-    "alpha_runner_name": "ubuntu-runner-2",
-    "same_named_runner": false
+    "alpha_startup_pass_runs": [
+      {
+        "run_id": 52591229626,
+        "runner_name": "ubuntu-runner-3",
+        "head_sha": "18a112bd02885fc6988e9d8b452525d083aa7f5f",
+        "result": "initialize, initialized, and ephemeral thread/start passed; no tool child launched",
+        "runner_name_source": "Sanitized target.runner_name field in the corresponding alpha run artifact."
+      },
+      {
+        "run_id": 52613192760,
+        "runner_name": "ubuntu-runner-2",
+        "head_sha": "dd881232478dc31e70ef15e625994d5434e02dd7",
+        "result": "initialize, initialized, and ephemeral thread/start passed; no tool child launched",
+        "runner_name_source": "Sanitized target.runner_name field in the corresponding alpha run artifact."
+      }
+    ],
+    "same_runner_name_pass_observed": true,
+    "controlled_same_host_ab": false,
+    "stable_runner_name_source": "Sanitized runner name extracted from the GitHub Actions job log; raw log not retained."
   },
-  "interpretation": "The source difference and later alpha startup pass are consistent with the missing deny_read mask change being relevant to the stable x64 thread/start failure. The exact failing path and errno were not captured. The stable failure ran on ubuntu-runner-3 and the alpha pass on ubuntu-runner-2, so these runs were not a same-host A/B comparison and do not isolate the changed code path; causation remains unproven.",
+  "interpretation": "The source difference and alpha startup passes are consistent with the missing deny_read mask change being relevant to the stable x64 thread/start failure. Stable run 52325691325 and alpha run 52591229626 recorded the same runner name, ubuntu-runner-3; a later alpha pass ran on ubuntu-runner-2. The same-name observation is not a controlled same-host A/B: no host fingerprint or matched environment snapshot was captured, the exact failing path and errno are unknown, and the probe did not isolate the changed code path. Causation remains unproven.",
   "status": {
     "stable_codex_pin_changed": false,
     "native_x64_child_isolation": "FAIL",
