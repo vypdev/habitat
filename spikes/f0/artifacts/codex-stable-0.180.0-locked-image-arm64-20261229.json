@@ -1,0 +1,101 @@
+{
+  "app_server_startup": {
+    "app_server_environment_names": [
+      "CODEX_HOME",
+      "HOME",
+      "LANG",
+      "PATH",
+      "TMPDIR"
+    ],
+    "auth_file_present": false,
+    "authenticated": false,
+    "ha_access": false,
+    "ha_token_names_in_child_environment": [],
+    "initialize_round_trip_ms": 96.102,
+    "model_catalog_requested": false,
+    "model_selected": false,
+    "observed_at_utc": "2026-12-29T23:13:47.641795+00:00",
+    "profile": "stable_0_180_0",
+    "protocol_methods": [
+      "initialize",
+      "initialized"
+    ],
+    "result": "pass",
+    "runtime_version": "codex-cli 0.180.0",
+    "shutdown": "stdin EOF, exit 0",
+    "thread_started": false,
+    "tool_calls": 0,
+    "turn_started": false
+  },
+  "artifact_version": 1,
+  "container_configuration": {
+    "capabilities": "all dropped",
+    "cpu_limit": 1.0,
+    "docker_socket_mounted": false,
+    "host_ports_published": false,
+    "memory_limit_mib": 512,
+    "network": "none",
+    "no_new_privileges": true,
+    "pids_limit": 32,
+    "root_filesystem": "read-only",
+    "source_mount": "spikes/f0 read-only",
+    "user": "1000:1000"
+  },
+  "host": {
+    "build_driver": "OrbStack Docker driver",
+    "docker_client_version": "29.10.2",
+    "docker_server_platform": "linux/arm64",
+    "docker_server_version": "29.10.2"
+  },
+  "image": {
+    "base_image": "node:24.20.0-alpine@sha256:e67514e5d0f6c46656005e1b693b2ec9d52e80b641307de684d4a015ba7a4eaf",
+    "build_command": "docker build --no-cache -f spikes/f0/compose/Dockerfile.stable -t <temporary-tag> spikes/f0",
+    "clean_builds": 2,
+    "clean_builds_same_config_digest": true,
+    "created": "1970-01-01T00:00:00Z",
+    "dockerfile_sha256": "e81c4289e4166fcb7d2fc5f7329430010f8717c51b1e4658c42d7cca83fe506e",
+    "local_image_config_digest": "sha256:21b27f3a34530b3c0ed9b1f87054e90af76918d1bbc729675c6589e1f7270e05",
+    "platform": "linux/arm64",
+    "reference": "habitat-f0-codex-stable:0.180.0-arm64"
+  },
+  "limitations": [
+    "This startup-only slice does not test child-process isolation, provider egress, turn execution, or product Core/Worker integration.",
+    "The two equal clean builds were run on the same OrbStack daemon and current Alpine/npm registries.",
+    "This ARM64 container does not qualify standalone Compose, native AMD64, or HAOS with an external Worker.",
+    "Native x64 stable Codex 0.180.0 built-in command/exec still fails namespace_setup before child evidence; F0 remains NO-GO."
+  ],
+  "observed_at_utc": "2026-12-29T23:33:55.366760+00:00",
+  "package_locks": {
+    "alpine_installed_package_count": 45,
+    "alpine_lock_matches_installed_packages": true,
+    "alpine_lock_scope": "all 45 installed package names and versions; base image digest is pinned",
+    "alpine_package_lock_sha256": "3462967d406a511e2d7967c8b86ecb2c6cbf1eeb737c1f1cb5ad729d8cde4b82",
+    "npm_lifecycle_scripts": "disabled",
+    "npm_package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+    "npm_package_manifest_sha256": "f7646a6d45cc22672e19aa9fe937683def6f4645fc12e91ab0091e07bb0d719c",
+    "npm_registry": "registry.npmjs.org"
+  },
+  "probe": "locked stable Codex ARM64 image, synthetic suite, and initialize-only App Server startup",
+  "result": "pass",
+  "runtime_versions": {
+    "bubblewrap": "0.12.0",
+    "codex_arm64_package": "0.180.0-linux-arm64",
+    "codex_cli": "0.180.0",
+    "node": "24.20.0",
+    "npm": "11.19.0",
+    "python": "3.14.11"
+  },
+  "scope": "local OrbStack linux/arm64 container slice only; not standalone Compose or HAOS qualification",
+  "synthetic_suite": {
+    "command": "python3 -m unittest discover -s /workspace/spikes/f0 -p 'test_*.py'",
+    "elapsed_seconds": 2.163,
+    "failed": 0,
+    "network": "none",
+    "observed_at_utc": "2026-12-29T23:33:55.366760+00:00",
+    "passed": 285,
+    "repository_mount": "read-only",
+    "result": "pass",
+    "skipped": 1,
+    "tests": 286
+  }
+}

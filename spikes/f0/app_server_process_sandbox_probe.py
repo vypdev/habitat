@@ -60,12 +60,34 @@ WORKSPACE = pathlib.Path("/workspace")
 ROOT = pathlib.Path("/tmp/f0-process-sandbox")
 PRIVATE = pathlib.Path("/tmp/f0-process-private")
 CODEX_BY_ARCH = {
-    "aarch64": "/usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex",
-    "arm64": "/usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex",
-    "x86_64": "/usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
-    "amd64": "/usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+    "aarch64": (
+        "/usr/local/lib/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex",
+        "/usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex",
+    ),
+    "arm64": (
+        "/usr/local/lib/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex",
+        "/usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex",
+    ),
+    "x86_64": (
+        "/usr/local/lib/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+        "/usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+    ),
+    "amd64": (
+        "/usr/local/lib/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+        "/usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+    ),
 }
-CODEX = os.environ.get("HABITAT_F0_CODEX", CODEX_BY_ARCH.get(platform.machine(), ""))
+
+
+def codex_path_for_arch(machine: str) -> str:
+    candidates = CODEX_BY_ARCH.get(machine, ())
+    for candidate in candidates:
+        if pathlib.Path(candidate).is_file():
+            return candidate
+    return candidates[0] if candidates else ""
+
+
+CODEX = os.environ.get("HABITAT_F0_CODEX") or codex_path_for_arch(platform.machine())
 CLONE_THREAD = 0x00010000
 
 

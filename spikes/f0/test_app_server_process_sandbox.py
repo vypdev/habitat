@@ -6,6 +6,17 @@ import app_server_process_sandbox_probe as sandbox
 
 
 class AppServerProcessSandboxTests(unittest.TestCase):
+    def test_locked_stable_runtime_path_is_first_for_each_architecture(self):
+        self.assertEqual(
+            sandbox.codex_path_for_arch("aarch64"),
+            "/usr/local/lib/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex",
+        )
+        self.assertEqual(
+            sandbox.codex_path_for_arch("x86_64"),
+            "/usr/local/lib/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+        )
+        self.assertEqual(sandbox.codex_path_for_arch("unknown"), "")
+
     def test_native_architecture_guard_fails_closed(self):
         instructions = sandbox.process_seccomp_instructions("aarch64")
         self.assertEqual(instructions[0], (sandbox.BPF_LD_W_ABS, 0, 0, 4))

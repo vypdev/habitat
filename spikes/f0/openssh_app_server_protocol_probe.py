@@ -39,10 +39,10 @@ from restricted_connect_proxy import (
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-CODEX_IMAGE = "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64"
+CODEX_IMAGE = "habitat-f0-codex-stable:0.180.0-arm64"
 SSH_BASE = "moby/buildkit@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c"
 WORKER_IMAGE_REPOSITORY = "habitat-f0-openssh-app-server"
-EXPECTED_CODEX_VERSION = "codex-cli 0.180.0-alpha.5.1"
+EXPECTED_CODEX_VERSION = "codex-cli 0.180.0"
 EXPECTED_SSHD_VERSION = "OpenSSH_10.3p1"
 EXPECTED_BROKER_TOOLS = [
     "list_sources",

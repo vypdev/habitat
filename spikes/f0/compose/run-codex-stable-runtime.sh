@@ -14,7 +14,7 @@ cleanup() {
 trap cleanup EXIT HUP INT TERM
 
 docker image inspect --format '{{.Os}}/{{.Architecture}}' \
-  habitat-f0-codex-security:0.180.0-alpha.5.1-arm64 | grep -Fx 'linux/arm64' >/dev/null
+  habitat-f0-codex-stable:0.180.0-arm64 | grep -Fx 'linux/arm64' >/dev/null
 docker compose --project-name "$project_name" --file "$compose_file" up -d --wait proxy >/dev/null
 network_internal=$(docker network inspect --format '{{.Internal}}' "$proxy_network")
 test "$network_internal" = 'true'

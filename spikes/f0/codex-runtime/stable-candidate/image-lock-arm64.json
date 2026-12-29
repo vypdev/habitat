@@ -1,0 +1,27 @@
+{
+  "image_reference": "habitat-f0-codex-stable:0.180.0-arm64",
+  "platform": "linux/arm64",
+  "local_image_config_digest": "sha256:21b27f3a34530b3c0ed9b1f87054e90af76918d1bbc729675c6589e1f7270e05",
+  "base_image": "node:24.20.0-alpine@sha256:e67514e5d0f6c46656005e1b693b2ec9d52e80b641307de684d4a015ba7a4eaf",
+  "dockerfile": "spikes/f0/compose/Dockerfile.stable",
+  "dockerfile_sha256": "e81c4289e4166fcb7d2fc5f7329430010f8717c51b1e4658c42d7cca83fe506e",
+  "apk_package_lock": "spikes/f0/codex-runtime/stable-candidate/apk-installed-packages-arm64.txt",
+  "apk_package_lock_sha256": "3462967d406a511e2d7967c8b86ecb2c6cbf1eeb737c1f1cb5ad729d8cde4b82",
+  "apk_package_count": 45,
+  "npm_package_manifest": "spikes/f0/codex-runtime/stable-candidate/package.json",
+  "npm_package_manifest_sha256": "f7646a6d45cc22672e19aa9fe937683def6f4645fc12e91ab0091e07bb0d719c",
+  "npm_lockfile": "spikes/f0/codex-runtime/stable-candidate/package-lock.json",
+  "npm_lockfile_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+  "clean_build_comparison": {
+    "count": 2,
+    "image_config_digests_equal": true,
+    "comparison_scope": "two --no-cache builds on the same OrbStack ARM64 daemon and current Alpine/npm registries"
+  },
+  "runtime_versions": {
+    "codex_cli": "0.180.0",
+    "node": "24.20.0",
+    "npm": "11.19.0",
+    "python": "3.14.11",
+    "bubblewrap": "0.12.0"
+  }
+}

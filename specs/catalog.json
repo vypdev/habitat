@@ -317,7 +317,15 @@
         "spikes/f0/artifacts/codex-bwrap-deny-read-upstream-diff-20261229.json",
         "spikes/f0/artifacts/f0-unit-suite-orbstack-arm64-20261229-noegress.json",
         "spikes/f0/artifacts/sibling-runner-workflow-review-20261229.json",
-        "spikes/f0/artifacts/codex-stable-0.180.0-outer-bwrap-builtin-x64-52627455548.json"
+        "spikes/f0/artifacts/codex-stable-0.180.0-outer-bwrap-builtin-x64-52627455548.json",
+        "spikes/f0/artifacts/codex-stable-0.180.0-locked-image-arm64-20261229.json",
+        "spikes/f0/codex-runtime/stable-candidate/image-lock-arm64.json",
+        "spikes/f0/codex-runtime/stable-candidate/apk-installed-packages-arm64.txt",
+        "spikes/f0/build_codex_stable_arm64.sh",
+        "spikes/f0/compose/Dockerfile.stable",
+        "spikes/f0/artifacts/openssh-stable-runtime-protocol-arm64-20261229.json",
+        "spikes/f0/app_server_process_sandbox_probe.py",
+        "spikes/f0/openssh_app_server_protocol_probe.py"
       ]
     },
     {
@@ -617,7 +625,10 @@
         "spikes/f0/artifacts/codex-alpha-thread-start-x64-52613192760.json",
         "spikes/f0/artifacts/codex-bwrap-deny-read-upstream-diff-20261229.json",
         "spikes/f0/artifacts/sibling-runner-workflow-review-20261229.json",
-        "spikes/f0/artifacts/codex-stable-0.180.0-license-inventory-x64-52626300202.json"
+        "spikes/f0/artifacts/codex-stable-0.180.0-license-inventory-x64-52626300202.json",
+        "spikes/f0/artifacts/codex-stable-0.180.0-locked-image-arm64-20261229.json",
+        "spikes/f0/codex-runtime/stable-candidate/image-lock-arm64.json",
+        "spikes/f0/artifacts/openssh-stable-runtime-protocol-arm64-20261229.json"
       ]
     },
     {
@@ -732,7 +743,15 @@
         "spikes/f0/artifacts/codex-bwrap-deny-read-upstream-diff-20261229.json",
         "spikes/f0/artifacts/sibling-runner-workflow-review-20261229.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-license-inventory-x64-52626300202.json",
-        "spikes/f0/artifacts/codex-stable-0.180.0-outer-bwrap-builtin-x64-52627455548.json"
+        "spikes/f0/artifacts/codex-stable-0.180.0-outer-bwrap-builtin-x64-52627455548.json",
+        "spikes/f0/artifacts/codex-stable-0.180.0-locked-image-arm64-20261229.json",
+        "spikes/f0/codex-runtime/stable-candidate/image-lock-arm64.json",
+        "spikes/f0/codex-runtime/stable-candidate/apk-installed-packages-arm64.txt",
+        "spikes/f0/build_codex_stable_arm64.sh",
+        "spikes/f0/compose/Dockerfile.stable",
+        "spikes/f0/artifacts/openssh-stable-runtime-protocol-arm64-20261229.json",
+        "spikes/f0/app_server_process_sandbox_probe.py",
+        "spikes/f0/openssh_app_server_protocol_probe.py"
       ]
     }
   ]
