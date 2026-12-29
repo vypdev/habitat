@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "probe_name": "codex_stable_0.180.0_default_profile_child_matrix_orbstack_arm64",
+  "observed_date_utc": "2026-12-29",
+  "target": {
+    "platform": "OrbStack Ubuntu VM",
+    "os": "Ubuntu 24.04.5",
+    "architecture": "arm64",
+    "native_guest_architecture": true,
+    "codex_version": "0.180.0",
+    "node": "24.20.0",
+    "npm": "11.19.0",
+    "bubblewrap": "bubblewrap 0.9.0"
+  },
+  "package_install": {
+    "result": "pass",
+    "source": "checked-in stable-candidate package lock",
+    "registry": "https://registry.npmjs.org",
+    "lifecycle_scripts": "disabled",
+    "installed_package_count": 2,
+    "resolved_package_count": 7,
+    "package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299"
+  },
+  "probe": {
+    "command": "env HABITAT_F0_BWRAP_PATH=/usr/bin/bwrap HABITAT_F0_CODEX_PACKAGE_DIR=/tmp/habitat-f0-transfer/runtime HABITAT_F0_NODE=/tmp/habitat-f0-node-v24.20.0-linux-arm64/bin/node timeout 180s python3 /tmp/habitat-f0-transfer/probe/app_server_bwrap_startup_probe.py --default-profile-child",
+    "source_sha256": "3d6e027c6a9572a319f4cf8e87afb69997756c31e4c6a1a628f02fdd3f64f9bb",
+    "result": "fail_before_child_report",
+    "probe_exit_code": 1,
+    "failure_category": "sandbox_report_unavailable",
+    "bubblewrap_exit_code": 1,
+    "bubblewrap_stdout_bytes": 0,
+    "bubblewrap_stderr_bytes": 98,
+    "bubblewrap_stderr_category": "executable_missing",
+    "bubblewrap_stderr_markers": [
+      "bwrap",
+      "filesystem"
+    ],
+    "bubblewrap_stderr_retained": false,
+    "checks": {},
+    "host_positive_controls": {
+      "auth_control_open": true,
+      "filesystem_marker_open": true,
+      "ipv4_control_reachable": true,
+      "ipv6_control_reachable": true,
+      "parent_pid_visible": true,
+      "private_environment_marker_present": true,
+      "unix_control_reachable": true
+    },
+    "authenticated": false,
+    "model_catalog_requested": false,
+    "turn_started": false,
+    "tool_calls": 0,
+    "home_assistant_access": false
+  },
+  "temporary_state_cleanup": "pass",
+  "interpretation": "The stable package installation completed, and the synthetic host positive controls were reachable. The outer Bubblewrap launch then failed with the fixed executable_missing category before an App Server JSON report or any child-isolation checks. The precise missing executable and cause were not established because raw stderr was not retained. This supplies no child-isolation evidence and does not qualify OrbStack standalone Compose or HAOS. No provider auth, model catalog, turn, tool call, or Home Assistant access occurred."
+}
