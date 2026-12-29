@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "comparison_name": "codex_linux_bwrap_missing_deny_read_masks",
+  "sources": {
+    "stable_tag": "rust-v0.180.0",
+    "alpha_tag": "rust-v0.181.0-alpha.33",
+    "stable_file": "https://raw.githubusercontent.com/openai/codex/rust-v0.180.0/codex-rs/linux-sandbox/src/bwrap.rs",
+    "alpha_file": "https://raw.githubusercontent.com/openai/codex/rust-v0.181.0-alpha.33/codex-rs/linux-sandbox/src/bwrap.rs",
+    "upstream_commit": "https://github.com/openai/codex/commit/0eeaeabf4ced1aa1cc7c82bb8c6176ea6311c671",
+    "commit_subject": "Skip masks for missing deny_read paths the sandbox cannot create"
+  },
+  "source_observation": {
+    "change_present_in_stable_tag": false,
+    "change_present_in_alpha_tag": true,
+    "changed_area": "linux-sandbox bwrap.rs mask_denial",
+    "alpha_adds_skip_only_when": [
+      "the denied path is missing without following symlinks",
+      "its parent is a covering read or write mount held through a file descriptor",
+      "the parent is owned by a different effective user",
+      "the kernel denies write and execute access to the parent",
+      "the missing path has a single mount path",
+      "the parent and all relevant ancestors are pinned mount destinations"
+    ],
+    "upstream_rationale": "Bubblewrap may fail to start if a deny_read mask needs a mount point the caller cannot create.",
+    "upstream_caveat": "A live read-only bind may expose a later host-created path to the running command and its children if host permissions allow."
+  },
+  "runtime_evidence": {
+    "stable_x64_startup_failure_run": "https://github.com/vypdev/habitat/actions/runs/52325691325",
+    "stable_observed_failure": "thread/start failed with namespace_setup before a thread or child started",
+    "alpha_x64_startup_pass_run": "https://github.com/vypdev/habitat/actions/runs/52613192760",
+    "alpha_observed_result": "initialize, initialized, and ephemeral thread/start passed; five synthetic broker schemas supplied; no tool child launched"
+  },
+  "interpretation": "The source difference and later alpha startup pass are consistent with the missing deny_read mask change being relevant to the stable x64 thread/start failure. The exact failing path and errno were not captured, the runtime probes did not isolate the changed code path, and the runner identity was not recorded as the same host across runs; causation remains unproven.",
+  "status": {
+    "stable_codex_pin_changed": false,
+    "native_x64_child_isolation": "FAIL",
+    "deployment_qualification": "BLOCKED",
+    "f0": "NO-GO"
+  }
+}

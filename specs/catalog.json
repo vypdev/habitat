@@ -312,7 +312,8 @@
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52588835941.json",
         "spikes/f0/artifacts/codex-alpha-thread-start-x64-52591229626.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-child-arm64-20261229-orbstack.json",
-        "spikes/f0/artifacts/codex-alpha-thread-start-x64-52613192760.json"
+        "spikes/f0/artifacts/codex-alpha-thread-start-x64-52613192760.json",
+        "spikes/f0/artifacts/codex-bwrap-deny-read-upstream-diff-20261229.json"
       ]
     },
     {
@@ -607,7 +608,8 @@
         "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-e13483c.json",
         "spikes/f0/artifacts/codex-alpha-thread-start-x64-52591229626.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-default-profile-child-arm64-20261229-orbstack.json",
-        "spikes/f0/artifacts/codex-alpha-thread-start-x64-52613192760.json"
+        "spikes/f0/artifacts/codex-alpha-thread-start-x64-52613192760.json",
+        "spikes/f0/artifacts/codex-bwrap-deny-read-upstream-diff-20261229.json"
       ]
     },
     {
@@ -718,7 +720,8 @@
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52608234368.json",
         "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261228-272.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52588835941.json",
-        "spikes/f0/artifacts/codex-alpha-thread-start-x64-52613192760.json"
+        "spikes/f0/artifacts/codex-alpha-thread-start-x64-52613192760.json",
+        "spikes/f0/artifacts/codex-bwrap-deny-read-upstream-diff-20261229.json"
       ]
     }
   ]
