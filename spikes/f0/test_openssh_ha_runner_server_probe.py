@@ -23,11 +23,11 @@ import openssh_ha_runner_server_probe as probe  # noqa: E402
 
 
 class OpenSSHHaRunnerServerProbeTests(unittest.TestCase):
-    def test_ha_terminal_probe_uses_the_approved_port(self) -> None:
-        self.assertEqual(PORT, 2222)
+    def test_ha_terminal_probe_uses_the_preflighted_alternate_port(self) -> None:
+        self.assertEqual(PORT, 2223)
         repository = pathlib.Path(__file__).resolve().parents[2]
         workflow = (repository / ".github/workflows/f0-pr-tests.yml").read_text(encoding="utf-8")
-        self.assertIn("temporary host-key-pinned SSH endpoint on runner port 2222", workflow)
+        self.assertIn("temporary host-key-pinned SSH endpoint on runner port 2223", workflow)
 
     def test_one_shot_claim_allows_only_the_first_forced_command(self) -> None:
         with tempfile.TemporaryDirectory(prefix="worker claim '") as name:
