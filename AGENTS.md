@@ -371,12 +371,15 @@ code, and includes the auth-copy inspection phase. It does not record raw
 Docker output. Synthetic regressions cover one retry after empty output,
 bounded exhaustion, missing containers, and permission errors; the original
 failure remains unresolved without another authorized turn.
-The latest Darwin ARM64 standard-library suite ran 159 tests: 158 passed and
-the Linux-only kernel-enforcement test was skipped. It includes synthetic
-SQLite online backup/restore coverage. The test covers the broker and job
-databases, restores an orphaned job as `recovery_required`, revokes its broker
-grant, checks mode `0600`, and confirms the synthetic MCP session token is
-absent from both backups. Product
+The latest native Darwin ARM64 standard-library suite on macOS `27.3.1` /
+Python `3.14.6` ran 287 tests: 286 passed and one Linux-only kernel-enforcement
+test was skipped. The documented command passed after allowing its synthetic
+loopback controls; this is unit-suite evidence only and does not qualify
+OrbStack Linux, Compose, or a Worker. Separate earlier evidence includes
+synthetic SQLite online backup/restore coverage. That test covers the broker
+and job databases, restores an orphaned job as `recovery_required`, revokes
+its broker grant, checks mode `0600`, and confirms the synthetic MCP session
+token is absent from both backups. Product
 backup packaging, artifacts, worker keys, Codex auth, HA credentials, and
 integrated restore remain unqualified. The focused lifecycle suite also passed
 10/10 inside the restricted OrbStack ARM64 container on the recorded image

@@ -338,6 +338,8 @@
         "spikes/f0/artifacts/codex-alpha-thread-start-x64-52660866430.json",
         "spikes/f0/artifacts/codex-alpha-thread-start-x64-52670350955.json",
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52674876345.json",
+        "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-20261230.json",
+        "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-loopback-followup-20261230.json",
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52662807771.json"
       ]
     },

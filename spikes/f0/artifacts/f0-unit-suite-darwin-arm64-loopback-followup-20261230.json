@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "probe_name": "f0_synthetic_standard_library_suite_darwin_arm64_loopback_followup",
+  "observed_date": "2026-12-30",
+  "repo_head_sha": "241d8dcfd7cc42555faeedd6cb6b4e9d16a39423",
+  "target": {
+    "os": "macOS",
+    "os_version": "27.3.1",
+    "architecture": "arm64",
+    "python": "3.14.6",
+    "execution_kind": "native_host"
+  },
+  "command": "cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+  "suite": {
+    "result": "pass",
+    "tests_run": 287,
+    "passed": 286,
+    "failed": 0,
+    "skipped": 1,
+    "skip_reason": "kernel enforcement requires Linux",
+    "elapsed_seconds": 2.913
+  },
+  "scope": {
+    "synthetic_tests_only": true,
+    "loopback_controls_used": true,
+    "provider_authentication": false,
+    "model_catalog_requested": false,
+    "inference_started": false,
+    "home_assistant_access": false,
+    "household_data_used": false,
+    "external_egress_isolation_tested": false,
+    "linux_container_or_compose_tested": false,
+    "orbstack_daemon_used": false,
+    "deployment_qualification": false
+  },
+  "execution_note": "The first sandboxed invocation could not bind local 127.0.0.1 test sockets. The documented suite was rerun with the required local loopback permission and completed successfully. This is native macOS unit-suite evidence only; it is not Linux ARM64, OrbStack, Compose, Worker, or deployment evidence."
+}

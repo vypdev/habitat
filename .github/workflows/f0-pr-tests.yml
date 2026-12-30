@@ -2101,6 +2101,15 @@ jobs:
           set -euo pipefail
           test "$(uname -s)" = Darwin
           test "$(uname -m)" = arm64
+          orbstack_cli_dir="$HOME/.orbstack/bin"
+          if [ -x "$orbstack_cli_dir/docker" ]; then
+            printf '%s\n' "$orbstack_cli_dir" >> "$GITHUB_PATH"
+            export PATH="$orbstack_cli_dir:$PATH"
+          fi
+          if ! command -v docker >/dev/null 2>&1; then
+            printf '{"docker_cli":"missing"}\n'
+            exit 1
+          fi
           server_platform="$(docker version --format '{{.Server.Os}}/{{.Server.Arch}}')"
           test "$server_platform" = linux/arm64
           docker compose version >/dev/null
