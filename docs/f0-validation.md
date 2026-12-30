@@ -1844,6 +1844,13 @@ is still outside this repository, so future regeneration is not self-contained.
 Keep this view generated, not hand-edited, and retain the maintainer decision to
 pin approved in-repository catalog tooling as open.
 
+For current-head alpha run `52695797883`, its sanitized artifact was added to
+the Codex runtime, privacy, deployment, and repository-automation capability
+records in `specs/catalog.json`. `specs/CATALOG.md` was regenerated and validated
+with the same staged generator source and Node `24.20.0`; generation and
+validation passed for all 13 capabilities. The generated view was not edited
+by hand, and repository-local reproducible catalog tooling remains open.
+
 ## Provisional F0 measurement budgets
 
 These single-run ceilings are explicit targets for the F0 slice, not product
