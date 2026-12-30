@@ -839,3 +839,5 @@ but HA Terminal could not reach it or verify a host key. No SSH session or App
 Server RPC ran, and runner/HA temporary state was removed. HAOS remains
 **BLOCKED**; the complete per-platform F0 gates remain **NO-GO**. See
 [F0 validation](f0-validation.md) and the [sanitized attempt](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261230-02.json).
+
+The one approved alpha child probe [52674876345](https://github.com/vypdev/habitat/actions/runs/52674876345) passed synthetic tests but failed `command/exec` at `namespace_setup`; MCP status was failed with zero tools and no child report. It does not change the stable `0.180.0` pin or close the child-isolation gate. Keep F0 **NO-GO** and the Agent Worker disabled; resolve child startup and prove all required boundaries before considering F1. See the [sanitized artifact](../spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52674876345.json).

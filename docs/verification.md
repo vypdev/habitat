@@ -971,3 +971,5 @@ does not pass the HAOS transport scenario; R-SEC-02 remains **FAIL**, HAOS
 remains **BLOCKED**, and F0 remains **NO-GO**. See the [sanitized attempt
 artifact](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261230-02.json)
 and [F0 validation](f0-validation.md).
+
+The latest approved native x64 alpha probe [52674876345](https://github.com/vypdev/habitat/actions/runs/52674876345) passed 286/287 synthetic tests, then failed `command/exec` at `namespace_setup`. MCP status was failed with zero tools and no child/grandchild report. The job used no provider auth, model catalog, turn, model-originated tool call, or HA access; cleanup passed and runner process egress was not isolated. This is **FAIL** evidence for the tested child path, not an isolation pass. Keep stable `0.180.0` pinned, R-SEC-02 **FAIL**, HAOS **BLOCKED**, and F0 **NO-GO**. See the [sanitized artifact](../spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52674876345.json).

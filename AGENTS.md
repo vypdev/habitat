@@ -44,13 +44,21 @@ child and descendant (25/24), and one synthetic MCP child and descendant
 (25/24), including synthetic auth-file denial. The earlier `readOnly` child
 exposure remains a failure for that tested path, and the initial
 `executable_missing` result remains unexplained. Separate native x64 alpha
-`0.181.0-alpha.33` probes, including the latest manual run
-[52660866430](https://github.com/vypdev/habitat/actions/runs/52660866430),
+`0.181.0-alpha.33` startup-only probes, including
+[52670350955](https://github.com/vypdev/habitat/actions/runs/52670350955),
 passed only initialize/initialized/thread-start and selected outer-boundary
 checks; the stable pin remains `0.180.0`. Neither
 result qualifies every child, parent egress, model-originated tool calls, or
-an integrated deployment. Keep the Agent Worker disabled; see
-[F0 validation](docs/f0-validation.md).
+an integrated deployment. Alpha startup runs [52660866430](https://github.com/vypdev/habitat/actions/runs/52660866430)
+and [52670350955](https://github.com/vypdev/habitat/actions/runs/52670350955)
+passed only `initialize`, `initialized`, and `thread/start`, without a tool
+child. The later one-shot alpha built-in/MCP child probe
+[52674876345](https://github.com/vypdev/habitat/actions/runs/52674876345)
+started an ephemeral thread but `command/exec` exited 1 at `namespace_setup`;
+MCP status was failed with zero tools and no child or grandchild report. It
+used no provider auth, model catalog, turn, or HA; cleanup passed. The stable
+`0.180.0` pin remains unchanged and native x64 child isolation remains
+**FAIL**. Keep the Agent Worker disabled; see [F0 validation](docs/f0-validation.md).
 
 ## Documentation and conflicts
 
