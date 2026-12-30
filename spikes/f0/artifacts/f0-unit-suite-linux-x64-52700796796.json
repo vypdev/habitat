@@ -1,0 +1,45 @@
+{
+  "assessment": "PASS for the native Linux x64 synthetic standard-library suite only. This run's separate alpha child job failed at namespace_setup without producing child evidence; no provider auth, model listing, inference, HA request, or SSH session occurred. This result does not qualify child isolation or any deployment; F0 remains NO-GO.",
+  "commit": "e954d9354abbeafb6f77a59e5a34b2507e55ef6c",
+  "completed_at_utc": "2026-12-30T07:11:55Z",
+  "event": "workflow_dispatch",
+  "other_steps": {
+    "all_provider_auth_model_inference_ha_and_ssh_activity": "skipped",
+    "arm64_compose_startup": "skipped",
+    "alpha_child_probe": "separate_job_failed",
+    "read_only_bubblewrap_user_namespace_inventory": "success",
+    "runner_dns_and_port_preflight": "skipped",
+    "stable_runtime_and_other_optional_probes": "skipped"
+  },
+  "run_id": 52700796796,
+  "run_url": "https://github.com/vypdev/habitat/actions/runs/52700796796",
+  "runner_process_egress_isolated": false,
+  "runner_group": "vypdev",
+  "schema_version": 1,
+  "suite": {
+    "command": "cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+    "conclusion": "success",
+    "duration_seconds": 2.585,
+    "passed": 287,
+    "skip_reason": "macOS-only raster test requires sips",
+    "skipped": 1,
+    "tests": 288
+  },
+  "target": {
+    "architecture": "x86_64",
+    "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics",
+    "kernel": "7.0.0-48-generic",
+    "landlock_abi": 8,
+    "os": "Linux",
+    "python": "3.11.17"
+  },
+  "worker_host_preflight": {
+    "apparmor_enabled": true,
+    "apparmor_profiles_readable": false,
+    "apparmor_restrict_unprivileged_userns": 1,
+    "bubblewrap_version": "0.11.1",
+    "host_policy_changed": false,
+    "scope": "read-only availability and namespace probes; synthetic marker only; no dependency installation, auth, model, Home Assistant, or external network",
+    "unprivileged_user_namespace_probe_exit_code": 1
+  }
+}

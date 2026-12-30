@@ -350,7 +350,9 @@
         "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-loopback-followup-20261230.json",
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52662807771.json",
         "spikes/f0/artifacts/codex-alpha-thread-start-x64-52695797883.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52698875998.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52698875998.json",
+        "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52700796796.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52700796796.json"
       ]
     },
     {
@@ -583,7 +585,8 @@
         "spikes/f0/artifacts/codex-alpha-thread-start-x64-52660866430.json",
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52662807771.json",
         "spikes/f0/artifacts/codex-alpha-thread-start-x64-52695797883.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52698875998.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52698875998.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52700796796.json"
       ]
     },
     {
@@ -671,7 +674,8 @@
         "spikes/f0/artifacts/codex-alpha-thread-start-x64-52660866430.json",
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52662807771.json",
         "spikes/f0/artifacts/codex-alpha-thread-start-x64-52695797883.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52698875998.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52698875998.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52700796796.json"
       ]
     },
     {
@@ -800,7 +804,8 @@
         "spikes/f0/artifacts/codex-alpha-thread-start-x64-52660866430.json",
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52662807771.json",
         "spikes/f0/artifacts/codex-alpha-thread-start-x64-52695797883.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52698875998.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52698875998.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52700796796.json"
       ]
     }
   ]
