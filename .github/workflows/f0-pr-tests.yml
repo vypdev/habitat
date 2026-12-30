@@ -99,7 +99,7 @@ on:
         type: boolean
         default: false
       run_runner_sshd_key_policy_preflight:
-        description: Read-only inspect the existing runner sshd public-key policy and authorized_keys metadata; no key write or SSH login
+        description: Read-only inspect existing runner sshd policy and authorized_keys metadata using a throwaway parser host key; no authorized_keys write or SSH login
         required: false
         type: boolean
         default: false
@@ -605,13 +605,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Inspect sshd policy and key-file metadata without writing
+      - name: Inspect sshd policy without auth-key writes or login
         shell: bash
         env:
           PYTHONPATH: ${{ github.workspace }}/spikes/f0
         run: |
           set -eu
-          python3 - <<'PY'
+          policy_key_dir="$RUNNER_TEMP/f0-runner-sshd-policy-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          policy_host_key="$policy_key_dir/parser-host-key"
+          install -d -m 700 "$policy_key_dir"
+          trap 'rm -rf -- "$policy_key_dir"' EXIT
+          ssh-keygen -q -t ed25519 -N '' -f "$policy_host_key" -C habitat-f0-policy-parser
+          test -f "$policy_host_key"
+          HABITAT_F0_SSHD_PARSER_HOST_KEY="$policy_host_key" python3 - <<'PY'
           import getpass
           import json
           import os
@@ -624,6 +630,9 @@ jobs:
           uid = os.geteuid()
           home = pathlib.Path.home().resolve()
           sshd = shutil.which("sshd") or "/usr/sbin/sshd"
+          parser_host_key = os.environ.get("HABITAT_F0_SSHD_PARSER_HOST_KEY")
+          if not parser_host_key or not pathlib.Path(parser_host_key).is_file():
+              raise SystemExit("temporary parser host key unavailable")
           parsed = False
           parse_exit_code = None
           parse_error_category = "not_attempted"
@@ -633,11 +642,17 @@ jobs:
           settings = {}
           config_context = f"user={getpass.getuser()},host=ubuntu.runner,addr=127.0.0.1"
           if pathlib.Path(sshd).is_file() and os.access(sshd, os.X_OK):
-              commands = [([sshd, "-T", "-C", config_context], "runner_user")]
+              commands = [
+                  ([sshd, "-T", "-h", parser_host_key, "-C", config_context],
+                   "runner_user_with_ephemeral_parser_host_key")
+              ]
               if sudo_path:
-                  commands.append(([sudo_path, "-n", "--", sshd, "-T", "-C", config_context], "sudo_noninteractive"))
+                  commands.append(([
+                      sudo_path, "-n", "--", sshd, "-T", "-h", parser_host_key,
+                      "-C", config_context,
+                  ], "sudo_noninteractive_with_ephemeral_parser_host_key"))
               for index, (command, source) in enumerate(commands):
-                  if source == "sudo_noninteractive":
+                  if source.startswith("sudo_noninteractive"):
                       sudo_attempted = True
                   try:
                       result = subprocess.run(
@@ -769,8 +784,9 @@ jobs:
                   "ssh_connection_attempted": False,
                   "ssh_authentication_attempted": False,
                   "authorized_keys_contents_read": False,
-                  "key_contents_printed_or_persisted": False,
-                  "key_file_written": False,
+                  "authorized_keys_key_file_written": False,
+                  "parser_host_key_generated_in_runner_temp": True,
+                  "parser_host_key_printed_or_added_to_artifact": False,
                   "service_started_or_reconfigured": False,
                   "external_network_used": False,
                   "home_assistant_accessed": False,
@@ -781,6 +797,9 @@ jobs:
               summary.write("### Read-only runner SSH policy preflight\n\n")
               summary.write("```json\n" + json.dumps(report, indent=2, sort_keys=True) + "\n```\n")
           PY
+          rm -rf -- "$policy_key_dir"
+          trap - EXIT
+          test ! -e "$policy_key_dir"
 
   ha-runner-ssh-identity:
     name: Compare HA-observed SSH host identity
