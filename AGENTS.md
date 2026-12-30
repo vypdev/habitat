@@ -261,22 +261,22 @@ OpenSSH is selected as the product transport architecture; do not confuse that
 decision with qualification or enable the Agent Worker until the remaining F0
 gates pass on each target.
 The PR workflow may run the standard synthetic suite and, only when manually
-requested, set up Node 24.20.0 and resolve the exact `0.181.0-alpha.33` package
-in runner temp from `registry.npmjs.org`, with lifecycle scripts disabled. The
-alpha probe is limited to `initialize`, `initialized`, and ephemeral
-`thread/start` inside outer Bubblewrap; it uses no provider auth, model turn,
-tool call, or Home Assistant. Run 241 installed the package but stopped before
-App Server execution because its synthetic expected-version variable was
-missing from the harness environment allowlist. Manual run 243
-([52591229626](https://github.com/vypdev/habitat/actions/runs/52591229626))
-then passed the exact three-method startup probe on native Linux x86_64 under
-Bubblewrap `0.11.1`; it confirmed the five synthetic broker schemas and
-selected synthetic namespace, file, environment, and network controls. No
-tool child ran. No provider auth, model catalog, turn, tool call, or HA access
-occurred. Runner process egress was not isolated. The one-shot alpha approval
-is consumed; stable `0.180.0` remains pinned. This does not resolve the stable
-`namespace_setup` cause or qualify all children or either deployment. See the
-[sanitized artifact](spikes/f0/artifacts/codex-alpha-thread-start-x64-52591229626.json).
+requested, resolve the exact Codex `0.181.0-alpha.33` package from
+`registry.npmjs.org` with lifecycle scripts disabled. The manual-only
+`run_codex_alpha_x64_thread_start_probe` input sends only `initialize`,
+`initialized`, and ephemeral `thread/start` inside outer Bubblewrap. Runs
+52591229626, 52613192760, and 52639393189 passed that bounded startup slice on
+native Linux x86_64, confirming the five synthetic broker schemas and selected
+namespace, file, environment, and network controls. No tool child, model
+catalog, turn, provider authentication, or HA access occurred; runner process
+egress was not isolated during package retrieval. A separate manual-only
+`run_codex_alpha_x64_bwrap_child_probe` input now targets synthetic built-in
+`command/exec` plus MCP child and grandchild containment. It has not been run;
+the startup approval does not authorize that child probe. Any alpha runtime
+execution remains subject to explicit run-specific approval. Stable `0.180.0`
+remains pinned, stable x64 `namespace_setup` and complete child isolation are
+unresolved, and neither deployment is qualified. See the [startup artifact]
+(spikes/f0/artifacts/codex-alpha-thread-start-x64-52639393189.json).
 Another manual-only input starts a synthetic stdio MCP child and uses direct
 App Server MCP RPCs without a model turn. On native Linux x64 run
 `52068805617`, the standalone `bwrap` namespace marker probe passed, but the

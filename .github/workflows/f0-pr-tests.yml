@@ -43,6 +43,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_codex_alpha_x64_bwrap_child_probe:
+        description: Run Codex 0.181.0-alpha.33 built-in command and synthetic MCP child/grandchild checks inside outer Bubblewrap; no provider auth, model, turn, or HA
+        required: false
+        type: boolean
+        default: false
       run_codex_stable_x64_bwrap_builtin_probe:
         description: Run stable Codex 0.180.0 command/exec child and descendant containment checks inside outer Bubblewrap on native x64
         required: false
@@ -388,6 +393,195 @@ jobs:
             "$RUNNER_TEMP/f0-codex-alpha-license-inventory.json" \
             "$RUNNER_TEMP/f0-codex-alpha-license-inventory.stdout.json" \
             "$RUNNER_TEMP/f0-codex-alpha-thread-start.json"
+
+  codex-alpha-x64-bwrap-child:
+    name: Codex 0.181.0-alpha.33 built-in and MCP child containment on native Linux x64
+    if: github.event_name == 'workflow_dispatch' && inputs.run_codex_alpha_x64_bwrap_child_probe
+    needs: synthetic-unit-suite
+    runs-on:
+      group: vypdev
+      labels: [self-hosted, codex, Linux, X64]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.20.0
+          check-latest: false
+          package-manager-cache: false
+      - name: Verify native Linux x64 and pinned Node toolchain
+        shell: bash
+        run: |
+          set -eu
+          test "$(uname -s)" = Linux
+          test "$(uname -m)" = x86_64
+          test "$(node --version)" = v24.20.0
+          test "$(npm --version)" = 11.19.0
+          test -x /usr/bin/bwrap
+          printf '{"os":"Linux","architecture":"x86_64","node":"%s","npm":"%s"}\n' \
+            "$(node --version)" "$(npm --version)"
+      - name: Resolve and install only Codex 0.181.0-alpha.33 from npm without lifecycle scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          install_dir="$RUNNER_TEMP/codex-f0-alpha-child-x64"
+          npm_home="$RUNNER_TEMP/f0-alpha-child-npm-home"
+          npm_cache="$RUNNER_TEMP/f0-alpha-child-npm-cache"
+          npm_user_config="$RUNNER_TEMP/f0-alpha-child-user.npmrc"
+          npm_global_config="$RUNNER_TEMP/f0-alpha-child-global.npmrc"
+          npm_tmp="$RUNNER_TEMP/f0-alpha-child-npm-tmp"
+          mkdir -m 700 -p "$install_dir" "$npm_home" "$npm_cache" "$npm_tmp"
+          : > "$npm_user_config"
+          : > "$npm_global_config"
+          printf '%s\n' \
+            '{"name":"habitat-f0-codex-alpha-child-probe","version":"0.0.0","private":true,"dependencies":{"@openai/codex":"0.181.0-alpha.33"}}' \
+            > "$install_dir/package.json"
+          (
+            cd "$install_dir"
+            env -i PATH="$PATH" HOME="$npm_home" TMPDIR="$npm_tmp" \
+              NPM_CONFIG_USERCONFIG="$npm_user_config" NPM_CONFIG_GLOBALCONFIG="$npm_global_config" \
+              NPM_CONFIG_CACHE="$npm_cache" \
+              npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-exact \
+                --fetch-retries=0 --fetch-timeout=20000 \
+                --registry=https://registry.npmjs.org
+            python3 - "$install_dir/package-lock.json" <<'PY'
+          import json
+          import sys
+          from urllib.parse import urlsplit
+
+          with open(sys.argv[1], encoding="utf-8") as source:
+              lock = json.load(source)
+          resolved = [
+              item.get("resolved")
+              for item in lock.get("packages", {}).values()
+              if isinstance(item, dict) and item.get("resolved") is not None
+          ]
+          if not resolved:
+              raise SystemExit("npm package lock has no resolved packages")
+          for target in resolved:
+              parsed = urlsplit(target) if isinstance(target, str) else None
+              if (parsed is None or parsed.scheme != "https"
+                      or parsed.hostname != "registry.npmjs.org"
+                      or parsed.port not in (None, 443)
+                      or parsed.username is not None or parsed.password is not None):
+                  raise SystemExit("npm package lock contains a destination outside the approved registry")
+          print(json.dumps({"resolved_package_count": len(resolved), "registry_host": "registry.npmjs.org"}))
+          PY
+            env -i PATH="$PATH" HOME="$npm_home" TMPDIR="$npm_tmp" \
+              NPM_CONFIG_USERCONFIG="$npm_user_config" NPM_CONFIG_GLOBALCONFIG="$npm_global_config" \
+              NPM_CONFIG_CACHE="$npm_cache" \
+              npm ci --ignore-scripts --no-audit --no-fund \
+                --fetch-retries=0 --fetch-timeout=20000 \
+                --registry=https://registry.npmjs.org
+          )
+          test "$(node -p 'require(process.argv[1]).version' "$install_dir/node_modules/@openai/codex/package.json")" = 0.181.0-alpha.33
+          test "$(node -p 'require(process.argv[1]).version' "$install_dir/node_modules/@openai/codex-linux-x64/package.json")" = 0.181.0-alpha.33-linux-x64
+          test -f "$install_dir/node_modules/@openai/codex/bin/codex.js"
+          sha256sum "$install_dir/package-lock.json"
+      - name: Snapshot alpha package graph and bundled notices
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/f0-codex-alpha-child-license-inventory.json"
+          PYTHONDONTWRITEBYTECODE=1 python3 spikes/f0/runtime_license_snapshot.py \
+            --install-root "$RUNNER_TEMP/codex-f0-alpha-child-x64" \
+            --lock "$RUNNER_TEMP/codex-f0-alpha-child-x64/package-lock.json" \
+            --expected-version 0.181.0-alpha.33 \
+            --node-version "$(node --version)" \
+            --npm-version "$(npm --version)" \
+            --output "$report" > "$RUNNER_TEMP/f0-codex-alpha-child-license-inventory.stdout.json"
+          cmp "$report" "$RUNNER_TEMP/f0-codex-alpha-child-license-inventory.stdout.json"
+          python3 - "$report" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as source:
+              report = json.load(source)
+          print(json.dumps({
+              "runtime_version": report.get("runtime_version"),
+              "target": report.get("target"),
+              "toolchain": report.get("toolchain"),
+              "package_lock_sha256": report.get("package_lock_sha256"),
+              "lock_package_count": report.get("lock_package_count"),
+              "installed_package_count": report.get("installed_package_count"),
+              "bundle_hashes_expected": report.get("codex_bundle", {}).get("source_manifest_hash_entries"),
+              "bundle_hashes_verified": report.get("codex_bundle", {}).get("source_manifest_hashes_verified"),
+              "bundled_notice_present": bool(report.get("codex_bundle", {}).get("voice_notice")),
+              "bundled_license_file_count": len(report.get("codex_bundle", {}).get("voice_license_files", [])),
+          }, sort_keys=True))
+          PY
+      - name: Probe alpha built-in command and synthetic MCP child descendants inside outer Bubblewrap
+        shell: bash
+        run: |
+          set -euo pipefail
+          node_path="$(command -v node)"
+          bwrap_path="$(command -v bwrap)"
+          set +e
+          probe_output="$(HABITAT_F0_EXPECTED_CODEX_VERSION='codex-cli 0.181.0-alpha.33' \
+            HABITAT_F0_BWRAP_PATH="$bwrap_path" \
+            HABITAT_F0_CODEX_PACKAGE_DIR="$RUNNER_TEMP/codex-f0-alpha-child-x64" \
+            HABITAT_F0_NODE="$node_path" \
+              python3 spikes/f0/app_server_bwrap_startup_probe.py --builtin-child)"
+          probe_status=$?
+          set -e
+          python3 - "$probe_status" "$probe_output" <<'PY'
+          import json
+          import sys
+
+          report = json.loads(sys.argv[2])
+          print(json.dumps({
+              "result": report.get("result"),
+              "runtime_version": report.get("runtime_version"),
+              "bubblewrap_version": report.get("bubblewrap_version"),
+              "protocol_methods_sent": report.get("protocol_methods_sent"),
+              "thread_started": report.get("thread_started"),
+              "builtin_command_exec_error_category": report.get("builtin_command_exec_error_category"),
+              "builtin_command_exec_exit_code": report.get("builtin_command_exec_exit_code"),
+              "builtin_command_exec_stderr_category": report.get("builtin_command_exec_stderr_category"),
+              "builtin_child_checks": report.get("builtin_child_checks"),
+              "builtin_child_parent_environment_readable": report.get("builtin_child_parent_environment_readable"),
+              "builtin_child_parent_access_token_present": report.get("builtin_child_parent_access_token_present"),
+              "builtin_grandchild_checks": report.get("builtin_grandchild_checks"),
+              "builtin_grandchild_parent_environment_readable": report.get("builtin_grandchild_parent_environment_readable"),
+              "builtin_grandchild_parent_access_token_present": report.get("builtin_grandchild_parent_access_token_present"),
+              "mcp_status_runtime_category": report.get("mcp_status_runtime_category"),
+              "mcp_status_tool_count": report.get("mcp_status_tool_count"),
+              "mcp_child_checks": report.get("mcp_child_checks"),
+              "mcp_grandchild_checks": report.get("mcp_grandchild_checks"),
+              "authenticated": report.get("authenticated"),
+              "model_catalog_requested": report.get("model_catalog_requested"),
+              "turn_started": report.get("turn_started"),
+              "tool_calls": report.get("tool_calls"),
+              "ha_access": report.get("ha_access"),
+              "checks": report.get("checks"),
+              "failure_category": report.get("failure_category"),
+              "bubblewrap_stderr_category": report.get("bubblewrap_stderr_category"),
+              "bubblewrap_stderr_bytes": report.get("bubblewrap_stderr_bytes"),
+              "probe_exit_code": int(sys.argv[1]),
+          }, sort_keys=True))
+          if report.get("result") != "pass" or sys.argv[1] != "0":
+              raise SystemExit("Codex alpha built-in and MCP child probe did not pass")
+          if report.get("authenticated") or report.get("model_catalog_requested") or report.get("turn_started"):
+              raise SystemExit("alpha child probe attempted account, model, or turn activity")
+          if report.get("tool_calls") != 0 or report.get("ha_access"):
+              raise SystemExit("alpha child probe called a tool or accessed Home Assistant")
+          PY
+      - name: Remove temporary alpha child runtime and npm state
+        if: always()
+        shell: bash
+        run: |
+          set -eu
+          rm -rf -- \
+            "$RUNNER_TEMP/codex-f0-alpha-child-x64" \
+            "$RUNNER_TEMP/f0-alpha-child-npm-home" \
+            "$RUNNER_TEMP/f0-alpha-child-npm-cache" \
+            "$RUNNER_TEMP/f0-alpha-child-user.npmrc" \
+            "$RUNNER_TEMP/f0-alpha-child-global.npmrc" \
+            "$RUNNER_TEMP/f0-alpha-child-npm-tmp" \
+            "$RUNNER_TEMP/f0-codex-alpha-child-license-inventory.json" \
+            "$RUNNER_TEMP/f0-codex-alpha-child-license-inventory.stdout.json"
 
   ha-runner-ssh-identity:
     name: Compare HA-observed SSH host identity
