@@ -1,0 +1,34 @@
+{
+  "schema": "habitat.f0.home_assistant_about_observation.v1",
+  "observed_at_utc": "2026-12-30T00:08:43Z",
+  "source": {
+    "kind": "read_only_authenticated_browser_ui",
+    "pages_reviewed": [
+      "Settings > About",
+      "Settings > System > Hardware > Overview",
+      "Settings > System > Updates"
+    ],
+    "home_assistant_api_request": false
+  },
+  "observed": {
+    "hardware_label": "Home Assistant Green",
+    "installation_method": "Home Assistant OS",
+    "core_version": "2026.12.3",
+    "core_update_offered": "2026.12.4",
+    "supervisor_version": "2026.12.4",
+    "haos_version": "18.4",
+    "frontend_version": "20261125.7",
+    "processor_architecture": "not shown in these UI pages"
+  },
+  "actions": {
+    "settings_changed": false,
+    "system_restarted": false,
+    "software_installed": false,
+    "entity_or_service_action": false,
+    "household_entity_details_retained": false
+  },
+  "qualification": {
+    "haos_external_worker": "BLOCKED",
+    "evidence_scope": "This confirms current HAOS target metadata only. It does not establish a Worker SSH session, pairing, process isolation, or deployment qualification."
+  }
+}
