@@ -1,0 +1,217 @@
+{
+  "diagnostic": {
+    "bubblewrap_version": "0.11.1",
+    "direct_bwrap": {
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_category": "empty",
+      "stderr_errno": null,
+      "stderr_signature": "none",
+      "stdout_bytes": 0,
+      "timed_out": false
+    },
+    "host_euid_is_root": false,
+    "host_namespace_policy": {
+      "apparmor_restrict_unprivileged_userns": 1,
+      "max_user_namespaces": 65753,
+      "unprivileged_userns_clone": 1
+    },
+    "host_user_namespace_probe": {
+      "available": true,
+      "exit_code": 1,
+      "stderr_bytes": 66,
+      "stderr_category": "namespace_setup",
+      "stderr_errno": {
+        "name": "EPERM",
+        "number": 1
+      },
+      "stderr_signature": "other_or_unspecified",
+      "stdout_bytes": 0,
+      "timed_out": false
+    },
+    "inside_outer": {
+      "apparmor_profile_category": "unpriv_bwrap",
+      "effective_capabilities_empty": true,
+      "mountinfo_summary": {
+        "available": true,
+        "entry_count": 15,
+        "known_proc_overmounts": {
+          "cmdline": false,
+          "kcore": false,
+          "keys": false,
+          "kmsg": false,
+          "scsi": false,
+          "sysrq_trigger": false,
+          "timer_list": false
+        },
+        "proc_mount_count": 1,
+        "proc_mount_read_only": false,
+        "proc_mount_root_is_slash": true,
+        "proc_mount_type": "proc",
+        "proc_submount_count": 0,
+        "raw_mountinfo_retained": false
+      },
+      "namespace_policy": {
+        "apparmor_restrict_unprivileged_userns": 1,
+        "max_user_namespaces": 2147483647,
+        "unprivileged_userns_clone": 1
+      },
+      "nested_bwrap": {
+        "exit_code": 1,
+        "stderr_bytes": 210,
+        "stderr_category": "namespace_setup",
+        "stderr_errno": null,
+        "stderr_signature": "user_namespace_permission_denied",
+        "stdout_bytes": 0,
+        "timed_out": false
+      },
+      "nested_variants": {
+        "full": {
+          "exit_code": 1,
+          "stderr_bytes": 210,
+          "stderr_category": "namespace_setup",
+          "stderr_errno": null,
+          "stderr_signature": "user_namespace_permission_denied",
+          "stdout_bytes": 0,
+          "timed_out": false
+        },
+        "user_ipc_no_proc": {
+          "exit_code": 1,
+          "stderr_bytes": 210,
+          "stderr_category": "namespace_setup",
+          "stderr_errno": null,
+          "stderr_signature": "user_namespace_permission_denied",
+          "stdout_bytes": 0,
+          "timed_out": false
+        },
+        "user_net_no_proc": {
+          "exit_code": 1,
+          "stderr_bytes": 210,
+          "stderr_category": "namespace_setup",
+          "stderr_errno": null,
+          "stderr_signature": "user_namespace_permission_denied",
+          "stdout_bytes": 0,
+          "timed_out": false
+        },
+        "user_only_no_proc": {
+          "exit_code": 1,
+          "stderr_bytes": 210,
+          "stderr_category": "namespace_setup",
+          "stderr_errno": null,
+          "stderr_signature": "user_namespace_permission_denied",
+          "stdout_bytes": 0,
+          "timed_out": false
+        },
+        "user_only_with_proc": {
+          "exit_code": 1,
+          "stderr_bytes": 210,
+          "stderr_category": "namespace_setup",
+          "stderr_errno": null,
+          "stderr_signature": "user_namespace_permission_denied",
+          "stdout_bytes": 0,
+          "timed_out": false
+        },
+        "user_pid_no_proc": {
+          "exit_code": 1,
+          "stderr_bytes": 210,
+          "stderr_category": "namespace_setup",
+          "stderr_errno": null,
+          "stderr_signature": "user_namespace_permission_denied",
+          "stdout_bytes": 0,
+          "timed_out": false
+        },
+        "user_uts_no_proc": {
+          "exit_code": 1,
+          "stderr_bytes": 210,
+          "stderr_category": "namespace_setup",
+          "stderr_errno": null,
+          "stderr_signature": "user_namespace_permission_denied",
+          "stdout_bytes": 0,
+          "timed_out": false
+        }
+      },
+      "user_namespace_probe": {
+        "available": true,
+        "exit_code": 1,
+        "stderr_bytes": 66,
+        "stderr_category": "namespace_setup",
+        "stderr_errno": {
+          "name": "EPERM",
+          "number": 1
+        },
+        "stderr_signature": "other_or_unspecified",
+        "stdout_bytes": 0,
+        "timed_out": false
+      }
+    },
+    "outer_bwrap": {
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "stderr_category": "empty",
+      "stderr_errno": null,
+      "timed_out": false
+    },
+    "probe": "direct versus nested unprivileged Bubblewrap namespace setup",
+    "result": "completed",
+    "schema_version": 3,
+    "scope": {
+      "codex_started": false,
+      "external_network_requested": false,
+      "home_assistant_accessed": false,
+      "host_policy_changed": false,
+      "inference_started": false,
+      "model_catalog_requested": false,
+      "provider_authenticated": false,
+      "raw_stderr_retained": false,
+      "raw_stdout_retained": false,
+      "runner_process_egress_isolated": false
+    },
+    "target": {
+      "architecture": "x86_64",
+      "os": "Linux"
+    }
+  },
+  "interpretation": "Run 257 passed the native Linux x86_64 synthetic suite (286 passed, one macOS-only skip). Bubblewrap 0.11.1 passed direct and outer namespace/marker controls. Host and in-outer unprivileged user namespace probes returned EPERM; all seven nested Bubblewrap variants failed with the fixed namespace_setup / user_namespace_permission_denied projection, including user-only without proc. The inner process had empty effective capabilities. AppArmor's unprivileged user-namespace restriction was reported as 1 on host and inside the outer profile, which is consistent with a namespace policy restriction on this sample. The evidence does not establish that AppArmor or either sysctl caused Codex 0.180.0's namespace_setup failure. Codex was not started; this diagnostic does not qualify child isolation or any deployment. R-SEC-02 remains FAIL and F0 remains NO-GO.",
+  "jobs": {
+    "codex_alpha_bwrap_child": "skipped",
+    "codex_alpha_thread_start": "skipped",
+    "ha_observed_ssh_identity": "skipped",
+    "ha_to_runner_ssh": "skipped",
+    "nested_bubblewrap_diagnostic": 162975206361,
+    "stable_codex_license_inventory": "skipped",
+    "synthetic_suite": 162975102683
+  },
+  "observed_at": "2026-12-30T02:26:40Z",
+  "schema_version": 1,
+  "scope": {
+    "external_network_requested": false,
+    "home_assistant": false,
+    "host_policy_changed": false,
+    "household_data": false,
+    "inference": false,
+    "model_catalog": false,
+    "provider_authentication": false,
+    "raw_logs_retained": false,
+    "runner_process_egress_isolated": false
+  },
+  "source": "Sanitized GitHub Actions workflow job logs",
+  "synthetic_suite": {
+    "duration_seconds": 2.373,
+    "python": "3.11.17",
+    "result": "pass",
+    "skip_reason": "raster rendering requires macOS sips",
+    "tests_passed": 286,
+    "tests_run": 287,
+    "tests_skipped": 1
+  },
+  "workflow": {
+    "branch": "f0/openssh-pairing-pr-tests",
+    "conclusion": "success",
+    "event": "workflow_dispatch",
+    "head_sha": "193d9bac429b79216241c37559847b5386620cb3",
+    "run_id": 52662807771,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52662807771",
+    "runner_group": "vypdev",
+    "target": "native Linux x86_64"
+  }
+}
