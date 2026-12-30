@@ -293,6 +293,15 @@ coordination, durable recovery, external provider DNS and egress, either
 integrated deployment, and isolation of all App Server tools remain open.
 See the [sanitized F0 result](../../spikes/f0/artifacts/openssh-app-server-transport-arm64.json).
 
+A focused Darwin ARM64 / Python 3.14.6 rerun on 2026-12-30 passed 13 pairing
+tests. Reopening its synthetic SQLite registry recovered the rotated Core and
+Worker public keys and regenerated the known-hosts and forced-command entries;
+revocation remained effective after another reopen. This adds test-adapter
+public-state persistence evidence only. It does not demonstrate private-key
+recovery, product Core integration, or deployment qualification, and does not
+change this ADR's selected transport or F0 status. See the [F0 validation
+record](../f0-validation.md#pairing-registry-reopen-regression-2026-12-30).
+
 A separate no-auth/no-model direct-process probe on OrbStack ARM64 stacked
 Landlock ABI 10 and seccomp before `exec` of the pinned native App Server.
 The App Server could not open a synthetic auth marker, `fork` returned

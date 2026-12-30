@@ -196,16 +196,21 @@ architecture, but these checks do not establish product pairing, active grant
 revocation, recovery, provider egress, model-originated calls, or full
 isolation. See the [OpenSSH result](../docs/f0-validation.md#deployment-qualification-matrix).
 
-A test-only SQLite pairing registry was added on 2026-12-26. Nine standard
-library tests cover short-lived single-use authorization, one-home scope,
-immutable worker binding, one active worker per home, key-generation CAS,
-revocation, reconnect denial, and SSH entry construction. The ARM64 probe
-also checked wrong-home denial, code replay, code-digest-only persistence,
-private file modes, host/client key rotations, and revoked-key reconnect
-denial. It is not a product Core pairing flow: the registry did not close an
-already-open SSH session, which survived revocation and was closed only by
-probe cleanup. Durable recovery, backup/restore, and Core-to-Worker update
-coordination remain open.
+A test-only SQLite pairing registry was added on 2026-12-26. Its initial tests
+covered short-lived single-use authorization, one-home scope, immutable worker
+binding, one active worker per home, key-generation CAS, revocation, reconnect
+denial, and SSH entry construction. The no-model ARM64 probe checked wrong-home
+denial, code replay, code-digest-only persistence, private file modes,
+host/client key rotations, and revoked-key reconnect denial. An established
+SSH session survived key removal in that earlier probe. A later test-only
+session coordinator disabled new sessions, persisted revocation, and closed
+registered channels. The 2026-12-30 focused rerun passed 13 pairing tests; a
+new regression reopened the SQLite registry after rotating both public keys,
+recovered generation 3 and regenerated the known-hosts and forced-command
+entries, then reopened after revocation and denied identity lookup. This is
+synthetic public pairing-state recovery only. Private-key recovery,
+backup/restore, product Core-to-Worker coordination, and integrated deployment
+remain open.
 
 A separate direct App Server process smoke on native OrbStack ARM64 installed
 Landlock ABI 10 and seccomp before `exec`. Parent positive controls opened a

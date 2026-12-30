@@ -189,13 +189,18 @@ This source review is not runtime qualification. Do not infer auth-file
 isolation from `readOnly`, an experimental selector, or the successful MCP
 slice; retain the F0 fail-closed gate.
 
-On 2026-12-26, a test-only SQLite pairing registry passed nine standard-library
-tests and the synthetic OpenSSH ARM64 probe denied wrong-home and replayed
-codes, persisted only the code digest, enforced private state-file modes, and
-denied new connections after revocation. An active SSH session remained open
-after registry revocation and was closed only during probe cleanup. This is
-state-machine evidence, not proof of product pairing, immediate channel
-revocation, recovery, or the effective Agent Worker isolation gate.
+On 2026-12-26, a test-only SQLite pairing registry and synthetic OpenSSH ARM64
+probe covered wrong-home and replayed-code denial, code-digest-only
+persistence, private state-file modes, key rotation, and denial of new
+connections after revocation. An active SSH session remained open after key
+removal in that initial probe. A later test-only coordinator disabled new
+sessions, persisted revocation, and closed registered channels. Its focused
+2026-12-30 rerun passed 13 pairing tests: after reopening the SQLite file it
+recovered both rotated public keys and regenerated the pinned known-hosts and
+forced-command entries; revocation still denied identity lookup after a
+second reopen. This verifies synthetic public pairing-state persistence only.
+It does not prove private-key recovery, backup/restore, product Core
+coordination, or the effective Agent Worker isolation gate.
 
 A later synthetic macOS probe selected the pinned CLI's experimental named
 `f0-isolation` profile through `thread/start.permissions`. Its direct
