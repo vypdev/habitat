@@ -2481,7 +2481,64 @@ jobs:
             fi
           done
           if ! command -v docker >/dev/null 2>&1; then
-            printf '{"docker_cli":"missing"}\n'
+            python3 -B - <<'PY'
+          import json
+          import os
+          import pathlib
+          import stat
+
+          home = pathlib.Path.home()
+          candidates = [
+              pathlib.Path("/var/run/docker.sock"),
+              home / ".orbstack/run/docker.sock",
+              home / ".docker/run/docker.sock",
+              home / ".colima/default/docker.sock",
+              home / ".rd/docker.sock",
+              home / "Library/Containers/com.docker.docker/Data/docker.sock",
+          ]
+          docker_host = os.environ.get("DOCKER_HOST", "")
+          docker_host_scheme = "unset"
+          if docker_host.startswith("unix://"):
+              docker_host_scheme = "unix"
+              candidates.append(pathlib.Path(docker_host[len("unix://"):]).expanduser())
+          elif docker_host.startswith("tcp://"):
+              docker_host_scheme = "tcp"
+          elif docker_host.startswith("ssh://"):
+              docker_host_scheme = "ssh"
+          elif docker_host:
+              docker_host_scheme = "other"
+
+          sockets = set()
+          accessible = set()
+          for candidate in candidates:
+              try:
+                  metadata = candidate.stat()
+              except OSError:
+                  continue
+              if stat.S_ISSOCK(metadata.st_mode):
+                  key = os.path.realpath(candidate)
+                  sockets.add(key)
+                  if os.access(candidate, os.R_OK | os.W_OK):
+                      accessible.add(key)
+
+          print(json.dumps({
+              "result": "blocked",
+              "reason": "docker_cli_missing",
+              "host_os": "Darwin",
+              "host_architecture": "arm64",
+              "docker_cli_available": False,
+              "docker_host_env_present": bool(docker_host),
+              "docker_host_scheme": docker_host_scheme,
+              "local_docker_socket_present": bool(sockets),
+              "local_docker_socket_count": len(sockets),
+              "local_docker_socket_accessible": bool(accessible),
+              "local_docker_socket_accessible_count": len(accessible),
+              "daemon_contacted": False,
+              "containers_created": False,
+              "external_network_used": False,
+              "home_assistant_accessed": False,
+          }, sort_keys=True))
+          PY
             exit 1
           fi
           server_platform="$(docker version --format '{{.Server.Os}}/{{.Server.Arch}}')"
