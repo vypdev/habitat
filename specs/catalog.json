@@ -378,7 +378,8 @@
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52725790793.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52725790793.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52728305868.json",
-        "spikes/f0/artifacts/linux-vm-host-preflight-x64-52728305868.json"
+        "spikes/f0/artifacts/linux-vm-host-preflight-x64-52728305868.json",
+        "spikes/f0/artifacts/arm64-docker-local-socket-preflight-52732050379.json"
       ]
     },
     {
@@ -631,7 +632,8 @@
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52725790793.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52725790793.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52728305868.json",
-        "spikes/f0/artifacts/linux-vm-host-preflight-x64-52728305868.json"
+        "spikes/f0/artifacts/linux-vm-host-preflight-x64-52728305868.json",
+        "spikes/f0/artifacts/arm64-docker-local-socket-preflight-52732050379.json"
       ]
     },
     {
@@ -732,7 +734,8 @@
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52715884936.json",
         "spikes/f0/artifacts/runner-sshd-key-policy-readonly-52715884936.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52716195327.json",
-        "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52716195327.json"
+        "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52716195327.json",
+        "spikes/f0/artifacts/arm64-docker-local-socket-preflight-52732050379.json"
       ]
     },
     {
@@ -883,7 +886,8 @@
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52724484374.json",
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52725790793.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52725790793.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52728305868.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52728305868.json",
+        "spikes/f0/artifacts/arm64-docker-local-socket-preflight-52732050379.json"
       ]
     }
   ]
