@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "workflow_run_id": 52803653354,
+  "workflow_run_url": "https://github.com/vypdev/habitat/actions/runs/52803653354",
+  "job_id": 163447317732,
+  "event": "workflow_dispatch",
+  "head_branch": "f0/openssh-pairing-pr-tests",
+  "head_sha": "3e075f36c192d86be2824bbee50d04395d58cac1",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "native_runner": true,
+    "runner_group": "vypdev",
+    "python": "3.11.17",
+    "kernel": "7.0.0-48-generic"
+  },
+  "suite": {
+    "result": "pass",
+    "tests_run": 296,
+    "passed": 295,
+    "skipped": 1,
+    "skip_reason": "raster rendering requires macOS sips",
+    "elapsed_seconds": 2.401
+  },
+  "read_only_host_preflight": {
+    "bubblewrap_version": "0.11.1",
+    "unprivileged_user_namespace_probe_exit_code": 1,
+    "apparmor_restrict_unprivileged_userns": 1,
+    "bubblewrap_marker_probe_exit_code": 0,
+    "host_policy_changed": false
+  },
+  "scope": {
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference_started": false,
+    "home_assistant_accessed": false,
+    "external_network_requested": false,
+    "runner_process_egress_isolated": false,
+    "optional_runtime_probes_selected": false
+  }
+}
