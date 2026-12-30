@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-30",
+  "workflow_run_id": 52694091846,
+  "job_id": 163077697768,
+  "tested_commit": "a233c55d68b71d56b99c5883434911e277e9d4ae",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "runner_group": "vypdev",
+    "runner_user_is_root": false
+  },
+  "sshd": {
+    "binary_available": true,
+    "configuration_parsed": false,
+    "configuration_parse_exit_code": 1,
+    "configuration_parse_error_category": "other",
+    "configuration_parse_source": "not_parsed",
+    "sudo_noninteractive_available": true,
+    "sudo_noninteractive_attempted": true,
+    "port_22_configured": null,
+    "public_key_authentication_enabled": null,
+    "password_authentication_enabled": null,
+    "authorized_keys_candidate_count": 2,
+    "authorized_keys_candidates_exist": [false, false],
+    "authorized_keys_contents_read": false
+  },
+  "effects": {
+    "ssh_connection_attempted": false,
+    "ssh_authentication_attempted": false,
+    "key_contents_printed_or_persisted": false,
+    "key_file_written": false,
+    "service_started_or_reconfigured": false,
+    "external_network_used": false,
+    "home_assistant_accessed": false
+  },
+  "interpretation": "The read-only job found sshd but could not parse its effective configuration; the probe projected only the fixed category other. It found two standard-path authorized_keys candidates under the runner user's home, and neither exists. This does not establish an SSH login path or safe key installation location. No login, network connection, key write, service change, or HA access occurred. HAOS remains blocked pending an approved external Worker path."
+}

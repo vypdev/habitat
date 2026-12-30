@@ -74,6 +74,14 @@ a root-owned Docker symlink required an interactive administrator password.
 The app was not started or copied. Standalone ARM64 remains **BLOCKED**; see
 the [sanitized repair preflight](spikes/f0/artifacts/orbstack-local-repair-preflight-20261230.json).
 
+Native x64 run [52694091846](https://github.com/vypdev/habitat/actions/runs/52694091846)
+passed its suite and read-only runner SSH policy job. `sshd` was present, but
+effective configuration parsing failed with the fixed category `other`; both
+standard-path `authorized_keys` candidates were absent. No SSH login,
+connection, file write, service change, HA access, or external traffic
+occurred. This did not identify a safe HAOS Worker key path; see the
+[sanitized preflight artifact](spikes/f0/artifacts/runner-sshd-key-policy-readonly-52694091846.json).
+
 Manual native ARM64 run [52683337974](https://github.com/vypdev/habitat/actions/runs/52683337974) confirmed the macOS ARM64 host but stopped before Docker server discovery because no CLI was executable in inherited `PATH`, `~/.orbstack/bin`, `~/.docker/bin`, `/usr/local/bin`, or `/opt/homebrew/bin`. The workflow installs no CLI; standalone ARM64 remains **BLOCKED** and is not qualified. See the [sanitized preflight artifact](spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52683337974.json). Earlier run [52679639301](https://github.com/vypdev/habitat/actions/runs/52679639301) checked only the first three search locations.
 
 Read-only gateway CI review found runner `apple-silicon-runner-1` completed a three-architecture no-push Buildx OCI build in [run 40161726853](https://github.com/vypdev/homeassistant-gateway/actions/runs/40161726853). Habitat's Docker preflight landed on `apple-silicon-runner-2`, which lacked a Docker CLI in the checked paths. Runner settings show only generic `self-hosted`, `macOS`, and `ARM64` labels on runner-1, with no unique Docker label. Do not treat either named runner as a stable scheduling target until a supported selector is configured and verified; Habitat Compose remains **BLOCKED**.
