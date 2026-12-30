@@ -2581,11 +2581,15 @@ The probe read a syntactically valid synthetic fingerprint from `GITHUB_EVENT_PA
 
 The suite and synthetic event-input/policy checks are **PASS** for those narrow scopes only. This does not establish correlation with `ubuntu.runner`, a restricted SSH login, child isolation, or either deployment. Native x64 child isolation remains **FAIL**, HAOS and standalone Compose remain **BLOCKED**, the Worker stays disabled, and F0 remains **NO-GO**. No provider auth, model catalog, inference, HA API, or household data was used. See the [sanitized policy artifact](../spikes/f0/artifacts/runner-sshd-key-policy-readonly-52719037877.json) and [suite artifact](../spikes/f0/artifacts/f0-unit-suite-linux-x64-52719037877.json).
 
-### Current Darwin ARM64 suite and catalog refresh (2026-12-30)
+### Earlier Darwin ARM64 suite and catalog refresh (2026-12-30)
 
 On checkout `3a14be871c22fcd28a3e16fd956e06d9d4119c8c`, the documented local suite command passed 291/292 tests on macOS `27.3.1` / Darwin ARM64 / Python `3.14.6` in 2.914 seconds; the Linux-only kernel-enforcement test was skipped. The first sandboxed attempt could not bind synthetic loopback listeners and produced one dependent failure plus three errors; the rerun with loopback access passed. This is native macOS suite evidence only. No external traffic, provider auth, model catalog, inference, HA request, household data, Docker daemon, or OrbStack VM was used. See the [sanitized suite artifact](../spikes/f0/artifacts/f0-unit-suite-darwin-arm64-3a14be8-20261230.json).
 
 The artifact was added to the Codex runtime, security/privacy, and repository-automation capability entries in `specs/catalog.json`. `specs/CATALOG.md` was regenerated and validated for all 13 capabilities using the three generator source files staged from `vypdev/copilot@0876bcbccdc860a6477c6156451b56a54aa3b97f`; SHA-256 checks matched those exact upstream files, and Node `24.20.0` was used. No generator dependency or workflow was added to Habitat, and the generated view was not edited by hand. Repository-local catalog tooling remains an open reproducibility decision.
+
+### Current Darwin ARM64 suite (2026-12-30)
+
+On commit `3eecb23cfe3c5174533b7f700e322480a6bb8807`, the current local suite command `python3 -m unittest discover -s spikes/f0 -p 'test_*.py' -v` passed 292/293 tests on macOS `27.3.1` / Darwin ARM64 / Python `3.14.6` in 2.961 seconds. The Linux-only kernel-enforcement test was skipped. The restricted sandbox attempt could not bind synthetic loopback listeners and produced one dependent failure plus three errors; the rerun with loopback access passed. No external traffic, provider auth, model catalog, inference, HA request, household data, Docker daemon, or OrbStack VM was used. This is native macOS suite evidence only and does not qualify Linux ARM64, Compose, Codex child isolation, HAOS, or either deployment. See the [sanitized suite artifact](../spikes/f0/artifacts/f0-unit-suite-darwin-arm64-3eecb23-20261230.json).
 
 ### Native x64 nested user-namespace follow-up (2026-12-30)
 
