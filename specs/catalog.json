@@ -400,7 +400,8 @@
         "docs/adr/028-capability-closed-agent-worker.md",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52800485645.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52802464580.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52803653354.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52803653354.json",
+        "spikes/f0/architectural_tool_schema_lock.v1.json"
       ]
     },
     {

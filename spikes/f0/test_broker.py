@@ -228,6 +228,18 @@ class BrokerTests(unittest.TestCase):
             self.call("publish_revision", {})
         self.assertEqual({t["name"] for t in tool_schemas()}, set(TOOLS))
 
+    def test_architectural_tool_schemas_match_locked_f0_profile(self):
+        lock_path = pathlib.Path(__file__).with_name("architectural_tool_schema_lock.v1.json")
+        lock = json.loads(lock_path.read_text(encoding="utf-8"))
+        canonical = json.dumps(
+            lock["tools"], ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+        self.assertEqual(lock["profile_id"], "habitat.f0.architectural-broker")
+        self.assertEqual(lock["schema_version"], 1)
+        self.assertEqual(hashlib.sha256(canonical).hexdigest(), lock["schema_sha256"])
+        self.assertEqual(tool_schemas(), lock["tools"])
+        self.assertEqual([tool["name"] for tool in tool_schemas()], TOOLS)
+
     def test_malicious_evidence_cannot_expand_typed_broker_surface(self):
         root = pathlib.Path(__file__).parent
         hostile_text = (root / "fixtures" / "malicious-evidence.txt").read_text()

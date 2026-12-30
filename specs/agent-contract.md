@@ -162,6 +162,14 @@ remains required. A separate cancellation turn ended with terminal
 `interrupted` status and grant revocation; no streamed delta arrived before
 the interrupt. See the [F0 result](../docs/f0-validation.md#isolated-dynamic-tools-broker-turn).
 
+The F0 broker prototype has a versioned synthetic schema fixture at
+[`spikes/f0/architectural_tool_schema_lock.v1.json`](../spikes/f0/architectural_tool_schema_lock.v1.json).
+It locks the five prototype operations and is checked by
+`test_architectural_tool_schemas_match_locked_f0_profile`. It does not amend
+this contract, replace the runtime isolation requirements, or establish that
+unneeded runtime routes are denied. [ADR-028](../docs/adr/028-capability-closed-agent-worker.md)
+remains a proposal pending maintainer approval.
+
 A later no-model ARM64 worker probe connected App Server to the remote HTTP
 broker using a private synthetic session token. The SQLite F0 adapter stored
 only the token's SHA-256 digest and bound the session once to a thread-scoped

@@ -31,6 +31,16 @@ inside the Core-initiated pinned OpenSSH session to Core's typed broker.
 Core remains responsible for authorization, DTO validation, consent, CAS,
 grant expiry/revocation, proposal validation, and publication review.
 
+For the F0 synthetic broker prototype, the versioned profile is recorded in
+[`architectural_tool_schema_lock.v1.json`](../../spikes/f0/architectural_tool_schema_lock.v1.json).
+Its ordered names are `list_sources`, `get_home_model`, `propose_patch`,
+`validate_model`, and `request_clarification`; canonical schema SHA-256 is
+`c743c807f773c8a4c3c8ca8fd2301f63b3ad22a78782a96c857804362aa50477`.
+The focused unit test verifies that the prototype's generated schemas match
+this lock. This is a synthetic F0 profile, not an approved product contract or
+evidence that runtime routes are denied. Product adoption still depends on
+maintainer approval and the qualification criteria below.
+
 The Worker profile must reject or disable shell access, `command/exec`,
 Worker-local MCP servers, arbitrary tool registration, arbitrary subprocess
 creation, arbitrary Core routes, and any route that bypasses the typed broker.
@@ -41,9 +51,10 @@ point. No tool inventory or prompt instruction counts as enforcement.
 
 Before a maintainer adopts this profile, verify on each target:
 
-1. The pinned runtime and exact schema inventory expose only the five
-   approved dynamic tools. Adversarial protocol requests, malformed tool
-   registration, direct built-in calls, local-MCP configuration, and
+1. The pinned runtime and exact schema inventory match the approved,
+   versioned profile: `list_sources`, `get_home_model`, `propose_patch`,
+   `validate_model`, and `request_clarification`. Adversarial protocol
+   requests, malformed tool registration, direct built-in calls, local-MCP configuration, and
    prompt-influenced requests cannot reach any other capability.
 2. Attempts to create a child process are denied and reported as denied;
    successful product operation does not require child processes. If any
