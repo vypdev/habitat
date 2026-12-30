@@ -602,8 +602,13 @@ jobs:
       labels: [self-hosted, codex, Linux, X64]
     timeout-minutes: 3
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Inspect sshd policy and key-file metadata without writing
         shell: bash
+        env:
+          PYTHONPATH: ${{ github.workspace }}/spikes/f0
         run: |
           set -eu
           python3 - <<'PY'
@@ -614,6 +619,7 @@ jobs:
           import shutil
           import stat
           import subprocess
+          from runner_sshd_policy import classify_sshd_error
 
           uid = os.geteuid()
           home = pathlib.Path.home().resolve()
@@ -625,18 +631,6 @@ jobs:
           sudo_path = shutil.which("sudo")
           sudo_attempted = False
           settings = {}
-          def classify_error(error_text):
-              error_text = error_text.lower()
-              if "permission denied" in error_text:
-                  return "permission_denied"
-              if "no hostkeys available" in error_text or "unable to load host key" in error_text:
-                  return "host_key_read_unavailable"
-              if "bad configuration" in error_text or "unsupported option" in error_text:
-                  return "configuration_error"
-              if "must be run as root" in error_text:
-                  return "requires_root"
-              return "other"
-
           config_context = f"user={getpass.getuser()},host=ubuntu.runner,addr=127.0.0.1"
           if pathlib.Path(sshd).is_file() and os.access(sshd, os.X_OK):
               commands = [([sshd, "-T", "-C", config_context], "runner_user")]
@@ -664,7 +658,7 @@ jobs:
                           parse_error_category = "none"
                           parse_source = source
                           break
-                      parse_error_category = classify_error(result.stderr)
+                      parse_error_category = classify_sshd_error(result.stderr)
                       if index == 0 and parse_error_category not in {
                           "permission_denied", "host_key_read_unavailable", "requires_root"
                       }:
