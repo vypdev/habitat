@@ -41,6 +41,32 @@ this lock. This is a synthetic F0 profile, not an approved product contract or
 evidence that runtime routes are denied. Product adoption still depends on
 maintainer approval and the qualification criteria below.
 
+Static review of the pinned upstream release commit
+`cc8ab2ea5654c15673ca3095fee461c88429a0c3` supports this
+profile's feasibility: the protocol describes `isolatedDynamicTools` as a
+fresh ephemeral thread without inherited instructions, MCP, or built-in
+tools. The App Server startup path marks the thread dynamic-only, disables MCP
+and executor-capability discovery, and the tool planner returns a router built
+from the supplied dynamic functions with no `exec` definitions. It also
+rejects tool-catalog changes after startup and injected additional-tool/search
+declarations. The response field is true only when the host applied the
+policy. This is source review, not runtime evidence; the upstream documentation
+also warns that older servers may ignore the request field.
+
+One limit matters for this proposal: explicit isolation keeps managed hooks
+and validates them against the fixed tool names. Therefore the F0 profile must
+verify the effective hook set is disabled or empty. If a managed hook can run
+a process or reach a route outside the typed broker, this profile is not
+capability-closed until that hook path is independently constrained. See the
+[pinned protocol](https://github.com/openai/codex/blob/cc8ab2ea5654c15673ca3095fee461c88429a0c3/codex-rs/app-server-protocol/src/protocol/v2/thread.rs),
+[App Server handler](https://github.com/openai/codex/blob/cc8ab2ea5654c15673ca3095fee461c88429a0c3/codex-rs/app-server/src/request_processors/thread_processor.rs),
+[startup policy](https://github.com/openai/codex/blob/cc8ab2ea5654c15673ca3095fee461c88429a0c3/codex-rs/core/src/thread_manager.rs),
+[tool router](https://github.com/openai/codex/blob/cc8ab2ea5654c15673ca3095fee461c88429a0c3/codex-rs/core/src/tools/spec_plan.rs),
+[fixed-catalog update guard](https://github.com/openai/codex/blob/cc8ab2ea5654c15673ca3095fee461c88429a0c3/codex-rs/core/src/session/thread_settings.rs),
+[tool-injection guard](https://github.com/openai/codex/blob/cc8ab2ea5654c15673ca3095fee461c88429a0c3/codex-rs/core/src/session/inject.rs),
+[fixed-catalog hook validation](https://github.com/openai/codex/blob/cc8ab2ea5654c15673ca3095fee461c88429a0c3/codex-rs/core/src/session/mod.rs),
+and [App Server isolation notes](https://github.com/openai/codex/blob/cc8ab2ea5654c15673ca3095fee461c88429a0c3/codex-rs/app-server/README.md).
+
 The Worker profile must reject or disable shell access, `command/exec`,
 Worker-local MCP servers, arbitrary tool registration, arbitrary subprocess
 creation, arbitrary Core routes, and any route that bypasses the typed broker.
@@ -51,15 +77,21 @@ point. No tool inventory or prompt instruction counts as enforcement.
 
 Before a maintainer adopts this profile, verify on each target:
 
-1. The pinned runtime and exact schema inventory match the approved,
+1. `thread/start` confirms `isolatedDynamicTools: true` and returns a fresh
+   ephemeral thread with no inherited environment, instructions, or capability
+   roots. The pinned runtime and exact schema inventory match the approved,
    versioned profile: `list_sources`, `get_home_model`, `propose_patch`,
    `validate_model`, and `request_clarification`. Adversarial protocol
-   requests, malformed tool registration, direct built-in calls, local-MCP configuration, and
-   prompt-influenced requests cannot reach any other capability.
-2. Attempts to create a child process are denied and reported as denied;
-   successful product operation does not require child processes. If any
-   required feature needs a child, this proposal does not apply to it; every
-   descendant must instead receive an independently enforced boundary.
+   requests, malformed tool registration, direct built-in calls, local-MCP
+   configuration, tool-catalog replacement, tool-search/additional-tool
+   injection, and prompt-influenced requests cannot reach another capability.
+2. The effective managed hook set is empty or disabled. Otherwise verify every
+   hook against the same no-process, no-local-MCP, typed-broker boundary and
+   deny startup if a hook can execute a process or reach another route.
+   Attempts to create child processes must be denied and reported as denied;
+   successful product operation must not require them. If a required feature
+   needs a child, this proposal does not apply to it; every descendant must
+   instead receive an independently enforced boundary.
 3. Positive and negative controls verify the Worker environment and
    synthetic auth-file isolation, filesystem scope, PID visibility, IPC,
    network, DNS, SSRF, and egress policy. The guard is fail-closed before

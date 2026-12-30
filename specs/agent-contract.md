@@ -170,6 +170,14 @@ this contract, replace the runtime isolation requirements, or establish that
 unneeded runtime routes are denied. [ADR-028](../docs/adr/028-capability-closed-agent-worker.md)
 remains a proposal pending maintainer approval.
 
+Static review of the pinned `0.180.0` source commit
+[`cc8ab2e`](https://github.com/openai/codex/commit/cc8ab2ea5654c15673ca3095fee461c88429a0c3)
+shows that `isolatedDynamicTools` selects a fixed dynamic-only router and
+disables built-in/MCP/executor discovery paths. Managed hooks still remain in
+the explicit-isolation session path, so the F0 profile must verify their
+effective set is empty or disabled. This source review does not change the
+contract or replace target runtime and deployment evidence.
+
 A later no-model ARM64 worker probe connected App Server to the remote HTTP
 broker using a private synthetic session token. The SQLite F0 adapter stored
 only the token's SHA-256 digest and bound the session once to a thread-scoped
