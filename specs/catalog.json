@@ -136,7 +136,9 @@
         "spikes/f0/runtime_license_snapshot.py",
         "spikes/f0/test_runtime_license_snapshot.py",
         "spikes/f0/bwrap_nested_namespace_probe.py",
-        "spikes/f0/test_bwrap_nested_namespace_probe.py"
+        "spikes/f0/test_bwrap_nested_namespace_probe.py",
+        "spikes/f0/runner_sshd_policy.py",
+        "spikes/f0/test_runner_sshd_policy.py"
       ],
       "documentation": [
         "specs/README.md",
@@ -496,7 +498,9 @@
         "spikes/f0/test_codex_stable_builtin_arm64_probe.py",
         "spikes/f0/codex_stable_default_profile_auth_probe.py",
         "spikes/f0/bwrap_nested_namespace_probe.py",
-        "spikes/f0/test_bwrap_nested_namespace_probe.py"
+        "spikes/f0/test_bwrap_nested_namespace_probe.py",
+        "spikes/f0/runner_sshd_policy.py",
+        "spikes/f0/test_runner_sshd_policy.py"
       ],
       "documentation": [
         "specs/README.md",
@@ -618,7 +622,10 @@
       "workflows": [],
       "entrypoints": [],
       "code": [],
-      "tests": [],
+      "tests": [
+        "spikes/f0/runner_sshd_policy.py",
+        "spikes/f0/test_runner_sshd_policy.py"
+      ],
       "documentation": [
         "specs/README.md",
         "docs/configuration.md",
@@ -726,7 +733,9 @@
         "spikes/f0/test_runner_ssh_port_preflight_probe.py",
         "spikes/f0/test_codex_stable_runtime_probe.py",
         "spikes/f0/test_docker_stats_summary.py",
-        "spikes/f0/codex_stable_permission_profile_probe.py"
+        "spikes/f0/codex_stable_permission_profile_probe.py",
+        "spikes/f0/runner_sshd_policy.py",
+        "spikes/f0/test_runner_sshd_policy.py"
       ],
       "documentation": [
         "specs/README.md",

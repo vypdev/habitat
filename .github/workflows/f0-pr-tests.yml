@@ -104,7 +104,7 @@ on:
         type: boolean
         default: false
       ha_observed_ssh_ed25519_fingerprint:
-        description: SHA256 fingerprint observed from the HA Green terminal; the job output contains only a boolean match result
+        description: SHA256 fingerprint observed from HA Green; only input validity and a boolean match are emitted by the selected job
         required: false
         type: string
         default: ""
@@ -609,6 +609,7 @@ jobs:
         shell: bash
         env:
           PYTHONPATH: ${{ github.workspace }}/spikes/f0
+          HA_OBSERVED_SSH_ED25519_FINGERPRINT: ${{ inputs.ha_observed_ssh_ed25519_fingerprint }}
         run: |
           set -eu
           policy_key_dir="$RUNNER_TEMP/f0-runner-sshd-policy-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
@@ -625,7 +626,12 @@ jobs:
           import shutil
           import stat
           import subprocess
-          from runner_sshd_policy import classify_sshd_error
+          from runner_sshd_policy import (
+              classify_sshd_error,
+              ed25519_fingerprint_matches,
+              parse_unique_ed25519_fingerprint,
+              valid_ed25519_fingerprint,
+          )
 
           uid = os.geteuid()
           home = pathlib.Path.home().resolve()
@@ -684,6 +690,48 @@ jobs:
                           break
 
           user = getpass.getuser()
+          observed_ha_fingerprint = os.environ.get("HA_OBSERVED_SSH_ED25519_FINGERPRINT", "")
+          local_host_fingerprint = None
+          local_host_fingerprint_source = "unavailable"
+          local_host_key_scan_attempted = False
+          local_host_public_key = pathlib.Path("/etc/ssh/ssh_host_ed25519_key.pub")
+          if local_host_public_key.is_file() and os.access(local_host_public_key, os.R_OK):
+              try:
+                  fingerprint_result = subprocess.run(
+                      [shutil.which("ssh-keygen") or "ssh-keygen", "-lf", str(local_host_public_key)],
+                      capture_output=True, text=True, timeout=3, check=False
+                  )
+                  if fingerprint_result.returncode == 0:
+                      local_host_fingerprint = parse_unique_ed25519_fingerprint(fingerprint_result.stdout)
+                      if local_host_fingerprint is not None:
+                          local_host_fingerprint_source = "local_host_public_key_file"
+              except (OSError, subprocess.TimeoutExpired):
+                  pass
+          if local_host_fingerprint is None:
+              ssh_keyscan = shutil.which("ssh-keyscan")
+              if ssh_keyscan:
+                  local_host_key_scan_attempted = True
+                  try:
+                      fingerprint_result = subprocess.run(
+                          [ssh_keyscan, "-T", "3", "-t", "ed25519", "127.0.0.1"],
+                          capture_output=True, text=True, timeout=4, check=False
+                      )
+                      if fingerprint_result.returncode == 0:
+                          keygen = shutil.which("ssh-keygen") or "ssh-keygen"
+                          parsed_fingerprints = subprocess.run(
+                              [keygen, "-lf", "-"], input=fingerprint_result.stdout,
+                              capture_output=True, text=True, timeout=3, check=False
+                          )
+                          if parsed_fingerprints.returncode == 0:
+                              local_host_fingerprint = parse_unique_ed25519_fingerprint(parsed_fingerprints.stdout)
+                              if local_host_fingerprint is not None:
+                                  local_host_fingerprint_source = "loopback_host_key_scan"
+                  except (OSError, subprocess.TimeoutExpired):
+                      pass
+          fingerprint_input_valid = valid_ed25519_fingerprint(observed_ha_fingerprint)
+          fingerprint_matches = ed25519_fingerprint_matches(
+              observed_ha_fingerprint, local_host_fingerprint
+          )
           auth_key_paths = []
           configured_key_files = settings.get("authorizedkeysfile", "").split()
           if parsed:
@@ -760,6 +808,13 @@ jobs:
                   "architecture": "x86_64",
                   "runner_user_is_root": uid == 0,
               },
+              "endpoint_correlation": {
+                "ha_observed_fingerprint_input_valid": fingerprint_input_valid,
+                "runner_local_ed25519_host_key_available": local_host_fingerprint is not None,
+                "runner_local_fingerprint_source": local_host_fingerprint_source,
+                "fingerprint_matches_ha_observation": fingerprint_matches,
+                "fingerprint_printed_in_job_output": False,
+              },
               "sshd": {
                   "binary_available": pathlib.Path(sshd).is_file() and os.access(sshd, os.X_OK),
                   "configuration_parsed": parsed,
@@ -789,6 +844,7 @@ jobs:
                   "parser_host_key_printed_or_added_to_artifact": False,
                   "service_started_or_reconfigured": False,
                   "external_network_used": False,
+                "loopback_host_key_scan_attempted": local_host_key_scan_attempted,
                   "home_assistant_accessed": False,
               },
           }
