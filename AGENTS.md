@@ -61,14 +61,14 @@ used no provider auth, model catalog, turn, or HA; cleanup passed. The stable
 `0.180.0` pin remains unchanged and native x64 child isolation remains
 **FAIL**. Keep the Agent Worker disabled; see [F0 validation](docs/f0-validation.md).
 
-A later approved alpha child run [52700796796](https://github.com/vypdev/habitat/actions/runs/52700796796) repeated the x64 `namespace_setup` failure: `thread/start` succeeded, `command/exec` exited 1, and MCP status returned failed with zero tools and no child or grandchild report. This does not establish why stable `0.180.0` fails or whether alpha and stable share a cause; the alpha approval is consumed and the Worker remains disabled. See the [sanitized artifact](spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52700796796.json).
+A later approved alpha child run [52700796796](https://github.com/vypdev/habitat/actions/runs/52700796796) repeated the x64 `namespace_setup` failure: `thread/start` succeeded, `command/exec` exited 1, and MCP status returned failed with zero tools and no child or grandchild report. The newest approved alpha child rerun [52716195327](https://github.com/vypdev/habitat/actions/runs/52716195327) repeated the same result. Neither run establishes why stable `0.180.0` fails or whether alpha and stable share a cause; the one-shot alpha approvals for those runs are consumed, and the Worker remains disabled. See the [latest sanitized artifact](spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52716195327.json).
 
-The current checkout's Darwin ARM64 synthetic suite passed 286/287 tests on
-macOS `27.3.1` / Python `3.14.6`, with one Linux-only kernel test skipped. It
-needed local loopback permission; the sandboxed attempt's four failures were
-listeners denied by the command sandbox, and the full rerun passed. This does
-not qualify Linux ARM64 or standalone Compose. See the
-[sanitized current-head result](spikes/f0/artifacts/f0-unit-suite-darwin-arm64-current-head-20261230.json).
+The current checkout's Darwin ARM64 synthetic suite passed 291/292 tests on
+macOS `27.3.1` / Python `3.14.6`, with one Linux-only kernel test skipped.
+It needed local loopback permission; the sandboxed attempt's one dependent
+failure and three errors came from listeners denied by the command sandbox,
+and the full rerun passed. This does not qualify Linux ARM64 or standalone
+Compose. See the [sanitized current-head result](spikes/f0/artifacts/f0-unit-suite-darwin-arm64-3a14be8-20261230.json).
 
 A later local preflight found the OrbStack app bundle empty and its Docker CLI
 unavailable. The cached `2.3.2` DMG checksum passed, but the contained app
