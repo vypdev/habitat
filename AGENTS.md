@@ -67,6 +67,13 @@ listeners denied by the command sandbox, and the full rerun passed. This does
 not qualify Linux ARM64 or standalone Compose. See the
 [sanitized current-head result](spikes/f0/artifacts/f0-unit-suite-darwin-arm64-current-head-20261230.json).
 
+A later local preflight found the OrbStack app bundle empty and its Docker CLI
+unavailable. The cached `2.3.2` DMG checksum passed, but the contained app
+failed code-signature assessment; Homebrew reinstall stopped because removing
+a root-owned Docker symlink required an interactive administrator password.
+The app was not started or copied. Standalone ARM64 remains **BLOCKED**; see
+the [sanitized repair preflight](spikes/f0/artifacts/orbstack-local-repair-preflight-20261230.json).
+
 Manual native ARM64 run [52683337974](https://github.com/vypdev/habitat/actions/runs/52683337974) confirmed the macOS ARM64 host but stopped before Docker server discovery because no CLI was executable in inherited `PATH`, `~/.orbstack/bin`, `~/.docker/bin`, `/usr/local/bin`, or `/opt/homebrew/bin`. The workflow installs no CLI; standalone ARM64 remains **BLOCKED** and is not qualified. See the [sanitized preflight artifact](spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52683337974.json). Earlier run [52679639301](https://github.com/vypdev/habitat/actions/runs/52679639301) checked only the first three search locations.
 
 Read-only gateway CI review found runner `apple-silicon-runner-1` completed a three-architecture no-push Buildx OCI build in [run 40161726853](https://github.com/vypdev/homeassistant-gateway/actions/runs/40161726853). Habitat's Docker preflight landed on `apple-silicon-runner-2`, which lacked a Docker CLI in the checked paths. Runner settings show only generic `self-hosted`, `macOS`, and `ARM64` labels on runner-1, with no unique Docker label. Do not treat either named runner as a stable scheduling target until a supported selector is configured and verified; Habitat Compose remains **BLOCKED**.
