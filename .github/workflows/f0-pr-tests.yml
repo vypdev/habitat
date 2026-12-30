@@ -98,6 +98,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_runner_sshd_key_policy_preflight:
+        description: Read-only inspect the existing runner sshd public-key policy and authorized_keys metadata; no key write or SSH login
+        required: false
+        type: boolean
+        default: false
       ha_observed_ssh_ed25519_fingerprint:
         description: SHA256 fingerprint observed from the HA Green terminal; the job output contains only a boolean match result
         required: false
@@ -587,6 +592,154 @@ jobs:
             "$RUNNER_TEMP/f0-alpha-child-npm-tmp" \
             "$RUNNER_TEMP/f0-codex-alpha-child-license-inventory.json" \
             "$RUNNER_TEMP/f0-codex-alpha-child-license-inventory.stdout.json"
+
+  runner-sshd-key-policy-preflight:
+    name: Inspect existing runner SSH key policy without login
+    if: github.event_name == 'workflow_dispatch' && inputs.run_runner_sshd_key_policy_preflight
+    needs: synthetic-unit-suite
+    runs-on:
+      group: vypdev
+      labels: [self-hosted, codex, Linux, X64]
+    timeout-minutes: 3
+    steps:
+      - name: Inspect sshd policy and key-file metadata without writing
+        shell: bash
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import getpass
+          import json
+          import os
+          import pathlib
+          import shutil
+          import stat
+          import subprocess
+
+          uid = os.geteuid()
+          home = pathlib.Path.home().resolve()
+          sshd = shutil.which("sshd") or "/usr/sbin/sshd"
+          parsed = False
+          settings = {}
+          if pathlib.Path(sshd).is_file() and os.access(sshd, os.X_OK):
+              try:
+                  result = subprocess.run(
+                      [sshd, "-T", "-C", f"user={getpass.getuser()},host=ubuntu.runner,addr=127.0.0.1"],
+                      capture_output=True, text=True, timeout=5, check=False
+                  )
+                  if result.returncode == 0:
+                      wanted = {
+                          "port", "pubkeyauthentication", "authorizedkeysfile",
+                          "authorizedkeyscommand", "passwordauthentication",
+                          "authenticationmethods", "permitrootlogin", "forcecommand",
+                      }
+                      for line in result.stdout.splitlines():
+                          key, separator, value = line.partition(" ")
+                          if separator and key.lower() in wanted:
+                              settings[key.lower()] = value.strip()
+                      parsed = True
+              except (OSError, subprocess.TimeoutExpired):
+                  pass
+
+          user = getpass.getuser()
+          auth_key_paths = []
+          for item in settings.get("authorizedkeysfile", "").split():
+              if item.lower() == "none":
+                  continue
+              expanded = item.replace("%h", str(home)).replace("%u", user).replace("%U", str(uid))
+              path = pathlib.Path(expanded).expanduser()
+              if not path.is_absolute():
+                  path = home / path
+              try:
+                  path = path.resolve(strict=False)
+              except OSError:
+                  continue
+              try:
+                  path.relative_to(home)
+                  inside_home = True
+              except ValueError:
+                  inside_home = False
+              if inside_home:
+                  auth_key_paths.append(path)
+
+          candidates = []
+          existing_owned = []
+          existing_mode_0600 = []
+          for path in auth_key_paths:
+              try:
+                  parent_metadata = path.parent.stat()
+                  parent_owned = parent_metadata.st_uid == uid
+                  parent_not_group_world_writable = not (stat.S_IMODE(parent_metadata.st_mode) & 0o022)
+              except OSError:
+                  parent_owned = False
+                  parent_not_group_world_writable = False
+              try:
+                  metadata = path.stat()
+                  exists = True
+                  owned = metadata.st_uid == uid
+                  mode_0600 = stat.S_IMODE(metadata.st_mode) == 0o600
+                  writable = os.access(path, os.W_OK)
+                  if owned:
+                      existing_owned.append(path)
+                  if mode_0600:
+                      existing_mode_0600.append(path)
+              except FileNotFoundError:
+                  exists = False
+                  owned = False
+                  mode_0600 = False
+                  writable = path.parent.is_dir() and os.access(path.parent, os.W_OK)
+              except OSError:
+                  exists = None
+                  owned = False
+                  mode_0600 = False
+                  writable = False
+              candidates.append({
+                  "inside_home": True,
+                  "exists": exists,
+                  "owned_by_runner_user": owned,
+                  "mode_0600": mode_0600,
+                  "writeable_by_runner_user": writable,
+                  "parent_owned_by_runner_user": parent_owned,
+                  "parent_not_group_world_writable": parent_not_group_world_writable,
+              })
+
+          ports = settings.get("port", "22").split()
+          report = {
+              "schema_version": 1,
+              "probe": "read-only local sshd and authorized_keys metadata preflight",
+              "target": {
+                  "os": "Linux",
+                  "architecture": "x86_64",
+                  "runner_user_is_root": uid == 0,
+              },
+              "sshd": {
+                  "binary_available": pathlib.Path(sshd).is_file() and os.access(sshd, os.X_OK),
+                  "configuration_parsed": parsed,
+                  "match_context_address": "loopback",
+                  "port_22_configured": "22" in ports,
+                  "public_key_authentication_enabled": settings.get("pubkeyauthentication", "").lower() == "yes",
+                  "password_authentication_enabled": settings.get("passwordauthentication", "").lower() == "yes",
+                  "forced_command_configured_globally": settings.get("forcecommand", "").strip().lower() not in {"", "none"},
+                  "authorized_keys_command_configured": settings.get("authorizedkeyscommand", "").strip().lower() not in {"", "none"},
+                  "authorized_keys_candidate_count": len(candidates),
+                  "authorized_keys_candidates": candidates,
+                  "existing_authorized_key_owned_by_runner_user": bool(existing_owned),
+                  "existing_authorized_key_mode_0600": bool(existing_mode_0600),
+              },
+              "effects": {
+                  "ssh_connection_attempted": False,
+                  "ssh_authentication_attempted": False,
+                  "key_material_read": False,
+                  "key_file_written": False,
+                  "service_started_or_reconfigured": False,
+                  "external_network_used": False,
+                  "home_assistant_accessed": False,
+              },
+          }
+          print(json.dumps(report, sort_keys=True, separators=(",", ":")))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("### Read-only runner SSH policy preflight\n\n")
+              summary.write("```json\n" + json.dumps(report, indent=2, sort_keys=True) + "\n```\n")
+          PY
 
   ha-runner-ssh-identity:
     name: Compare HA-observed SSH host identity
