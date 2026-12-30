@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "probe_name": "f0_native_linux_x64_vm_and_container_host_preflight",
+  "workflow_run_id": 52737945490,
+  "workflow_run_url": "https://github.com/vypdev/habitat/actions/runs/52737945490",
+  "job_id": 163223820383,
+  "event": "workflow_dispatch",
+  "head_branch": "f0/openssh-pairing-pr-tests",
+  "head_sha": "db38013cd38a57617a8731100407522c23f9fc45",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "native_runner": true,
+    "runner_name": "ubuntu-runner-4",
+    "runner_group": "vypdev"
+  },
+  "cpu_virtualization_extension_present": true,
+  "kvm_device": {
+    "present": true,
+    "character_device": true,
+    "readable": false,
+    "writable": false
+  },
+  "tun_device": {
+    "present": true,
+    "character_device": true,
+    "readable": true,
+    "writable": true
+  },
+  "tools_available": {
+    "qemu_system_x86_64": false,
+    "qemu_img": false,
+    "libvirt_virsh": false,
+    "virt_install": false,
+    "docker_cli": false,
+    "podman_cli": false,
+    "nerdctl_cli": false
+  },
+  "accelerated_qemu_candidate": false,
+  "probe_effect": "read-only host capability inventory; no VM or container created, no daemon contacted, no external network request, and no policy change",
+  "result": "blocked_host_prerequisites",
+  "interpretation": "This manual dispatch at current branch head db38013 was assigned to ubuntu-runner-4, a host already sampled by earlier VM preflights. It again lacks runner-user access to /dev/kvm and has no QEMU/libvirt or container CLI. No new physical runner was sampled; no VM or container was created and no host policy changed."
+}

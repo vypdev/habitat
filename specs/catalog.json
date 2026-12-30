@@ -381,7 +381,9 @@
         "spikes/f0/artifacts/linux-vm-host-preflight-x64-52728305868.json",
         "spikes/f0/artifacts/arm64-docker-local-socket-preflight-52732050379.json",
         "spikes/f0/artifacts/linux-vm-host-preflight-x64-52734455924.json",
-        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52735670001.json"
+        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52735670001.json",
+        "spikes/f0/artifacts/linux-vm-host-preflight-x64-52737945490.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52737945490.json"
       ]
     },
     {
@@ -637,7 +639,9 @@
         "spikes/f0/artifacts/linux-vm-host-preflight-x64-52728305868.json",
         "spikes/f0/artifacts/arm64-docker-local-socket-preflight-52732050379.json",
         "spikes/f0/artifacts/linux-vm-host-preflight-x64-52734455924.json",
-        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52735670001.json"
+        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52735670001.json",
+        "spikes/f0/artifacts/linux-vm-host-preflight-x64-52737945490.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52737945490.json"
       ]
     },
     {
