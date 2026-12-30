@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "probe_name": "codex_stable_0.180.0_native_arm64_compose_startup",
+  "workflow_run_id": 52683337974,
+  "workflow_run_url": "https://github.com/vypdev/habitat/actions/runs/52683337974",
+  "run_number": 265,
+  "job_id": 163042467934,
+  "job_url": "https://github.com/vypdev/habitat/actions/runs/52683337974/job/163042467934",
+  "event": "workflow_dispatch",
+  "head_branch": "f0/openssh-pairing-pr-tests",
+  "head_sha": "6ad37b68b233b5d6e3759aaff385b7e51d33cd33",
+  "started_at_utc": "2026-12-30T05:01:05Z",
+  "completed_at_utc": "2026-12-30T05:01:17Z",
+  "target": {
+    "runner_group": "vypdev",
+    "runner_name": "apple-silicon-runner-2",
+    "host_os": "Darwin",
+    "host_architecture": "arm64",
+    "native_host_check_passed": true,
+    "docker_cli_search_paths": [
+      "~/.orbstack/bin",
+      "~/.docker/bin",
+      "/usr/local/bin",
+      "/opt/homebrew/bin"
+    ],
+    "docker_cli_found": false,
+    "docker_server_platform": "not_observed"
+  },
+  "synthetic_suite": {
+    "result": "pass",
+    "tests_run": 287,
+    "passed": 286,
+    "skipped": 1,
+    "skip_reason": "macOS-only raster test",
+    "elapsed_seconds": 3.249
+  },
+  "compose_probe": {
+    "result": "blocked_before_runtime_probe",
+    "failed_step": "Verify Apple Silicon host and native Linux ARM64 Docker server",
+    "failure_category": "docker_cli_not_found_in_runner_paths",
+    "sanitized_error": "docker: command not found",
+    "docker_version_succeeded": false,
+    "docker_server_platform_observed": false,
+    "docker_compose_version_succeeded": false,
+    "docker_image_build_started": false,
+    "container_or_network_created_by_probe": false,
+    "app_server_started": false,
+    "app_server_rpc_sent": false,
+    "proxy_destination_tested": false,
+    "authenticated": false,
+    "model_list_called": false,
+    "model_turn_started": false,
+    "inference": false,
+    "home_assistant_access": false
+  },
+  "cleanup": {
+    "cleanup_step_ran": true,
+    "temporary_docker_client_config_created": false,
+    "probe_created_compose_resources": false,
+    "docker_image_removal_command_could_not_run": true,
+    "probe_temporary_files_created": false
+  },
+  "selected_workflow_input": "run_codex_native_arm64_locked_startup_probe",
+  "other_optional_probe_inputs": "false",
+  "authorization_consumed": true,
+  "retry_performed": false,
+  "runner_process_egress_isolated": false,
+  "interpretation": "The native Darwin ARM64 host checks and Linux x86_64 synthetic suite passed. The Docker preflight searched the standard OrbStack and Docker CLI directories but did not find the docker executable. It stopped before querying a Docker server, so server platform, Compose version, image build, container startup, registry proxy, and App Server RPC were not observed. No provider auth, model listing, inference, Home Assistant request, or household data was used. This is an environment BLOCKED result, not a runtime or isolation failure. Standalone ARM64 Compose remains unqualified and F0 remains NO-GO."
+}

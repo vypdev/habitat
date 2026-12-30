@@ -2407,3 +2407,20 @@ not resolve stable `0.180.0` built-in `namespace_setup`, qualify every child,
 or qualify either deployment. Stable `0.180.0` remains pinned, native x64
 child isolation remains **FAIL**, HAOS remains **BLOCKED**, the Worker remains
 disabled, and F0 remains **NO-GO**. See the [sanitized artifact](../spikes/f0/artifacts/codex-alpha-thread-start-x64-52682208331.json).
+
+### Native ARM64 Docker preflight follow-up (2026-12-30)
+
+Manual run [52683337974](https://github.com/vypdev/habitat/actions/runs/52683337974)
+on commit `6ad37b68b233b5d6e3759aaff385b7e51d33cd33` passed the 287-test
+native Linux x86_64 synthetic suite (286 passed, one macOS-only raster skip;
+Python `3.11.17`; 3.249 seconds). The ARM64 job ran on native Darwin host
+`apple-silicon-runner-2`; its OS and ARM64 checks passed. The preflight searched
+`~/.orbstack/bin`, `~/.docker/bin`, `/usr/local/bin`, and `/opt/homebrew/bin`
+and did not find the Docker CLI. It stopped before querying the daemon, so no
+Docker server platform or Compose version was observed. Image builds, Compose,
+registry-proxy checks, and App Server startup were skipped. Cleanup passed;
+no Docker config, image, container, or network was created by the probe. No
+provider auth, model listing, inference, HA request, or household data was
+used. This is **BLOCKED** by the runner environment, not a Codex or isolation
+failure. Standalone ARM64 Compose remains unqualified, the Worker remains
+disabled, and F0 remains **NO-GO**. See the [sanitized artifact](../spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52683337974.json).
