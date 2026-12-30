@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "probe": "f0-unit-suite-linux-x64",
+  "status": "fail",
+  "run_id": 52800485645,
+  "event": "workflow_dispatch",
+  "head_sha": "f0a86a43222eedef4c9ac670d16c76449f20e76c",
+  "runner_group": "vypdev",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "python": "3.11.17"
+  },
+  "result": {
+    "tests_run": 296,
+    "passed": 294,
+    "skipped": 1,
+    "errors": 1,
+    "duration_seconds": 19.107
+  },
+  "failure": {
+    "test": "test_mcp_landlock_launcher.McpLandlockLauncherTests.test_child_denies_synthetic_auth_process_network_ipc_and_docker",
+    "type": "TimeoutExpired",
+    "timeout_seconds": 15,
+    "phase": "not recorded by this test",
+    "raw_output_retained": false
+  },
+  "optional_runtime_probes": "skipped",
+  "provider_authentication": false,
+  "model_catalog": false,
+  "inference": false,
+  "home_assistant_access": false,
+  "household_data": false,
+  "notes": [
+    "The suite job ran on the pushed PR head. The failure is in an existing Linux kernel-enforcement test, not the pairing test changes.",
+    "This is the first recorded timeout for this test in this checkout; the run was not repeated. The timeout cause is unknown.",
+    "The F0 probe made no provider or Home Assistant request; standard GitHub Actions checkout and Python setup steps ran outside the probe scope."
+  ],
+  "provider_network_request": false
+}
