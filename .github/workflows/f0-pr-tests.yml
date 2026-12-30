@@ -619,6 +619,8 @@ jobs:
           home = pathlib.Path.home().resolve()
           sshd = shutil.which("sshd") or "/usr/sbin/sshd"
           parsed = False
+          parse_exit_code = None
+          parse_error_category = "not_attempted"
           settings = {}
           if pathlib.Path(sshd).is_file() and os.access(sshd, os.X_OK):
               try:
@@ -626,6 +628,7 @@ jobs:
                       [sshd, "-T", "-C", f"user={getpass.getuser()},host=ubuntu.runner,addr=127.0.0.1"],
                       capture_output=True, text=True, timeout=5, check=False
                   )
+                  parse_exit_code = result.returncode
                   if result.returncode == 0:
                       wanted = {
                           "port", "pubkeyauthentication", "authorizedkeysfile",
@@ -637,12 +640,31 @@ jobs:
                           if separator and key.lower() in wanted:
                               settings[key.lower()] = value.strip()
                       parsed = True
+                      parse_error_category = "none"
+                  else:
+                      error_text = result.stderr.lower()
+                      if "permission denied" in error_text:
+                          parse_error_category = "permission_denied"
+                      elif "no hostkeys available" in error_text or "unable to load host key" in error_text:
+                          parse_error_category = "host_key_read_unavailable"
+                      elif "bad configuration" in error_text or "unsupported option" in error_text:
+                          parse_error_category = "configuration_error"
+                      elif "must be run as root" in error_text:
+                          parse_error_category = "requires_root"
+                      else:
+                          parse_error_category = "other"
               except (OSError, subprocess.TimeoutExpired):
-                  pass
+                  parse_error_category = "execution_error"
 
           user = getpass.getuser()
           auth_key_paths = []
-          for item in settings.get("authorizedkeysfile", "").split():
+          configured_key_files = settings.get("authorizedkeysfile", "").split()
+          if parsed:
+              key_file_source = "effective_sshd_test_output"
+          else:
+              configured_key_files = [".ssh/authorized_keys", ".ssh/authorized_keys2"]
+              key_file_source = "openssh_default_unverified"
+          for item in configured_key_files:
               if item.lower() == "none":
                   continue
               expanded = item.replace("%h", str(home)).replace("%u", user).replace("%U", str(uid))
@@ -714,12 +736,15 @@ jobs:
               "sshd": {
                   "binary_available": pathlib.Path(sshd).is_file() and os.access(sshd, os.X_OK),
                   "configuration_parsed": parsed,
+                  "configuration_parse_exit_code": parse_exit_code,
+                  "configuration_parse_error_category": parse_error_category,
                   "match_context_address": "loopback",
-                  "port_22_configured": "22" in ports,
-                  "public_key_authentication_enabled": settings.get("pubkeyauthentication", "").lower() == "yes",
-                  "password_authentication_enabled": settings.get("passwordauthentication", "").lower() == "yes",
-                  "forced_command_configured_globally": settings.get("forcecommand", "").strip().lower() not in {"", "none"},
-                  "authorized_keys_command_configured": settings.get("authorizedkeyscommand", "").strip().lower() not in {"", "none"},
+                  "port_22_configured": "22" in ports if parsed else None,
+                  "public_key_authentication_enabled": settings.get("pubkeyauthentication", "").lower() == "yes" if parsed else None,
+                  "password_authentication_enabled": settings.get("passwordauthentication", "").lower() == "yes" if parsed else None,
+                  "forced_command_configured_globally": settings.get("forcecommand", "").strip().lower() not in {"", "none"} if parsed else None,
+                  "authorized_keys_command_configured": settings.get("authorizedkeyscommand", "").strip().lower() not in {"", "none"} if parsed else None,
+                  "authorized_keys_candidate_source": key_file_source,
                   "authorized_keys_candidate_count": len(candidates),
                   "authorized_keys_candidates": candidates,
                   "existing_authorized_key_owned_by_runner_user": bool(existing_owned),
