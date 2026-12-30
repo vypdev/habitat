@@ -2101,7 +2101,11 @@ jobs:
           set -euo pipefail
           test "$(uname -s)" = Darwin
           test "$(uname -m)" = arm64
-          for docker_cli_dir in "$HOME/.orbstack/bin" "$HOME/.docker/bin"; do
+          for docker_cli_dir in \
+            "$HOME/.orbstack/bin" \
+            "$HOME/.docker/bin" \
+            "/usr/local/bin" \
+            "/opt/homebrew/bin"; do
             if [ -x "$docker_cli_dir/docker" ]; then
               printf '%s\n' "$docker_cli_dir" >> "$GITHUB_PATH"
               export PATH="$docker_cli_dir:$PATH"
