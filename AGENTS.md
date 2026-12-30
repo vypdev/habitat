@@ -620,3 +620,5 @@ This is metadata consistency only; it is not a reproducible image build or a
 license/redistribution approval. See
 `spikes/f0/artifacts/stable-runtime-license-reconciliation-20261230.json` and
 [F0 validation](docs/f0-validation.md). F0 remains **NO-GO**.
+
+Manual suite-only run [52667559053](https://github.com/vypdev/habitat/actions/runs/52667559053) on commit `1a728ce723b2d8a8495d3984f98f765cd01269e6` passed 286/287 native Linux x86_64 tests on Python `3.11.17`; one macOS-only raster test was skipped. All Codex, alpha, HA, SSH-runtime, and ARM64 Compose probes were skipped. No auth, model listing, inference, HA request, or SSH session occurred. This is synthetic-suite evidence only and leaves F0 **NO-GO**. See [F0 validation](docs/f0-validation.md) and [the sanitized artifact](spikes/f0/artifacts/f0-unit-suite-linux-x64-52667559053.json).

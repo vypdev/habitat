@@ -2279,3 +2279,16 @@ license expressions, bundled notices, dependency choice, and redistribution
 still need maintainer review. No runtime, external request, provider auth,
 inference, or HA access occurred. No F0 deployment or child-isolation gate
 changes status.
+
+### Manual native x64 synthetic suite (2026-12-30)
+
+Manual run [52667559053](https://github.com/vypdev/habitat/actions/runs/52667559053)
+on commit `1a728ce723b2d8a8495d3984f98f765cd01269e6` passed the standard-library
+suite on native Linux x86_64 / Python `3.11.17`: 287 tests, 286 passed and one
+macOS-only raster test skipped, in 2.761 seconds. The read-only Bubblewrap/user
+namespace inventory step completed; the DNS/port preflight, OpenSSH runtime
+probe, Codex installation and all Codex/HA/alpha child probes were skipped.
+No provider auth, model listing, inference, HA request, or SSH session
+occurred. This is **PASS** for the synthetic suite only, not for runtime child
+isolation or a deployment. F0 remains **NO-GO** and the Agent Worker stays
+disabled. See the [sanitized run artifact](../spikes/f0/artifacts/f0-unit-suite-linux-x64-52667559053.json).

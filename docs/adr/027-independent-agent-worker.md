@@ -920,3 +920,5 @@ npm lock digest to the native x64 inventory. This evidence does not establish a
 reproducible image build or approve dependencies or redistribution. It leaves
 the transport decision unchanged and does not close any F0 isolation or
 deployment gate. See the [sanitized reconciliation](../../spikes/f0/artifacts/stable-runtime-license-reconciliation-20261230.json).
+
+Manual suite-only run [52667559053](https://github.com/vypdev/habitat/actions/runs/52667559053) passed 286 of 287 native x64 synthetic tests, with one macOS-only skip. All optional runtime, alpha, HA, and SSH probes were skipped. This does not change the transport decision or qualify child isolation or either deployment; keep the Agent Worker disabled and F0 **NO-GO**. See [F0 validation](../f0-validation.md) and the [sanitized run artifact](../../spikes/f0/artifacts/f0-unit-suite-linux-x64-52667559053.json).

@@ -430,6 +430,8 @@ installed-alias review, legal review, or redistribution approval. Keep the
 dependency/notice and deployment gates open; see the [sanitized
 reconciliation](../spikes/f0/artifacts/stable-runtime-license-reconciliation-20261230.json).
 
+The manual native x64 run [52667559053](https://github.com/vypdev/habitat/actions/runs/52667559053) then passed 286/287 standard-library tests on Python `3.11.17` (one macOS-only skip); all runtime and HA probes were skipped. This adds current synthetic-suite coverage, not isolation or deployment evidence. See [the sanitized artifact](../spikes/f0/artifacts/f0-unit-suite-linux-x64-52667559053.json).
+
 ## Planned capability and test inventory
 
 This inventory retains the finer capability IDs and proposed test or entrypoint names from the source. The [active catalog](../specs/catalog.json) owns the area-level Draft SDDs and contains only paths that exist today.
