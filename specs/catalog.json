@@ -387,7 +387,9 @@
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52737945490.json",
         "spikes/f0/artifacts/vypdev-arm64-runner-inventory-20261230.json",
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52746844007.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52746844007.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52746844007.json",
+        "spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52751067818.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52751067818.json"
       ]
     },
     {
@@ -753,7 +755,9 @@
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52716195327.json",
         "spikes/f0/artifacts/arm64-docker-local-socket-preflight-52732050379.json",
         "spikes/f0/artifacts/linux-vm-host-preflight-x64-52734455924.json",
-        "spikes/f0/artifacts/vypdev-arm64-runner-inventory-20261230.json"
+        "spikes/f0/artifacts/vypdev-arm64-runner-inventory-20261230.json",
+        "spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52751067818.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52751067818.json"
       ]
     },
     {
@@ -909,7 +913,8 @@
         "spikes/f0/artifacts/linux-vm-host-preflight-x64-52734455924.json",
         "spikes/f0/artifacts/vypdev-arm64-runner-inventory-20261230.json",
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52746844007.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52746844007.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52746844007.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52751067818.json"
       ]
     }
   ]
