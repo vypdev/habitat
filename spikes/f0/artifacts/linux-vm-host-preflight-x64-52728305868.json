@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "probe_name": "f0_native_linux_x64_vm_and_container_host_preflight",
+  "workflow_run_id": 52728305868,
+  "workflow_run_url": "https://github.com/vypdev/habitat/actions/runs/52728305868",
+  "run_number": 286,
+  "job_id": 163191247302,
+  "event": "workflow_dispatch",
+  "head_branch": "f0/openssh-pairing-pr-tests",
+  "head_sha": "714f16d47a9e599646de8a5410bd528a39fc210d",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "native_runner": true,
+    "runner_name": "ubuntu-runner-4",
+    "runner_group": "vypdev"
+  },
+  "cpu_virtualization_extension_present": true,
+  "kvm_device": {
+    "present": true,
+    "character_device": true,
+    "readable": false,
+    "writable": false
+  },
+  "tun_device": {
+    "present": true,
+    "character_device": true,
+    "readable": true,
+    "writable": true
+  },
+  "tools_available": {
+    "qemu_system_x86_64": false,
+    "qemu_img": false,
+    "libvirt_virsh": false,
+    "virt_install": false,
+    "docker_cli": false,
+    "podman_cli": false,
+    "nerdctl_cli": false
+  },
+  "accelerated_qemu_candidate": false,
+  "scope": {
+    "vm_created": false,
+    "container_created": false,
+    "daemon_contacted": false,
+    "external_network_requested": false,
+    "host_policy_changed": false
+  },
+  "result": "blocked_host_prerequisites",
+  "interpretation": "The sampled native x64 runner exposes a CPU virtualization extension and a KVM character device, but the runner user cannot read or write /dev/kvm. No QEMU/libvirt or container CLI was available. No VM, container, daemon, or external network was used. This runner cannot currently host the proposed VM or Docker-based standalone qualification without host provisioning or access changes."
+}
