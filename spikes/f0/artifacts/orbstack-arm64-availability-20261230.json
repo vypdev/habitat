@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-30",
+  "source": "Sanitized local OrbStack CLI and Homebrew results",
+  "target": {
+    "host_os": "Darwin",
+    "host_architecture": "arm64",
+    "intended_test_target": "OrbStack Linux ARM64"
+  },
+  "pre_repair": {
+    "orbctl_status": "Stopped",
+    "orbctl_list": "no_output_while_process_remained_live; interrupted",
+    "named_machine_start": "orbctl start habitat-f0-worker-arm64; no_output_for_over_60_seconds; interrupted",
+    "status_after_start_attempt": "Stopped",
+    "vm_started": false,
+    "docker_info": "daemon_socket_unavailable"
+  },
+  "application": {
+    "installed_cask_record": "orbstack 2.3.2,25458",
+    "bundle_code_signature": "invalid_signature_code_or_signature_modified",
+    "launch_services_open_by_name": "application_not_found"
+  },
+  "reinstall": {
+    "command": "brew reinstall --cask orbstack",
+    "official_cask_downloaded": true,
+    "uninstall_phase_started": true,
+    "old_bundle_moved_to_caskroom": true,
+    "failure": "sudo_required_to_remove_stale_usr_local_bin_docker_symlink",
+    "administrator_password_entered": false,
+    "cask_record_after_failure": "still_listed_as_installed",
+    "application_in_applications_after_failure": false,
+    "stale_docker_symlink_remains": true
+  },
+  "scope": {
+    "habitat_repo_or_fixture_changed": false,
+    "vm_or_docker_data_deleted": false,
+    "f0_arm64_container_test_run": false,
+    "credentials_recorded": false
+  },
+  "interpretation": "OrbStack ARM64 could not be rerun because the installed app bundle failed signature verification and OrbStack remained stopped. The authorized cask reinstall downloaded the official cask and began uninstalling the old app, then halted because sudo could not read an administrator password in this non-interactive process. The previous app is in Homebrew Caskroom, the cask remains recorded as installed, and /usr/local/bin/docker still points to the removed app path. No VM was started, no Docker data was deleted, and no credentials were entered. A user must complete the cask reinstall interactively before ARM64 container work resumes. This is an environment BLOCKER, not a Habitat isolation result."
+}
