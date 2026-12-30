@@ -395,7 +395,9 @@
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52752488163.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52752488163.json",
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52756017988.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52756017988.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52756017988.json",
+        "spikes/f0/artifacts/worker-pairing-revoke-store-failure-darwin-arm64-20261230.json",
+        "docs/adr/028-capability-closed-agent-worker.md"
       ]
     },
     {
@@ -661,7 +663,8 @@
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52752488163.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52752488163.json",
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52756017988.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52756017988.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52756017988.json",
+        "spikes/f0/artifacts/worker-pairing-revoke-store-failure-darwin-arm64-20261230.json"
       ]
     },
     {

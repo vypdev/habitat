@@ -39,3 +39,4 @@ records. Use the [ADR template](_template.md) for a new decision.
 | [ADR-025](025-private-portable-asset-packages.md) | Private portable asset packages | Proposed | [Reusable 3D asset catalog](../../specs/asset-catalog.md) |
 | [ADR-026](026-supervisor-admin-token-isolation.md) | Supervisor administrator token isolation | Proposed; F0 and F5 isolation evidence pending | [Security and privacy](../../specs/security-and-privacy.md) |
 | [ADR-027](027-independent-agent-worker.md) | Independent Agent Worker | Selected for F0 design; implementation and qualification pending | [Codex agent contract](../../specs/agent-contract.md) |
+| [ADR-028](028-capability-closed-agent-worker.md) | Capability-closed Agent Worker proposal | Proposed; maintainer approval required before changing F0 criteria | [Codex agent contract](../../specs/agent-contract.md) |

@@ -12,7 +12,7 @@
 
 Related contracts: [Evidence ingestion and photo reconciliation](evidence-ingestion.md), [HTTP API, jobs, and revisions](api-and-jobs.md), [Security and privacy](security-and-privacy.md), [Reusable 3D asset catalog](asset-catalog.md).
 
-Related decisions: [ADR-003](../docs/adr/003-codex-app-server-runtime.md), [ADR-018](../docs/adr/018-app-server-transport-and-isolation.md), [ADR-023](../docs/adr/023-architectural-agent-only.md), [ADR-027](../docs/adr/027-independent-agent-worker.md).
+Related decisions: [ADR-003](../docs/adr/003-codex-app-server-runtime.md), [ADR-018](../docs/adr/018-app-server-transport-and-isolation.md), [ADR-023](../docs/adr/023-architectural-agent-only.md), [ADR-027](../docs/adr/027-independent-agent-worker.md), and the proposed [ADR-028 capability-closed profile](../docs/adr/028-capability-closed-agent-worker.md). ADR-028 does not change this contract or F0 acceptance criteria until maintainers approve it.
 
 
 ## AI agent design with Codex App Server
