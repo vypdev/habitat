@@ -83,6 +83,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_codex_native_arm64_locked_startup_probe:
+        description: Build the locked stable Codex ARM64 image twice and run its no-auth Compose startup and registry-proxy probe on the native Apple Silicon Docker runner
+        required: false
+        type: boolean
+        default: false
       run_bwrap_nested_namespace_diagnostic:
         description: Compare host and nested user namespaces, Bubblewrap, fixed policy sysctls, and proc setup; no Codex, auth, inference, HA, or external network
         required: false
@@ -2076,3 +2081,91 @@ jobs:
             "$RUNNER_TEMP/f0-mcp-stable-landlock-result.json" \
             "$RUNNER_TEMP/f0-mcp-stable-landlock-stdout.json" \
             "$RUNNER_TEMP/f0-app-server-outer-bwrap-startup.json"
+
+  codex-stable-arm64-compose-startup:
+    name: Stable Codex 0.180.0 locked startup on native ARM64 Docker
+    if: github.event_name == 'workflow_dispatch' && inputs.run_codex_native_arm64_locked_startup_probe
+    runs-on:
+      group: vypdev
+      labels: [self-hosted, macOS, ARM64]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Verify Apple Silicon host and native Linux ARM64 Docker server
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -s)" = Darwin
+          test "$(uname -m)" = arm64
+          server_platform="$(docker version --format '{{.Server.Os}}/{{.Server.Arch}}')"
+          test "$server_platform" = linux/arm64
+          docker compose version >/dev/null
+          docker_host="$(docker context inspect --format '{{.Endpoints.docker.Host}}')"
+          docker_config="$(mktemp -d "$RUNNER_TEMP/habitat-f0-docker-client.XXXXXX")"
+          chmod 700 "$docker_config"
+          {
+            printf 'DOCKER_HOST=%s\n' "$docker_host"
+            printf 'DOCKER_CONFIG=%s\n' "$docker_config"
+            printf 'DOCKER_CONTEXT=\n'
+            printf 'HABITAT_F0_DOCKER_CONFIG=%s\n' "$docker_config"
+          } >> "$GITHUB_ENV"
+          printf '{"host_os":"Darwin","host_architecture":"arm64","docker_server":"linux/arm64","compose_cli":"available"}\n'
+
+      - name: Build the exact stable ARM64 runtime twice without cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh spikes/f0/build_codex_stable_arm64.sh | tee "$RUNNER_TEMP/habitat-f0-arm64-image-build.json"
+
+      - name: Run the no-auth Compose startup and exact registry proxy probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh spikes/f0/compose/run-codex-stable-runtime.sh
+          python3 - spikes/f0/artifacts/codex-stable-0.180.0-arm64.json <<'PY'
+          import json
+          import pathlib
+          import sys
+
+          report = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+          checks = report.get("checks", {})
+          assert report.get("result") == "pass"
+          assert report.get("authenticated") is False
+          assert report.get("model_list_called") is False
+          assert report.get("model_turn_started") is False
+          assert report.get("inference") is False
+          assert report.get("home_assistant_access") is False
+          assert report.get("allowed_connect_destination") == "registry.npmjs.org:443"
+          assert report.get("denied_connect_destinations") == []
+          assert checks and all(value is True for value in checks.values())
+          print(json.dumps({
+              "result": report["result"],
+              "target": report.get("target"),
+              "cli_version": report.get("cli_version"),
+              "node_version": report.get("node_version"),
+              "initialize_rpc_ms": report.get("metrics", {}).get("initialize_rpc_ms"),
+              "allowed_connect_destination": report.get("allowed_connect_destination"),
+              "denied_connect_destinations": report.get("denied_connect_destinations"),
+              "runtime_egress_scope": "runtime Compose proxy allows registry.npmjs.org:443 only",
+              "docker_image_build_egress_isolated": False,
+              "authenticated": report.get("authenticated"),
+              "model_list_called": report.get("model_list_called"),
+              "model_turn_started": report.get("model_turn_started"),
+              "home_assistant_access": report.get("home_assistant_access"),
+          }, sort_keys=True))
+          print(json.dumps(report, indent=2, sort_keys=True))
+          PY
+
+      - name: Remove temporary Compose resources, image, and Docker client state
+        if: always()
+        shell: bash
+        run: |
+          set -eu
+          docker image rm habitat-f0-codex-stable:0.180.0-arm64 >/dev/null 2>&1 || true
+          if [ -n "${HABITAT_F0_DOCKER_CONFIG:-}" ]; then
+            rm -rf -- "$HABITAT_F0_DOCKER_CONFIG"
+          fi
