@@ -1,0 +1,45 @@
+{
+  "schema": "habitat.f0.synthetic_suite_run.v1",
+  "run_id": 52644993168,
+  "run_url": "https://github.com/vypdev/habitat/actions/runs/52644993168",
+  "head_sha": "172cc9eae6ff11d814c4b245f3c68371770e98b6",
+  "event": "workflow_dispatch",
+  "job": "Synthetic suite on native Linux x64",
+  "job_conclusion": "success",
+  "runner_group": "vypdev",
+  "runner_name": "ubuntu-runner-3",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "python": "3.11.17",
+    "kernel": "7.0.0-48-generic",
+    "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics",
+    "logical_cpus": 8,
+    "cgroup_limits_reported": false,
+    "bubblewrap": "0.11.1",
+    "landlock_abi": 8,
+    "unprivileged_user_namespace_probe_exit_code": 1
+  },
+  "suite": {
+    "tests_run": 286,
+    "passed": 285,
+    "skipped": 1,
+    "failed": 0,
+    "duration_seconds": 2.383
+  },
+  "optional_jobs": {
+    "alpha_child_probe": "skipped",
+    "alpha_thread_start_probe": "skipped",
+    "ha_ssh_probe": "skipped",
+    "ha_identity_probe": "skipped",
+    "codex_license_probe": "skipped"
+  },
+  "scope": {
+    "provider_authentication": false,
+    "model_catalog_or_inference": false,
+    "home_assistant_api_or_ssh": false,
+    "synthetic_data_only": true,
+    "runner_process_egress_isolated": false,
+    "qualification": "PASS for the standard-library synthetic suite only; no Codex child isolation or deployment gate was exercised"
+  }
+}
