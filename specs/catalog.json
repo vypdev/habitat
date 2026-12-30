@@ -391,7 +391,9 @@
         "spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52751067818.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52751067818.json",
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52752488163.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52752488163.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52752488163.json",
+        "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52756017988.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52756017988.json"
       ]
     },
     {
@@ -654,7 +656,9 @@
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52746844007.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52746844007.json",
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52752488163.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52752488163.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52752488163.json",
+        "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52756017988.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52756017988.json"
       ]
     },
     {
@@ -920,7 +924,9 @@
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52746844007.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52751067818.json",
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52752488163.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52752488163.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52752488163.json",
+        "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52756017988.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52756017988.json"
       ]
     }
   ]

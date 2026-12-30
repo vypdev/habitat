@@ -1,0 +1,57 @@
+{
+  "alpha_child_probe_selected": true,
+  "deployment_qualification": false,
+  "event": "workflow_dispatch",
+  "head_branch": "f0/openssh-pairing-pr-tests",
+  "head_sha": "87ee49aca8c1bcc4eb678a8dacc44ba6b6161858",
+  "home_assistant_access": false,
+  "host_bubblewrap_preflight": {
+    "schema_version": 1,
+    "target": {
+      "architecture": "x86_64",
+      "os": "Linux"
+    },
+    "apparmor_enabled": true,
+    "apparmor_profiles_readable": false,
+    "apparmor_restrict_unprivileged_userns": 1,
+    "apparmor_bwrap_userns_restrict_active": null,
+    "apparmor_unpriv_bwrap_profile_active": null,
+    "bwrap_available": true,
+    "bwrap_namespace_and_marker_probe_exit_code": 0,
+    "bwrap_version": "bubblewrap 0.11.1",
+    "unprivileged_user_namespace_probe_exit_code": 1,
+    "unshare_available": true,
+    "user_max_user_namespaces": 65753,
+    "synthetic_marker_host_readable": true,
+    "synthetic_marker_unavailable_in_bwrap_probe": true,
+    "interpretation": "The suite job's read-only host probe reported unshare --user --map-root-user exit 1 while the outer Bubblewrap marker control passed; AppArmor was enabled with apparmor_restrict_unprivileged_userns=1 and profiles were unreadable. The suite and alpha jobs both reported runner name ubuntu-runner-2, but no host fingerprint was collected, so the labels do not establish physical-host identity. This is a runner prerequisite observation and does not prove the cause of the alpha command/exec failure."
+  },
+  "inference": false,
+  "interpretation": "The native Linux x86_64 standard-library suite passed 292/293 tests with one macOS-only skip. The separately scheduled alpha child job failed at namespace_setup and MCP returned zero tools without child reports. No provider authentication, model catalog, inference, Home Assistant access, or household data was used. This suite does not qualify child isolation or a deployment.",
+  "job_id": 163284569495,
+  "model_catalog_requested": false,
+  "probe_name": "f0_synthetic_standard_library_suite",
+  "provider_authentication": false,
+  "run_number": 296,
+  "schema_version": 1,
+  "suite": {
+    "command": "cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+    "elapsed_seconds": 2.406,
+    "passed": 292,
+    "result": "pass",
+    "skip_reason": "raster rendering requires macOS sips",
+    "skipped": 1,
+    "tests_run": 293
+  },
+  "target": {
+    "architecture": "x86_64",
+    "native_runner": true,
+    "os": "Linux",
+    "python": "3.11.17",
+    "runner_group": "vypdev",
+    "runner_name_observed": "ubuntu-runner-2"
+  },
+  "workflow_conclusion": "failure",
+  "workflow_run_id": 52756017988,
+  "workflow_run_url": "https://github.com/vypdev/habitat/actions/runs/52756017988"
+}
