@@ -44,13 +44,13 @@ child and descendant (25/24), and one synthetic MCP child and descendant
 (25/24), including synthetic auth-file denial. The earlier `readOnly` child
 exposure remains a failure for that tested path, and the initial
 `executable_missing` result remains unexplained. Separate native x64 alpha
-`0.181.0-alpha.33` startup-only probes, including
-[52682208331](https://github.com/vypdev/habitat/actions/runs/52682208331),
+`0.181.0-alpha.33` startup-only probes, including current-head run
+[52690447190](https://github.com/vypdev/habitat/actions/runs/52690447190),
 passed only initialize/initialized/thread-start and selected outer-boundary
 checks; the stable pin remains `0.180.0`. Neither
 result qualifies every child, parent egress, model-originated tool calls, or
 an integrated deployment. Alpha startup runs [52660866430](https://github.com/vypdev/habitat/actions/runs/52660866430)
-and [52682208331](https://github.com/vypdev/habitat/actions/runs/52682208331)
+and [52690447190](https://github.com/vypdev/habitat/actions/runs/52690447190)
 passed only `initialize`, `initialized`, and `thread/start`, without a tool
 child. The later one-shot alpha built-in/MCP child probe
 [52674876345](https://github.com/vypdev/habitat/actions/runs/52674876345)
@@ -61,6 +61,8 @@ used no provider auth, model catalog, turn, or HA; cleanup passed. The stable
 **FAIL**. Keep the Agent Worker disabled; see [F0 validation](docs/f0-validation.md).
 
 Manual native ARM64 run [52683337974](https://github.com/vypdev/habitat/actions/runs/52683337974) confirmed the macOS ARM64 host but stopped before Docker server discovery because no CLI was executable in inherited `PATH`, `~/.orbstack/bin`, `~/.docker/bin`, `/usr/local/bin`, or `/opt/homebrew/bin`. The workflow installs no CLI; standalone ARM64 remains **BLOCKED** and is not qualified. See the [sanitized preflight artifact](spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52683337974.json). Earlier run [52679639301](https://github.com/vypdev/habitat/actions/runs/52679639301) checked only the first three search locations.
+
+Read-only gateway CI review found runner `apple-silicon-runner-1` completed a three-architecture no-push Buildx OCI build in [run 40161726853](https://github.com/vypdev/homeassistant-gateway/actions/runs/40161726853). Habitat's Docker preflight landed on `apple-silicon-runner-2`, which lacked a Docker CLI in the checked paths. This shows different observed capabilities inside `vypdev`, but does not qualify Habitat Compose or native AMD64. Do not treat either named runner as a stable scheduling target until a supported label or selection method is verified.
 
 In run 52683337974, the native Linux x64 synthetic suite passed 286/287 tests (one macOS-only raster skip; Python `3.11.17`; 3.249 seconds). This is suite evidence only, not a Worker budget measurement or low-ISA baseline. Only the ARM64 no-auth Docker preflight was selected; no provider, model, or HA work ran. See the [sanitized suite artifact](spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52683337974.json).
 
@@ -655,17 +657,19 @@ HAOS remains **BLOCKED**, native x64 child isolation remains **FAIL**, and F0
 remains **NO-GO**. See
 `spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261230-02.json`.
 
-Manual run [52682208331](https://github.com/vypdev/habitat/actions/runs/52682208331)
-on `a0ffab21410a8d9fe5c30c9a8a73be8a36081e7d` passed the native x64 synthetic
-suite (286/287; one macOS-only raster skip) and one approved alpha
-`0.181.0-alpha.33` initialize/initialized/thread-start probe. All 41 selected
-outer-Bubblewrap checks passed; five synthetic broker schemas were confirmed,
-with no provider auth, model catalog, turn, tool call, or HA access. The exact
-seven-record npm lock and 38/38 source-manifest hashes were recorded; runner
-process egress was not isolated during package retrieval. Cleanup passed and
-all other optional jobs were skipped. This is startup evidence only: stable
-built-in isolation remains **FAIL**, HAOS remains **BLOCKED**, the Worker stays
-disabled, and F0 remains **NO-GO**. See [the sanitized artifact](spikes/f0/artifacts/codex-alpha-thread-start-x64-52682208331.json) and [F0 validation](docs/f0-validation.md).
+Manual run [52690447190](https://github.com/vypdev/habitat/actions/runs/52690447190)
+on current head `944bcae015411d8d8b980a926259d4e78ccb7cbb` passed the native x64
+synthetic suite (286/287; one macOS-only raster skip; Python 3.11.17) and one
+approved alpha `0.181.0-alpha.33` initialize/initialized/thread-start probe.
+All 41 selected outer-Bubblewrap checks passed; five synthetic broker schemas
+were confirmed, with no provider auth, model catalog, turn, tool call, or HA
+access. The exact seven-record npm lock and 38/38 source-manifest hashes were
+recorded; runner process egress was not isolated during package retrieval.
+Cleanup passed and all other optional jobs were skipped. This is startup
+evidence only: stable built-in isolation remains **FAIL**, HAOS remains
+**BLOCKED**, the Worker stays disabled, and F0 remains **NO-GO**. See [the
+sanitized artifact](spikes/f0/artifacts/codex-alpha-thread-start-x64-52690447190.json)
+and [F0 validation](docs/f0-validation.md).
 
 Manual run [52683337974](https://github.com/vypdev/habitat/actions/runs/52683337974) passed the 287-test native x64 suite (286/287, one macOS-only raster skip) but the native ARM64 Compose job stopped before runtime: `apple-silicon-runner-2` had no Docker CLI in `~/.orbstack/bin`, `~/.docker/bin`, `/usr/local/bin`, or `/opt/homebrew/bin`. Docker server, Compose version, image build, containers, and App Server were not reached. Cleanup passed; no auth, inference, HA, or household data was used. Standalone ARM64 Compose remains **BLOCKED**, stable x64 child isolation remains **FAIL**, the Worker stays disabled, and F0 remains **NO-GO**. See [the sanitized artifact](spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52683337974.json) and [F0 validation](docs/f0-validation.md).
 
