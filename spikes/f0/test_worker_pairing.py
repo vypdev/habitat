@@ -262,6 +262,83 @@ class WorkerPairingTests(unittest.TestCase):
         self.assertEqual(closed, ["closed"])
         self.assertEqual(sessions.active_session_count(home_id=identity.home_id, worker_id=identity.worker_id), 0)
 
+    def assert_store_failure_closes_blocks_and_reconciles(self, make_unavailable):
+        _, identity = self.pair()
+        sessions = PairedWorkerSessionCoordinator(self.registry)
+        events = []
+        sessions.register_session(identity, lambda: events.append("closed"))
+        database_snapshot = self.registry.path.read_bytes()
+        make_unavailable()
+
+        with self.assertRaisesRegex(PairingError, "pairing_store_unavailable"):
+            sessions.revoke_worker(
+                home_id=identity.home_id,
+                worker_id=identity.worker_id,
+                expected_generation=identity.generation,
+                disable_new_sessions=lambda: events.append("disabled"),
+            )
+
+        self.assertEqual(events, ["disabled", "closed"])
+        self.assertEqual(sessions.active_session_count(
+            home_id=identity.home_id, worker_id=identity.worker_id,
+        ), 0)
+        with self.assertRaisesRegex(PairingError, "worker_revocation_pending"):
+            sessions.register_session(identity, lambda: events.append("must-not-register"))
+        self.assertNotIn("must-not-register", events)
+
+        self.registry.path.write_bytes(database_snapshot)
+        self.registry.path.chmod(0o600)
+        revoked = sessions.reconcile_worker_revocation(
+            home_id=identity.home_id,
+            worker_id=identity.worker_id,
+            disable_new_sessions=lambda: events.append("disabled-during-reconcile"),
+        )
+        self.assertEqual(revoked.state, "revoked")
+        self.assertEqual(revoked.generation, identity.generation + 1)
+        self.assertEqual(events, ["disabled", "closed", "disabled-during-reconcile"])
+        with self.assertRaisesRegex(PairingError, "worker_not_paired"):
+            self.registry.get_identity(home_id=identity.home_id, worker_id=identity.worker_id)
+        with self.assertRaisesRegex(PairingError, "worker_not_paired"):
+            sessions.register_session(identity, lambda: events.append("must-not-revive"))
+        self.assertNotIn("must-not-revive", events)
+
+    def test_missing_store_before_revoke_closes_blocks_and_reconciles_without_revival(self):
+        self.assert_store_failure_closes_blocks_and_reconciles(self.registry.path.unlink)
+
+    def test_unreadable_store_before_revoke_closes_blocks_and_reconciles_without_revival(self):
+        self.assert_store_failure_closes_blocks_and_reconciles(
+            lambda: self.registry.path.chmod(0o644),
+        )
+
+    def test_stale_revoke_generation_preserves_current_session_and_scope(self):
+        _, original = self.pair()
+        current = self.registry.rotate_core_key(
+            home_id=original.home_id,
+            worker_id=original.worker_id,
+            expected_generation=original.generation,
+            public_key=public_key(9),
+        )
+        sessions = PairedWorkerSessionCoordinator(self.registry)
+        events = []
+        sessions.register_session(current, lambda: events.append("closed"))
+
+        with self.assertRaisesRegex(PairingError, "key_generation_conflict"):
+            sessions.revoke_worker(
+                home_id=current.home_id,
+                worker_id=current.worker_id,
+                expected_generation=original.generation,
+                disable_new_sessions=lambda: events.append("disabled"),
+            )
+
+        self.assertEqual(events, [])
+        self.assertEqual(sessions.active_session_count(
+            home_id=current.home_id, worker_id=current.worker_id,
+        ), 1)
+        sessions.register_session(current, lambda: events.append("closed-second"))
+        self.assertEqual(sessions.active_session_count(
+            home_id=current.home_id, worker_id=current.worker_id,
+        ), 2)
+
     def test_session_registration_rejects_stale_key_generation(self):
         _, identity = self.pair()
         rotated = self.registry.rotate_core_key(

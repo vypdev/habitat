@@ -27,6 +27,12 @@ _SSH_ALIAS = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 _FORCED_COMMAND = re.compile(r"^/[A-Za-z0-9_./-]{1,200}$")
 _PAIRING_TTL_MAX_SECONDS = 900
 _PAIRING_CODE_BYTES = 32
+_PAIRING_STORE_FAILURES = frozenset({
+    "pairing_store_unavailable",
+    "pairing_store_path_invalid",
+    "pairing_store_directory_not_private",
+    "pairing_store_file_not_private",
+})
 
 
 class PairingError(RuntimeError):
@@ -448,6 +454,59 @@ class DurableWorkerPairingRegistry:
             raise PairingError("pairing_store_unavailable") from None
         return result
 
+    def reconcile_revocation(
+        self, *, home_id: str, worker_id: str, expected_generation: int,
+    ) -> WorkerIdentity:
+        """Persist or confirm one exact-generation revocation after store recovery."""
+        home_id = _bounded_identifier(home_id)
+        worker_id = _bounded_identifier(worker_id)
+        if type(expected_generation) is not int or expected_generation < 1:
+            raise PairingError("key_generation_invalid")
+        now = float(self.clock())
+        try:
+            with self._transaction() as db:
+                row = db.execute(
+                    "SELECT * FROM worker_identities WHERE home_id=? AND worker_id=?",
+                    (home_id, worker_id),
+                ).fetchone()
+                if row is None:
+                    raise PairingError("worker_not_paired")
+                generation = int(row["generation"])
+                if row["state"] == "revoked":
+                    if generation != expected_generation + 1:
+                        raise PairingError("key_generation_conflict")
+                    result = self._identity(row)
+                else:
+                    if row["state"] != "paired":
+                        raise PairingError("pairing_state_invalid")
+                    if generation != expected_generation:
+                        raise PairingError("key_generation_conflict")
+                    update = db.execute(
+                        "UPDATE worker_identities SET state='revoked', generation=generation+1, "
+                        "updated_at=?, revoked_at=? WHERE home_id=? AND worker_id=? "
+                        "AND state='paired' AND generation=?",
+                        (now, now, home_id, worker_id, expected_generation),
+                    )
+                    if update.rowcount != 1:
+                        raise PairingError("key_generation_conflict")
+                    db.execute(
+                        "UPDATE pairing_codes SET revoked_at=? WHERE home_id=? AND worker_id=? "
+                        "AND consumed_at IS NULL AND revoked_at IS NULL",
+                        (now, home_id, worker_id),
+                    )
+                    revoked = db.execute(
+                        "SELECT * FROM worker_identities WHERE home_id=? AND worker_id=?",
+                        (home_id, worker_id),
+                    ).fetchone()
+                    if revoked is None or revoked["state"] != "revoked":
+                        raise PairingError("pairing_state_invalid")
+                    result = self._identity(revoked)
+        except PairingError:
+            raise
+        except (OSError, sqlite3.Error):
+            raise PairingError("pairing_store_unavailable") from None
+        return result
+
     @staticmethod
     def known_hosts_entry(alias: str, identity: WorkerIdentity) -> str:
         if _SSH_ALIAS.fullmatch(alias) is None:
@@ -464,22 +523,31 @@ class DurableWorkerPairingRegistry:
 
 
 class PairedWorkerSessionCoordinator:
-    """Test adapter that couples durable pairing revocation to open channels."""
+    """Test adapter that couples durable pairing revocation to open channels.
+
+    A store failure creates an in-process admission barrier that stays in
+    place until the requested generation is durably revoked or confirmed
+    revoked. Product Core must persist its own admission-disable callback state
+    across process restart; this test adapter does not provide that guarantee.
+    """
 
     def __init__(self, registry: DurableWorkerPairingRegistry):
         self.registry = registry
         self._lock = RLock()
         self._sessions: dict[tuple[str, str], dict[str, Callable[[], None]]] = {}
+        self._pending_revocations: dict[tuple[str, str], int] = {}
 
     def register_session(self, identity: WorkerIdentity, close: Callable[[], None]) -> str:
         if not callable(close):
             raise PairingError("worker_session_close_invalid")
         with self._lock:
+            key = (identity.home_id, identity.worker_id)
+            if key in self._pending_revocations:
+                raise PairingError("worker_revocation_pending")
             current = self.registry.get_identity(home_id=identity.home_id, worker_id=identity.worker_id)
             if current.generation != identity.generation:
                 raise PairingError("key_generation_conflict")
             session_id = secrets.token_urlsafe(18)
-            key = (identity.home_id, identity.worker_id)
             self._sessions.setdefault(key, {})[session_id] = close
             return session_id
 
@@ -495,30 +563,122 @@ class PairedWorkerSessionCoordinator:
         expected_generation: int,
         disable_new_sessions: Callable[[], None],
     ) -> WorkerIdentity:
+        home_id = _bounded_identifier(home_id)
+        worker_id = _bounded_identifier(worker_id)
+        if type(expected_generation) is not int or expected_generation < 1:
+            raise PairingError("key_generation_invalid")
         if not callable(disable_new_sessions):
             raise PairingError("worker_session_disable_invalid")
         key = (home_id, worker_id)
+        callbacks: list[tuple[str, Callable[[], None]]] = []
+        identity: WorkerIdentity | None = None
+        operation_error: PairingError | None = None
+        disable_failed = False
         with self._lock:
-            current = self.registry.get_identity(home_id=home_id, worker_id=worker_id)
-            if current.generation != expected_generation:
-                raise PairingError("key_generation_conflict")
-            callbacks = list(self._sessions.get(key, {}).items())
-            disable_failed = False
+            if key in self._pending_revocations:
+                raise PairingError("worker_revocation_pending")
+            try:
+                current = self.registry.get_identity(home_id=home_id, worker_id=worker_id)
+            except PairingError as error:
+                if error.code not in _PAIRING_STORE_FAILURES and error.code != "worker_not_paired":
+                    raise
+                self._pending_revocations[key] = expected_generation
+                callbacks = list(self._sessions.get(key, {}).items())
+                operation_error = (
+                    PairingError("pairing_store_unavailable")
+                    if error.code in _PAIRING_STORE_FAILURES else error
+                )
+            else:
+                if current.generation != expected_generation:
+                    raise PairingError("key_generation_conflict")
+                self._pending_revocations[key] = expected_generation
+                callbacks = list(self._sessions.get(key, {}).items())
             try:
                 disable_new_sessions()
             except Exception:
                 disable_failed = True
-            identity: WorkerIdentity | None = None
-            storage_error: PairingError | None = None
+            if operation_error is None:
+                try:
+                    identity = self.registry.revoke_worker(
+                        home_id=home_id, worker_id=worker_id,
+                        expected_generation=expected_generation,
+                    )
+                except PairingError as error:
+                    operation_error = error
+
+        close_failed = self._close_registered_sessions(key, callbacks)
+
+        if close_failed:
+            raise PairingError("worker_session_close_failed")
+        if disable_failed:
+            raise PairingError("worker_session_disable_failed")
+        if operation_error is not None:
+            if operation_error.code in _PAIRING_STORE_FAILURES:
+                raise PairingError("pairing_store_unavailable") from None
+            raise operation_error
+        if identity is None or identity.state != "revoked":
+            raise PairingError("pairing_state_invalid")
+        with self._lock:
+            if self._pending_revocations.get(key) == expected_generation:
+                self._pending_revocations.pop(key, None)
+        return identity
+
+    def reconcile_worker_revocation(
+        self,
+        *,
+        home_id: str,
+        worker_id: str,
+        disable_new_sessions: Callable[[], None],
+    ) -> WorkerIdentity:
+        """Retry a pending revocation using its original scoped generation."""
+        home_id = _bounded_identifier(home_id)
+        worker_id = _bounded_identifier(worker_id)
+        if not callable(disable_new_sessions):
+            raise PairingError("worker_session_disable_invalid")
+        key = (home_id, worker_id)
+        callbacks: list[tuple[str, Callable[[], None]]]
+        identity: WorkerIdentity | None = None
+        operation_error: PairingError | None = None
+        disable_failed = False
+        with self._lock:
+            expected_generation = self._pending_revocations.get(key)
+            if expected_generation is None:
+                raise PairingError("worker_revocation_not_pending")
+            callbacks = list(self._sessions.get(key, {}).items())
             try:
-                identity = self.registry.revoke_worker(
-                    home_id=home_id, worker_id=worker_id, expected_generation=expected_generation,
+                disable_new_sessions()
+            except Exception:
+                disable_failed = True
+            try:
+                identity = self.registry.reconcile_revocation(
+                    home_id=home_id, worker_id=worker_id,
+                    expected_generation=expected_generation,
                 )
             except PairingError as error:
-                if error.code != "pairing_store_unavailable":
-                    raise
-                storage_error = error
+                operation_error = error
 
+        close_failed = self._close_registered_sessions(key, callbacks)
+
+        if close_failed:
+            raise PairingError("worker_session_close_failed")
+        if disable_failed:
+            raise PairingError("worker_session_disable_failed")
+        if operation_error is not None:
+            if operation_error.code in _PAIRING_STORE_FAILURES:
+                raise PairingError("pairing_store_unavailable") from None
+            raise operation_error
+        if identity is None or identity.state != "revoked":
+            raise PairingError("pairing_state_invalid")
+        with self._lock:
+            if self._pending_revocations.get(key) == expected_generation:
+                self._pending_revocations.pop(key, None)
+        return identity
+
+    def _close_registered_sessions(
+        self,
+        key: tuple[str, str],
+        callbacks: list[tuple[str, Callable[[], None]]],
+    ) -> bool:
         closed_ids: set[str] = set()
         close_failed = False
         for session_id, close in callbacks:
@@ -528,20 +688,10 @@ class PairedWorkerSessionCoordinator:
                 close_failed = True
             else:
                 closed_ids.add(session_id)
-
         with self._lock:
             sessions = self._sessions.get(key, {})
             for session_id in closed_ids:
                 sessions.pop(session_id, None)
             if not sessions:
                 self._sessions.pop(key, None)
-
-        if close_failed:
-            raise PairingError("worker_session_close_failed")
-        if disable_failed:
-            raise PairingError("worker_session_disable_failed")
-        if storage_error is not None:
-            raise storage_error
-        if identity is None:
-            raise PairingError("pairing_state_invalid")
-        return identity
+        return close_failed
