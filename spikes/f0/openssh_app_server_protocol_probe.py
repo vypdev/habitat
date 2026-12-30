@@ -9,6 +9,7 @@ models, tools, Home Assistant, or household data.
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import ipaddress
 import json
 import os
@@ -52,6 +53,7 @@ EXPECTED_BROKER_TOOLS = [
     "validate_model",
     "request_clarification",
 ]
+EXPECTED_BROKER_SCHEMA_SHA256 = "c743c807f773c8a4c3c8ca8fd2301f63b3ad22a78782a96c857804362aa50477"
 MODEL = "gpt-6.3-astra"
 APPROVED_TURN_PROXY_HOSTS = BASE_PROXY_HOSTS | SYNTHETIC_TURN_STORAGE_HOSTS
 AUTH_SOURCE = (
@@ -558,6 +560,23 @@ def dynamic_tool_specs(schemas: list[dict] | None = None) -> list[dict]:
         "inputSchema": item["inputSchema"],
         "outputSchema": {"type": "object"},
     } for item in rows]
+
+
+def locked_dynamic_tool_specs(schemas: list[dict]) -> list[dict]:
+    """Fail closed unless the exact versioned five-tool profile is supplied."""
+    if not isinstance(schemas, list) or any(not isinstance(item, dict) for item in schemas):
+        raise ProbeError("architectural_tool_schema_lock_mismatch")
+    names = [item.get("name") for item in schemas]
+    try:
+        canonical = json.dumps(
+            schemas, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+        ).encode("utf-8")
+    except (TypeError, ValueError):
+        raise ProbeError("architectural_tool_schema_lock_mismatch") from None
+    actual_digest = hashlib.sha256(canonical).hexdigest()
+    if names != EXPECTED_BROKER_TOOLS or actual_digest != EXPECTED_BROKER_SCHEMA_SHA256:
+        raise ProbeError("architectural_tool_schema_lock_mismatch")
+    return dynamic_tool_specs(schemas)
 
 
 def broker_result_payload(result: dict) -> dict:
@@ -1989,7 +2008,7 @@ def main() -> int:
         )
         report["tool_rpc_requests"] = 1
         schemas = tool_schemas()
-        dynamic_tools = dynamic_tool_specs(schemas)
+        dynamic_tools = locked_dynamic_tool_specs(schemas)
         tool_names = [item["name"] for item in schemas]
         report["dynamic_tool_names"] = tool_names
         thread_start_request = {

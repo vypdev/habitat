@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from broker import tool_schemas
 from durable_broker import DurableScopedBroker
 from openssh_app_server_protocol_probe import (
     CoreTurnCallback,
@@ -21,6 +22,7 @@ from openssh_app_server_protocol_probe import (
     dynamic_tool_specs,
     finalize_authenticated_turn,
     guard_policy_script,
+    locked_dynamic_tool_specs,
     response_for,
     ssh_channel_evidence,
     wait_for_turn_terminal,
@@ -207,6 +209,26 @@ class DynamicToolContractTests(unittest.TestCase):
 
         self.assertEqual([item["name"] for item in projected], ["list_sources"])
         self.assertNotIn("publish_model", {item["name"] for item in projected})
+
+    def test_locked_projection_rejects_extra_tool_and_schema_drift(self):
+        schemas = tool_schemas()
+        locked = locked_dynamic_tool_specs(schemas)
+        self.assertEqual([item["name"] for item in locked], TOOLS)
+        extra_tool = schemas + [{
+            "name": "publish_model",
+            "description": "Forbidden publication route",
+            "inputSchema": {"type": "object", "additionalProperties": False},
+        }]
+        changed_schema = [dict(item) for item in schemas]
+        changed_schema[0]["description"] = "Changed locked schema"
+
+        for candidate in (extra_tool, changed_schema):
+            with self.subTest(candidate_names=[item.get("name") for item in candidate]):
+                with self.assertRaisesRegex(
+                    ProbeError,
+                    r"^architectural_tool_schema_lock_mismatch$",
+                ):
+                    locked_dynamic_tool_specs(candidate)
 
     def test_worker_provider_egress_is_only_the_exact_internal_proxy_endpoint(self):
         script = guard_policy_script("10.0.0.2", "10.0.0.9")
