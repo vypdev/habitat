@@ -354,7 +354,8 @@
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52700796796.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52700796796.json",
         "spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52702152996.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52702152996.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52702152996.json",
+        "spikes/f0/artifacts/orbstack-local-launch-preflight-20261230.json"
       ]
     },
     {
@@ -678,7 +679,8 @@
         "spikes/f0/artifacts/codex-alpha-thread-start-x64-52695797883.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52698875998.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52700796796.json",
-        "spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52702152996.json"
+        "spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52702152996.json",
+        "spikes/f0/artifacts/orbstack-local-launch-preflight-20261230.json"
       ]
     },
     {
