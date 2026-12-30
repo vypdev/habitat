@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "probe_name": "f0_synthetic_standard_library_suite",
+  "workflow_run_id": 52711868859,
+  "workflow_run_url": "https://github.com/vypdev/habitat/actions/runs/52711868859",
+  "run_number": 278,
+  "job_id": 163135858561,
+  "event": "workflow_dispatch",
+  "head_branch": "f0/openssh-pairing-pr-tests",
+  "head_sha": "1cf12af5a6bd3a438c04e281f1161d165960773a",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "native_runner": true,
+    "runner_name": "ubuntu-runner-4",
+    "runner_group": "vypdev",
+    "python_major_minor": "3.11"
+  },
+  "suite": {
+    "result": "pass",
+    "tests_run": 288,
+    "passed": 287,
+    "skipped": 1,
+    "skip_reason": "raster rendering requires macOS sips",
+    "elapsed_seconds": 2.663
+  },
+  "optional_jobs": {
+    "runner_sshd_policy_preflight": "pass on ubuntu-runner-3",
+    "all_runtime_auth_inference_ha_and_other_optional_probes": "skipped"
+  },
+  "scope": {
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "home_assistant_accessed": false,
+    "ssh_connection_attempted": false,
+    "runner_process_egress_isolated": false,
+    "deployment_qualification": false
+  },
+  "interpretation": "The native Linux x86_64 standard-library suite passed. The separately selected read-only SSH policy preflight ran on ubuntu-runner-3 while this suite ran on ubuntu-runner-4; the SSH policy result is not correlated with the ubuntu.runner endpoint. No code runtime, provider, model, Home Assistant, or SSH session was exercised."
+}

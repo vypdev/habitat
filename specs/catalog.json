@@ -359,7 +359,9 @@
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52705718040.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52705718040.json",
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52707333584.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52707333584.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52707333584.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52711868859.json",
+        "spikes/f0/artifacts/runner-sshd-key-policy-readonly-52711868859.json"
       ]
     },
     {
@@ -596,7 +598,8 @@
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52700796796.json",
         "spikes/f0/artifacts/bwrap-nested-namespace-x64-52705718040.json",
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52707333584.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52707333584.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52707333584.json",
+        "spikes/f0/artifacts/runner-sshd-key-policy-readonly-52711868859.json"
       ]
     },
     {
@@ -689,7 +692,8 @@
         "spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52702152996.json",
         "spikes/f0/artifacts/orbstack-local-launch-preflight-20261230.json",
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52707333584.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52707333584.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52707333584.json",
+        "spikes/f0/artifacts/runner-sshd-key-policy-readonly-52711868859.json"
       ]
     },
     {
@@ -823,7 +827,9 @@
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52702152996.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52705718040.json",
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52707333584.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52707333584.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52707333584.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52711868859.json",
+        "spikes/f0/artifacts/runner-sshd-key-policy-readonly-52711868859.json"
       ]
     }
   ]
