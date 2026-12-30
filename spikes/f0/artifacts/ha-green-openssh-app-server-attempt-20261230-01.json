@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "source": "Sanitized GitHub Actions job status and HA Terminal cleanup observations",
+  "workflow": {
+    "run_id": 52646163859,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52646163859",
+    "head_sha": "b11088e60c1844fe8f96dd52484b7c47e3e6b572",
+    "branch": "f0/openssh-pairing-pr-tests",
+    "event": "workflow_dispatch",
+    "runner_group": "vypdev",
+    "target": "native Linux x86_64",
+    "overall_conclusion": "failure"
+  },
+  "synthetic_suite": {
+    "job_id": 162919885351,
+    "result": "pass",
+    "python_version": "3.11.17",
+    "tests_run": 286,
+    "tests_passed": 285,
+    "tests_skipped": 1,
+    "skip_reason": "raster rendering requires macOS sips",
+    "duration_seconds": 2.382
+  },
+  "ha_ssh_job": {
+    "job_id": 162919998387,
+    "result": "blocked_before_ssh_session",
+    "target_alias": "ubuntu.runner",
+    "port": 2223,
+    "session_deadline_seconds": 360,
+    "listener_started": true,
+    "listener_ready_at": "2026-12-30T00:29:51.835Z",
+    "session_deadline_at": "2026-12-30T00:35:52.034Z",
+    "ha_terminal_result": "HOST_KEY_SCAN_FAILED",
+    "failure_cause": "unknown",
+    "ssh_session_opened": false,
+    "app_server_started": false,
+    "app_server_rpc_sent": false,
+    "worker_exit_code": null,
+    "server_stopped": true,
+    "temporary_keys_removed": true
+  },
+  "scope": {
+    "private_key_sent_to_workflow": false,
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "home_assistant_api_accessed": false,
+    "household_data_used": false,
+    "runner_process_egress_isolated": false
+  },
+  "cleanup": {
+    "runner_temporary_runtime_removed": true,
+    "ha_ephemeral_private_and_public_keys_absent": true,
+    "ha_known_hosts_and_probe_output_files_absent": true
+  },
+  "interpretation": "The synthetic x64 suite passed. The one authorized HA-to-runner attempt started the temporary listener, but HA Terminal reported HOST_KEY_SCAN_FAILED after the 360-second listener window had expired. The cause was not established. No SSH session, App Server startup, or RPC occurred. Temporary runner state and all HA probe files were removed. This is BLOCKED reachability evidence, not an OpenSSH protocol failure or pass. The one-shot attempt is consumed; do not retry without a new run-specific authorization. HAOS transport remains BLOCKED, R-SEC-02 remains FAIL, the Worker stays disabled, and F0 remains NO-GO."
+}

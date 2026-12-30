@@ -2,6 +2,8 @@
 
 These phases are proposed. Use the [area specifications](../specs/README.md) for contracts and the [verification plan](verification.md) for evidence required before release.
 
+Current F0 evidence remains incomplete. The latest one-shot HA Green to runner attempt started a temporary listener but expired before host-key verification; no SSH session or App Server RPC occurred. Keep the Worker disabled and use [F0 validation](f0-validation.md) for the run-specific record and remaining gates.
+
 ## Release increments
 
 | Phase and target version | Proposed scope | Required evidence before completion |
