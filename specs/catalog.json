@@ -365,7 +365,11 @@
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52711868859.json",
         "spikes/f0/artifacts/runner-sshd-key-policy-readonly-52711868859.json",
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52713059673.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52713059673.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52713059673.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52715884936.json",
+        "spikes/f0/artifacts/runner-sshd-key-policy-readonly-52715884936.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52716195327.json",
+        "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52716195327.json"
       ]
     },
     {
@@ -606,7 +610,11 @@
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52707333584.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52707333584.json",
         "spikes/f0/artifacts/runner-sshd-key-policy-readonly-52711868859.json",
-        "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52713059673.json"
+        "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52713059673.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52715884936.json",
+        "spikes/f0/artifacts/runner-sshd-key-policy-readonly-52715884936.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52716195327.json",
+        "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52716195327.json"
       ]
     },
     {
@@ -703,7 +711,11 @@
         "spikes/f0/artifacts/orbstack-local-launch-preflight-20261230.json",
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52707333584.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52707333584.json",
-        "spikes/f0/artifacts/runner-sshd-key-policy-readonly-52711868859.json"
+        "spikes/f0/artifacts/runner-sshd-key-policy-readonly-52711868859.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52715884936.json",
+        "spikes/f0/artifacts/runner-sshd-key-policy-readonly-52715884936.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52716195327.json",
+        "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52716195327.json"
       ]
     },
     {
@@ -843,7 +855,11 @@
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52711868859.json",
         "spikes/f0/artifacts/runner-sshd-key-policy-readonly-52711868859.json",
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52713059673.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52713059673.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52713059673.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52715884936.json",
+        "spikes/f0/artifacts/runner-sshd-key-policy-readonly-52715884936.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52716195327.json",
+        "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52716195327.json"
       ]
     }
   ]

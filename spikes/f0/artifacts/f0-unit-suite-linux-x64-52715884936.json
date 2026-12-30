@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "probe_name": "f0_synthetic_standard_library_suite",
+  "workflow_run_id": 52715884936,
+  "workflow_run_url": "https://github.com/vypdev/habitat/actions/runs/52715884936",
+  "run_number": 280,
+  "job_id": 163149277081,
+  "event": "workflow_dispatch",
+  "head_branch": "f0/openssh-pairing-pr-tests",
+  "head_sha": "71bb962abf9e5178dd91b28965c48d630572f7fa",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "native_runner": true,
+    "runner_name": "ubuntu-runner-3",
+    "runner_group": "vypdev",
+    "python_major_minor": "3.11"
+  },
+  "suite": {
+    "result": "pass",
+    "tests_run": 292,
+    "passed": 291,
+    "skipped": 1,
+    "skip_reason": "raster rendering requires macOS sips",
+    "elapsed_seconds": 2.425
+  },
+  "optional_jobs": {
+    "runner_sshd_key_policy_preflight_and_ha_host_key_correlation": "pass on ubuntu-runner-3",
+    "all_runtime_auth_inference_ha_ssh_and_arm64_compose_probes": "skipped"
+  },
+  "scope": {
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "home_assistant_accessed": false,
+    "ssh_connection_attempted": false,
+    "runner_process_egress_isolated": false,
+    "deployment_qualification": false
+  },
+  "interpretation": "The synthetic native Linux x86_64 suite and selected read-only SSH policy/host-key correlation preflight passed. The HA-observed public host-key fingerprint matched the local Ed25519 host-key fingerprint on this runner. No SSH login, Home Assistant request, provider authentication, model catalog, or inference occurred. The fingerprint value was echoed by the Actions step environment diagnostic and is intentionally omitted from this artifact."
+}

@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "run": {
+    "id": 52715884936,
+    "number": 280,
+    "url": "https://github.com/vypdev/habitat/actions/runs/52715884936",
+    "head_sha": "71bb962abf9e5178dd91b28965c48d630572f7fa",
+    "event": "workflow_dispatch",
+    "job_id": 163149390987,
+    "job_conclusion": "success"
+  },
+  "probe": "read-only effective runner sshd policy and HA-observed host-key correlation",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "runner_group": "vypdev",
+    "runner_name": "ubuntu-runner-3"
+  },
+  "endpoint_correlation": {
+    "ha_observed_fingerprint_input_valid": true,
+    "runner_local_ed25519_host_key_available": true,
+    "runner_local_fingerprint_source": "local_host_public_key_file",
+    "fingerprint_matches_ha_observation": true,
+    "same_runner_for_policy_and_host_key_comparison": true,
+    "fingerprint_value_in_artifact": false,
+    "public_fingerprint_appeared_in_actions_environment_log": true
+  },
+  "sshd": {
+    "binary_available": true,
+    "configuration_parsed": true,
+    "configuration_parse_source": "runner_user_with_ephemeral_parser_host_key",
+    "configuration_parse_exit_code": 0,
+    "port_22_configured": true,
+    "public_key_authentication_enabled": true,
+    "password_authentication_enabled": true,
+    "forced_command_configured_globally": false,
+    "authorized_keys_command_configured": false,
+    "authorized_keys_candidate_source": "effective_sshd_test_output",
+    "authorized_keys_candidate_count": 2,
+    "authorized_keys_candidates_exist": false,
+    "authorized_keys_contents_read": false
+  },
+  "effects": {
+    "temporary_parser_host_key_generated_in_runner_temp": true,
+    "temporary_parser_host_key_cleanup_verified": true,
+    "authorized_keys_key_file_written": false,
+    "ssh_connection_attempted": false,
+    "ssh_authentication_attempted": false,
+    "service_started_or_reconfigured": false,
+    "home_assistant_accessed": false,
+    "external_network_used": false
+  },
+  "qualification": {
+    "result": "PASS for read-only runner policy inspection and same-runner host-key fingerprint correlation only",
+    "haos_external_worker": "BLOCKED",
+    "f0": "NO-GO",
+    "limitations": [
+      "The HA-observed public fingerprint was echoed in the workflow step environment header; it is omitted from this artifact and no private key or credential was involved.",
+      "The match correlates a public host-key fingerprint with this runner's readable host key file; no SSH session or authentication was attempted.",
+      "Global password authentication remains enabled and was not changed.",
+      "Both effective authorized-key candidate paths were absent; a restricted forced-command login and worker pairing were not tested.",
+      "The runner's host-key persistence across restart and HAOS deployment behavior remain unqualified."
+    ]
+  }
+}
