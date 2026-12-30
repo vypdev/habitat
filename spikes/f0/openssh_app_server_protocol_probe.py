@@ -23,6 +23,7 @@ import sys
 import tempfile
 import threading
 import time
+from collections.abc import Callable
 
 from broker import BrokerError, tool_schemas
 from durable_broker import DurableScopedBroker
@@ -680,6 +681,34 @@ def worker_auth_copy_status(
         outcomes.append(state)
         return state
     raise ProbeError(f"provider_auth_copy_status_{phase}_failed:read_exhausted")
+
+
+def finalize_authenticated_turn(
+    *,
+    inspect_after_turn: Callable[[], str],
+    close_ssh_channel: Callable[[], None],
+    cleanup_auth_copy: Callable[[], None],
+) -> str:
+    """Finish channel and auth cleanup even when post-turn inspection fails."""
+    auth_status: str | None = None
+    first_error: Exception | None = None
+    try:
+        auth_status = inspect_after_turn()
+    except Exception as error:
+        first_error = error
+
+    for finalizer in (close_ssh_channel, cleanup_auth_copy):
+        try:
+            finalizer()
+        except Exception as error:
+            if first_error is None:
+                first_error = error
+
+    if first_error is not None:
+        raise first_error
+    if auth_status is None:
+        raise ProbeError("provider_auth_copy_status_after_turn_missing")
+    return auth_status
 
 
 def ssh_channel_evidence(
@@ -2072,16 +2101,7 @@ def main() -> int:
             expected_environment_names.extend(["HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"])
         report["checks"]["app_server_environment_allowlisted"] = process_env_names == sorted(expected_environment_names)
         report["checks"]["ha_token_names_absent_from_app_server_environment"] = not bool(HA_TOKEN_NAMES.intersection(process_env_names))
-        if authenticated_turn_mode:
-            auth_after_turn = worker_auth_copy_status(
-                worker, phase="after_turn",
-                attempts=auth_status_attempts.setdefault("after_turn", []),
-            )
-            report["provider_auth_copy_state_after_turn"] = auth_after_turn
-            report["checks"]["provider_auth_copy_safe_after_turn"] = auth_after_turn in {"private", "absent"}
-            if auth_after_turn not in {"private", "absent"}:
-                raise ProbeError("provider_auth_copy_state_invalid_after_turn")
-        else:
+        if not authenticated_turn_mode:
             auth_before = docker_must(["exec", worker, "/bin/sh", "-c", "test ! -e /run/f0/app/codex/auth.json && printf absent"]).stdout.strip()
             report["checks"]["auth_file_absent_during_worker_session"] = auth_before == "absent"
 
@@ -2108,72 +2128,118 @@ def main() -> int:
         }
         report["checks"]["runtime_resource_sampled"] = set(resource_sample) == {"core", "worker"}
 
-        process.stdin.write(b'{"jsonrpc":"2.0","method":"initialized","params":{}}\n')
-        process.stdin.flush()
-        process.stdin.close()
-        try:
-            exit_code = process.wait(timeout=8)
-        except subprocess.TimeoutExpired:
-            process.kill()
-            exit_code = process.wait(timeout=3)
-            raise ProbeError("ssh_app_server_stdin_eof_timeout")
-        stderr_prefix = getattr(process, "f0_sandbox_stderr_prefix", b"")
-        stderr = (stderr_prefix + process.stderr.read() if process.stderr else stderr_prefix).decode("utf-8", errors="replace")
-        stdout_tail = process.stdout.read().decode("utf-8", errors="replace") if process.stdout else ""
-        report["app_server_exit_code"] = exit_code
-        if "could not find bubblewrap on path" in stderr.lower():
-            report["ssh_client_stderr_class"] = "bubblewrap_not_on_path"
-        else:
-            report["ssh_client_stderr_class"] = "empty" if not stderr else "other"
-        report["bubblewrap_warning_observed"] = "could not find bubblewrap on path" in stderr.lower()
-        report["checks"]["remote_command_overridden_by_forced_command"] = (
-            "uid=" not in stdout_tail and report["checks"]["initialize_result_typed"]
-        )
-        report["checks"]["app_server_clean_exit_after_stdin_eof"] = exit_code == 0
-        close_ssh_evidence = ssh_channel_evidence(
-            initialize_result_typed=report["checks"]["initialize_result_typed"],
-            clean_close_result=exit_code == 0,
-        )
-        report["checks"]["core_initiated_ssh_clean_close_passed"] = (
-            close_ssh_evidence["clean_close_passed"]
-        )
-        report["checks"]["core_initiated_ssh_channel_works_with_egress_policy"] = (
-            close_ssh_evidence["clean_close_passed"]
-            and report["checks"]["worker_uid_cannot_change_egress_policy"]
-            and report["checks"]["worker_container_root_cannot_change_egress_policy"]
-        )
-        report["network_directionality_gate"]["core_initiated_ssh_clean_close_observed"] = (
-            close_ssh_evidence["clean_close_observed"]
-        )
-        report["network_directionality_gate"]["core_initiated_ssh_clean_close_passed"] = (
-            close_ssh_evidence["clean_close_passed"]
-        )
         report["protocol_methods_sent"] = ["initialize", "command/exec", "thread/start"]
         if authenticated_turn_mode:
             report["protocol_methods_sent"].append("turn/start")
-        report["protocol_methods_sent"].append("initialized")
         report["checks"]["no_ha_or_household_data_used"] = True
+
+        def close_ssh_channel() -> None:
+            if process.stdin is None:
+                raise ProbeError("ssh_stdin_missing_at_clean_close")
+            process.stdin.write(b'{"jsonrpc":"2.0","method":"initialized","params":{}}\n')
+            process.stdin.flush()
+            report["protocol_methods_sent"].append("initialized")
+            process.stdin.close()
+            try:
+                exit_code = process.wait(timeout=8)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                try:
+                    exit_code = process.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    exit_code = None
+                report["app_server_exit_code"] = exit_code
+                raise ProbeError("ssh_app_server_stdin_eof_timeout") from None
+            stderr_prefix = getattr(process, "f0_sandbox_stderr_prefix", b"")
+            stderr = (stderr_prefix + process.stderr.read() if process.stderr else stderr_prefix).decode(
+                "utf-8", errors="replace",
+            )
+            stdout_tail = process.stdout.read().decode("utf-8", errors="replace") if process.stdout else ""
+            report["app_server_exit_code"] = exit_code
+            if "could not find bubblewrap on path" in stderr.lower():
+                report["ssh_client_stderr_class"] = "bubblewrap_not_on_path"
+            else:
+                report["ssh_client_stderr_class"] = "empty" if not stderr else "other"
+            report["bubblewrap_warning_observed"] = "could not find bubblewrap on path" in stderr.lower()
+            report["checks"]["remote_command_overridden_by_forced_command"] = (
+                "uid=" not in stdout_tail and report["checks"]["initialize_result_typed"]
+            )
+            report["checks"]["app_server_clean_exit_after_stdin_eof"] = exit_code == 0
+            close_evidence = ssh_channel_evidence(
+                initialize_result_typed=report["checks"]["initialize_result_typed"],
+                clean_close_result=exit_code == 0,
+            )
+            report["checks"]["core_initiated_ssh_clean_close_passed"] = close_evidence["clean_close_passed"]
+            report["checks"]["core_initiated_ssh_channel_works_with_egress_policy"] = (
+                close_evidence["clean_close_passed"]
+                and report["checks"]["worker_uid_cannot_change_egress_policy"]
+                and report["checks"]["worker_container_root_cannot_change_egress_policy"]
+            )
+            report["network_directionality_gate"]["core_initiated_ssh_clean_close_observed"] = (
+                close_evidence["clean_close_observed"]
+            )
+            report["network_directionality_gate"]["core_initiated_ssh_clean_close_passed"] = (
+                close_evidence["clean_close_passed"]
+            )
+
         if authenticated_turn_mode:
-            auth_before_cleanup = worker_auth_copy_status(
-                worker, phase="before_cleanup",
-                attempts=auth_status_attempts.setdefault("before_cleanup", []),
-            )
-            if auth_before_cleanup == "private":
-                docker_must([
-                    "exec", "--user=1001:1001", worker, "/bin/sh", "-c",
-                    "rm -f /run/f0/app/codex/auth.json",
-                ])
-            elif auth_before_cleanup != "absent":
-                raise ProbeError("provider_auth_copy_state_invalid_before_cleanup")
-            auth_after_cleanup = worker_auth_copy_status(
-                worker, phase="after_cleanup",
-                attempts=auth_status_attempts.setdefault("after_cleanup", []),
-            )
-            report["provider_auth_copy_state_after_cleanup"] = auth_after_cleanup
-            report["checks"]["provider_auth_copy_removed_after_worker_session"] = (
-                auth_after_cleanup == "absent"
+            def inspect_auth_copy_after_turn() -> str:
+                state = worker_auth_copy_status(
+                    worker, phase="after_turn",
+                    attempts=auth_status_attempts.setdefault("after_turn", []),
+                )
+                report["provider_auth_copy_state_after_turn"] = state
+                report["checks"]["provider_auth_copy_safe_after_turn"] = state in {"private", "absent"}
+                if state not in {"private", "absent"}:
+                    raise ProbeError("provider_auth_copy_state_invalid_after_turn")
+                return state
+
+            def cleanup_auth_copy() -> None:
+                first_error: Exception | None = None
+                try:
+                    before_cleanup = worker_auth_copy_status(
+                        worker, phase="before_cleanup",
+                        attempts=auth_status_attempts.setdefault("before_cleanup", []),
+                    )
+                    report["provider_auth_copy_state_before_cleanup"] = before_cleanup
+                    if before_cleanup not in {"private", "absent"}:
+                        raise ProbeError("provider_auth_copy_state_invalid_before_cleanup")
+                except Exception as error:
+                    first_error = error
+
+                try:
+                    docker_must([
+                        "exec", "--user=1001:1001", worker, "/bin/sh", "-c",
+                        "rm -f /run/f0/app/codex/auth.json",
+                    ])
+                except Exception as error:
+                    if first_error is None:
+                        first_error = error
+
+                try:
+                    after_cleanup = worker_auth_copy_status(
+                        worker, phase="after_cleanup",
+                        attempts=auth_status_attempts.setdefault("after_cleanup", []),
+                    )
+                    report["provider_auth_copy_state_after_cleanup"] = after_cleanup
+                    report["checks"]["provider_auth_copy_removed_after_worker_session"] = (
+                        after_cleanup == "absent"
+                    )
+                    if after_cleanup != "absent":
+                        raise ProbeError("provider_auth_copy_not_removed_after_worker_session")
+                except Exception as error:
+                    if first_error is None:
+                        first_error = error
+                if first_error is not None:
+                    raise first_error
+
+            finalize_authenticated_turn(
+                inspect_after_turn=inspect_auth_copy_after_turn,
+                close_ssh_channel=close_ssh_channel,
+                cleanup_auth_copy=cleanup_auth_copy,
             )
         else:
+            close_ssh_channel()
             report["checks"]["auth_file_absent_after_worker_session"] = (
                 docker_must(["exec", worker, "/bin/sh", "-c", "test ! -e /run/f0/app/codex/auth.json && printf absent"]).stdout.strip()
                 == "absent"

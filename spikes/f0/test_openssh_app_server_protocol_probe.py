@@ -19,6 +19,7 @@ from openssh_app_server_protocol_probe import (
     docker_failure_category,
     docker_must,
     dynamic_tool_specs,
+    finalize_authenticated_turn,
     guard_policy_script,
     response_for,
     ssh_channel_evidence,
@@ -103,6 +104,32 @@ class AuthCopyStatusTests(unittest.TestCase):
 
         self.assertEqual(attempts, ["docker_container_missing"])
         self.assertEqual(docker_call.call_count, 1)
+
+
+class AuthenticatedTurnFinalizationTests(unittest.TestCase):
+    def test_auth_status_failure_still_closes_ssh_and_cleans_copy(self):
+        events = []
+        status_error = ProbeError("provider_auth_copy_status_after_turn_failed:docker_no_output_after_2_reads")
+
+        def inspect_after_turn():
+            events.append("inspect")
+            raise status_error
+
+        def close_ssh_channel():
+            events.append("close_ssh")
+
+        def cleanup_auth_copy():
+            events.append("cleanup_auth")
+
+        with self.assertRaises(ProbeError) as raised:
+            finalize_authenticated_turn(
+                inspect_after_turn=inspect_after_turn,
+                close_ssh_channel=close_ssh_channel,
+                cleanup_auth_copy=cleanup_auth_copy,
+            )
+
+        self.assertIs(raised.exception, status_error)
+        self.assertEqual(events, ["inspect", "close_ssh", "cleanup_auth"])
 
 
 class SSHChannelEvidenceTests(unittest.TestCase):
