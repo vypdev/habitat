@@ -93,6 +93,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_native_linux_vm_host_preflight:
+        description: Read-only inspect native x64 VM and container host prerequisites; no VM or container is created and no daemon or network is contacted
+        required: false
+        type: boolean
+        default: false
       run_ha_runner_ssh_identity_probe:
         description: Compare the local Linux runner SSH host key with a fingerprint observed from HA Green; no SSH login
         required: false
@@ -165,6 +170,89 @@ jobs:
           python3 spikes/f0/bwrap_nested_namespace_probe.py \
             > "$RUNNER_TEMP/f0-bwrap-nested-namespace.json"
           cat "$RUNNER_TEMP/f0-bwrap-nested-namespace.json"
+
+  native-linux-vm-host-preflight:
+    name: Inspect native Linux x64 VM host prerequisites
+    if: github.event_name == 'workflow_dispatch' && inputs.run_native_linux_vm_host_preflight
+    needs: synthetic-unit-suite
+    runs-on:
+      group: vypdev
+      labels: [self-hosted, codex, Linux, X64]
+    timeout-minutes: 3
+    steps:
+      - name: Record sanitized VM and container prerequisites without creating workloads
+        shell: bash
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import json
+          import os
+          import platform
+          import shutil
+          import stat
+          from pathlib import Path
+
+          cpu_features = set()
+          cpuinfo = Path("/proc/cpuinfo")
+          try:
+              raw_cpuinfo = cpuinfo.read_bytes()
+              if len(raw_cpuinfo) <= 1_048_576:
+                  for line in raw_cpuinfo.decode("utf-8", errors="replace").splitlines():
+                      key, separator, value = line.partition(":")
+                      if separator and key.strip() in {"flags", "Features"}:
+                          cpu_features.update(value.split())
+          except OSError:
+              pass
+
+          def device_status(device_path):
+              try:
+                  metadata = Path(device_path).stat()
+              except OSError:
+                  return {"present": False, "character_device": False, "readable": False, "writable": False}
+              return {
+                  "present": True,
+                  "character_device": stat.S_ISCHR(metadata.st_mode),
+                  "readable": os.access(device_path, os.R_OK),
+                  "writable": os.access(device_path, os.W_OK),
+              }
+
+          tools = {
+              name: shutil.which(command) is not None
+              for name, command in {
+                  "qemu_system_x86_64": "qemu-system-x86_64",
+                  "qemu_img": "qemu-img",
+                  "libvirt_virsh": "virsh",
+                  "virt_install": "virt-install",
+                  "docker_cli": "docker",
+                  "podman_cli": "podman",
+                  "nerdctl_cli": "nerdctl",
+              }.items()
+          }
+          kvm = device_status("/dev/kvm")
+          network_tun = device_status("/dev/net/tun")
+          report = {
+              "schema_version": 1,
+              "target": {
+                  "os": platform.system(),
+                  "architecture": platform.machine(),
+                  "native_x64": platform.system() == "Linux" and platform.machine() == "x86_64",
+              },
+              "cpu_virtualization_extension_present": bool({"svm", "vmx"} & cpu_features),
+              "kvm_device": kvm,
+              "tun_device": network_tun,
+              "tools_available": tools,
+              "accelerated_qemu_candidate": (
+                  platform.machine() == "x86_64"
+                  and bool({"svm", "vmx"} & cpu_features)
+                  and kvm["character_device"]
+                  and kvm["readable"]
+                  and kvm["writable"]
+                  and tools["qemu_system_x86_64"]
+              ),
+              "probe_effect": "read-only host capability inventory; no VM or container created, no daemon contacted, no external network request, and no policy change",
+          }
+          print(json.dumps(report, sort_keys=True, separators=(",", ":")))
+          PY
 
   ha-runner-app-server-ssh:
     name: HA Green to temporary isolated App Server over OpenSSH
