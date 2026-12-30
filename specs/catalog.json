@@ -372,7 +372,9 @@
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52716195327.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52719037877.json",
         "spikes/f0/artifacts/runner-sshd-key-policy-readonly-52719037877.json",
-        "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-3a14be8-20261230.json"
+        "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-3a14be8-20261230.json",
+        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52724484374.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52724484374.json"
       ]
     },
     {
@@ -620,7 +622,8 @@
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52716195327.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52719037877.json",
         "spikes/f0/artifacts/runner-sshd-key-policy-readonly-52719037877.json",
-        "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-3a14be8-20261230.json"
+        "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-3a14be8-20261230.json",
+        "spikes/f0/artifacts/bwrap-nested-namespace-x64-52724484374.json"
       ]
     },
     {
@@ -868,7 +871,8 @@
         "spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52716195327.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52719037877.json",
         "spikes/f0/artifacts/runner-sshd-key-policy-readonly-52719037877.json",
-        "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-3a14be8-20261230.json"
+        "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-3a14be8-20261230.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52724484374.json"
       ]
     }
   ]
