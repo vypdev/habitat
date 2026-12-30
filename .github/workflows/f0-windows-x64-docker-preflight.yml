@@ -40,6 +40,7 @@ jobs:
             docker_ostype = $null
             docker_architecture = $null
             docker_server_version = $null
+            docker_compose_version = $null
             docker_linux_kernel_version = $null
             docker_cpu_count = $null
             docker_memory_bytes = $null
@@ -125,6 +126,15 @@ jobs:
             Stop-Blocked 'docker_engine_not_amd64'
           }
 
+          $composeOutput = & $docker.Source compose version --short 2>$null
+          $composeExitCode = $LASTEXITCODE
+          $composeVersion = [string]($composeOutput | Out-String).Trim()
+          if ($composeExitCode -ne 0 -or $composeVersion -notmatch '^v?\d+\.\d+\.\d+') {
+            $report['docker_compose_exit_code'] = $composeExitCode
+            Stop-Blocked 'docker_compose_unavailable'
+          }
+          $report['docker_compose_version'] = $composeVersion
+
           $report['status'] = 'pass_preflight_only'
-          $report['reason'] = 'local_linux_amd64_engine_reachable'
+          $report['reason'] = 'local_linux_amd64_engine_and_compose_reachable'
           [Console]::WriteLine(($report | ConvertTo-Json -Compress -Depth 4))
