@@ -67,13 +67,6 @@ The current Darwin ARM64 checkout suite on commit `3eecb23cfe3c5174533b7f700e322
 
 Native ARM64 Compose dispatch [52751067818](https://github.com/vypdev/habitat/actions/runs/52751067818) on head `b2fdea729b047ba75516b7414ec1af8a201e3eb2` passed the Darwin ARM64 host check, then found no Docker CLI, `DOCKER_HOST`, or local Docker socket and stopped before daemon contact or container creation. Its native x64 synthetic suite passed 292/293 tests with one macOS-only skip. No auth, model, inference, or HA access occurred. Standalone ARM64 remains **BLOCKED**, stable `0.180.0` remains pinned, and F0 remains **NO-GO**. See the [sanitized preflight](spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52751067818.json) and [suite artifact](spikes/f0/artifacts/f0-unit-suite-linux-x64-52751067818.json).
 
-The current checkout's Darwin ARM64 synthetic suite passed 291/292 tests on
-macOS `27.3.1` / Python `3.14.6`, with one Linux-only kernel test skipped.
-It needed local loopback permission; the sandboxed attempt's one dependent
-failure and three errors came from listeners denied by the command sandbox,
-and the full rerun passed. This does not qualify Linux ARM64 or standalone
-Compose. See the [sanitized current-head result](spikes/f0/artifacts/f0-unit-suite-darwin-arm64-3a14be8-20261230.json).
-
 A later local preflight found the OrbStack app bundle empty and its Docker CLI
 unavailable. The cached `2.3.2` DMG checksum passed, but the contained app
 failed code-signature assessment; Homebrew reinstall stopped because removing
