@@ -2683,3 +2683,10 @@ The focused synthetic `test_worker_pairing` suite passed 16/16 on Darwin ARM64 /
 ### Current-head Linux x64 suite dispatch (2026-12-30)
 
 Manual `workflow_dispatch` run [52800485645](https://github.com/vypdev/habitat/actions/runs/52800485645) executed the standard suite on pushed head `f0a86a43222eedef4c9ac670d16c76449f20e76c` with all optional runtime inputs false. On Linux x86_64 / Python `3.11.17`, 294 of 296 tests passed, one was skipped, and one existing `test_mcp_landlock_launcher` kernel-enforcement test raised `TimeoutExpired` after its 15-second child-process limit; total suite time was 19.107 seconds. The failure record did not capture a safe phase or the cause. All Codex, alpha, OpenSSH, HA, ARM64 Compose, and host-preflight optional jobs were skipped. No provider auth, model catalog, inference, HA access, or household data was used; GitHub Actions checkout/setup ran outside the probe scope. This is a **FAIL** for this one current-head suite run, not evidence against the pairing change. No retry was made. See the [sanitized suite artifact](../spikes/f0/artifacts/f0-unit-suite-linux-x64-52800485645.json).
+
+#### Bounded timeout diagnostic plan
+
+- **Hypothesis:** the one timeout came from a delayed or stuck stage inside the synthetic Linux Landlock child; the earlier test did not preserve its last safe checkpoint, so the exact stage is unknown.
+- **Change:** keep the 15-second timeout and all sandbox controls unchanged. On timeout, report only an allowlisted report phase/result, counts of true checks, and stdout/stderr byte counts. Retain no output contents, paths, or environment values.
+- **PASS:** the native Linux x64 standard suite exits 0, including this child test.
+- **FAIL/BLOCKED:** if the same test times out again, record the projected phase and counts, mark this runner path **BLOCKED** after the second equivalent timeout, and stop. A maintainer will need a dedicated Linux x64 host/VM owner to inspect the specific stage and runner resource/kernel conditions without relaxing namespaces, AppArmor, firewall, or privileges. No third identical run is planned.

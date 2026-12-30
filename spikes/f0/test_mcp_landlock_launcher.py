@@ -292,11 +292,50 @@ launcher.main()
             if os.environ.get("LD_LIBRARY_PATH"):
                 env["LD_LIBRARY_PATH"] = os.environ["LD_LIBRARY_PATH"]
             try:
-                completed = subprocess.run(
-                    [sys.executable, str(launcher_path), str(target_path)],
-                    cwd=workspace, env=env, stdin=subprocess.DEVNULL,
-                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=15,
-                )
+                try:
+                    completed = subprocess.run(
+                        [sys.executable, str(launcher_path), str(target_path)],
+                        cwd=workspace, env=env, stdin=subprocess.DEVNULL,
+                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=15,
+                    )
+                except subprocess.TimeoutExpired as error:
+                    safe_phases = {
+                        "launcher_validation", "pre_sandbox_controls", "sandbox_setup",
+                        "sandbox_active_controls", "mcp_stdio_starting", "sandbox_controls_failed",
+                    }
+                    try:
+                        timeout_report = json.loads(report_path.read_text(encoding="utf-8"))
+                    except (OSError, json.JSONDecodeError):
+                        timeout_report = {}
+                    if not isinstance(timeout_report, dict):
+                        timeout_report = {}
+                    report_phase = timeout_report.get("phase")
+                    if not isinstance(report_phase, str) or report_phase not in safe_phases:
+                        report_phase = "unknown"
+                    report_result = timeout_report.get("result")
+                    if not isinstance(report_result, str) or report_result not in {"pass", "fail"}:
+                        report_result = "unknown"
+                    report_checks = timeout_report.get("checks")
+                    completed_checks = (
+                        sum(value is True for value in report_checks.values())
+                        if isinstance(report_checks, dict) else 0
+                    )
+                    total_checks = len(report_checks) if isinstance(report_checks, dict) else 0
+
+                    def captured_size(value):
+                        if isinstance(value, bytes):
+                            return len(value)
+                        if isinstance(value, str):
+                            return len(value.encode("utf-8", "replace"))
+                        return 0
+
+                    self.fail(
+                        "landlock_child_timeout: timeout_seconds=15 "
+                        f"report_phase={report_phase} report_result={report_result} "
+                        f"checks_true={completed_checks}/{total_checks} "
+                        f"stdout_bytes={captured_size(error.stdout)} "
+                        f"stderr_bytes={captured_size(error.stderr)}"
+                    )
                 self.assertEqual(completed.returncode, 0, completed.stderr[:300])
                 report = json.loads(report_path.read_text())
                 self.assertEqual(report["result"], "pass", report)
