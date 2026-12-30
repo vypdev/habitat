@@ -208,18 +208,23 @@ Manual suite-only dispatch [52588835941](https://github.com/vypdev/habitat/actio
 
 The 2026-12-26 OrbStack ARM64 OpenSSH spike passed synthetic host-key pin
 rotation, client-key rotation, forced-command, forwarding-denial, remote-root
-denial, new-session revocation, and fail-closed network-guard checks. A
-test-only SQLite pairing registry passed twelve unit tests for single-use,
-one-home scope, rotation CAS, active-channel closure, and fail-closed storage
-handling. Its test-only coordinator removes new-session authorization,
-persists pairing revocation, and closes all registered channels. A synthetic
-durable broker/job-ledger grant revocation separately denied broker calls,
+denial, new-session revocation, and fail-closed network-guard checks. Its
+test-only SQLite pairing registry initially passed twelve unit tests for
+single-use, one-home scope, rotation CAS, active-channel closure, and
+fail-closed storage handling. The focused 2026-12-30 rerun passed thirteen;
+reopening the database recovered rotated public keys and regenerated the
+known-hosts and forced-command entries, and revocation remained effective
+after another reopen. Its test-only coordinator removes new-session
+authorization, persists pairing revocation, and closes all registered
+channels. Separately, a synthetic durable broker/job-ledger grant revocation
+denied broker calls,
 closed the active SSH channel, and marked the job `interrupted`. When grant
 storage failed, the channel still closed and the ledger kept a
-`cancel_requested` barrier that rejected retry. Product Core integration and
+`cancel_requested` barrier that rejected retry. This is public pairing-state
+reopen evidence only; private key recovery, product Core integration and
 cancellation during a streaming turn remain unqualified. The spike did not
-test durable key recovery, external provider egress, complete tool-child
-isolation, or an integrated deployment. The latest recorded native OrbStack
+test external provider egress, complete tool-child isolation, or an integrated
+deployment. The latest recorded native OrbStack
 ARM64 synthetic suite ran 119 tests: 118 passed and one macOS raster test was
 skipped. Earlier native Linux x64 run
 [52063815419](https://github.com/vypdev/habitat/actions/runs/52063815419)

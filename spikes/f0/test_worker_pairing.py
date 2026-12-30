@@ -166,6 +166,48 @@ class WorkerPairingTests(unittest.TestCase):
         self.assertEqual(host_rotated.generation, 3)
         self.assertNotEqual(host_rotated.worker_host_key_fingerprint, identity.worker_host_key_fingerprint)
 
+    def test_public_pairing_state_and_revocation_survive_registry_reopen(self):
+        _, identity = self.pair()
+        rotated_core = self.registry.rotate_core_key(
+            home_id=identity.home_id, worker_id=identity.worker_id,
+            expected_generation=identity.generation, public_key=public_key(5),
+        )
+        rotated = self.registry.rotate_worker_host_key(
+            home_id=rotated_core.home_id, worker_id=rotated_core.worker_id,
+            expected_generation=rotated_core.generation, public_key=public_key(6),
+        )
+
+        reopened = DurableWorkerPairingRegistry(self.registry.path, clock=lambda: self.now)
+        recovered = reopened.get_identity(
+            home_id=identity.home_id, worker_id=identity.worker_id,
+        )
+        self.assertEqual(recovered, rotated)
+        self.assertEqual(recovered.generation, 3)
+        self.assertEqual(
+            DurableWorkerPairingRegistry.known_hosts_entry("ssh-worker", recovered),
+            "ssh-worker " + public_key(6) + "\n",
+        )
+        self.assertEqual(
+            DurableWorkerPairingRegistry.authorized_keys_entry(
+                recovered, forced_command="/usr/local/bin/habitat-f0-sshd-launcher",
+            ),
+            'restrict,command="/usr/local/bin/habitat-f0-sshd-launcher" '
+            + public_key(5) + "\n",
+        )
+
+        revoked = reopened.revoke_worker(
+            home_id=recovered.home_id, worker_id=recovered.worker_id,
+            expected_generation=recovered.generation,
+        )
+        after_revocation_restart = DurableWorkerPairingRegistry(
+            self.registry.path, clock=lambda: self.now,
+        )
+        with self.assertRaisesRegex(PairingError, "worker_not_paired"):
+            after_revocation_restart.get_identity(
+                home_id=revoked.home_id, worker_id=revoked.worker_id,
+            )
+        self.assertEqual(stat.S_IMODE(self.registry.path.stat().st_mode), 0o600)
+
     def test_revocation_blocks_lookup_rotation_and_reconnect(self):
         _, identity = self.pair()
         revoked = self.registry.revoke_worker(

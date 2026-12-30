@@ -231,14 +231,16 @@ synthetic durable broker/job-ledger grant revocation denied broker calls,
 closed the active SSH channel, and marked the job interrupted. This does not
 qualify product Core integration or streaming-turn cancellation. A simulated
 revocation-storage failure still closed the channel and left a durable retry
-barrier. Nine `test_worker_pairing.py` tests passed for a separate synthetic
-SQLite state adapter. The ARM64 probe confirmed wrong-home and replay denial,
-private pairing-state files, key-generation CAS, and denial of new connections
-after revocation. An existing SSH session survived pairing-registry revocation
-when only its authorized key was removed. The latest test-only pairing
-coordinator removed new-session authorization, persisted revocation, and closed
-registered active channels; product Core integration and streamed-turn
-cancellation remain open. An earlier native Linux x64 manual dispatch,
+barrier. The focused `test_worker_pairing.py` rerun passed 13/13 on Darwin
+ARM64 / Python 3.14.6. In addition to wrong-home and replay denial, private
+state-file modes, key-generation CAS, and revocation, the test reopened the
+SQLite registry to recover rotated public keys and regenerate OpenSSH entries;
+revocation remained effective after another reopen. The earlier ARM64 probe
+showed that removing an authorized key alone did not close an established SSH
+session. The later test-only pairing coordinator removed new-session
+authorization, persisted revocation, and closed registered active channels;
+product Core integration and streamed-turn cancellation remain open. An
+earlier native Linux x64 manual dispatch,
 [52065655728](https://github.com/vypdev/habitat/actions/runs/52065655728),
 tested branch head `b4206291cd9ca9c644b0fc7d54827b060fa65574`: 134 of 135
 tests passed, zero failed, and one macOS raster test skipped in 2.528 seconds
