@@ -2504,3 +2504,7 @@ or authentication, and started or reconfigured no service. The job result is
 read-only evidence; the authorized-keys path and a restricted one-use login
 remain unverified. HAOS transport is still **BLOCKED**, R-SEC-02 remains
 **FAIL**, and F0 remains **NO-GO**. See the [sanitized policy artifact](../spikes/f0/artifacts/home-assistant-runner-sshd-key-policy-preflight-20261230.json).
+
+### Current-head native x64 suite-only dispatch (2026-12-30)
+
+Manual run [52698875998](https://github.com/vypdev/habitat/actions/runs/52698875998) on the current PR head `8a93374e65e08ee097c8e77b0d1d578d4a4dbd63` passed the native Linux x86_64 standard-library suite: 288 tests, 287 passed and one macOS-only raster test skipped, in 2.377 seconds on Python `3.11.17`. The read-only Bubblewrap/user-namespace inventory also completed; it recorded Bubblewrap `0.11.1`, Landlock ABI 8, and `apparmor_restrict_unprivileged_userns=1`, without changing host policy. The workflow skipped runtime installation, OpenSSH transport, alpha/stable Codex probes, HA, and ARM64 Compose. No provider auth, model catalog, inference, HA request, SSH session, or household data was used. Runner process egress was not isolated. This is suite and host-preflight evidence only; it does not change the child-isolation **FAIL**, HAOS **BLOCKED**, or F0 **NO-GO** gates. Keep the Worker disabled. See the [sanitized artifact](../spikes/f0/artifacts/f0-unit-suite-linux-x64-52698875998.json).

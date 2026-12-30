@@ -1,0 +1,43 @@
+{
+  "assessment": "PASS for the native Linux x64 synthetic standard-library suite only. No Codex runtime was installed or started; no provider auth, model listing, inference, HA request, or SSH session occurred. This result does not qualify child isolation or any deployment; F0 remains NO-GO.",
+  "commit": "8a93374e65e08ee097c8e77b0d1d578d4a4dbd63",
+  "completed_at_utc": "2026-12-30T06:57:48Z",
+  "event": "workflow_dispatch",
+  "other_steps": {
+    "all_runtime_auth_model_inference_ha_ssh_and_child_probes": "skipped",
+    "arm64_compose_startup": "skipped",
+    "read_only_bubblewrap_user_namespace_inventory": "success",
+    "runner_dns_and_port_preflight": "skipped",
+    "runtime_install_and_cleanup_steps": "skipped"
+  },
+  "run_id": 52698875998,
+  "run_url": "https://github.com/vypdev/habitat/actions/runs/52698875998",
+  "runner_group": "vypdev",
+  "schema_version": 1,
+  "suite": {
+    "command": "cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+    "conclusion": "success",
+    "duration_seconds": 2.377,
+    "passed": 287,
+    "skip_reason": "macOS-only raster test requires sips",
+    "skipped": 1,
+    "tests": 288
+  },
+  "target": {
+    "architecture": "x86_64",
+    "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics",
+    "kernel": "7.0.0-48-generic",
+    "landlock_abi": 8,
+    "os": "Linux",
+    "python": "3.11.17"
+  },
+  "worker_host_preflight": {
+    "apparmor_enabled": true,
+    "apparmor_profiles_readable": false,
+    "apparmor_restrict_unprivileged_userns": 1,
+    "bubblewrap_version": "0.11.1",
+    "host_policy_changed": false,
+    "scope": "read-only availability and namespace probes; synthetic marker only; no dependency installation, auth, model, Home Assistant, or external network",
+    "unprivileged_user_namespace_probe_exit_code": 1
+  }
+}
