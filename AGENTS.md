@@ -654,3 +654,15 @@ household data were absent. This does not qualify the HAOS external Worker;
 HAOS remains **BLOCKED**, native x64 child isolation remains **FAIL**, and F0
 remains **NO-GO**. See
 `spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261230-02.json`.
+
+Manual run [52682208331](https://github.com/vypdev/habitat/actions/runs/52682208331)
+on `a0ffab21410a8d9fe5c30c9a8a73be8a36081e7d` passed the native x64 synthetic
+suite (286/287; one macOS-only raster skip) and one approved alpha
+`0.181.0-alpha.33` initialize/initialized/thread-start probe. All 41 selected
+outer-Bubblewrap checks passed; five synthetic broker schemas were confirmed,
+with no provider auth, model catalog, turn, tool call, or HA access. The exact
+seven-record npm lock and 38/38 source-manifest hashes were recorded; runner
+process egress was not isolated during package retrieval. Cleanup passed and
+all other optional jobs were skipped. This is startup evidence only: stable
+built-in isolation remains **FAIL**, HAOS remains **BLOCKED**, the Worker stays
+disabled, and F0 remains **NO-GO**. See [the sanitized artifact](spikes/f0/artifacts/codex-alpha-thread-start-x64-52682208331.json) and [F0 validation](docs/f0-validation.md).

@@ -2382,3 +2382,28 @@ alpha startup, HA SSH/identity, nested-namespace, and stable-license jobs were
 skipped. Stable `0.180.0` remains pinned, native x64 child isolation remains
 **FAIL**, HAOS remains **BLOCKED**, and F0 remains **NO-GO**. Do not retry this
 consumed one-shot approval. See the [sanitized artifact](../spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52674876345.json).
+
+### Approved native x64 alpha startup follow-up (2026-12-30)
+
+Manual run [52682208331](https://github.com/vypdev/habitat/actions/runs/52682208331)
+on commit `a0ffab21410a8d9fe5c30c9a8a73be8a36081e7d` passed the 287-test
+native Linux x86_64 synthetic suite (286 passed, one macOS-only raster skip;
+Python `3.11.17`; 2.384 seconds). The one explicitly approved input ran exact
+Codex `0.181.0-alpha.33` on native runner `ubuntu-runner-3` with Node
+`24.20.0`, npm `11.19.0`, and Bubblewrap `0.11.1`. The seven-record npm graph
+was fetched from `registry.npmjs.org` with lifecycle scripts disabled; its
+lock hash is recorded in the artifact. The package and notice snapshot
+verified 38/38 bundled source-manifest hashes and found a notice and seven
+license files. Legal review was not performed. The probe sent only
+`initialize`, `initialized`, and ephemeral `thread/start`, supplied the five
+synthetic broker schemas, and passed all 41 selected outer-Bubblewrap checks
+(initialize round trip 92.862 ms). It used no provider authentication, model
+catalog, model turn, tool child, HA access, or household data. A synthetic
+provider-token environment marker was used only as a boundary fixture. Runner
+process egress was not isolated during package retrieval. Cleanup passed; all
+other optional jobs, including alpha child containment, HA SSH, and ARM64
+Compose, were skipped. This is bounded alpha startup evidence only: it does
+not resolve stable `0.180.0` built-in `namespace_setup`, qualify every child,
+or qualify either deployment. Stable `0.180.0` remains pinned, native x64
+child isolation remains **FAIL**, HAOS remains **BLOCKED**, the Worker remains
+disabled, and F0 remains **NO-GO**. See the [sanitized artifact](../spikes/f0/artifacts/codex-alpha-thread-start-x64-52682208331.json).
