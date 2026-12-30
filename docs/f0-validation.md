@@ -2688,6 +2688,8 @@ The single planned diagnostic follow-up, manual run [52802464580](https://github
 
 Manual run [52803653354](https://github.com/vypdev/habitat/actions/runs/52803653354) then verified the current PR head `3e075f36c192d86be2824bbee50d04395d58cac1`: native Linux x86_64 / Python `3.11.17`, 295/296 tests passed, one macOS raster test skipped, and 2.401 seconds. Its read-only host preflight recorded Bubblewrap `0.11.1`, a failing unprivileged user-namespace probe, and `apparmor_restrict_unprivileged_userns=1`; the outer marker check passed. It changed no host policy. All runtime probes were unselected and skipped. This is current-head suite evidence only; it does not resolve stable Codex `namespace_setup`, prove all-child isolation, or qualify a deployment. See the [sanitized artifact](../spikes/f0/artifacts/f0-unit-suite-linux-x64-52803653354.json).
 
+The three latest Linux x64 suite artifacts were added to the Codex runtime, privacy, and repository-automation evidence lists in `specs/catalog.json`. `specs/CATALOG.md` was regenerated and validated for all 13 capabilities using the three source modules previously verified against `vypdev/copilot@0876bcbccdc860a6477c6156451b56a54aa3b97f`; local Git blob hashes matched the fetched upstream files and Node `24.20.0` was used. No Copilot package, dependency, or workflow was installed or added. Repository-local catalog tooling remains an open reproducibility decision.
+
 #### Bounded timeout diagnostic plan
 
 - **Hypothesis:** the one timeout came from a delayed or stuck stage inside the synthetic Linux Landlock child; the earlier test did not preserve its last safe checkpoint, so the exact stage is unknown.
