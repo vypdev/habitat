@@ -938,3 +938,12 @@ started no tool child; runner process egress was not isolated during package
 retrieval. This does not change the stable `0.180.0` pin or qualify complete
 child isolation, product integration, standalone Compose, or HAOS. Keep the
 Worker disabled and F0 **NO-GO**. See the [sanitized alpha artifact](../../spikes/f0/artifacts/codex-alpha-thread-start-x64-52670350955.json).
+
+Manual run [52671821429](https://github.com/vypdev/habitat/actions/runs/52671821429)
+then passed the native x64 synthetic suite and started the approved temporary
+listener at `ubuntu.runner:2223`. HA DNS resolution succeeded, but the bounded
+TCP check failed and `ssh-keyscan` received no host key. No SSH session or
+App Server RPC occurred; runner and HA temporary state were removed. The
+OpenSSH architecture choice is unchanged, and this attempt does not qualify
+the external Worker or HAOS deployment. HAOS remains **BLOCKED**, R-SEC-02
+**FAIL**, and F0 **NO-GO**. See the [sanitized attempt](../../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261230-02.json).

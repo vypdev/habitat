@@ -626,3 +626,16 @@ Manual suite-only run [52667559053](https://github.com/vypdev/habitat/actions/ru
 Read-only `ha supervisor info` on the user-authenticated HA Green session confirmed Supervisor `2026.12.4` / `aarch64`, `healthy=true`, `supported=true`, and no Supervisor update available. The existing UI artifact records HAOS `18.4`, installed Core `2026.12.3`, and latest Core `2026.12.4`. No update, restart, configuration change, device/entity state read, service call, SSH login, or Worker RPC occurred. This identifies target metadata but does not qualify its external Worker. See [F0 validation](docs/f0-validation.md), [the existing UI inventory](spikes/f0/artifacts/home-assistant-about-readonly-20261230.json), and [the sanitized Supervisor follow-up](spikes/f0/artifacts/home-assistant-supervisor-readonly-20261230.json). HAOS remains **BLOCKED** and F0 **NO-GO**.
 
 Manual run [52670350955](https://github.com/vypdev/habitat/actions/runs/52670350955) on native Linux x64 passed 286/287 synthetic tests (one macOS-only skip) and one authorized no-auth alpha `0.181.0-alpha.33` initialize/initialized/thread-start probe. All 41 selected outer-Bubblewrap checks passed; no model, turn, tool child, provider auth, or HA access occurred. Package retrieval used `registry.npmjs.org` while runner process egress was not isolated. This does not resolve stable `0.180.0` built-in child isolation or qualify either deployment. Keep stable pinned, the Worker disabled, and F0 **NO-GO**. See [F0 validation](docs/f0-validation.md) and [the sanitized run artifact](spikes/f0/artifacts/codex-alpha-thread-start-x64-52670350955.json).
+
+Manual run [52671821429](https://github.com/vypdev/habitat/actions/runs/52671821429)
+passed 286/287 native Linux x64 synthetic tests (one macOS-only skip; Python
+`3.11.17`; 2.621 seconds) and started the one approved temporary listener on
+`ubuntu.runner:2223`. HA resolved the runner name, but the TCP probe failed and
+`ssh-keyscan` returned no host key. No SSH client, authentication, session, or
+App Server RPC ran. The workflow was canceled, runner runtime cleanup passed,
+and HA confirmed its ephemeral private/public key and probe files were absent.
+Provider auth, model listing, inference, HA API/entity/service access, and
+household data were absent. This does not qualify the HAOS external Worker;
+HAOS remains **BLOCKED**, native x64 child isolation remains **FAIL**, and F0
+remains **NO-GO**. See
+`spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261230-02.json`.

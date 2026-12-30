@@ -166,7 +166,7 @@ the product Worker, provider egress, child isolation, or a deployment.
 ## HA Green to native x64 runner over OpenSSH
 
 The opt-in workflow input `run_ha_runner_app_server_ssh_probe` starts one
-temporary OpenSSH endpoint on port 2222 on the `vypdev` native Linux x64
+temporary OpenSSH endpoint on port 2223 on the `vypdev` native Linux x64
 runner. Supply only an Ed25519 public key generated in the HA Terminal through
 `ha_worker_client_public_key`; keep its private half in HA. The runner binds
 only to the address where `ubuntu.runner` resolves on that same runner, pins
@@ -1580,3 +1580,14 @@ On 2026-12-30 the OrbStack ARM64 host remained stopped and its existing app fail
 Manual run [52652794526](https://github.com/vypdev/habitat/actions/runs/52652794526) passed the 286-test native x64 suite and a one-shot alpha `0.181.0-alpha.33` thread-start probe. The job used Node `24.20.0`, Bubblewrap `0.11.1`, and the exact npm graph, and passed all 41 selected outer-Bubblewrap checks. It sent only initialize, initialized, and ephemeral thread/start (162.212 ms), supplied the five synthetic broker schemas, and made no tool call. A synthetic token environment marker and auth file were boundary fixtures; no provider authentication, model catalog, turn, HA, or household data was used. Cleanup passed; unrelated optional jobs were skipped. Runner process egress was not isolated during npm retrieval. This does not qualify every child or deployment, or resolve the stable `0.180.0` built-in failure. See the [sanitized artifact](artifacts/codex-alpha-thread-start-x64-52652794526.json).
 
 Manual run [52654795838](https://github.com/vypdev/habitat/actions/runs/52654795838) passed the 286-test native x64 synthetic suite, but the native ARM64 Docker job stopped because `docker` was not found in the runner PATH. No Docker server check, image build, Compose startup, or App Server RPC ran. This is a **BLOCKED** runner setup result, not a Codex or isolation failure; see [the sanitized artifact](artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52654795838.json). Standalone Compose remains unqualified and F0 remains **NO-GO**.
+
+Manual run [52671821429](https://github.com/vypdev/habitat/actions/runs/52671821429)
+passed the native Linux x64 suite (287 tests: 286 passed, one macOS-only skip;
+Python `3.11.17`; 2.621 seconds) and started the approved temporary listener on
+`ubuntu.runner:2223`. HA Terminal resolved the hostname, but `ssh-keyscan`
+received no host key and the TCP check could not reach port 2223. The host key
+was not pinned, and no SSH client, App Server RPC, provider auth, model request,
+inference, HA API, entity, or service call occurred. The workflow was canceled
+and runner cleanup passed; HA confirmed the ephemeral key and all probe files
+were absent. This is **BLOCKED** HAOS transport evidence, not an SSH session or
+deployment pass. See the [sanitized attempt](artifacts/ha-green-openssh-app-server-attempt-20261230-02.json).

@@ -2207,7 +2207,7 @@ The probe completed `initialize`, `initialized`, and ephemeral `thread/start` in
 
 Manual dispatch [52644993168](https://github.com/vypdev/habitat/actions/runs/52644993168) on head `172cc9eae6ff11d814c4b245f3c68371770e98b6` passed 286 standard-library tests on `ubuntu-runner-3` in the `vypdev` group (Linux x86_64, Python `3.11.17`): 285 passed and one macOS-only raster test was skipped, in 2.383 seconds. The sampled host reported Bubblewrap `0.11.1`, Landlock ABI 8, AppArmor enabled with unprivileged user namespace restriction `1`, and a failed standalone unprivileged user-namespace probe. The alpha child and startup jobs, HA SSH/identity jobs, and Codex license inventory were all skipped. No provider auth, model catalog, inference, HA API, SSH session, or household data was used; runner process egress was not isolated. This is **PASS** for the synthetic suite only and adds no child-isolation or deployment evidence. R-SEC-02 remains **FAIL**, HAOS remains **BLOCKED**, and F0 remains **NO-GO**. See the [sanitized run artifact](../spikes/f0/artifacts/f0-unit-suite-linux-x64-52644993168.json).
 
-### HA Green to temporary OpenSSH listener attempt (2026-12-30)
+### HA Green to temporary OpenSSH listener reachability follow-up (2026-12-30)
 
 The one authorized manual run [52646163859](https://github.com/vypdev/habitat/actions/runs/52646163859) passed the native x64 synthetic suite (286 tests: 285 passed, one macOS-only skip; Python `3.11.17`; 2.382 seconds). Its HA job started the temporary listener on `ubuntu.runner:2223` with a 360-second deadline. HA Terminal later returned the fixed label `HOST_KEY_SCAN_FAILED` after that window expired. The precise cause is unknown. No SSH session opened, App Server process started, or RPC was sent. The listener stopped and the temporary runner runtime was removed; HA private/public key, known-hosts, and probe-output files were confirmed absent. No provider auth, model catalog, inference, HA API, or household data was used. Runner process egress was not isolated.
 
@@ -2327,3 +2327,23 @@ it does not establish that the stable `0.180.0` built-in `namespace_setup`
 failure is fixed, qualify every child, or qualify either deployment. Stable
 `0.180.0` remains pinned, native x64 child isolation remains **FAIL**, HAOS
 remains **BLOCKED**, and F0 remains **NO-GO**. See the [sanitized artifact](../spikes/f0/artifacts/codex-alpha-thread-start-x64-52670350955.json).
+
+### HA Green to temporary OpenSSH listener attempt (2026-12-30)
+
+Manual run [52671821429](https://github.com/vypdev/habitat/actions/runs/52671821429)
+on commit `6754b2b9c905a2571f3a28c0299ebe6b91b9508e` passed the native Linux
+x86_64 synthetic suite: 287 tests, 286 passed, one macOS-only skip, in 2.621
+seconds on Python `3.11.17`. The approved job installed locked stable Codex
+`0.180.0` with Node `24.20.0`, then announced its temporary listener on
+`ubuntu.runner:2223` with a 360-second deadline. From the authenticated HA Green
+Terminal, DNS resolution succeeded, but `ssh-keyscan` returned zero host keys
+and a bounded TCP check could not reach port 2223. The host key was not pinned;
+no SSH client was started, and no authentication, session, App Server RPC,
+provider auth, model catalog, inference, HA API, entity, or service operation
+occurred. The workflow was canceled after the failed connectivity check; its
+runner runtime cleanup passed. HA confirmed the ephemeral key and probe files
+were absent. The package retrieval from `registry.npmjs.org` happened before
+the listener while runner process egress was not isolated. The cause of the TCP
+failure is unknown. This is **BLOCKED** HAOS transport evidence, not a transport
+pass; R-SEC-02 remains **FAIL**, the Worker remains disabled, and F0 remains
+**NO-GO**. See the [sanitized artifact](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261230-02.json).

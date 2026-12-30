@@ -961,3 +961,13 @@ This remains bounded alpha startup evidence and does not qualify stable
 `0.180.0` built-in child isolation or either deployment. Stable remains
 pinned, R-SEC-02 **FAIL**, HAOS **BLOCKED**, and F0 **NO-GO**. See the
 [sanitized artifact](../spikes/f0/artifacts/codex-alpha-thread-start-x64-52670350955.json).
+
+Manual run [52671821429](https://github.com/vypdev/habitat/actions/runs/52671821429)
+passed 286/287 native x64 synthetic tests. The one authorized temporary
+HA-to-runner listener started on port 2223, but HA Terminal could not reach the
+port and received no SSH host key. The host key was not pinned; no SSH session
+or App Server RPC ran. Both runner and HA temporary state were cleaned up. This
+does not pass the HAOS transport scenario; R-SEC-02 remains **FAIL**, HAOS
+remains **BLOCKED**, and F0 remains **NO-GO**. See the [sanitized attempt
+artifact](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261230-02.json)
+and [F0 validation](f0-validation.md).

@@ -832,3 +832,10 @@ without process-level egress isolation. This does not establish a fix for the
 stable `0.180.0` built-in `namespace_setup` failure or qualify a deployment.
 Keep stable pinned, R-SEC-02 **FAIL**, HAOS **BLOCKED**, the Worker disabled,
 and F0 **NO-GO**. See the [sanitized artifact](../spikes/f0/artifacts/codex-alpha-thread-start-x64-52670350955.json).
+
+Manual run [52671821429](https://github.com/vypdev/habitat/actions/runs/52671821429)
+did not qualify HAOS transport: the temporary listener started on port 2223,
+but HA Terminal could not reach it or verify a host key. No SSH session or App
+Server RPC ran, and runner/HA temporary state was removed. HAOS remains
+**BLOCKED**; the complete per-platform F0 gates remain **NO-GO**. See
+[F0 validation](f0-validation.md) and the [sanitized attempt](../spikes/f0/artifacts/ha-green-openssh-app-server-attempt-20261230-02.json).
