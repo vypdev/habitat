@@ -1,0 +1,29 @@
+{
+  "actions": {
+    "entity_or_service_action": false,
+    "settings_changed": false,
+    "software_installed_or_updated": false,
+    "ssh_login_attempted": false,
+    "system_restarted": false,
+    "worker_rpc_attempted": false
+  },
+  "observed": {
+    "architecture": "aarch64",
+    "healthy": true,
+    "supervisor_version": "2026.12.4",
+    "supported": true,
+    "update_available": false
+  },
+  "observed_at_utc": "2026-12-30T03:12:39Z",
+  "qualification": {
+    "evidence_scope": "Supplements the existing HA Green UI inventory; does not establish a Worker SSH session, pairing, process isolation, or deployment qualification.",
+    "haos_external_worker": "BLOCKED",
+    "result": "PASS for read-only Supervisor status identification only"
+  },
+  "schema": "habitat.f0.home_assistant_supervisor_observation.v1",
+  "source": {
+    "command": "ha supervisor info",
+    "home_assistant_api_request": false,
+    "kind": "read_only_terminal_addon_cli"
+  }
+}

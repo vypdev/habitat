@@ -941,3 +941,23 @@ Manual run [52654795838](https://github.com/vypdev/habitat/actions/runs/52654795
 Manual run [52660866430](https://github.com/vypdev/habitat/actions/runs/52660866430) on commit `f745d373b73470b2bac3b3c8230b7668a10e9c82` passed the 287-test native Linux x64 synthetic suite (286 passed, one macOS-only raster skip; Python `3.11.17`; 2.566 seconds) and one no-auth alpha `thread/start` probe. Exact Codex `0.181.0-alpha.33` on Node `24.20.0` and Bubblewrap `0.11.1` sent only `initialize`, `initialized`, and ephemeral `thread/start`; initialization took 135.354 ms and the exact five synthetic broker schemas were confirmed. All 41 selected outer-Bubblewrap checks passed, including synthetic auth-file, environment, filesystem, PID, IPC, and IPv4/IPv6 boundary controls. No model catalog, turn, tool child, provider auth, or HA was used. Runner process egress was not isolated during npm retrieval. This is a bounded alpha startup pass, not evidence that stable `0.180.0`'s built-in `namespace_setup` failure is fixed, not complete child isolation, and not a deployment qualification. Stable `0.180.0` remains pinned; R-SEC-02 stays **FAIL** and F0 stays **NO-GO**. See the [sanitized artifact](../spikes/f0/artifacts/codex-alpha-thread-start-x64-52660866430.json).
 
 Manual x64 run [52662807771](https://github.com/vypdev/habitat/actions/runs/52662807771) passed 286/287 synthetic tests and the direct/outer Bubblewrap controls. All seven nested variants failed with user_namespace_permission_denied; host and in-outer namespace probes returned EPERM. The sampled AppArmor restriction is not confirmed as the cause of Codex stable 0.180.0's failure. No Codex or deployment gate passed in this run. Keep R-SEC-02 **FAIL**, HAOS **BLOCKED**, and F0 **NO-GO**; see the [sanitized artifact](../spikes/f0/artifacts/bwrap-nested-namespace-x64-52662807771.json).
+
+Read-only `ha supervisor info` confirmed Supervisor `2026.12.4` / `aarch64`,
+healthy and supported, with no Supervisor update available. The existing UI
+record identifies HAOS `18.4` and Core `2026.12.3` (latest listed `2026.12.4`).
+It made no updates or restarts and read no device or entity state. Version
+identification does not qualify the external Worker; HAOS remains **BLOCKED**.
+See the [existing UI inventory](../spikes/f0/artifacts/home-assistant-about-readonly-20261230.json)
+and [sanitized Supervisor follow-up](../spikes/f0/artifacts/home-assistant-supervisor-readonly-20261230.json).
+
+Manual run [52670350955](https://github.com/vypdev/habitat/actions/runs/52670350955)
+passed the 287-test native x64 synthetic suite (286 passed, one macOS-only
+skip) and the one authorized no-auth `0.181.0-alpha.33` initialize,
+initialized, and ephemeral thread/start probe under outer Bubblewrap. The five
+synthetic broker schemas and all 41 selected checks passed. There was no
+provider auth, model catalog, turn, tool child, or HA access; npm retrieval
+used the exact registry host while runner process egress was not isolated.
+This remains bounded alpha startup evidence and does not qualify stable
+`0.180.0` built-in child isolation or either deployment. Stable remains
+pinned, R-SEC-02 **FAIL**, HAOS **BLOCKED**, and F0 **NO-GO**. See the
+[sanitized artifact](../spikes/f0/artifacts/codex-alpha-thread-start-x64-52670350955.json).

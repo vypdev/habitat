@@ -416,6 +416,23 @@ not all installed, and license expressions/notices still need maintainer
 review for dependency choice and redistribution. See the [sanitized
 reconciliation](../spikes/f0/artifacts/stable-runtime-license-reconciliation-20261230.json).
 
+**HAOS target inventory (F0, 2026-12-30).** Read-only UI evidence identifies
+Home Assistant Green with HAOS `18.4`, installed Core `2026.12.3`, and
+Supervisor `2026.12.4`. A read-only `ha supervisor info` follow-up confirmed
+`aarch64`, healthy/supported status, and no Supervisor update available. No
+configuration or software change occurred. This does not satisfy the external
+Worker transport or isolation requirements. See the [UI
+inventory](../spikes/f0/artifacts/home-assistant-about-readonly-20261230.json)
+and [sanitized Supervisor follow-up](../spikes/f0/artifacts/home-assistant-supervisor-readonly-20261230.json).
+
+**Alpha startup follow-up (F0, 2026-12-30).** One authorized native Linux
+x86_64 run of Codex `0.181.0-alpha.33` passed `initialize`, `initialized`,
+and ephemeral `thread/start`, confirmed the five synthetic broker schemas,
+and passed 41 selected outer-Bubblewrap checks. It performed no provider
+authentication, model listing, turn, or tool-child start, and does not qualify
+stable `0.180.0` child isolation or either deployment. See the [sanitized
+artifact](../spikes/f0/artifacts/codex-alpha-thread-start-x64-52670350955.json).
+
 ## Conversation and turn state
 
 Conversation states are `creating, ready, active, interrupted, auth_required, archived, recovery_required`. App Server reports Codex turn state separately from Habitat job state. A successful `turn/completed` report alone grants no permission to publish and supplies no validation evidence.

@@ -922,3 +922,19 @@ the transport decision unchanged and does not close any F0 isolation or
 deployment gate. See the [sanitized reconciliation](../../spikes/f0/artifacts/stable-runtime-license-reconciliation-20261230.json).
 
 Manual suite-only run [52667559053](https://github.com/vypdev/habitat/actions/runs/52667559053) passed 286 of 287 native x64 synthetic tests, with one macOS-only skip. All optional runtime, alpha, HA, and SSH probes were skipped. This does not change the transport decision or qualify child isolation or either deployment; keep the Agent Worker disabled and F0 **NO-GO**. See [F0 validation](../f0-validation.md) and the [sanitized run artifact](../../spikes/f0/artifacts/f0-unit-suite-linux-x64-52667559053.json).
+
+Read-only `ha supervisor info` reported Supervisor `2026.12.4` / `aarch64`,
+healthy and supported, with no Supervisor update available. The existing UI
+inventory records HAOS `18.4` and Core `2026.12.3` (latest listed `2026.12.4`).
+This confirms target metadata only, not a Worker session, RPC, guard, or
+isolation behavior. HAOS remains **BLOCKED** for F0; keep the Worker disabled.
+See the [existing UI inventory](../../spikes/f0/artifacts/home-assistant-about-readonly-20261230.json)
+and [sanitized Supervisor follow-up](../../spikes/f0/artifacts/home-assistant-supervisor-readonly-20261230.json).
+
+Manual alpha run [52670350955](https://github.com/vypdev/habitat/actions/runs/52670350955)
+passed one bounded native x64 `0.181.0-alpha.33` initialize/initialized/thread-start
+probe and all 41 selected outer-Bubblewrap checks. It sent no model turn and
+started no tool child; runner process egress was not isolated during package
+retrieval. This does not change the stable `0.180.0` pin or qualify complete
+child isolation, product integration, standalone Compose, or HAOS. Keep the
+Worker disabled and F0 **NO-GO**. See the [sanitized alpha artifact](../../spikes/f0/artifacts/codex-alpha-thread-start-x64-52670350955.json).

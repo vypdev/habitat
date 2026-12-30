@@ -2292,3 +2292,38 @@ No provider auth, model listing, inference, HA request, or SSH session
 occurred. This is **PASS** for the synthetic suite only, not for runtime child
 isolation or a deployment. F0 remains **NO-GO** and the Agent Worker stays
 disabled. See the [sanitized run artifact](../spikes/f0/artifacts/f0-unit-suite-linux-x64-52667559053.json).
+
+### Read-only HA Green Supervisor status follow-up (2026-12-30)
+
+The existing read-only UI record identifies Home Assistant Green, HAOS `18.4`,
+Supervisor `2026.12.4`, installed Core `2026.12.3`, and latest Core `2026.12.4`.
+This session ran the read-only `ha supervisor info` command and confirmed
+Supervisor architecture `aarch64`, `healthy=true`, `supported=true`, and
+`update_available=false`. No update, restart, configuration change,
+entity/device state read, service call, SSH login, or Worker RPC occurred.
+See the [existing UI inventory](../spikes/f0/artifacts/home-assistant-about-readonly-20261230.json)
+and [sanitized Supervisor follow-up](../spikes/f0/artifacts/home-assistant-supervisor-readonly-20261230.json).
+This verifies the real HAOS target metadata only. It does not qualify external
+Worker reachability/session lifecycle, network or child isolation, or the
+deployment; HAOS remains **BLOCKED** for F0 and the Agent Worker stays disabled.
+
+### Approved native x64 alpha startup follow-up (2026-12-30)
+
+Manual run [52670350955](https://github.com/vypdev/habitat/actions/runs/52670350955)
+on commit `4751e66439b665ddfe43f069e4549fa81abd6f56` passed the 287-test
+native Linux x86_64 synthetic suite (286 passed, one macOS-only skip; Python
+`3.11.17`; 2.810 seconds) and the single authorized Codex
+`0.181.0-alpha.33` startup probe. The probe ran on `ubuntu-runner-2` with Node
+`24.20.0`, npm `11.19.0`, and Bubblewrap `0.11.1`. It resolved the exact alpha
+package from `registry.npmjs.org` with lifecycle scripts disabled and recorded
+the 7-record npm lock, 38/38 verified bundled source-manifest hashes, and
+seven notice/license files; legal review was not performed. The runtime sent
+only `initialize`, `initialized`, and ephemeral `thread/start`, confirmed the
+five synthetic broker schemas, and passed all 41 selected outer-Bubblewrap
+checks. No provider auth, model catalog, turn, tool child, or HA access
+occurred. Runner process egress was not isolated during package retrieval.
+All other optional jobs were skipped. This is bounded alpha startup evidence;
+it does not establish that the stable `0.180.0` built-in `namespace_setup`
+failure is fixed, qualify every child, or qualify either deployment. Stable
+`0.180.0` remains pinned, native x64 child isolation remains **FAIL**, HAOS
+remains **BLOCKED**, and F0 remains **NO-GO**. See the [sanitized artifact](../spikes/f0/artifacts/codex-alpha-thread-start-x64-52670350955.json).
