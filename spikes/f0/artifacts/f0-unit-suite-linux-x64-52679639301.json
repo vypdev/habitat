@@ -16,6 +16,28 @@
     "runner_group": "vypdev",
     "python_version": "3.11.17"
   },
+  "host_preflight": {
+    "runner_name": "ubuntu-runner-1",
+    "machine_name": "ubuntu-runner",
+    "kernel_release": "7.0.0-48-generic",
+    "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics",
+    "logical_cpu_count": 8,
+    "available_cpu_affinity_count": 8,
+    "cpu_features_observed": [
+      "SSE2",
+      "SSE4.2",
+      "AVX",
+      "AVX2",
+      "BMI1",
+      "BMI2",
+      "FMA",
+      "AES"
+    ],
+    "cgroup_limits": {},
+    "landlock_abi": 8,
+    "seccomp_enforced_before_suite": false,
+    "no_new_privs_before_suite": false
+  },
   "suite": {
     "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
     "tests_run": 287,
@@ -40,5 +62,5 @@
     "temporary_listener_started": false,
     "runner_process_egress_isolation_enforced": false
   },
-  "interpretation": "The native Linux x64 standard-library suite passed during the one-input ARM64 Docker preflight dispatch. It confirms synthetic suite compatibility on this x64 runner only. Provider, model, HA, SSH, and other optional probes did not run; runner process egress was not isolated. This does not qualify Agent Worker isolation or either deployment. F0 remains NO-GO."
+  "interpretation": "The native Linux x64 standard-library suite passed during the one-input ARM64 Docker preflight dispatch. Its host preflight recorded an eight-logical-CPU AMD Ryzen 7 7730U with AVX2/FMA and no exposed cgroup limits; this is runner host metadata, not Worker resource-budget evidence or a low-ISA x86_64 baseline. The suite confirms synthetic test compatibility on this x64 runner only. Provider, model, HA, SSH, and other optional probes did not run; runner process egress was not isolated. This does not qualify Agent Worker isolation or either deployment. F0 remains NO-GO."
 }
