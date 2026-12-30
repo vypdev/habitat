@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "probe_name": "f0_synthetic_standard_library_suite",
+  "workflow_run_id": 52707333584,
+  "workflow_run_url": "https://github.com/vypdev/habitat/actions/runs/52707333584",
+  "run_number": 277,
+  "job_id": 163120851438,
+  "event": "workflow_dispatch",
+  "head_branch": "f0/openssh-pairing-pr-tests",
+  "head_sha": "08a5acddefb6e8c59d91898b0b229e22d0bb79ac",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "native_runner": true,
+    "runner_name": "ubuntu-runner-3",
+    "runner_group": "vypdev",
+    "python": "3.11.17"
+  },
+  "suite": {
+    "result": "pass",
+    "tests_run": 288,
+    "passed": 287,
+    "skipped": 1,
+    "skip_reason": "raster rendering requires macOS sips",
+    "elapsed_seconds": 3.35
+  },
+  "read_only_host_inventory": {
+    "apparmor_enabled": true,
+    "apparmor_profiles_readable": false,
+    "apparmor_restrict_unprivileged_userns": 1,
+    "bubblewrap_available": true,
+    "bubblewrap_version": "0.11.1",
+    "bubblewrap_namespace_and_marker_probe_exit_code": 0,
+    "synthetic_marker_host_readable": true,
+    "synthetic_marker_unavailable_in_bwrap_probe": true,
+    "unprivileged_user_namespace_probe_exit_code": 1,
+    "unshare_available": true,
+    "user_max_user_namespaces": 65753
+  },
+  "provider_authentication": false,
+  "model_catalog_requested": false,
+  "inference": false,
+  "home_assistant_access": false,
+  "runner_process_egress_isolated": false,
+  "interpretation": "The native Linux x86_64 synthetic suite passed 287 tests; one macOS-only raster test was skipped. The read-only host inventory and synthetic Bubblewrap marker check completed; no host policy changed. This is suite and host-preflight evidence only, not Codex child-isolation or deployment qualification. No provider authentication, model catalog, inference, or Home Assistant access occurred."
+}
