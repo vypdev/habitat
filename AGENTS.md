@@ -610,3 +610,13 @@ See [F0 validation](docs/f0-validation.md) and the [sanitized artifact](spikes/f
 A later read-only check from the authenticated HA Green Terminal resolved `ubuntu.runner` to a private IPv4 address; TCP/22 accepted a connection and TCP/2223 did not respond within three seconds. No SSH authentication/session, HA API request, entity read, service call, or configuration change occurred. This confirms reachability only and does not explain the expired one-shot attempt or qualify HAOS. See [the sanitized connectivity artifact](spikes/f0/artifacts/home-assistant-worker-ssh-readonly-connectivity-20261230.json).
 
 Manual no-auth namespace diagnostic [52662807771](https://github.com/vypdev/habitat/actions/runs/52662807771) on head 193d9bac429b79216241c37559847b5386620cb3 passed the native x64 synthetic suite (286 passed, one macOS-only skip). Direct and outer Bubblewrap checks passed; host and in-outer user-namespace probes returned EPERM, and all seven nested variants failed with the sanitized user_namespace_permission_denied signature. AppArmor's restriction was reported as enabled, but causation remains unproven. Codex, auth, model, inference, HA, and external requests were absent; host policy was unchanged. Keep native x64 child isolation **FAIL**, HAOS **BLOCKED**, the Worker disabled, and F0 **NO-GO**. See [F0 validation](docs/f0-validation.md) and the [sanitized diagnostic](spikes/f0/artifacts/bwrap-nested-namespace-x64-52662807771.json).
+
+An offline stable-runtime metadata reconciliation matched all 45 ARM64
+candidate APK name/version records to the existing inventory, with license
+metadata on all 45 records and the same base-image digest. The stable npm lock
+hash matched the native x64 Codex inventory, which contains 38/38 verified
+source-manifest hashes and the bundled voice notice plus seven license files.
+This is metadata consistency only; it is not a reproducible image build or a
+license/redistribution approval. See
+`spikes/f0/artifacts/stable-runtime-license-reconciliation-20261230.json` and
+[F0 validation](docs/f0-validation.md). F0 remains **NO-GO**.

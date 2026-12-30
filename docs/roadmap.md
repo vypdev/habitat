@@ -490,6 +490,16 @@ remain follow-up decisions.
    that tested child path and does not identify the Bubblewrap operation or
    qualify any boundary. Keep R-SEC-02 **FAIL** and F0 **NO-GO**. See the
    [sanitized child artifact](../spikes/f0/artifacts/codex-stable-0.180.0-outer-bwrap-builtin-x64-52627455548.json).
+
+   An offline reconciliation later matched the stable ARM64 candidate's 45
+   exact APK name/version entries to the existing installed-package inventory
+   and confirmed all 45 inventory records contain license metadata. The
+   candidate and inventory share the same base-image digest. The stable npm
+   lock hash also matches the native x64 Codex inventory. This closes only
+   metadata consistency; the candidate image was not rebuilt, dependency
+   notices and license expressions still need maintainer review, and no
+   redistribution approval is implied. See the [sanitized
+   reconciliation](../spikes/f0/artifacts/stable-runtime-license-reconciliation-20261230.json).
 5. Keep F1 blocked until the evidence and required maintainer approvals are
    complete. The [F0 validation record](f0-validation.md) lists the observed
    results and exact remaining qualification gaps.

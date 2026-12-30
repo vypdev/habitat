@@ -2257,3 +2257,25 @@ Bubblewrap 0.11.1 passed the direct and outer namespace/marker controls. Host an
 ### Focused lifecycle and pairing suite rerun (2026-12-30)
 
 On Darwin 27.3.0 ARM64 / Python 3.14.6, the focused synthetic ledger and pairing modules passed 22/22 tests in 0.327 seconds. Coverage included three total attempts, cancellation and revocation barriers, restart reconciliation, uncertain-effect recovery, synthetic SQLite backup/restore without auth material, one-home single-use pairing, key rotation CAS, session closure, and storage-failure behavior. Command: `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v test_job_lifecycle.py test_worker_pairing.py` from `spikes/f0/`. This is in-memory/SQLite unit evidence only; streamed cancellation, actual Core/Worker recovery, product backup packaging, and deployment restore remain unqualified.
+
+### Stable runtime lock and license metadata reconciliation (2026-12-30)
+
+An offline check matched the stable ARM64 candidate APK list to the existing
+installed-package metadata snapshot: all 45 exact `name=version` entries
+matched, and all 45 snapshot records contain a raw license field. The pinned
+Node Alpine base-image digest also matches. The stable npm lock SHA-256
+`fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299` matches
+the native x64 stable Codex inventory. That inventory records 38/38 bundled
+source-manifest hashes and the voice notice plus seven bundled license-file
+hashes. See the [sanitized reconciliation
+artifact](../spikes/f0/artifacts/stable-runtime-license-reconciliation-20261230.json).
+
+This is **PASS** for offline metadata consistency only. The ARM64 license
+snapshot came from a prior image tag; this check did not rebuild or inspect the
+candidate image config, and the Dockerfile/Alpine repository inputs are not
+proven reproducible. The x64 npm snapshot installed 2 of 7 lock records, so
+the remaining platform aliases were not inspected as installed content. Raw
+license expressions, bundled notices, dependency choice, and redistribution
+still need maintainer review. No runtime, external request, provider auth,
+inference, or HA access occurred. No F0 deployment or child-isolation gate
+changes status.

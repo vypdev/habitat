@@ -422,6 +422,14 @@ qualification.
 Neither
 integrated deployment is qualified; both remain required F0 evidence.
 
+An offline consistency check subsequently matched all 45 stable ARM64
+candidate APK name/version records to the existing package metadata snapshot,
+including a license field on each record, and verified the stable npm lock hash
+against the native x64 inventory. This is not a fresh image build, full
+installed-alias review, legal review, or redistribution approval. Keep the
+dependency/notice and deployment gates open; see the [sanitized
+reconciliation](../spikes/f0/artifacts/stable-runtime-license-reconciliation-20261230.json).
+
 ## Planned capability and test inventory
 
 This inventory retains the finer capability IDs and proposed test or entrypoint names from the source. The [active catalog](../specs/catalog.json) owns the area-level Draft SDDs and contains only paths that exist today.

@@ -913,3 +913,10 @@ Manual run [52654795838](https://github.com/vypdev/habitat/actions/runs/52654795
 ## Latest native x64 qualification evidence (2026-12-30)
 
 The latest manual alpha 0.181.0-alpha.33 run [52660866430](https://github.com/vypdev/habitat/actions/runs/52660866430) passed initialize, initialized, and ephemeral thread/start with the five synthetic broker schemas, but launched no tool child. A separate diagnostic [52662807771](https://github.com/vypdev/habitat/actions/runs/52662807771) passed direct and outer Bubblewrap controls and failed all seven nested variants with the sanitized user-namespace permission category. AppArmor's unprivileged namespace restriction was present on that sampled runner; the causal relationship to Codex's stable namespace_setup failure remains unconfirmed. This does not change the selected OpenSSH transport architecture or qualify its product integration, child isolation, or either deployment. Keep the Worker disabled and F0 **NO-GO**. See [F0 validation](../f0-validation.md), the [alpha startup artifact](../../spikes/f0/artifacts/codex-alpha-thread-start-x64-52660866430.json), and the [namespace diagnostic](../../spikes/f0/artifacts/bwrap-nested-namespace-x64-52662807771.json).
+
+An offline runtime metadata reconciliation matched the stable ARM64 candidate's
+45 APK name/version entries to the existing license inventory and the stable
+npm lock digest to the native x64 inventory. This evidence does not establish a
+reproducible image build or approve dependencies or redistribution. It leaves
+the transport decision unchanged and does not close any F0 isolation or
+deployment gate. See the [sanitized reconciliation](../../spikes/f0/artifacts/stable-runtime-license-reconciliation-20261230.json).

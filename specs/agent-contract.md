@@ -404,6 +404,18 @@ close the recorded unwrapped auth-file exposure or qualify every runtime child.
 See the [run artifact](../spikes/f0/artifacts/app-server-outer-bwrap-child-stable-x64-52183814778.json)
 and the complete [F0 decision record](../docs/f0-validation.md).
 
+**Runtime metadata reconciliation (F0, 2026-12-30).** An offline cross-check
+matched all 45 name/version entries in the stable ARM64 candidate APK list to
+the previously captured installed-package inventory; all 45 records carry a
+raw license field, and both records use the same pinned Node Alpine base-image
+digest. The stable npm lock digest also matches the native x64 inventory
+artifact, which records 38/38 bundled source-manifest hashes and the bundled
+voice notice and seven license files. This is metadata-consistency evidence
+only: the candidate image was not rebuilt in this check, platform aliases were
+not all installed, and license expressions/notices still need maintainer
+review for dependency choice and redistribution. See the [sanitized
+reconciliation](../spikes/f0/artifacts/stable-runtime-license-reconciliation-20261230.json).
+
 ## Conversation and turn state
 
 Conversation states are `creating, ready, active, interrupted, auth_required, archived, recovery_required`. App Server reports Codex turn state separately from Habitat job state. A successful `turn/completed` report alone grants no permission to publish and supplies no validation evidence.
