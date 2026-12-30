@@ -1840,19 +1840,20 @@ release or an operational support claim.
 
 | Measure | F0 ceiling | Evidence so far | Gate |
 |---|---:|---|---|
-| App Server initialize response | 5 s | Latest integrated OpenSSH/sandbox ARM64 sample: 222.391 ms | One sample passes; x64 and deployment samples remain |
-| Synthetic broker turn completion | 30 s | Compose host-bridge sample: 16,052.773 ms. Final OpenSSH sample: 15,084.116 ms, completed with all five successful Core callbacks; its typed-result checks were invalidated by a harness shape mismatch. | Timing samples are below the provisional ceiling; final OpenSSH semantic gate remains blocked |
-| Core idle memory | 128 MiB | Integrated OpenSSH/sandbox sample: 3.09 MiB / 128 MiB | Sample passes; workload and target samples remain |
-| Worker idle memory | 512 MiB | Integrated OpenSSH/sandbox sample: 17.92 MiB / 512 MiB, 35 PIDs | Sample passes; workload and target samples remain |
-| Grant revocation and active channel close after cancel | 1 s | Ordering passed in synthetic callback and registry checks; elapsed time not recorded | **BLOCKED** |
-| Restart and safe recovery without replay | 10 s | Synthetic ledger recovery paths pass; integrated restart timing not recorded | **BLOCKED** |
+| App Server initialize response | 5 s | Latest stable ARM64 no-model OpenSSH protocol sample: 238.492 ms; corrected authenticated-turn sample: 253.84 ms | Samples pass; x64 and deployment samples remain |
+| Synthetic broker turn completion | 30 s | Corrected OpenSSH turn sample: 17,286.733 ms; all five callbacks and 18 semantic checks passed, but post-turn auth-copy inspection failed and the composite probe remains failed. | Timing is below the provisional ceiling; finalization and semantic gate remain blocked |
+| Core idle memory | 128 MiB | Latest recorded idle sample: 3.098 MiB / 128 MiB, 0.00% CPU, 4 PIDs | Idle sample passes; workload and target samples remain |
+| Worker idle memory | 512 MiB | Latest recorded idle sample: 15.41 MiB / 512 MiB, 0.15% CPU, 25 PIDs | Idle sample passes; workload and target samples remain |
+| Grant revocation and active channel close after cancel | 1 s | Local synthetic SQLite ledger benchmark (50 samples): cancel plus in-process no-op revocation callback median 1.813 ms, p95 2.238 ms, max 3.404 ms. It did not close an SSH channel or cancel a stream. See the [sanitized measurement](../spikes/f0/artifacts/job-lifecycle-latency-darwin-arm64-20261230.json). | Ledger segment is below the numeric ceiling; integrated channel and streaming cancellation remain **BLOCKED** |
+| Restart and safe recovery without replay | 10 s | Local synthetic SQLite ledger benchmark (50 samples): reopen ledger plus orphan recovery median 3.179 ms, p95 4.103 ms, max 4.857 ms. This reused the process and did not restart a Worker. See the [sanitized measurement](../spikes/f0/artifacts/job-lifecycle-latency-darwin-arm64-20261230.json). | Ledger segment is below the numeric ceiling; integrated restart and recovery remain **BLOCKED** |
 
-The integrated OpenSSH/sandbox resource sample was captured after initialize
+The recorded OpenSSH/sandbox resource sample was captured after initialize
 and before stdin EOF; its instantaneous CPU values were Core 0.00% and Worker
-0.06%. Do not treat
-that sample as sustained CPU performance. The full job-cancel, reconnect, and
-restore budgets still require measurements on native ARM64, native x64 where
-claimed, standalone Compose, and genuine HAOS plus external Worker.
+0.15%. Do not treat that sample as sustained CPU performance. The lifecycle
+benchmark measures only SQLite transitions with an in-process no-op callback.
+The full job-cancel, channel-close, streamed cancellation, reconnect, restart,
+and restore budgets still require measurements on native ARM64, native x64
+where claimed, standalone Compose, and genuine HAOS plus external Worker.
 
 ## F0 checklist
 

@@ -1,0 +1,38 @@
+{
+  "schema": "habitat.f0.synthetic_lifecycle_measurement.v1",
+  "observed_at_utc": "2026-12-30T00:19:04Z",
+  "command": "python3 spikes/f0/measure_synthetic_lifecycle.py --samples 50",
+  "host": {
+    "system": "Darwin",
+    "release": "27.3.0",
+    "machine": "arm64",
+    "python": "3.14.6"
+  },
+  "samples_per_operation": 50,
+  "measurements": {
+    "cancel_with_in_process_noop_revoke_callback": {
+      "median_ms": 1.813,
+      "p95_ms": 2.238,
+      "max_ms": 3.404,
+      "numeric_reference_budget_ms": 1000,
+      "ledger_segment_below_reference_budget": true
+    },
+    "ledger_reopen_and_recover_orphan_with_in_process_noop_revoke_callback": {
+      "median_ms": 3.179,
+      "p95_ms": 4.103,
+      "max_ms": 4.857,
+      "numeric_reference_budget_ms": 10000,
+      "ledger_segment_below_reference_budget": true
+    }
+  },
+  "scope": {
+    "synthetic_data_only": true,
+    "revoke_callback": "in-process no-op",
+    "actual_ssh_channel_close_measured": false,
+    "streaming_turn_cancellation_measured": false,
+    "worker_process_restart_measured": false,
+    "provider_or_home_assistant_access": false,
+    "temporary_data_removed": true,
+    "qualification": "PARTIAL: timings cover only the synthetic SQLite ledger segment and do not close integrated cancellation or restart-recovery gates"
+  }
+}
