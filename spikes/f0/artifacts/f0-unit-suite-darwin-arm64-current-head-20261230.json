@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-30",
+  "tested_commit": "d0596aa0d3b9d5cf92766e054200e44ff95b71b7",
+  "target": {
+    "os": "Darwin",
+    "os_version": "27.3.1",
+    "architecture": "arm64",
+    "python_version": "3.14.6",
+    "execution": "local synthetic suite with loopback access"
+  },
+  "restricted_sandbox_attempt": {
+    "result": "failed_before_test_completion",
+    "tests_run": 287,
+    "failed": 1,
+    "errors": 3,
+    "category": "loopback_bind_permission_denied",
+    "interpretation": "The command sandbox denied synthetic listeners on 127.0.0.1; the HTTP-server assertion failed after its listener could not start."
+  },
+  "suite": {
+    "command": "cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+    "result": "pass",
+    "tests_run": 287,
+    "passed": 286,
+    "skipped": 1,
+    "skipped_test": "Linux-only kernel enforcement test",
+    "failed": 0,
+    "errors": 0,
+    "duration_seconds": 2.874
+  },
+  "scope": {
+    "synthetic_data_only": true,
+    "loopback_listeners_used": true,
+    "external_network_requests": false,
+    "provider_authentication": false,
+    "model_catalog_or_inference": false,
+    "home_assistant_api": false,
+    "household_data": false,
+    "docker_or_orbstack": false,
+    "deployment_qualification": false
+  },
+  "interpretation": "The current checkout's Darwin ARM64 standard-library suite passes when the tests may bind their documented synthetic loopback listeners. This is native macOS suite evidence only; it does not qualify Linux ARM64, standalone Compose, Codex child isolation, external egress, HAOS, or either deployment. F0 remains NO-GO."
+}
