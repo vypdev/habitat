@@ -15,6 +15,7 @@ jobs:
         - self-hosted
         - windows
         - x64
+        - habitat-f0-windows-docker
     timeout-minutes: 4
     defaults:
       run:
@@ -87,32 +88,35 @@ jobs:
           catch {
             Stop-Blocked 'docker_endpoint_parse_failed'
           }
-          if ($endpoint -notmatch '^npipe:/{2,4}\./pipe/(docker_engine|dockerDesktopLinuxEngine)$') {
+          if ($endpoint -notmatch '^npipe:/{2,4}\./pipe/docker_engine$') {
             $report['docker_endpoint_category'] = 'not_allowlisted_local_named_pipe'
             Stop-Blocked 'docker_endpoint_not_local_named_pipe'
           }
           $report['docker_endpoint_category'] = 'local_named_pipe'
 
-          $infoOutput = & $docker.Source info --format '{{json .}}' 2>$null
+          $infoOutput = & $docker.Source info --format '{{.OSType}}|{{.Architecture}}|{{.ServerVersion}}|{{.KernelVersion}}|{{.NCPU}}|{{.MemTotal}}' 2>$null
           $infoExitCode = $LASTEXITCODE
           if ($infoExitCode -ne 0) {
             $report['docker_cli_exit_code'] = $infoExitCode
             Stop-Blocked 'docker_daemon_unavailable'
           }
-          try {
-            $info = $infoOutput | ConvertFrom-Json -ErrorAction Stop
-          }
-          catch {
+          $infoFields = [string]($infoOutput | Out-String).Trim() -split '\|', 6
+          if ($infoFields.Length -ne 6) {
             Stop-Blocked 'docker_info_parse_failed'
           }
 
           $report['docker_server_reachable'] = $true
-          $report['docker_ostype'] = [string]$info.OSType
-          $report['docker_architecture'] = [string]$info.Architecture
-          $report['docker_server_version'] = [string]$info.ServerVersion
-          $report['docker_linux_kernel_version'] = [string]$info.KernelVersion
-          $report['docker_cpu_count'] = [int]$info.NCPU
-          $report['docker_memory_bytes'] = [long]$info.MemTotal
+          $report['docker_ostype'] = $infoFields[0].Trim()
+          $report['docker_architecture'] = $infoFields[1].Trim()
+          $report['docker_server_version'] = $infoFields[2].Trim()
+          $report['docker_linux_kernel_version'] = $infoFields[3].Trim()
+          try {
+            $report['docker_cpu_count'] = [int]$infoFields[4].Trim()
+            $report['docker_memory_bytes'] = [long]$infoFields[5].Trim()
+          }
+          catch {
+            Stop-Blocked 'docker_info_resource_parse_failed'
+          }
 
           if ($report['docker_ostype'] -ne 'linux') {
             Stop-Blocked 'linux_container_engine_unavailable'
