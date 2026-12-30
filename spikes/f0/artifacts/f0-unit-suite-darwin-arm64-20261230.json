@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-30",
+  "target": {
+    "os": "Darwin",
+    "architecture": "arm64",
+    "python_version": "3.14.6",
+    "execution": "local; synthetic loopback only"
+  },
+  "command": "cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+  "suite": {
+    "tests_run": 286,
+    "passed": 284,
+    "skipped": 1,
+    "failed": 1,
+    "duration_seconds": 7.771
+  },
+  "focused_protocol_module": {
+    "command": "cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v test_openssh_app_server_protocol_probe",
+    "tests_run": 20,
+    "passed": 20,
+    "failed": 0,
+    "duration_seconds": 0.148
+  },
+  "failure": {
+    "test": "test_mcp_http.McpHttpTests.test_bearer_auth_initialize_and_exact_tool_catalog",
+    "category": "synthetic_http_child_startup_timeout",
+    "timeout_seconds": 5,
+    "isolated_rerun_duration_seconds": 5.015
+  },
+  "diagnostic": {
+    "child_import_completed": true,
+    "server_constructor_completed": false,
+    "port_file_created": false,
+    "child_exited_before_cleanup": false,
+    "stderr_bytes": 0,
+    "raw_stderr_retained": false,
+    "temporary_child_terminated": true,
+    "temporary_state_removed": true
+  },
+  "scope": {
+    "provider_authentication": false,
+    "model_catalog_or_inference": false,
+    "home_assistant_api": false,
+    "household_data": false,
+    "external_network": false
+  },
+  "interpretation": "The synthetic suite did not pass on this Darwin child-process path. The isolated test and a marker-only reproduction show that the child imported the server module but did not complete construction of its local listener or create the port file within the timeout; the child remained alive with no stderr and was terminated and cleaned up. The exact cause is unknown. Previous native Linux x64 and OrbStack Linux ARM64 suite passes remain target-specific evidence and do not resolve this Darwin result. This local failure does not qualify or disqualify an Agent Worker deployment; F0 remains NO-GO."
+}
