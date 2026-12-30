@@ -45,12 +45,13 @@ child and descendant (25/24), and one synthetic MCP child and descendant
 exposure remains a failure for that tested path, and the initial
 `executable_missing` result remains unexplained. Separate native x64 alpha
 `0.181.0-alpha.33` startup-only probes, including current-head run
-[52690447190](https://github.com/vypdev/habitat/actions/runs/52690447190),
+[52695797883](https://github.com/vypdev/habitat/actions/runs/52695797883),
 passed only initialize/initialized/thread-start and selected outer-boundary
 checks; the stable pin remains `0.180.0`. Neither
 result qualifies every child, parent egress, model-originated tool calls, or
 an integrated deployment. Alpha startup runs [52660866430](https://github.com/vypdev/habitat/actions/runs/52660866430)
 and [52690447190](https://github.com/vypdev/habitat/actions/runs/52690447190)
+and [52695797883](https://github.com/vypdev/habitat/actions/runs/52695797883)
 passed only `initialize`, `initialized`, and `thread/start`, without a tool
 child. The later one-shot alpha built-in/MCP child probe
 [52674876345](https://github.com/vypdev/habitat/actions/runs/52674876345)
