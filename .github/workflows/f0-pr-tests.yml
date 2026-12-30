@@ -104,7 +104,7 @@ on:
         type: boolean
         default: false
       ha_observed_ssh_ed25519_fingerprint:
-        description: SHA256 fingerprint observed from HA Green; only input validity and a boolean match are emitted by the selected job
+        description: Public fingerprint observed from HA Green; read from the dispatch event, with only validity and boolean match in the probe JSON
         required: false
         type: string
         default: ""
@@ -609,7 +609,6 @@ jobs:
         shell: bash
         env:
           PYTHONPATH: ${{ github.workspace }}/spikes/f0
-          HA_OBSERVED_SSH_ED25519_FINGERPRINT: ${{ inputs.ha_observed_ssh_ed25519_fingerprint }}
         run: |
           set -eu
           policy_key_dir="$RUNNER_TEMP/f0-runner-sshd-policy-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
@@ -690,7 +689,19 @@ jobs:
                           break
 
           user = getpass.getuser()
-          observed_ha_fingerprint = os.environ.get("HA_OBSERVED_SSH_ED25519_FINGERPRINT", "")
+          event_path = os.environ.get("GITHUB_EVENT_PATH", "")
+          event_inputs = {}
+          if event_path:
+              try:
+                  event_payload = json.loads(pathlib.Path(event_path).read_text(encoding="utf-8"))
+                  event_inputs = event_payload.get("inputs", {})
+                  if not isinstance(event_inputs, dict):
+                      event_inputs = {}
+              except (OSError, json.JSONDecodeError):
+                  event_inputs = {}
+          observed_ha_fingerprint = event_inputs.get("ha_observed_ssh_ed25519_fingerprint", "")
+          if not isinstance(observed_ha_fingerprint, str):
+              observed_ha_fingerprint = ""
           local_host_fingerprint = None
           local_host_fingerprint_source = "unavailable"
           local_host_key_scan_attempted = False
