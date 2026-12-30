@@ -54,6 +54,15 @@ checks do not qualify the Agent Worker security boundary, container isolation,
 packaging, or a supported deployment. Additional workflow capability remains
 limited to the maintainer-authorized PR and manual-dispatch scope.
 
+A separate manual-only workflow,
+`.github/workflows/f0-windows-x64-docker-preflight.yml`, is available for a
+Windows x64 host that may provide a local Linux AMD64 Docker engine. It targets
+only the `vypdev` group with the custom `habitat-f0-windows-docker` label. The
+read-only preflight accepts only the local Docker named pipe and records
+selected daemon platform/version fields; it creates no container or network.
+It has not run, so Windows x64 remains an unqualified candidate. Neither F0
+workflow subscribes to `push` or `pull_request:synchronize`.
+
 The one manual dispatch [52314297276](https://github.com/vypdev/habitat/actions/runs/52314297276) enabled only `run_bwrap_nested_namespace_diagnostic`. Its native Linux x64 suite passed 266/267 tests, with one macOS-only skip; the diagnostic passed direct and outer Bubblewrap controls and projected nested failure as `namespace_setup` without retaining raw stderr. It used no Codex, credentials, model, inference, HA, or external network. This runner diagnostic is not deployment qualification. See the [sanitized artifact](../spikes/f0/artifacts/bwrap-nested-namespace-x64-52314297276.json).
 
 The manual-only `run_ha_runner_app_server_ssh_probe` input starts a temporary
