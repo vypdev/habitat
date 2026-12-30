@@ -401,6 +401,7 @@
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52800485645.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52802464580.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52803653354.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52828731294.json",
         "spikes/f0/architectural_tool_schema_lock.v1.json"
       ]
     },
@@ -671,7 +672,8 @@
         "spikes/f0/artifacts/worker-pairing-revoke-store-failure-darwin-arm64-20261230.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52800485645.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52802464580.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52803653354.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52803653354.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52828731294.json"
       ]
     },
     {
@@ -944,7 +946,8 @@
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52756017988.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52800485645.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52802464580.json",
-        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52803653354.json"
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52803653354.json",
+        "spikes/f0/artifacts/f0-unit-suite-linux-x64-52828731294.json"
       ]
     }
   ]
