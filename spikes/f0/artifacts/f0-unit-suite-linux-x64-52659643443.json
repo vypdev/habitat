@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-30",
+  "workflow_run": {
+    "repository": "vypdev/habitat",
+    "run_id": 52659643443,
+    "run_number": 255,
+    "job_id": 162964460955,
+    "head_sha": "668dbff62182b13d3f8c563336ac92c7c83b1bce",
+    "branch": "f0/openssh-pairing-pr-tests",
+    "event": "workflow_dispatch"
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "runner_group": "vypdev",
+    "python_version": "3.11.17"
+  },
+  "suite": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+    "tests_run": 287,
+    "passed": 286,
+    "skipped": 1,
+    "failed": 0,
+    "duration_seconds": 2.894
+  },
+  "optional_jobs": {
+    "all_inputs_enabled": false,
+    "all_optional_jobs_skipped": true,
+    "jobs_skipped": [
+      "Stable Codex 0.180.0 locked startup on native ARM64 Docker",
+      "Codex 0.181.0-alpha.33 isolated thread/start on native Linux x64",
+      "HA Green to temporary isolated App Server over OpenSSH",
+      "Stable Codex license inventory on native x64",
+      "Compare direct and nested Bubblewrap namespace setup",
+      "Compare HA-observed SSH host identity",
+      "Codex 0.181.0-alpha.33 built-in and MCP child containment on native Linux x64"
+    ]
+  },
+  "scope": {
+    "provider_authentication": false,
+    "model_catalog_or_inference": false,
+    "home_assistant_api": false,
+    "household_data": false,
+    "ssh_session_started": false,
+    "temporary_listener_started": false,
+    "docker_or_compose_probe": false,
+    "runner_process_egress_isolation_enforced": false
+  },
+  "interpretation": "The native Linux x64 standard-library suite passed on the commit containing the Darwin synthetic HTTP reverse-DNS fix. This confirms cross-platform suite compatibility only. The workflow's DNS and local port preflight ran, while all optional runtime, HA, and ARM64 Compose jobs were skipped. The run does not qualify Codex child isolation, provider egress, HAOS, or standalone Compose. F0 remains NO-GO."
+}
