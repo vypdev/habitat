@@ -212,6 +212,14 @@ synthetic public pairing-state recovery only. Private-key recovery,
 backup/restore, product Core-to-Worker coordination, and integrated deployment
 remain open.
 
+On 2026-12-30, the authenticated HA Green Terminal resolved `ubuntu.runner`,
+reached TCP/22, and received the same Ed25519 host-key fingerprint as the
+earlier HA observation correlated to runner-local key evidence in run
+52186776222. The current runner instance and the daemon's effective
+authorized-keys path were not verified; no SSH authentication or session was
+opened. This is reachability and fingerprint-continuity evidence only, not a
+paired Worker channel. See the [sanitized observation](../spikes/f0/artifacts/home-assistant-worker-hostkey-continuity-20261230.json).
+
 A separate direct App Server process smoke on native OrbStack ARM64 installed
 Landlock ABI 10 and seccomp before `exec`. Parent positive controls opened a
 synthetic auth marker and created/reaped a child; the App Server could not
