@@ -480,6 +480,66 @@ print(json.dumps({
             if process.stderr is not None:
                 process.stderr.close()
 
+    def test_first_stream_delta_triggers_correlated_interrupt_and_waits_for_terminal(self):
+        source = r'''
+import json, sys
+thread_id = "thread-synth-ssh"
+turn_id = "turn-synth-ssh"
+print(json.dumps({
+    "jsonrpc": "2.0", "method": "turn/started",
+    "params": {"threadId": thread_id, "turn": {"id": turn_id, "status": "inProgress"}},
+}), flush=True)
+print(json.dumps({
+    "jsonrpc": "2.0", "method": "item/agentMessage/delta",
+    "params": {"threadId": thread_id, "turnId": turn_id, "delta": "synthetic"},
+}), flush=True)
+request = json.loads(sys.stdin.readline())
+valid = request == {
+    "jsonrpc": "2.0", "id": "f0-interrupt-turn-synth-ssh",
+    "method": "turn/interrupt",
+    "params": {"threadId": thread_id, "turnId": turn_id},
+}
+response = {"jsonrpc": "2.0", "id": request.get("id")}
+if valid:
+    response["result"] = {}
+else:
+    response["error"] = {"code": -32602, "message": "wrong interrupt scope"}
+print(json.dumps(response), flush=True)
+print(json.dumps({
+    "jsonrpc": "2.0", "method": "turn/completed",
+    "params": {"threadId": thread_id,
+                "turn": {"id": turn_id, "status": "interrupted" if valid else "completed"}},
+}), flush=True)
+'''
+        process = subprocess.Popen(
+            [sys.executable, "-c", source], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE, env={
+                "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8",
+                **({"LD_LIBRARY_PATH": os.environ["LD_LIBRARY_PATH"]} if os.environ.get("LD_LIBRARY_PATH") else {}),
+            },
+        )
+        evidence = {}
+        try:
+            terminal = wait_for_turn_terminal(
+                process, thread_id="thread-synth-ssh", turn_id="turn-synth-ssh",
+                timeout=3, server_request_handler=lambda _message: {},
+                interrupt_after_first_delta=True, interrupt_evidence=evidence,
+            )
+            self.assertEqual(terminal, {"id": "turn-synth-ssh", "status": "interrupted"})
+            self.assertEqual(evidence, {
+                "first_delta_observed": True,
+                "interrupt_sent": True,
+                "interrupt_acknowledged": True,
+            })
+        finally:
+            if process.stdin is not None:
+                process.stdin.close()
+            process.wait(timeout=3)
+            if process.stdout is not None:
+                process.stdout.close()
+            if process.stderr is not None:
+                process.stderr.close()
+
 
 if __name__ == "__main__":
     unittest.main()

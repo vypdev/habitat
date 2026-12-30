@@ -873,10 +873,20 @@ def wait_for_turn_terminal(
     turn_id: str,
     timeout: float,
     server_request_handler,
+    interrupt_after_first_delta: bool = False,
+    interrupt_evidence: dict | None = None,
 ) -> dict | None:
     """Read App Server notifications and answer dynamic tool callbacks over SSH stdio."""
     if process.stdout is None:
         raise ProbeError("ssh_stdout_missing_for_turn")
+    evidence = interrupt_evidence if interrupt_evidence is not None else {}
+    if interrupt_after_first_delta:
+        evidence.update({
+            "first_delta_observed": False,
+            "interrupt_sent": False,
+            "interrupt_acknowledged": False,
+        })
+    interrupt_request_id = f"f0-interrupt-{turn_id}"
     selector = selectors.DefaultSelector()
     selector.register(process.stdout, selectors.EVENT_READ)
     buffer = bytearray()
@@ -898,12 +908,37 @@ def wait_for_turn_terminal(
                     continue
                 if not isinstance(message, dict):
                     continue
+                if interrupt_after_first_delta and message.get("id") == interrupt_request_id:
+                    evidence["interrupt_acknowledged"] = "error" not in message
+                    continue
                 if isinstance(message.get("method"), str) and "id" in message:
                     response = server_request_handler(message)
                     if process.stdin is None:
                         raise ProbeError("ssh_stdin_missing_for_tool_callback")
                     process.stdin.write((json.dumps(response, separators=(",", ":")) + "\n").encode())
                     process.stdin.flush()
+                    continue
+                if (
+                    interrupt_after_first_delta
+                    and message.get("method") == "item/agentMessage/delta"
+                ):
+                    params = message.get("params") if isinstance(message.get("params"), dict) else {}
+                    if params.get("threadId") == thread_id and params.get("turnId") == turn_id:
+                        evidence["first_delta_observed"] = True
+                        if not evidence["interrupt_sent"]:
+                            if process.stdin is None:
+                                raise ProbeError("ssh_stdin_missing_for_turn_interrupt")
+                            interrupt_request = {
+                                "jsonrpc": "2.0",
+                                "id": interrupt_request_id,
+                                "method": "turn/interrupt",
+                                "params": {"threadId": thread_id, "turnId": turn_id},
+                            }
+                            process.stdin.write(
+                                (json.dumps(interrupt_request, separators=(",", ":")) + "\n").encode()
+                            )
+                            process.stdin.flush()
+                            evidence["interrupt_sent"] = True
                     continue
                 if message.get("method") != "turn/completed":
                     continue
