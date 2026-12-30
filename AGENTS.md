@@ -45,12 +45,12 @@ child and descendant (25/24), and one synthetic MCP child and descendant
 exposure remains a failure for that tested path, and the initial
 `executable_missing` result remains unexplained. Separate native x64 alpha
 `0.181.0-alpha.33` startup-only probes, including
-[52670350955](https://github.com/vypdev/habitat/actions/runs/52670350955),
+[52682208331](https://github.com/vypdev/habitat/actions/runs/52682208331),
 passed only initialize/initialized/thread-start and selected outer-boundary
 checks; the stable pin remains `0.180.0`. Neither
 result qualifies every child, parent egress, model-originated tool calls, or
 an integrated deployment. Alpha startup runs [52660866430](https://github.com/vypdev/habitat/actions/runs/52660866430)
-and [52670350955](https://github.com/vypdev/habitat/actions/runs/52670350955)
+and [52682208331](https://github.com/vypdev/habitat/actions/runs/52682208331)
 passed only `initialize`, `initialized`, and `thread/start`, without a tool
 child. The later one-shot alpha built-in/MCP child probe
 [52674876345](https://github.com/vypdev/habitat/actions/runs/52674876345)
@@ -60,9 +60,9 @@ used no provider auth, model catalog, turn, or HA; cleanup passed. The stable
 `0.180.0` pin remains unchanged and native x64 child isolation remains
 **FAIL**. Keep the Agent Worker disabled; see [F0 validation](docs/f0-validation.md).
 
-Manual native ARM64 run [52679639301](https://github.com/vypdev/habitat/actions/runs/52679639301) confirmed the macOS ARM64 host but stopped before Docker server discovery because no CLI was executable in inherited `PATH`, `~/.orbstack/bin`, or `~/.docker/bin`. The workflow installs no CLI; standalone ARM64 remains **BLOCKED** and is not qualified. See the [sanitized preflight artifact](spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52679639301.json). The previous run [52678646826](https://github.com/vypdev/habitat/actions/runs/52678646826) checked only `PATH` and `~/.orbstack/bin`.
+Manual native ARM64 run [52683337974](https://github.com/vypdev/habitat/actions/runs/52683337974) confirmed the macOS ARM64 host but stopped before Docker server discovery because no CLI was executable in inherited `PATH`, `~/.orbstack/bin`, `~/.docker/bin`, `/usr/local/bin`, or `/opt/homebrew/bin`. The workflow installs no CLI; standalone ARM64 remains **BLOCKED** and is not qualified. See the [sanitized preflight artifact](spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52683337974.json). Earlier run [52679639301](https://github.com/vypdev/habitat/actions/runs/52679639301) checked only the first three search locations.
 
-In the same run, the native Linux x64 synthetic suite passed 286/287 tests (one macOS-only raster skip; Python `3.11.17`; 2.544 seconds) on `ubuntu-runner-1`, an eight-logical-CPU AMD Ryzen 7 7730U host with AVX2/FMA and no exposed cgroup limits. This is suite-host metadata only, not a Worker budget measurement or low-ISA baseline. Only the ARM64 no-auth Docker preflight was selected; no provider, model, or HA work ran. See the [sanitized suite artifact](spikes/f0/artifacts/f0-unit-suite-linux-x64-52679639301.json).
+In run 52683337974, the native Linux x64 synthetic suite passed 286/287 tests (one macOS-only raster skip; Python `3.11.17`; 3.249 seconds). This is suite evidence only, not a Worker budget measurement or low-ISA baseline. Only the ARM64 no-auth Docker preflight was selected; no provider, model, or HA work ran. See the [sanitized suite artifact](spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52683337974.json).
 
 ## Documentation and conflicts
 
