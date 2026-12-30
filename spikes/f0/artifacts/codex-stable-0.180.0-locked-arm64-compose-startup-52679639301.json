@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "probe_name": "codex_stable_0.180.0_native_arm64_compose_startup_preflight",
+  "workflow_run_id": 52679639301,
+  "workflow_run_url": "https://github.com/vypdev/habitat/actions/runs/52679639301",
+  "run_number": 263,
+  "job_id": 163030350988,
+  "job_url": "https://github.com/vypdev/habitat/actions/runs/52679639301/job/163030350988",
+  "event": "workflow_dispatch",
+  "head_branch": "f0/openssh-pairing-pr-tests",
+  "head_sha": "797fba8ad685a46c3984f471aa0a00d0f06c7e5e",
+  "observed_date": "2026-12-30",
+  "target": {
+    "runner_group": "vypdev",
+    "host_os": "Darwin",
+    "host_architecture": "arm64",
+    "native_host_check_passed": true,
+    "docker_server_platform": "not_observed"
+  },
+  "selected_inputs": [
+    "run_codex_native_arm64_locked_startup_probe"
+  ],
+  "compose_probe": {
+    "result": "blocked_before_runtime_probe",
+    "failed_step": "Verify Apple Silicon host and native Linux ARM64 Docker server",
+    "failure_category": "docker_cli_not_found_in_runner_path_or_standard_user_paths",
+    "sanitized_error": "docker_cli_missing",
+    "searched_locations": [
+      "inherited_PATH",
+      "~/.orbstack/bin",
+      "~/.docker/bin"
+    ],
+    "docker_version_succeeded": false,
+    "docker_compose_version_succeeded": false,
+    "docker_image_build_started": false,
+    "container_or_network_created_by_probe": false,
+    "app_server_started": false,
+    "app_server_rpc_sent": false,
+    "proxy_destination_tested": false,
+    "authenticated": false,
+    "model_list_called": false,
+    "model_turn_started": false,
+    "inference": false,
+    "home_assistant_access": false,
+    "household_data_used": false
+  },
+  "cleanup": {
+    "cleanup_step_ran": true,
+    "temporary_docker_client_config_created": false,
+    "probe_created_compose_resources": false,
+    "probe_temporary_files_created": false
+  },
+  "job_conclusion": "failure",
+  "interpretation": "The manual workflow selected only the synthetic native ARM64 Compose preflight. It confirmed the macOS ARM64 host, then found no executable Docker CLI in PATH, the OrbStack user CLI directory, or the Docker Desktop user CLI directory. Docker server and Compose were not inspected, and no image, container, runtime, RPC, auth, model request, inference, or Home Assistant access occurred. Cleanup passed. This is a runner tool availability BLOCKED result; standalone ARM64 Compose remains unqualified and F0 remains NO-GO."
+}
