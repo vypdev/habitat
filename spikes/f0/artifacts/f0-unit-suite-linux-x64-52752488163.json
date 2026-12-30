@@ -5,6 +5,21 @@
   "head_branch": "f0/openssh-pairing-pr-tests",
   "head_sha": "6e43227e736d5ad94a59d0397a1434c6fb932b81",
   "home_assistant_access": false,
+  "host_bubblewrap_preflight": {
+    "apparmor_bwrap_userns_restrict_active": null,
+    "apparmor_enabled": true,
+    "apparmor_profiles_readable": false,
+    "apparmor_restrict_unprivileged_userns": 1,
+    "apparmor_unpriv_bwrap_profile_active": null,
+    "bwrap_available": true,
+    "bwrap_namespace_and_marker_probe_exit_code": 0,
+    "bwrap_version": "bubblewrap 0.11.1",
+    "interpretation": "On the separate suite runner, the unprivileged user-namespace self-test returned 1 while the outer Bubblewrap marker control passed. AppArmor was enabled and apparmor_restrict_unprivileged_userns was 1; profiles were unreadable. This is a runner prerequisite observation, not proof of the alpha command/exec failure cause.",
+    "synthetic_marker_unavailable_in_bwrap_probe": true,
+    "unprivileged_user_namespace_probe_exit_code": 1,
+    "unshare_available": true,
+    "user_max_user_namespaces": 65753
+  },
   "inference": false,
   "interpretation": "The native Linux x86_64 standard-library suite passed 292 tests and skipped one macOS-only raster test. No provider authentication, model catalog, inference, Home Assistant access, or household data was used. The workflow failed in the separate authorized alpha child probe because its built-in command/exec failed at namespace_setup and MCP returned zero tools without child reports. This suite does not qualify child isolation or a deployment.",
   "job_id": 163272666247,
@@ -27,7 +42,8 @@
     "native_runner": true,
     "os": "Linux",
     "python": "3.11.17",
-    "runner_group": "vypdev"
+    "runner_group": "vypdev",
+    "runner_name_observed": "ubuntu-runner-1"
   },
   "workflow_conclusion": "failure",
   "workflow_run_id": 52752488163,
