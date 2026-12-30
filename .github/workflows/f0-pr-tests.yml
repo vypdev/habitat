@@ -88,6 +88,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_arm64_docker_socket_inventory:
+        description: Read-only inspect native Apple Silicon Docker CLI and local Unix socket availability; does not connect to a daemon
+        required: false
+        type: boolean
+        default: false
       run_bwrap_nested_namespace_diagnostic:
         description: Compare host and nested user namespaces, Bubblewrap, fixed policy sysctls, and proc setup; no Codex, auth, inference, HA, or external network
         required: false
@@ -2552,3 +2557,96 @@ jobs:
           if [ -n "${HABITAT_F0_DOCKER_CONFIG:-}" ]; then
             rm -rf -- "$HABITAT_F0_DOCKER_CONFIG"
           fi
+
+  arm64-docker-socket-inventory:
+    name: Read-only Docker CLI and socket inventory on native ARM64
+    if: github.event_name == 'workflow_dispatch' && inputs.run_arm64_docker_socket_inventory
+    runs-on:
+      group: vypdev
+      labels: [self-hosted, macOS, ARM64]
+    timeout-minutes: 5
+    steps:
+      - name: Verify native Apple Silicon and inspect local Docker endpoints without connecting
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -s)" = Darwin
+          test "$(uname -m)" = arm64
+          python3 -B - <<'PY' | tee "$RUNNER_TEMP/habitat-f0-arm64-docker-socket-inventory.json"
+          import json
+          import os
+          import pathlib
+          import shutil
+          import stat
+
+          home = pathlib.Path.home()
+          cli_candidates = [
+              shutil.which("docker"),
+              str(home / ".orbstack/bin/docker"),
+              str(home / ".docker/bin/docker"),
+              "/usr/local/bin/docker",
+              "/opt/homebrew/bin/docker",
+              "/Applications/OrbStack.app/Contents/MacOS/bin/docker",
+              "/Applications/Docker.app/Contents/Resources/bin/docker",
+              "/Applications/Rancher Desktop.app/Contents/Resources/resources/darwin/bin/docker",
+          ]
+          cli_present = set()
+          for candidate in cli_candidates:
+              if candidate and os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+                  cli_present.add(os.path.realpath(candidate))
+
+          socket_candidates = [
+              "/var/run/docker.sock",
+              str(home / ".orbstack/run/docker.sock"),
+              str(home / ".docker/run/docker.sock"),
+              str(home / ".colima/default/docker.sock"),
+              str(home / ".rd/docker.sock"),
+              str(home / "Library/Containers/com.docker.docker/Data/docker.sock"),
+          ]
+          host = os.environ.get("DOCKER_HOST", "")
+          host_scheme = "unset"
+          if host:
+              if host.startswith("unix://"):
+                  host_scheme = "unix"
+                  socket_candidates.append(host[len("unix://"):])
+              elif host.startswith("tcp://"):
+                  host_scheme = "tcp"
+              elif host.startswith("ssh://"):
+                  host_scheme = "ssh"
+              else:
+                  host_scheme = "other"
+
+          existing_sockets = set()
+          accessible_sockets = set()
+          for candidate in socket_candidates:
+              if not candidate:
+                  continue
+              try:
+                  candidate_path = pathlib.Path(candidate).expanduser()
+                  metadata = candidate_path.stat()
+              except OSError:
+                  continue
+              if not stat.S_ISSOCK(metadata.st_mode):
+                  continue
+              existing_sockets.add(os.path.realpath(candidate_path))
+              if os.access(candidate_path, os.R_OK | os.W_OK):
+                  accessible_sockets.add(os.path.realpath(candidate_path))
+
+          print(json.dumps({
+              "schema_version": 1,
+              "host_os": "Darwin",
+              "host_architecture": "arm64",
+              "docker_cli_available": bool(cli_present),
+              "docker_cli_candidate_count": len(cli_present),
+              "docker_host_env_present": bool(host),
+              "docker_host_scheme": host_scheme,
+              "local_docker_socket_present": bool(existing_sockets),
+              "local_docker_socket_count": len(existing_sockets),
+              "local_docker_socket_accessible": bool(accessible_sockets),
+              "local_docker_socket_accessible_count": len(accessible_sockets),
+              "daemon_contacted": False,
+              "containers_created": False,
+              "external_network_used": False,
+              "home_assistant_accessed": False,
+          }, sort_keys=True))
+          PY
