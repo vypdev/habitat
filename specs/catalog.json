@@ -333,6 +333,7 @@
         "spikes/f0/app_server_process_sandbox_probe.py",
         "spikes/f0/openssh_app_server_protocol_probe.py",
         "spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52654795838.json",
+        "spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52678646826.json",
         "spikes/f0/artifacts/f0-unit-suite-darwin-arm64-http-reverse-dns-fix-20261230.json",
         "spikes/f0/artifacts/f0-unit-suite-linux-x64-52659643443.json",
         "spikes/f0/artifacts/codex-alpha-thread-start-x64-52660866430.json",

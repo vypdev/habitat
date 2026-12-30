@@ -60,6 +60,8 @@ used no provider auth, model catalog, turn, or HA; cleanup passed. The stable
 `0.180.0` pin remains unchanged and native x64 child isolation remains
 **FAIL**. Keep the Agent Worker disabled; see [F0 validation](docs/f0-validation.md).
 
+Manual native ARM64 run [52678646826](https://github.com/vypdev/habitat/actions/runs/52678646826) confirmed the macOS ARM64 host but stopped before Docker server discovery because no CLI was executable in `PATH` or `~/.orbstack/bin`. The following preflight change also checks the existing Docker Desktop `~/.docker/bin` path; the workflow installs no CLI. Standalone ARM64 remains **BLOCKED** and is not qualified. See the [sanitized preflight artifact](spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52678646826.json).
+
 ## Documentation and conflicts
 
 | Document | Use |

@@ -2101,11 +2101,13 @@ jobs:
           set -euo pipefail
           test "$(uname -s)" = Darwin
           test "$(uname -m)" = arm64
-          orbstack_cli_dir="$HOME/.orbstack/bin"
-          if [ -x "$orbstack_cli_dir/docker" ]; then
-            printf '%s\n' "$orbstack_cli_dir" >> "$GITHUB_PATH"
-            export PATH="$orbstack_cli_dir:$PATH"
-          fi
+          for docker_cli_dir in "$HOME/.orbstack/bin" "$HOME/.docker/bin"; do
+            if [ -x "$docker_cli_dir/docker" ]; then
+              printf '%s\n' "$docker_cli_dir" >> "$GITHUB_PATH"
+              export PATH="$docker_cli_dir:$PATH"
+              break
+            fi
+          done
           if ! command -v docker >/dev/null 2>&1; then
             printf '{"docker_cli":"missing"}\n'
             exit 1
