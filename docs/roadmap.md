@@ -4,6 +4,8 @@ These phases are proposed. Use the [area specifications](../specs/README.md) for
 
 F0 remains **NO-GO**. Stable Codex `0.180.0` and the latest approved alpha `0.181.0-alpha.33` child probe [52756017988](https://github.com/vypdev/habitat/actions/runs/52756017988) both failed the native x64 built-in child gate at `namespace_setup`; MCP returned zero tools and no child reports. The run's x64 synthetic suite passed 292/293 tests, and both jobs reported runner `ubuntu-runner-2`; the suite-side read-only preflight saw `unshare` exit 1 and AppArmor's user-namespace restriction set to 1, but no host fingerprint or causal link was established. The focused local pairing suite passes 13/13 and verifies synthetic public-key recovery and revocation across registry reopen, not private-key recovery or product integration. Native ARM64 Compose remains blocked: dispatch [52751067818](https://github.com/vypdev/habitat/actions/runs/52751067818) found no Docker CLI, `DOCKER_HOST`, or local socket. HA Green-to-Worker SSH remains unqualified. Keep the Worker disabled; the [F0 gate matrix](f0-validation.md#f0-gate-status-by-target) records current statuses by target.
 
+The manual-only [Windows x64 Docker preflight](../.github/workflows/f0-windows-x64-docker-preflight.yml) is prepared but not dispatched. It is not platform evidence; the Windows x64/Linux-engine candidate remains blocked until the intended PC is registered in `vypdev` and passes it.
+
 ## Release increments
 
 | Phase and target version | Proposed scope | Required evidence before completion |

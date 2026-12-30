@@ -1,0 +1,126 @@
+name: Habitat F0 Windows x64 Docker preflight
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: none
+
+jobs:
+  windows-x64-docker-preflight:
+    name: Read-only Windows x64 local Linux Docker preflight
+    runs-on:
+      group: vypdev
+      labels:
+        - self-hosted
+        - windows
+        - x64
+    timeout-minutes: 4
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Inspect native host and local Docker Linux engine
+        run: |
+          $ErrorActionPreference = 'SilentlyContinue'
+          $hostArchitecture = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+          $report = [ordered]@{
+            schema_version = 1
+            probe = 'f0_windows_x64_local_linux_docker_preflight'
+            status = 'blocked'
+            reason = ''
+            runner_group = 'vypdev'
+            runner_name_observed = $env:RUNNER_NAME
+            host_os = 'Windows'
+            host_architecture = $hostArchitecture
+            docker_cli_present = $false
+            docker_endpoint_category = 'not_checked'
+            docker_server_reachable = $false
+            docker_ostype = $null
+            docker_architecture = $null
+            docker_server_version = $null
+            docker_linux_kernel_version = $null
+            docker_cpu_count = $null
+            docker_memory_bytes = $null
+            containers_created = $false
+            networks_created = $false
+            provider_network_requests = $false
+            home_assistant_access = $false
+          }
+
+          function Stop-Blocked([string] $Reason) {
+            $report['reason'] = $Reason
+            [Console]::WriteLine(($report | ConvertTo-Json -Compress -Depth 4))
+            exit 1
+          }
+
+          if ($hostArchitecture -ne 'X64') {
+            Stop-Blocked 'native_windows_host_not_x64'
+          }
+
+          $docker = Get-Command docker -ErrorAction SilentlyContinue
+          if (-not $docker) {
+            Stop-Blocked 'docker_cli_missing'
+          }
+          $report['docker_cli_present'] = $true
+
+          if (-not [string]::IsNullOrWhiteSpace($env:DOCKER_HOST)) {
+            $report['docker_endpoint_category'] = 'environment_override'
+            Stop-Blocked 'docker_host_override_not_allowed'
+          }
+
+          $contextOutput = & $docker.Source context show 2>$null
+          $contextExitCode = $LASTEXITCODE
+          if ($contextExitCode -ne 0 -or [string]::IsNullOrWhiteSpace(($contextOutput | Out-String))) {
+            Stop-Blocked 'docker_context_unavailable'
+          }
+          $contextName = ($contextOutput | Out-String).Trim()
+
+          $endpointOutput = & $docker.Source context inspect $contextName --format '{{json .Endpoints.docker.Host}}' 2>$null
+          $endpointExitCode = $LASTEXITCODE
+          if ($endpointExitCode -ne 0) {
+            Stop-Blocked 'docker_context_inspect_failed'
+          }
+          try {
+            $endpoint = [string]($endpointOutput | ConvertFrom-Json -ErrorAction Stop)
+          }
+          catch {
+            Stop-Blocked 'docker_endpoint_parse_failed'
+          }
+          if ($endpoint -notmatch '^npipe:/{2,4}\./pipe/(docker_engine|dockerDesktopLinuxEngine)$') {
+            $report['docker_endpoint_category'] = 'not_allowlisted_local_named_pipe'
+            Stop-Blocked 'docker_endpoint_not_local_named_pipe'
+          }
+          $report['docker_endpoint_category'] = 'local_named_pipe'
+
+          $infoOutput = & $docker.Source info --format '{{json .}}' 2>$null
+          $infoExitCode = $LASTEXITCODE
+          if ($infoExitCode -ne 0) {
+            $report['docker_cli_exit_code'] = $infoExitCode
+            Stop-Blocked 'docker_daemon_unavailable'
+          }
+          try {
+            $info = $infoOutput | ConvertFrom-Json -ErrorAction Stop
+          }
+          catch {
+            Stop-Blocked 'docker_info_parse_failed'
+          }
+
+          $report['docker_server_reachable'] = $true
+          $report['docker_ostype'] = [string]$info.OSType
+          $report['docker_architecture'] = [string]$info.Architecture
+          $report['docker_server_version'] = [string]$info.ServerVersion
+          $report['docker_linux_kernel_version'] = [string]$info.KernelVersion
+          $report['docker_cpu_count'] = [int]$info.NCPU
+          $report['docker_memory_bytes'] = [long]$info.MemTotal
+
+          if ($report['docker_ostype'] -ne 'linux') {
+            Stop-Blocked 'linux_container_engine_unavailable'
+          }
+          if ($report['docker_architecture'] -notin @('x86_64', 'amd64')) {
+            Stop-Blocked 'docker_engine_not_amd64'
+          }
+
+          $report['status'] = 'pass_preflight_only'
+          $report['reason'] = 'local_linux_amd64_engine_reachable'
+          [Console]::WriteLine(($report | ConvertTo-Json -Compress -Depth 4))

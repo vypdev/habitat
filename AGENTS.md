@@ -96,6 +96,8 @@ Read-only gateway CI review found runner `apple-silicon-runner-1` completed a th
 
 In run 52683337974, the native Linux x64 synthetic suite passed 286/287 tests (one macOS-only raster skip; Python `3.11.17`; 3.249 seconds). This is suite evidence only, not a Worker budget measurement or low-ISA baseline. Only the ARM64 no-auth Docker preflight was selected; no provider, model, or HA work ran. See the [sanitized suite artifact](spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52683337974.json).
 
+A separate manual-only [Windows x64 local Docker preflight](.github/workflows/f0-windows-x64-docker-preflight.yml) now targets the `vypdev` runner group. It has not been dispatched and establishes no platform evidence. It checks the native Windows architecture and only inspects an allowlisted local named-pipe Docker endpoint before read-only `docker info`; it creates no container or network. A Windows x64 host with a local Linux engine remains an unqualified standalone candidate.
+
 ## Documentation and conflicts
 
 | Document | Use |

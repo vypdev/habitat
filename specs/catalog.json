@@ -98,7 +98,8 @@
         "specs/agent-contract.md"
       ],
       "workflows": [
-        ".github/workflows/f0-pr-tests.yml"
+        ".github/workflows/f0-pr-tests.yml",
+        ".github/workflows/f0-windows-x64-docker-preflight.yml"
       ],
       "entrypoints": [],
       "code": [],
@@ -779,7 +780,8 @@
         "specs/repository-automation.md"
       ],
       "workflows": [
-        ".github/workflows/f0-pr-tests.yml"
+        ".github/workflows/f0-pr-tests.yml",
+        ".github/workflows/f0-windows-x64-docker-preflight.yml"
       ],
       "entrypoints": [],
       "code": [],
