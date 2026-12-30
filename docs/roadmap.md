@@ -2,7 +2,7 @@
 
 These phases are proposed. Use the [area specifications](../specs/README.md) for contracts and the [verification plan](verification.md) for evidence required before release.
 
-Current F0 evidence remains incomplete. The latest one-shot HA Green to runner attempt started a temporary listener but expired before host-key verification; no SSH session or App Server RPC occurred. Keep the Worker disabled and use [F0 validation](f0-validation.md) for the run-specific record and remaining gates.
+F0 remains **NO-GO**. Stable Codex `0.180.0` still fails the native x64 built-in child gate at `namespace_setup`; the one approved alpha `0.181.0-alpha.33` run passed startup only and launched no child. Latest ARM64 Compose dispatch [52654795838](https://github.com/vypdev/habitat/actions/runs/52654795838) stopped before runtime startup because `docker` was missing from the runner PATH. The latest HA Green attempt expired before host-key verification. Keep the Worker disabled; the [F0 gate matrix](f0-validation.md#f0-gate-status-by-target) records current statuses by target.
 
 ## Release increments
 
