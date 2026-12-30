@@ -598,3 +598,5 @@ server, image build, Compose startup, Codex RPC, provider auth, inference, or HA
 access was observed. This is an environment **BLOCKED** result; standalone
 ARM64 remains unqualified, R-SEC-02 remains **FAIL**, and F0 remains **NO-GO**.
 See [F0 validation](docs/f0-validation.md) and the [sanitized artifact](spikes/f0/artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52654795838.json).
+
+A later read-only check from the authenticated HA Green Terminal resolved `ubuntu.runner` to a private IPv4 address; TCP/22 accepted a connection and TCP/2223 did not respond within three seconds. No SSH authentication/session, HA API request, entity read, service call, or configuration change occurred. This confirms reachability only and does not explain the expired one-shot attempt or qualify HAOS. See [the sanitized connectivity artifact](spikes/f0/artifacts/home-assistant-worker-ssh-readonly-connectivity-20261230.json).

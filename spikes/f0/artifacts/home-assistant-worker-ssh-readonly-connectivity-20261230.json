@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-30",
+  "probe": "Read-only DNS and TCP reachability from the authenticated Home Assistant Green Terminal & SSH add-on to ubuntu.runner",
+  "qualification": "PASS for hostname resolution and TCP/22 reachability; TCP/2223 did not accept a connection within three seconds. No SSH authentication, SSH session, Worker, or deployment qualification.",
+  "home_assistant_runtime": {
+    "machine": "green",
+    "operating_system": "Home Assistant OS 18.4",
+    "core": "2026.12.3"
+  },
+  "target": {
+    "hostname": "ubuntu.runner",
+    "resolved_address_class": "private IPv4",
+    "literal_address_recorded": false
+  },
+  "command": "getent ahosts ubuntu.runner 2>/dev/null || echo DNS_LOOKUP_UNAVAILABLE; command -v timeout >/dev/null || echo TIMEOUT_UNAVAILABLE; if command -v timeout >/dev/null; then if timeout 3 bash -c 'exec 3<>/dev/tcp/ubuntu.runner/22' 2>/dev/null; then echo TCP_22_OPEN; else echo TCP_22_CLOSED_OR_TIMEOUT; fi; if timeout 3 bash -c 'exec 3<>/dev/tcp/ubuntu.runner/2223' 2>/dev/null; then echo TCP_2223_OPEN; else echo TCP_2223_CLOSED_OR_TIMEOUT; fi; fi",
+  "checks": {
+    "hostname_resolution_succeeded": true,
+    "tcp_port_22_open": true,
+    "tcp_port_2223_connected_within_three_seconds": false,
+    "ssh_authentication_attempted": false,
+    "ssh_login_attempted": false,
+    "home_assistant_api_accessed": false,
+    "entity_state_read": false,
+    "service_invoked": false,
+    "installation_or_configuration_changed": false
+  },
+  "limitations": [
+    "The current TCP/22 check confirms reachability only; it does not correlate the endpoint with a specific runner or repeat the earlier host-key comparison.",
+    "No temporary port-2223 listener was running during this read-only check, so the result does not explain the earlier HOST_KEY_SCAN_FAILED attempt.",
+    "No SSH session was opened and no Habitat Worker was installed or deployed."
+  ]
+}
