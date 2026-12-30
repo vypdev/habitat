@@ -1,0 +1,106 @@
+{
+  "schema_version": 3,
+  "probe": "direct versus nested unprivileged Bubblewrap namespace setup",
+  "workflow_run_id": 52705718040,
+  "workflow_run_url": "https://github.com/vypdev/habitat/actions/runs/52705718040",
+  "run_number": 276,
+  "job_id": 163115672742,
+  "event": "workflow_dispatch",
+  "head_branch": "f0/openssh-pairing-pr-tests",
+  "head_sha": "d9ad177044acf1f1f1898bb56498227146eb17b4",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "runner_name": "ubuntu-runner-1",
+    "runner_group": "vypdev",
+    "native_runner": true
+  },
+  "bubblewrap_version": "0.11.1",
+  "direct_bwrap": {
+    "exit_code": 0,
+    "stderr_bytes": 0,
+    "stderr_category": "empty",
+    "timed_out": false
+  },
+  "outer_bwrap": {
+    "exit_code": 0,
+    "stderr_bytes": 0,
+    "stderr_category": "empty",
+    "timed_out": false
+  },
+  "host_euid_is_root": false,
+  "host_namespace_policy": {
+    "apparmor_restrict_unprivileged_userns": 1,
+    "max_user_namespaces": 65753,
+    "unprivileged_userns_clone": 1
+  },
+  "host_user_namespace_probe": {
+    "available": true,
+    "exit_code": 1,
+    "stderr_bytes": 66,
+    "stderr_category": "namespace_setup",
+    "stderr_errno": {"name": "EPERM", "number": 1},
+    "stderr_signature": "other_or_unspecified",
+    "stdout_bytes": 0,
+    "timed_out": false
+  },
+  "inside_outer": {
+    "apparmor_profile_category": "unpriv_bwrap",
+    "effective_capabilities_empty": true,
+    "mountinfo_summary": {
+      "available": true,
+      "entry_count": 15,
+      "proc_mount_count": 1,
+      "proc_mount_read_only": false,
+      "proc_mount_root_is_slash": true,
+      "proc_mount_type": "proc",
+      "proc_submount_count": 0,
+      "raw_mountinfo_retained": false
+    },
+    "namespace_policy": {
+      "apparmor_restrict_unprivileged_userns": 1,
+      "max_user_namespaces": 2147483647,
+      "unprivileged_userns_clone": 1
+    },
+    "user_namespace_probe": {
+      "available": true,
+      "exit_code": 1,
+      "stderr_bytes": 66,
+      "stderr_category": "namespace_setup",
+      "stderr_errno": {"name": "EPERM", "number": 1},
+      "stderr_signature": "other_or_unspecified",
+      "stdout_bytes": 0,
+      "timed_out": false
+    },
+    "nested_bwrap": {
+      "exit_code": 1,
+      "stderr_bytes": 210,
+      "stderr_category": "namespace_setup",
+      "stderr_signature": "user_namespace_permission_denied",
+      "timed_out": false
+    },
+    "nested_variants": {
+      "full": "user_namespace_permission_denied",
+      "user_ipc_no_proc": "user_namespace_permission_denied",
+      "user_net_no_proc": "user_namespace_permission_denied",
+      "user_only_no_proc": "user_namespace_permission_denied",
+      "user_only_with_proc": "user_namespace_permission_denied",
+      "user_pid_no_proc": "user_namespace_permission_denied",
+      "user_uts_no_proc": "user_namespace_permission_denied"
+    }
+  },
+  "scope": {
+    "codex_started": false,
+    "external_network_requested": false,
+    "home_assistant_accessed": false,
+    "host_policy_changed": false,
+    "inference_started": false,
+    "model_catalog_requested": false,
+    "provider_authenticated": false,
+    "raw_stderr_retained": false,
+    "raw_stdout_retained": false,
+    "runner_process_egress_isolated": false
+  },
+  "result": "completed",
+  "interpretation": "Direct Bubblewrap and the outer namespace control passed, while the host user-namespace probe failed with EPERM and all seven nested Bubblewrap variants failed at user_namespace_permission_denied. The sampled host reported apparmor_restrict_unprivileged_userns=1 and the nested process reported the unpriv_bwrap AppArmor category, but host profiles were not readable and this run does not prove AppArmor caused the Codex namespace_setup failure. It reproduces a nested user-namespace prerequisite failure without starting Codex or changing host policy. No provider auth, model catalog, inference, HA, or external network request occurred."
+}

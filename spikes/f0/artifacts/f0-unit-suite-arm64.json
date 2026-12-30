@@ -1,29 +1,34 @@
 {
-  "observed_on": "2026-12-26",
+  "observed_on": "2026-12-27",
+  "recorded_at": "2026-12-27T02:15:50.254044+00:00",
   "result": "pass",
   "runner": {
-    "image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
-    "platform": "linux/arm64",
-    "network": "none",
-    "root_filesystem": "read-only",
     "capabilities": "all dropped",
+    "cpu_limit": 2,
+    "docker_engine": "29.8.2",
+    "docker_socket_mounted": false,
+    "image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+    "image_digest": "sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d",
+    "memory_limit_mib": 768,
+    "network": "none",
     "no_new_privileges": true,
     "pids_limit": 96,
-    "memory_limit_mib": 768,
-    "cpu_limit": 2,
-    "source_mount": "spikes/f0 read-only",
-    "docker_socket_mounted": false
+    "platform": "linux/arm64",
+    "root_filesystem": "read-only",
+    "source_mount": "spikes/f0 read-only"
   },
+  "scope": "Synthetic F0 tests only. No authentication, model turn, Home Assistant request, or household data was used. Linux Landlock/seccomp enforcement tests ran in this container.",
   "suite": {
     "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
     "container_command": "docker run --rm --pull=never --platform linux/arm64 --network=none --read-only --cap-drop=ALL --security-opt no-new-privileges:true --pids-limit 96 --memory 768m --cpus 2.0 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=1770 --mount type=bind,src=<repository>/spikes/f0,dst=/workspace,readonly --workdir /workspace --env PYTHONDONTWRITEBYTECODE=1 --entrypoint /usr/bin/python3 habitat-f0-codex-security:0.180.0-alpha.5.1-arm64 -m unittest -v",
-    "tests_run": 86,
-    "passed": 85,
-    "failed": 0,
+    "duration_seconds": 1.947,
     "errors": 0,
-    "skipped": 1,
+    "failed": 0,
+    "passed": 118,
     "skip_reason": "test_raster_calibration_and_result_artifacts requires macOS sips",
-    "stability_note": "The synthetic HTTP control probe reads until EOF to handle split headers and body; the exact documented command passed after this fix."
+    "skipped": 1,
+    "stability_note": "Native OrbStack ARM64, no network, read-only source/root, all capabilities dropped. Five Codex npm lock tests verify exact versions, six platform aliases, SHA-512 SRI, registry host, and no JS dependencies; five APK inventory tests verify exact-match and fail-closed mismatch behavior.",
+    "tests_run": 119
   },
-  "scope": "Synthetic F0 tests only. No authentication, model turn, Home Assistant request, or household data was used. Linux Landlock/seccomp enforcement tests ran in this container."
+  "tested_commit": "2fba78a290ac370654e912d6d496bd5e6aad698a"
 }

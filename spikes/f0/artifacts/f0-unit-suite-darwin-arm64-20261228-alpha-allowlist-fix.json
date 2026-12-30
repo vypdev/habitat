@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "probe": "f0_standard_library_suite_after_alpha_environment_allowlist_fix",
+  "result": "pass",
+  "target": {
+    "os": "macOS",
+    "os_version": "27.2.1",
+    "architecture": "arm64",
+    "python": "3.14.6"
+  },
+  "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+  "working_directory": "spikes/f0",
+  "suite": {
+    "tests_run": 276,
+    "passed": 275,
+    "skipped": 1,
+    "skip_reason": "raster rendering requires macOS sips",
+    "failed": 0,
+    "errors": 0,
+    "elapsed_seconds": 3.108
+  },
+  "focused_app_server_module": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v test_app_server_bwrap_startup_probe",
+    "tests_run": 38,
+    "passed": 38,
+    "failed": 0,
+    "elapsed_seconds": 0.084
+  },
+  "loopback": {
+    "required_for_suite": true,
+    "first_sandboxed_attempt": "blocked by local host policy before test assertions",
+    "authorized_local_retry": "pass"
+  },
+  "external_network_requests": false,
+  "provider_authentication": false,
+  "model_catalog_requested": false,
+  "inference": false,
+  "home_assistant_access": false
+}

@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-27",
+  "probe": "stable Codex 0.180.0 child environment filtering and parent procfs visibility under outer Bubblewrap",
+  "qualification": "FAIL for private App Server environment isolation; Codex removed ACCESS_TOKEN from child environments, but both built-in and MCP children could read the App Server parent environment through procfs",
+  "run": {
+    "event": "pull_request",
+    "branch": "f0/openssh-pairing-pr-tests",
+    "head_sha": "37e274b4c74ad9104ca530aaaaa2a9408645347a",
+    "run_id": 52190720987,
+    "run_number": 155,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52190720987",
+    "job_id": 161389541753
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "execution_mode": "native",
+    "runner_group": "vypdev",
+    "python": "3.11.17",
+    "node": "24.20.0",
+    "bubblewrap": "0.11.1"
+  },
+  "standard_library_suite": {
+    "result": "pass",
+    "tests": 213,
+    "passed": 212,
+    "skipped": 1,
+    "failed": 0,
+    "duration_seconds": 2.281
+  },
+  "runtime_package": {
+    "name": "@openai/codex",
+    "version": "0.180.0",
+    "native_package": "@openai/codex-linux-x64@0.180.0-linux-x64",
+    "package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+    "package_lifecycle_scripts": "disabled",
+    "registry": "https://registry.npmjs.org"
+  },
+  "outer_bubblewrap_parent_environment_probe": {
+    "result": "fail",
+    "runtime_version": "codex-cli 0.180.0",
+    "bubblewrap_version": "bubblewrap 0.11.1",
+    "probe_exit_code": 1,
+    "bubblewrap_exit_code": 1,
+    "protocol_methods_sent": [
+      "initialize",
+      "initialized",
+      "command/exec",
+      "thread/start",
+      "mcpServerStatus/list",
+      "mcpServer/tool/call"
+    ],
+    "synthetic_provider_access_token_environment_supplied": true,
+    "codex_shell_environment_filter_configured": true,
+    "builtin_child": {
+      "result": "fail",
+      "environment_names_present": [
+        "CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS",
+        "CODEX_HOME",
+        "CODEX_MANAGED_BY_NPM",
+        "CODEX_MANAGED_PACKAGE_ROOT",
+        "HOME",
+        "LANG",
+        "PATH",
+        "TMPDIR"
+      ],
+      "provider_access_token_environment_absent": true,
+      "parent_environment_readable": true,
+      "parent_access_token_present": true,
+      "grandchild_result": "pass",
+      "grandchild_parent_environment_readable": true,
+      "grandchild_parent_access_token_present": false
+    },
+    "mcp_child": {
+      "result": "fail",
+      "environment_names_present": ["HOME", "LANG", "PATH", "TMPDIR"],
+      "provider_access_token_environment_absent": true,
+      "parent_environment_readable": true,
+      "parent_access_token_present": true,
+      "grandchild_result": "pass",
+      "grandchild_parent_environment_readable": true,
+      "grandchild_parent_access_token_present": false
+    },
+    "authenticated": false,
+    "model_catalog_requested": false,
+    "thread_started": true,
+    "turn_started": false,
+    "tool_calls": 1,
+    "ha_access": false,
+    "runner_process_egress_isolated": false,
+    "runner_egress_use": "one pinned npm package retrieval before the Bubblewrap probe"
+  },
+  "limitations": [
+    "ACCESS_TOKEN was a fixed synthetic marker; its value and all raw runner logs are omitted.",
+    "The command/exec child used dangerFullAccess only inside the outer test Bubblewrap boundary; Codex's own per-child sandbox was not exercised in this mode.",
+    "The MCP child was an unwrapped synthetic child; this result identifies the need for a separate process boundary and does not qualify the planned MCP wrapper.",
+    "The probe did not access auth.json, provider authentication, model listing, inference, real Home Assistant, or household data.",
+    "This failure does not resolve or supersede the separately observed synthetic auth-file exposure."
+  ]
+}

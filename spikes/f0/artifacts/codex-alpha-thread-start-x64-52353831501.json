@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "probe": "codex_alpha_0.181.0-alpha.33_native_linux_x64_thread_start",
+  "result": "blocked_before_package_resolution",
+  "workflow_run_id": 52353831501,
+  "workflow_run_url": "https://github.com/vypdev/habitat/actions/runs/52353831501",
+  "head_sha": "14867953efc67c07b4fefcc78333401ed5dd12ad",
+  "started_at_utc": "2026-12-28T18:03:32Z",
+  "completed_at_utc": "2026-12-28T18:03:59Z",
+  "native_target_check": "pass: Linux x86_64, Node 24.20.0, npm 11.19.0, /usr/bin/bwrap present",
+  "synthetic_suite": {
+    "result": "pass",
+    "tests_run": 276,
+    "elapsed_seconds": 2.370
+  },
+  "alpha_job": {
+    "result": "fail_before_package_resolution",
+    "failure_category": "npm_user_and_global_config_same_file",
+    "package_lock_created": false,
+    "registry_fetch_observed": false,
+    "codex_package_installed": false,
+    "app_server_started": false,
+    "rpc_methods_sent": [],
+    "provider_auth_used": false,
+    "model_catalog_requested": false,
+    "turn_started": false,
+    "ha_access": false,
+    "cleanup": "pass"
+  },
+  "alpha_dispatch_authorization_consumed": true,
+  "retry_performed": false,
+  "stable_codex_pin_changed": false,
+  "follow_up_fix": {
+    "change": "Use separate empty npm user and global config files",
+    "local_config_only_smoke": "pass",
+    "registry_access_in_smoke": false,
+    "alpha_dispatch_retried": false
+  },
+  "interpretation": "This result says nothing about alpha runtime or Bubblewrap compatibility. npm stopped while resolving its config because one path was configured as both user and global; the follow-up code uses two distinct empty files. No package or RPC probe ran, and this one-shot dispatch will not be retried under the existing authorization."
+}

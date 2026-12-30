@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "source": "Sanitized GitHub Actions PR run logs",
+  "run": {
+    "id": 52243320823,
+    "job_id": 161557606006,
+    "event": "pull_request:synchronize",
+    "head_sha": "7730499ad0dd3f8d26473a7ebbe394f8b121abbe"
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "execution_mode": "native",
+    "runner_group": "vypdev",
+    "python": "3.11.17"
+  },
+  "suite": {
+    "result": "pass",
+    "tests_run": 242,
+    "tests_passed": 241,
+    "tests_skipped": 1,
+    "skip_reason_class": "macOS_only",
+    "duration_seconds": 3.121,
+    "one_shot_claim_concurrent_test": "pass; exactly one of eight shell invocations claimed the session"
+  },
+  "openssh_transport": {
+    "result": "pass",
+    "checks_passed": 31,
+    "openssh_version": "10.2p1",
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "home_assistant_api_accessed": false
+  },
+  "codex_runtime": {
+    "version": "0.180.0",
+    "package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+    "provider_authenticated": false,
+    "model_selected": false,
+    "inference": false,
+    "direct_builtin_child": {
+      "result": "fail",
+      "failure_category": "probe_exception",
+      "child_report_observed": false
+    },
+    "outer_bubblewrap_dynamic_only_startup": {
+      "result": "pass",
+      "bubblewrap_version": "0.11.1",
+      "tool_child_processes_started": 0,
+      "exact_five_broker_schemas_supplied": true
+    },
+    "outer_bubblewrap_builtin_child": {
+      "result": "fail",
+      "failure_category": "bubblewrap_setup",
+      "command_exit_code": 1,
+      "child_report_observed": false
+    },
+    "custom_bubblewrap_mcp_child": {
+      "result": "pass",
+      "runtime_status": "connected",
+      "tool_names": [
+        "get_home_model",
+        "list_sources",
+        "propose_patch",
+        "request_clarification",
+        "validate_model"
+      ],
+      "selected_child_and_descendant_checks_passed": true
+    }
+  },
+  "runner_sandbox_diagnostics": {
+    "apparmor_enabled": true,
+    "apparmor_profiles_readable": false,
+    "apparmor_restrict_unprivileged_userns": 1,
+    "apparmor_bwrap_userns_restrict_active": null,
+    "apparmor_unpriv_bwrap_profile_active": null,
+    "unprivileged_user_namespace_probe_exit_code": 1,
+    "system_bubblewrap_version": "0.11.1",
+    "system_bubblewrap_namespace_marker_control_exit_code": 0,
+    "synthetic_marker_host_readable": true,
+    "synthetic_marker_unavailable_in_bwrap_probe": true,
+    "diagnostic_scope": "read-only availability and namespace probes; no policy change, auth, model, HA, or external network",
+    "interpretation": "nested user-namespace restriction is plausible but unconfirmed; active profiles and kernel audit evidence were unavailable"
+  },
+  "ha_to_runner_jobs": "skipped",
+  "runner_process_egress_isolated": false,
+  "temporary_runtime_and_synthetic_state_cleanup": "passed",
+  "f0_builtin_isolation_gate": "fail",
+  "f0_status": "NO-GO"
+}

@@ -1,0 +1,72 @@
+{
+  "allowed_connect_destination": "registry.npmjs.org:443",
+  "authenticated": false,
+  "checks": {
+    "codex_binary_present": true,
+    "exact_stable_package_install": true,
+    "stable_cli_version_matches": false
+  },
+  "cli_entrypoint_executable": true,
+  "cli_entrypoint_mode_octal": "0o755",
+  "cli_version": "",
+  "cli_version_exit_code": 1,
+  "cli_version_failure_kind": "unclassified_nonempty_stderr",
+  "cli_version_stderr_bytes": 615,
+  "cli_version_stderr_present": true,
+  "cli_version_stderr_summary": "file://<path>:108",
+  "denied_connect_destinations": [],
+  "error_stage": "version_check",
+  "home_assistant_access": false,
+  "household_data_used": false,
+  "inference": false,
+  "manual_optional_package_cache_clean_exit_code": 0,
+  "manual_optional_package_cli_version_matches": false,
+  "manual_optional_package_free_bytes_after_cache_clean": 399904768,
+  "manual_optional_package_free_bytes_before": 375734272,
+  "manual_optional_package_install_exit_code": 228,
+  "manual_optional_package_install_stderr_bytes": 445,
+  "manual_optional_package_install_stderr_present": true,
+  "manual_optional_package_install_stderr_summary": "npm warn tar TAR_ENTRY_ERROR ENOSPC: no space left on device, write",
+  "manual_optional_package_present_after_install": false,
+  "manual_optional_package_stderr_bytes": 615,
+  "manual_optional_package_stderr_kind": "unclassified_nonempty_stderr",
+  "manual_optional_package_version_exit_code": 1,
+  "metrics": {
+    "package_install_ms": 3763.775
+  },
+  "model_list_called": false,
+  "model_selected": false,
+  "model_turn_started": false,
+  "native_package": {
+    "platform_cpu_constraint": "arm64",
+    "platform_libc_constraint": "unspecified_or_other",
+    "platform_os_constraint": "linux",
+    "platform_package_declared": true,
+    "platform_package_manifest_present": false,
+    "platform_package_name": "@openai/codex-linux-arm64",
+    "platform_package_present": false,
+    "platform_package_requested_version": "npm:@openai/codex@0.180.0-linux-arm64",
+    "registry_metadata_exit_code": 0,
+    "wrapper_manifest_present": true,
+    "wrapper_version": "0.180.0"
+  },
+  "node_version": "v24.20.0",
+  "npm_optional_dependency_warning": false,
+  "npm_version": "11.19.0",
+  "observed_at": "2026-12-26T21:34:58.862635+00:00",
+  "probe": "disposable Codex stable 0.180.0 startup and initialize protocol check",
+  "project_pin_changed": false,
+  "proxy_connect_counts": {
+    "allowed": 4,
+    "allowed:registry.npmjs.org": 4
+  },
+  "requested_package": "@openai/codex@0.180.0",
+  "result": "fail",
+  "target": {
+    "architecture": "aarch64",
+    "os": "Linux"
+  },
+  "temporary_storage_capacity_bytes": 402653184,
+  "temporary_storage_free_bytes_after_install": 375767040,
+  "tmp_mount_noexec": false
+}

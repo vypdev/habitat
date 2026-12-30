@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-28T09:46:45Z",
+  "source": "Sanitized GitHub Actions job logs and HA Green Terminal observations",
+  "workflow": {
+    "run_id": 52268906659,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52268906659",
+    "head_sha": "791d936d40017100a3455cdebb42192558515cce",
+    "branch": "f0/openssh-pairing-pr-tests",
+    "event": "workflow_dispatch",
+    "runner_group": "vypdev",
+    "suite_job_id": 161640714470,
+    "ssh_job_id": 161640849526,
+    "workflow_conclusion": "failure"
+  },
+  "synthetic_suite": {
+    "target": "native Linux x86_64",
+    "python": "3.11.17",
+    "result": "pass",
+    "tests_run": 252,
+    "tests_passed": 251,
+    "tests_skipped": 1,
+    "skip_reason": "raster rendering requires macOS sips",
+    "duration_seconds": 2.683
+  },
+  "runtime_install": {
+    "result": "passed",
+    "node": "24.20.0",
+    "npm": "11.19.0",
+    "codex_app_server": "0.180.0",
+    "installation": "committed npm lock; npm ci --ignore-scripts",
+    "lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299"
+  },
+  "runner_endpoint_preflight": {
+    "target_alias": "ubuntu.runner",
+    "port": 2222,
+    "result": "bind_preflight_failed",
+    "failure_category": "temporary_ssh_port_in_use",
+    "sshd_started": false,
+    "session_deadline_seconds": 360
+  },
+  "ha_terminal_probe": {
+    "one_use_ed25519_key_generated": true,
+    "only_public_key_supplied_to_workflow": true,
+    "private_key_sent_to_workflow": false,
+    "host_key_scan_attempted": false,
+    "host_key_scan_returned_a_key": false,
+    "host_key_pin_created": false,
+    "ssh_client_invoked": false,
+    "client_key_authenticated": false,
+    "ssh_session_started": false,
+    "app_server_initialize_sent": false,
+    "app_server_thread_start_sent": false,
+    "dynamic_tools_called": false,
+    "tcp_2222_reachable_after_failure": false,
+    "ssh_process_present_after_failure": false
+  },
+  "cleanup": {
+    "runner_runtime_and_npm_cleanup_step": "passed",
+    "ha_terminal_private_key_removed": true,
+    "ha_terminal_public_key_removed": true,
+    "ha_terminal_temporary_host_pin_removed_or_never_created": true,
+    "post_cleanup_tcp_2222_result": "closed"
+  },
+  "scope": {
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "home_assistant_api_accessed": false,
+    "household_data_used": false
+  },
+  "f0_gate_effect": "The authorized retry on ubuntu.runner:2222 failed its local runner bind preflight with temporary_ssh_port_in_use. The listener did not start, so HA made no SSH connection and sent no App Server RPC. Both one-use key files were removed from HA Terminal and the port remained closed. This is not evidence for or against the SSH protocol design. HAOS external-worker transport remains BLOCKED and F0 remains NO-GO."
+}

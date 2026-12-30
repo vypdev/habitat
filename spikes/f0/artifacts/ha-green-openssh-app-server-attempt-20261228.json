@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-28T06:31:09Z",
+  "source": "Sanitized GitHub Actions job logs and verified cleanup in the user-provided HA Green Terminal session",
+  "workflow": {
+    "run_id": 52239982739,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52239982739",
+    "head_sha": "c50e256a9d8787759003660bb80402a0efc344b4",
+    "event": "workflow_dispatch",
+    "runner_group": "vypdev",
+    "suite_job_id": 161547002942,
+    "ssh_job_id": 161547121229,
+    "identity_job_conclusion": "skipped"
+  },
+  "target": {
+    "home_assistant_machine": "Green",
+    "architecture": "aarch64",
+    "operating_system": "Home Assistant OS 18.4",
+    "core": "2026.12.3",
+    "supervisor": "2026.12.4",
+    "worker_candidate": "native Linux x86_64 runner in group vypdev"
+  },
+  "synthetic_suite": {
+    "result": "pass",
+    "tests_run": 240,
+    "tests_passed": 239,
+    "tests_skipped": 1,
+    "skip_reason_class": "macOS_only",
+    "duration_seconds": 2.588
+  },
+  "openssh_attempt": {
+    "result": "blocked_before_listener_start",
+    "failed_step": "Install exact stable App Server runtime",
+    "failure_category": "npm_missing_from_runner_path",
+    "exit_code": 127,
+    "sanitized_error": "env: npm: No such file or directory",
+    "node_setup_step_present": false,
+    "npm_ci_started": false,
+    "npm_registry_requests": 0,
+    "runtime_install_completed": false,
+    "temporary_sshd_started": false,
+    "ssh_session_started": false,
+    "client_key_authenticated": false,
+    "forced_app_server_started": false,
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "home_assistant_api_accessed": false,
+    "household_data_used": false
+  },
+  "ephemeral_key_handling": {
+    "one_use_ed25519_key_created_in_ha_terminal": true,
+    "private_key_sent_to_workflow": false,
+    "only_public_key_supplied_to_workflow": true,
+    "private_and_public_files_removed_from_ha_terminal": true,
+    "absence_of_both_files_verified": true
+  },
+  "cleanup": {
+    "workflow_temporary_runtime_cleanup_step": "passed",
+    "runner_listener_left_running": false,
+    "ha_terminal_ephemeral_key_files_left": false
+  },
+  "f0_gate_effect": "No OpenSSH session or App Server transport result was produced; HAOS external-worker transport remains unqualified and F0 remains NO-GO.",
+  "follow_up": "The PR-only workflow now sets up and verifies Node 24.20.0 before npm ci. No second HA-to-runner dispatch was performed."
+}

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "target": {
+    "os": "macOS 27.2.1",
+    "kernel": "Darwin 27.2.0",
+    "architecture": "arm64",
+    "python": "3.14.6"
+  },
+  "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s . -p 'test_*.py'",
+  "suite": "spikes/f0",
+  "result": "pass",
+  "tests_run": 276,
+  "passed": 275,
+  "skipped": 1,
+  "failed": 0,
+  "errors": 0,
+  "elapsed_seconds": 3.236,
+  "scope": "Synthetic F0 unit suite. Local loopback tests were enabled; no external network, provider auth, inference, HA access, or household data was used."
+}

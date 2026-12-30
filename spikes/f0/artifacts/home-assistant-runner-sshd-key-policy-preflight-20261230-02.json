@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "run": {
+    "id": 52689058528,
+    "url": "https://github.com/vypdev/habitat/actions/runs/52689058528",
+    "head_sha": "a8006bc83ae7058c6a0d230c8b512d4f790eeb4b",
+    "event": "workflow_dispatch",
+    "job_id": 163061278550,
+    "job_result": "success"
+  },
+  "probe": "read_only_runner_sshd_key_policy_preflight",
+  "result": "inconclusive",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "runner_user_is_root": false
+  },
+  "sshd": {
+    "binary_available": true,
+    "configuration_parsed": false,
+    "configuration_parse_exit_code": 1,
+    "configuration_parse_error_category": "other",
+    "configuration_parse_source": "not_parsed",
+    "match_context_address": "loopback",
+    "sudo_noninteractive_available": true,
+    "sudo_noninteractive_attempted": true,
+    "effective_settings": {
+      "port_22_configured": null,
+      "public_key_authentication_enabled": null,
+      "password_authentication_enabled": null,
+      "authorized_keys_command_configured": null,
+      "forced_command_configured_globally": null
+    },
+    "authorized_keys_candidate_source": "openssh_default_unverified",
+    "authorized_keys_candidate_count": 2,
+    "authorized_keys_candidates": [
+      {
+        "exists": false,
+        "inside_home": true,
+        "mode_0600": false,
+        "owned_by_runner_user": false,
+        "parent_not_group_world_writable": false,
+        "parent_owned_by_runner_user": false,
+        "writeable_by_runner_user": false
+      },
+      {
+        "exists": false,
+        "inside_home": true,
+        "mode_0600": false,
+        "owned_by_runner_user": false,
+        "parent_not_group_world_writable": false,
+        "parent_owned_by_runner_user": false,
+        "writeable_by_runner_user": false
+      }
+    ],
+    "existing_authorized_key_mode_0600": false,
+    "existing_authorized_key_owned_by_runner_user": false
+  },
+  "effects": {
+    "authorized_keys_contents_read": false,
+    "key_contents_printed_or_persisted": false,
+    "key_file_written": false,
+    "ssh_connection_attempted": false,
+    "ssh_authentication_attempted": false,
+    "service_started_or_reconfigured": false,
+    "external_network_used": false,
+    "home_assistant_accessed": false
+  },
+  "interpretation": "The non-root sshd -T attempt and a sudo -n fallback both returned nonzero. Sudo was present, but the fallback's error remained in the fixed other category. No effective daemon settings were established. Both checked OpenSSH-default candidate key files were absent; their use by the daemon is unverified. No key contents were read or written, and no SSH connection or authentication was attempted."
+}

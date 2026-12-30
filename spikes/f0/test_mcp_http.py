@@ -1,4 +1,5 @@
 import json
+import os
 import pathlib
 import secrets
 import subprocess
@@ -7,10 +8,11 @@ import stat
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from mcp_http_server import bind_address
+from mcp_http_server import Handler, Server, bind_address
 
 
 ROOT = pathlib.Path(__file__).parent
@@ -20,6 +22,15 @@ class McpHttpTests(unittest.TestCase):
     def test_listener_defaults_to_loopback_and_requires_explicit_internal_mode(self):
         self.assertEqual(bind_address(False), "127.0.0.1")
         self.assertEqual(bind_address(True), "0.0.0.0")
+
+    def test_server_bind_does_not_perform_reverse_dns(self):
+        with patch("socket.getfqdn", side_effect=AssertionError("reverse DNS is not required")):
+            server = Server(("127.0.0.1", 0), Handler)
+        try:
+            self.assertEqual(server.server_name, "127.0.0.1")
+            self.assertEqual(server.server_port, server.server_address[1])
+        finally:
+            server.server_close()
 
     def test_bearer_auth_initialize_and_exact_tool_catalog(self):
         token = secrets.token_urlsafe(24)
@@ -38,6 +49,8 @@ class McpHttpTests(unittest.TestCase):
                 "HABITAT_F0_MCP_SOURCE_IDS": "source-ground-plan",
                 "HABITAT_F0_MCP_STATE_PATH": str(temp / "synthetic-broker-state.sqlite"),
             }
+            if os.environ.get("LD_LIBRARY_PATH"):
+                env["LD_LIBRARY_PATH"] = os.environ["LD_LIBRARY_PATH"]
             process = subprocess.Popen(
                 [sys.executable, str(ROOT / "mcp_http_server.py"), "--port-file", str(port_file)],
                 cwd=ROOT, env=env, stdin=subprocess.DEVNULL,

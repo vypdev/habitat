@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "run": {
+    "id": 52687616484,
+    "url": "https://github.com/vypdev/habitat/actions/runs/52687616484",
+    "head_sha": "6cd1540f0fb6e4d58176e459448994625b084488",
+    "event": "workflow_dispatch",
+    "job_id": 163056552812,
+    "job_result": "success"
+  },
+  "probe": "read_only_runner_sshd_key_policy_preflight",
+  "result": "inconclusive",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "runner_user_is_root": false
+  },
+  "sshd": {
+    "binary_available": true,
+    "configuration_parsed": false,
+    "configuration_parse_exit_code": 1,
+    "configuration_parse_error_category": "host_key_read_unavailable",
+    "match_context_address": "loopback",
+    "effective_settings": {
+      "port_22_configured": null,
+      "public_key_authentication_enabled": null,
+      "password_authentication_enabled": null,
+      "authorized_keys_command_configured": null,
+      "forced_command_configured_globally": null
+    },
+    "authorized_keys_candidate_source": "openssh_default_unverified",
+    "authorized_keys_candidate_count": 2,
+    "authorized_keys_candidates": [
+      {
+        "exists": false,
+        "inside_home": true,
+        "mode_0600": false,
+        "owned_by_runner_user": false,
+        "parent_not_group_world_writable": false,
+        "parent_owned_by_runner_user": false,
+        "writeable_by_runner_user": false
+      },
+      {
+        "exists": false,
+        "inside_home": true,
+        "mode_0600": false,
+        "owned_by_runner_user": false,
+        "parent_not_group_world_writable": false,
+        "parent_owned_by_runner_user": false,
+        "writeable_by_runner_user": false
+      }
+    ],
+    "existing_authorized_key_mode_0600": false,
+    "existing_authorized_key_owned_by_runner_user": false
+  },
+  "effects": {
+    "key_material_read": false,
+    "key_file_written": false,
+    "ssh_connection_attempted": false,
+    "ssh_authentication_attempted": false,
+    "service_started_or_reconfigured": false,
+    "home_assistant_accessed": false,
+    "external_network_used": false
+  },
+  "interpretation": "The runner account has no file at either checked OpenSSH-default candidate, but the effective sshd configuration was not obtained. The reported candidate source is not proof of the daemon's configured AuthorizedKeysFile or AuthorizedKeysCommand. No key install or login was attempted."
+}

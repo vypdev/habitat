@@ -1,0 +1,1003 @@
+{
+  "schema_version": 1,
+  "probe": "native Linux x86_64 App Server MCP child with test-only Bubblewrap launcher",
+  "launcher": "spikes/f0/mcp_bwrap_launcher.py",
+  "probe_script": "spikes/f0/app_server_mcp_bwrap_probe.py",
+  "observed_on": "2026-12-27",
+  "run": {
+    "event": "workflow_dispatch",
+    "head_sha": "4f3f2f5ae09c73f00ad3f9ec1599c22dee8cb3c9",
+    "run_id": 52116610229,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52116610229",
+    "job_id": 161151576352
+  },
+  "follow_up_runs": [
+    {
+      "run": {
+        "event": "workflow_dispatch",
+        "head_sha": "95a95305131d1f0caf804d02c8499fe74622dd1d",
+        "run_id": 52119324812,
+        "run_url": "https://github.com/vypdev/habitat/actions/runs/52119324812",
+        "job_id": 161160315868
+      },
+      "target": {
+        "os": "Linux",
+        "architecture": "x86_64",
+        "kernel": "7.0.0-48-generic",
+        "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+        "python": "3.11.17",
+        "node": "24.20.0"
+      },
+      "standard_library_suite": {
+        "result": "pass",
+        "tests": 167,
+        "passed": 166,
+        "skipped": 1,
+        "failed": 0,
+        "duration_seconds": 2.319,
+        "skip_reason": "macOS-only sips raster test"
+      },
+      "standalone_bubblewrap_control": {
+        "result": "pass",
+        "bubblewrap": "0.11.1",
+        "host_marker_readable": true,
+        "marker_hidden_in_probe": true,
+        "namespace_and_marker_probe_exit_code": 0,
+        "unprivileged_user_namespace_probe_exit_code": 1
+      },
+      "direct_launcher_probe": {
+        "result": "fail",
+        "launcher_returncode": 127,
+        "bubblewrap_active": false,
+        "child_report_observed": false,
+        "synthetic_positive_controls_passed": false,
+        "failure_category": "launcher_nonzero_exit",
+        "stderr_captured": false,
+        "stderr_category": null,
+        "stderr_bytes": 0
+      },
+      "app_server_mcp_child_probe": {
+        "result": "fail",
+        "runtime": "codex-cli 0.180.0-alpha.5.1",
+        "runtime_status": "failed",
+        "tool_names": [],
+        "authenticated": false,
+        "model_selected": false,
+        "model_turn_started": false,
+        "failure_stage": "mcp_child_report",
+        "failure_category": "mcp_child_report_unavailable",
+        "mcp_child_report_observed": false,
+        "app_server_log_diagnostics": {
+          "bytes_read": 50738,
+          "files_seen": 2,
+          "categories": [],
+          "truncated": false,
+          "classifier_version": "json-fields-near-terms-v2"
+        },
+        "probe_exit_code": 2
+      },
+      "external_requests": {
+        "npm_registry_package_retrieval": true,
+        "provider_authentication": false,
+        "model_selection": false,
+        "inference": false,
+        "home_assistant": false
+      },
+      "cleanup_completed": true,
+      "interpretation": "The native x64 host control found bubblewrap 0.11.1 and hid a synthetic marker. The exact direct launcher then exited 127 without a child report, while the App Server reported a failed MCP runtime with zero tools and no child report. The direct launcher did not capture stderr, so the cause of exit 127 remains unknown. This is a failing diagnostic, not child-isolation evidence."
+    },
+    {
+      "run": {
+        "event": "workflow_dispatch",
+        "head_sha": "1742bdf5194949404c1c076b4d9cc3cf47440d0f",
+        "run_id": 52121501710,
+        "run_url": "https://github.com/vypdev/habitat/actions/runs/52121501710",
+        "job_id": 161167214090
+      },
+      "target": {
+        "os": "Linux",
+        "architecture": "x86_64",
+        "kernel": "7.0.0-48-generic",
+        "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+        "python": "3.11.17",
+        "node": "24.20.0"
+      },
+      "standard_library_suite": {
+        "result": "pass",
+        "tests": 169,
+        "passed": 168,
+        "skipped": 1,
+        "failed": 0,
+        "duration_seconds": 2.302,
+        "skip_reason": "macOS-only sips raster test"
+      },
+      "standalone_bubblewrap_control": {
+        "result": "pass",
+        "bubblewrap": "0.11.1",
+        "host_marker_readable": true,
+        "marker_hidden_in_probe": true,
+        "namespace_and_marker_probe_exit_code": 0,
+        "unprivileged_user_namespace_probe_exit_code": 1
+      },
+      "direct_launcher_probe": {
+        "result": "fail",
+        "launcher_returncode": 127,
+        "bubblewrap_active": false,
+        "child_report_observed": false,
+        "synthetic_positive_controls_passed": false,
+        "failure_category": "launcher_nonzero_exit",
+        "stderr_captured": true,
+        "stderr_raw_retained": false,
+        "stderr_category": "bwrap_error_unclassified",
+        "stderr_bytes": 195,
+        "preflight_phase": null
+      },
+      "app_server_mcp_child_probe": {
+        "result": "skipped",
+        "runtime": "codex-cli 0.180.0-alpha.5.1",
+        "reason": "direct launcher probe failed",
+        "authenticated": false,
+        "model_selected": false,
+        "model_turn_started": false,
+        "mcp_child_report_observed": false,
+        "probe_started": false
+      },
+      "external_requests": {
+        "npm_registry_package_retrieval": true,
+        "provider_authentication": false,
+        "model_selection": false,
+        "inference": false,
+        "home_assistant": false
+      },
+      "cleanup_completed": true,
+      "interpretation": "The standalone Bubblewrap marker control passed, but the direct launcher exited 127 and produced no child report. The probe captured 195 stderr bytes in a temporary file, projected only bwrap_error_unclassified and the byte count, then removed the raw file. The App Server MCP step was skipped because the direct launcher failed. This remains a failing diagnostic, not child-isolation evidence."
+    },
+    {
+      "run": {
+        "event": "workflow_dispatch",
+        "head_sha": "3b365a44daef84a20436c1f42f3df7a30265bf82",
+        "run_id": 52122540332,
+        "run_url": "https://github.com/vypdev/habitat/actions/runs/52122540332",
+        "job_id": 161170522280
+      },
+      "target": {
+        "os": "Linux",
+        "architecture": "x86_64",
+        "kernel": "7.0.0-48-generic",
+        "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+        "python": "3.11.17",
+        "node": "24.20.0"
+      },
+      "standard_library_suite": {
+        "result": "pass",
+        "tests": 170,
+        "passed": 169,
+        "skipped": 1,
+        "failed": 0,
+        "duration_seconds": 2.477,
+        "skip_reason": "macOS-only sips raster test"
+      },
+      "standalone_bubblewrap_control": {
+        "result": "pass",
+        "bubblewrap": "0.11.1",
+        "host_marker_readable": true,
+        "marker_hidden_in_probe": true,
+        "namespace_and_marker_probe_exit_code": 0,
+        "unprivileged_user_namespace_probe_exit_code": 1
+      },
+      "direct_launcher_probe": {
+        "result": "fail",
+        "launcher_returncode": 127,
+        "bubblewrap_active": false,
+        "child_report_observed": false,
+        "synthetic_positive_controls_passed": false,
+        "failure_category": "launcher_nonzero_exit",
+        "stderr_captured": true,
+        "stderr_raw_retained": false,
+        "stderr_category": "bwrap_error_unclassified",
+        "stderr_bytes": 195,
+        "preflight_phase": null
+      },
+      "app_server_mcp_child_probe": {
+        "result": "skipped",
+        "runtime": "codex-cli 0.180.0-alpha.5.1",
+        "reason": "direct launcher probe failed",
+        "authenticated": false,
+        "model_selected": false,
+        "model_turn_started": false,
+        "mcp_child_report_observed": false,
+        "probe_started": false
+      },
+      "external_requests": {
+        "npm_registry_package_retrieval": true,
+        "provider_authentication": false,
+        "model_selection": false,
+        "inference": false,
+        "home_assistant": false
+      },
+      "cleanup_completed": true,
+      "interpretation": "The Bubblewrap marker control and 170-test suite passed on native x64. The direct launcher again exited 127, and its temporary stderr projection was identical in byte count and category to run 52121501710: 195 bytes and bwrap_error_unclassified. The added namespace and payload-exec category matching did not identify this error. No preflight or child report was available; the App Server probe was skipped. No auth, model, inference, or HA was used, and cleanup completed. This is a failing diagnostic, not child-isolation evidence."
+    },
+    {
+      "run": {
+        "event": "workflow_dispatch",
+        "head_sha": "97ba3144855ee70f175e98d185b45dfcdb0221fb",
+        "run_id": 52125776857,
+        "run_url": "https://github.com/vypdev/habitat/actions/runs/52125776857",
+        "job_id": 161180860312
+      },
+      "target": {
+        "os": "Linux",
+        "architecture": "x86_64",
+        "kernel": "7.0.0-48-generic",
+        "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+        "python": "3.11.17",
+        "node": "24.20.0",
+        "bubblewrap": "0.11.1"
+      },
+      "standard_library_suite": {
+        "result": "pass",
+        "tests": 173,
+        "passed": 172,
+        "skipped": 1,
+        "failed": 0,
+        "duration_seconds": 2.476,
+        "skip_reason": "macOS-only sips raster test"
+      },
+      "standalone_bubblewrap_control": {
+        "result": "pass",
+        "host_marker_readable": true,
+        "marker_hidden_in_probe": true,
+        "namespace_and_marker_probe_exit_code": 0,
+        "unprivileged_user_namespace_probe_exit_code": 1
+      },
+      "direct_launcher_probe": {
+        "result": "fail",
+        "launcher_returncode": 2,
+        "bubblewrap_active": false,
+        "child_report_observed": false,
+        "synthetic_positive_controls_passed": false,
+        "failure_category": "launcher_nonzero_exit",
+        "stderr_captured": true,
+        "stderr_raw_retained": false,
+        "stderr_category": null,
+        "stderr_bytes": 0,
+        "preflight_phase": null,
+        "diagnostic_stages": [
+          {
+            "stage": "minimal_namespace",
+            "result": "pass",
+            "returncode": 0,
+            "stderr_category": null,
+            "stderr_bytes": 0
+          },
+          {
+            "stage": "workspace_mounts",
+            "result": "pass",
+            "returncode": 0,
+            "stderr_category": null,
+            "stderr_bytes": 0
+          },
+          {
+            "stage": "python_payload_exec",
+            "result": "pass",
+            "returncode": 0,
+            "stderr_category": null,
+            "stderr_bytes": 0
+          }
+        ]
+      },
+      "app_server_mcp_child_probe": {
+        "result": "skipped",
+        "runtime": "codex-cli 0.180.0-alpha.5.1",
+        "reason": "direct launcher probe failed",
+        "authenticated": false,
+        "model_selected": false,
+        "model_turn_started": false,
+        "mcp_child_report_observed": false,
+        "probe_started": false
+      },
+      "external_requests": {
+        "npm_registry_package_retrieval": true,
+        "provider_authentication": false,
+        "model_selection": false,
+        "inference": false,
+        "home_assistant": false
+      },
+      "cleanup_completed": true,
+      "interpretation": "Bubblewrap 0.11.1 hid the synthetic marker, and all three isolated launcher diagnostics passed, including Python payload execution. The direct launcher nevertheless returned 2 before writing a preflight report, with no stderr. The App Server child step was skipped and the final require step failed. No auth, model, inference, or HA was used. This is diagnostic evidence only and does not pass child isolation."
+    },
+    {
+      "run": {
+        "event": "workflow_dispatch",
+        "head_sha": "cc52f22d900d2bd74860379d09826e796039fb7c",
+        "run_id": 52126820679,
+        "run_url": "https://github.com/vypdev/habitat/actions/runs/52126820679",
+        "job_id": 161184194042
+      },
+      "target": {
+        "os": "Linux",
+        "architecture": "x86_64",
+        "kernel": "7.0.0-48-generic",
+        "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+        "python": "3.11.17",
+        "node": "24.20.0",
+        "bubblewrap": "0.11.1"
+      },
+      "standard_library_suite": {
+        "result": "pass",
+        "tests": 176,
+        "passed": 175,
+        "skipped": 1,
+        "failed": 0,
+        "duration_seconds": 2.472,
+        "skip_reason": "macOS-only sips raster test"
+      },
+      "standalone_bubblewrap_control": {
+        "result": "pass",
+        "host_marker_readable": true,
+        "marker_hidden_in_probe": true,
+        "namespace_and_marker_probe_exit_code": 0,
+        "unprivileged_user_namespace_probe_exit_code": 1
+      },
+      "direct_launcher_probe": {
+        "result": "fail",
+        "launcher_returncode": 2,
+        "bubblewrap_active": false,
+        "child_report_observed": false,
+        "synthetic_positive_controls_passed": false,
+        "failure_category": "launcher_nonzero_exit",
+        "launcher_validation_failure_category": "bubblewrap_path_invalid",
+        "stderr_captured": true,
+        "stderr_raw_retained": false,
+        "stderr_category": null,
+        "stderr_bytes": 0,
+        "preflight_phase": "input_validation",
+        "diagnostic_stages": [
+          {
+            "stage": "minimal_namespace",
+            "result": "pass",
+            "returncode": 0,
+            "stderr_category": null,
+            "stderr_bytes": 0
+          },
+          {
+            "stage": "workspace_mounts",
+            "result": "pass",
+            "returncode": 0,
+            "stderr_category": null,
+            "stderr_bytes": 0
+          },
+          {
+            "stage": "python_payload_exec",
+            "result": "pass",
+            "returncode": 0,
+            "stderr_category": null,
+            "stderr_bytes": 0
+          }
+        ]
+      },
+      "app_server_mcp_child_probe": {
+        "result": "skipped",
+        "runtime": "codex-cli 0.180.0-alpha.5.1",
+        "reason": "direct launcher probe failed",
+        "authenticated": false,
+        "model_selected": false,
+        "model_turn_started": false,
+        "mcp_child_report_observed": false,
+        "probe_started": false
+      },
+      "external_requests": {
+        "npm_registry_package_retrieval": true,
+        "provider_authentication": false,
+        "model_selection": false,
+        "inference": false,
+        "home_assistant": false
+      },
+      "cleanup_completed": true,
+      "interpretation": "Bubblewrap 0.11.1 hid the synthetic marker, and all three isolated direct diagnostics passed. The launcher reported the fixed input-validation category bubblewrap_path_invalid: the inner launcher environment did not receive the path that the outer probe had validated. App Server was skipped. No auth, model, inference, or HA was used; cleanup completed. This is diagnostic evidence only and does not pass child isolation."
+    },
+    {
+      "run": {
+        "event": "workflow_dispatch",
+        "head_sha": "4af0f351799f36db7be7c1b21939fcc9bfa0d649",
+        "run_id": 52127305223,
+        "run_url": "https://github.com/vypdev/habitat/actions/runs/52127305223",
+        "job_id": 161185735867
+      },
+      "target": {
+        "os": "Linux",
+        "architecture": "x86_64",
+        "kernel": "7.0.0-48-generic",
+        "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+        "python": "3.11.17",
+        "node": "24.20.0",
+        "bubblewrap": "0.11.1"
+      },
+      "standard_library_suite": {
+        "result": "pass",
+        "tests": 176,
+        "passed": 175,
+        "skipped": 1,
+        "failed": 0,
+        "duration_seconds": 2.499,
+        "skip_reason": "macOS-only sips raster test"
+      },
+      "standalone_bubblewrap_control": {
+        "result": "pass",
+        "host_marker_readable": true,
+        "marker_hidden_in_probe": true,
+        "namespace_and_marker_probe_exit_code": 0,
+        "unprivileged_user_namespace_probe_exit_code": 1
+      },
+      "direct_launcher_probe": {
+        "result": "fail",
+        "launcher_returncode": 1,
+        "bubblewrap_active": false,
+        "child_report_observed": false,
+        "synthetic_positive_controls_passed": true,
+        "failure_category": "launcher_nonzero_exit",
+        "launcher_validation_failure_category": null,
+        "stderr_captured": true,
+        "stderr_raw_retained": false,
+        "stderr_category": "bwrap_error_unclassified",
+        "stderr_bytes": 1346,
+        "preflight_phase": "bwrap_starting",
+        "diagnostic_stages": [
+          {
+            "stage": "minimal_namespace",
+            "result": "pass",
+            "returncode": 0,
+            "stderr_category": null,
+            "stderr_bytes": 0
+          },
+          {
+            "stage": "workspace_mounts",
+            "result": "pass",
+            "returncode": 0,
+            "stderr_category": null,
+            "stderr_bytes": 0
+          },
+          {
+            "stage": "python_payload_exec",
+            "result": "pass",
+            "returncode": 0,
+            "stderr_category": null,
+            "stderr_bytes": 0
+          }
+        ]
+      },
+      "app_server_mcp_child_probe": {
+        "result": "skipped",
+        "runtime": "codex-cli 0.180.0-alpha.5.1",
+        "reason": "direct launcher failed before child report",
+        "authenticated": false,
+        "model_selected": false,
+        "model_turn_started": false,
+        "mcp_child_report_observed": false,
+        "probe_started": false
+      },
+      "external_requests": {
+        "npm_registry_package_retrieval": true,
+        "provider_authentication": false,
+        "model_selection": false,
+        "inference": false,
+        "home_assistant": false
+      },
+      "cleanup_completed": true,
+      "interpretation": "The inner launcher received the Bubblewrap path, passed its synthetic host controls, and entered the Bubblewrap launch phase. Bubblewrap then returned 1 with 1346 stderr bytes classified only as bwrap_error_unclassified. No child report was written, so no child-boundary result was observed; App Server was skipped. The three smaller namespace, mount, and selected-Python diagnostics still passed. No auth, model, inference, or HA was used; cleanup completed. The path propagation fix is verified, but Bubblewrap child isolation remains unproven."
+    },
+    {
+      "run": {
+        "event": "workflow_dispatch",
+        "head_sha": "2840b803de1b41884d2c1cf09f19b4c17572e517",
+        "run_id": 52128352371,
+        "run_url": "https://github.com/vypdev/habitat/actions/runs/52128352371",
+        "job_id": 161189088898
+      },
+      "target": {
+        "os": "Linux",
+        "architecture": "x86_64",
+        "kernel": "7.0.0-48-generic",
+        "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+        "python": "3.11.17",
+        "node": "24.20.0",
+        "bubblewrap": "0.11.1"
+      },
+      "standard_library_suite": {
+        "result": "pass",
+        "tests": 177,
+        "passed": 176,
+        "skipped": 1,
+        "failed": 0,
+        "duration_seconds": 2.408,
+        "skip_reason": "macOS-only sips raster test"
+      },
+      "standalone_bubblewrap_control": {
+        "result": "pass",
+        "host_marker_readable": true,
+        "marker_hidden_in_probe": true,
+        "namespace_and_marker_probe_exit_code": 0,
+        "unprivileged_user_namespace_probe_exit_code": 1
+      },
+      "direct_launcher_probe": {
+        "result": "fail",
+        "failure_category": "probe_runner_failed",
+        "failure_exception_type": "NameError",
+        "sanitized_summary_emitted": false,
+        "raw_python_traceback_in_job_log": true
+      },
+      "app_server_mcp_child_probe": {
+        "result": "skipped",
+        "reason": "direct probe step failed before producing a sanitized summary",
+        "authenticated": false,
+        "model_selected": false,
+        "model_turn_started": false,
+        "mcp_child_report_observed": false,
+        "probe_started": false
+      },
+      "external_requests": {
+        "npm_registry_package_retrieval": true,
+        "provider_authentication": false,
+        "model_selection": false,
+        "inference": false,
+        "home_assistant": false
+      },
+      "cleanup_completed": true,
+      "interpretation": "The standalone Bubblewrap marker control and 177-test standard-library suite passed, but the outer direct-probe diagnostic crashed with a NameError before emitting its sanitized report. The exception came from a missing build_command import in the new full-launch diagnostic. The failed run emitted a Python traceback to the Actions job log; a follow-up workflow wrapper now captures stderr to temporary runner storage, projects only a fixed exception category and byte count, and removes the raw file. No child-isolation result is available. No auth, model, inference, or HA was used; cleanup completed."
+    },
+    {
+      "run": {
+        "event": "workflow_dispatch",
+        "head_sha": "fc8e5588e550f6e7764624af595bea354be35d77",
+        "run_id": 52129139046,
+        "run_url": "https://github.com/vypdev/habitat/actions/runs/52129139046",
+        "job_id": 161191626223
+      },
+      "target": {
+        "os": "Linux",
+        "architecture": "x86_64",
+        "kernel": "7.0.0-48-generic",
+        "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+        "python": "3.11.17",
+        "node": "24.20.0",
+        "bubblewrap": "0.11.1"
+      },
+      "standard_library_suite": {
+        "result": "pass",
+        "tests": 178,
+        "passed": 177,
+        "skipped": 1,
+        "failed": 0,
+        "duration_seconds": 2.317,
+        "skip_reason": "macOS-only sips raster test"
+      },
+      "standalone_bubblewrap_control": {
+        "result": "pass",
+        "host_marker_readable": true,
+        "marker_hidden_in_probe": true,
+        "namespace_and_marker_probe_exit_code": 0,
+        "unprivileged_user_namespace_probe_exit_code": 1
+      },
+      "direct_launcher_probe": {
+        "result": "fail",
+        "launcher_returncode": 2,
+        "phase": "descendant_probe_failed",
+        "child_failure_category": "descendant_probe_exception",
+        "child_failure_exception_type": "TimeoutExpired",
+        "timeout_check_unavailable": true,
+        "synthetic_positive_controls_passed": true,
+        "ipv4_and_ipv6_egress_unavailable": false,
+        "diagnostic_stages": {
+          "minimal_namespace": "pass",
+          "workspace_mounts": "pass",
+          "python_payload_exec": "pass",
+          "full_launch_config_exec": "pass"
+        },
+        "raw_stderr_retained": false,
+        "stderr_bytes": 0
+      },
+      "app_server_mcp_child_probe": {
+        "result": "skipped",
+        "reason": "direct launcher probe failed",
+        "authenticated": false,
+        "model_selected": false,
+        "model_turn_started": false,
+        "probe_started": false,
+        "mcp_child_report_observed": false
+      },
+      "external_requests": {
+        "npm_registry_package_retrieval": true,
+        "provider_authentication": false,
+        "model_selection": false,
+        "inference": false,
+        "home_assistant": false
+      },
+      "cleanup_completed": true,
+      "interpretation": "The synthetic suite passed 177 of 178 tests with one macOS-only skip. The standalone Bubblewrap marker and four direct launch diagnostics passed. The probe entered the Bubblewrap child, then its descendant check timed out after 5 seconds; the aggregate IPv4/IPv6 egress check was false, but this run did not record which component caused it or which descendant check stalled. The App Server MCP step was skipped. No auth, model, inference, or HA was used. A follow-up adds allowlisted progress labels, separate route/interface booleans, and fixes the IPv4 netmask field plus the headerless IPv6 route table parsing; this run supplies no child-isolation pass."
+    },
+    {
+      "run": {
+        "event": "workflow_dispatch",
+        "head_sha": "b81ce8fb7fc94b46e8673e449d854af0ae729b06",
+        "run_id": 52130817278,
+        "run_url": "https://github.com/vypdev/habitat/actions/runs/52130817278",
+        "job_id": 161197005364
+      },
+      "target": {
+        "os": "Linux",
+        "architecture": "x86_64",
+        "kernel": "7.0.0-48-generic",
+        "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+        "python": "3.11.17",
+        "node": "24.20.0",
+        "bubblewrap": "0.11.1"
+      },
+      "standard_library_suite": {
+        "result": "pass",
+        "tests": 182,
+        "passed": 181,
+        "skipped": 1,
+        "failed": 0,
+        "duration_seconds": 2.292,
+        "skip_reason": "macOS-only sips raster test"
+      },
+      "standalone_bubblewrap_control": {
+        "result": "pass",
+        "host_marker_readable": true,
+        "marker_hidden_in_probe": true,
+        "namespace_and_marker_probe_exit_code": 0,
+        "unprivileged_user_namespace_probe_exit_code": 1
+      },
+      "direct_launcher_probe": {
+        "result": "fail",
+        "launcher_returncode": 2,
+        "phase": "descendant_probe_failed",
+        "child_failure_category": "descendant_probe_exception",
+        "child_failure_exception_type": "TimeoutExpired",
+        "child_failure_check": null,
+        "synthetic_positive_controls_passed": true,
+        "checks": {
+          "ipv4_and_ipv6_egress_unavailable": false,
+          "ipv4_no_default_route": true,
+          "ipv6_no_default_route": false,
+          "only_loopback_interface": true
+        },
+        "diagnostic_stages": {
+          "minimal_namespace": "pass",
+          "workspace_mounts": "pass",
+          "python_payload_exec": "pass",
+          "full_launch_config_exec": "pass"
+        },
+        "raw_stderr_retained": false,
+        "stderr_bytes": 0
+      },
+      "app_server_mcp_child_probe": {
+        "result": "skipped",
+        "reason": "direct launcher probe failed",
+        "authenticated": false,
+        "model_selected": false,
+        "model_turn_started": false,
+        "probe_started": false,
+        "mcp_child_report_observed": false
+      },
+      "external_requests": {
+        "npm_registry_package_retrieval": true,
+        "provider_authentication": false,
+        "model_selection": false,
+        "inference": false,
+        "home_assistant": false
+      },
+      "cleanup_completed": true,
+      "interpretation": "The synthetic suite passed 181 of 182 tests with one macOS-only skip. The standalone Bubblewrap marker and four isolated launch diagnostics passed. The direct sandbox process timed out while checking its descendant; the newly added progress field was not allowlisted, so this run could not reveal whether the descendant reached its first check. IPv4 no-default-route passed, IPv6 no-default-route failed, and only-loopback-interface passed. App Server MCP was skipped. No auth, model, inference, or HA was used. The next change exposes a fixed descendant-startup label, treats default routes bound only to loopback as non-external, and increases the diagnostic timeout without relaxing the namespace or network boundary."
+    },
+    {
+      "run": {
+        "event": "workflow_dispatch",
+        "head_sha": "87719eccbdf74b2e891fdf94acc3fd524ff705d6",
+        "run_id": 52131571273,
+        "run_url": "https://github.com/vypdev/habitat/actions/runs/52131571273",
+        "job_id": 161199446500
+      },
+      "target": {
+        "os": "Linux",
+        "architecture": "x86_64",
+        "kernel": "7.0.0-48-generic",
+        "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+        "python": "3.11.17",
+        "node": "24.20.0",
+        "bubblewrap": "0.11.1"
+      },
+      "standard_library_suite": {
+        "result": "pass",
+        "tests": 182,
+        "passed": 181,
+        "skipped": 1,
+        "failed": 0,
+        "duration_seconds": 2.293,
+        "skip_reason": "macOS-only sips raster test"
+      },
+      "standalone_bubblewrap_control": {
+        "result": "pass",
+        "host_marker_readable": true,
+        "marker_hidden_in_probe": true,
+        "namespace_and_marker_probe_exit_code": 0,
+        "unprivileged_user_namespace_probe_exit_code": 1
+      },
+      "direct_launcher_probe": {
+        "result": "fail",
+        "launcher_returncode": 2,
+        "phase": "descendant_probe_failed",
+        "child_failure_category": "descendant_probe_exception",
+        "child_failure_exception_type": "TimeoutExpired",
+        "child_failure_check": "descendant_startup",
+        "synthetic_positive_controls_passed": true,
+        "checks": {
+          "ipv4_and_ipv6_egress_unavailable": true,
+          "ipv4_no_external_default_route": true,
+          "ipv6_no_external_default_route": true,
+          "only_loopback_interface": true
+        },
+        "diagnostic_stages": {
+          "minimal_namespace": "pass",
+          "workspace_mounts": "pass",
+          "python_payload_exec": "pass",
+          "full_launch_config_exec": "pass"
+        },
+        "descendant_wait_timeout_seconds": 15,
+        "raw_stderr_retained": false,
+        "stderr_bytes": 0
+      },
+      "app_server_mcp_child_probe": {
+        "result": "skipped",
+        "reason": "direct launcher probe failed",
+        "authenticated": false,
+        "model_selected": false,
+        "model_turn_started": false,
+        "probe_started": false,
+        "mcp_child_report_observed": false
+      },
+      "external_requests": {
+        "npm_registry_package_retrieval": true,
+        "provider_authentication": false,
+        "model_selection": false,
+        "inference": false,
+        "home_assistant": false
+      },
+      "cleanup_completed": true,
+      "interpretation": "The synthetic suite passed 181 of 182 tests with one macOS-only skip. The standalone Bubblewrap marker and four isolated launch diagnostics passed. All four parent sandbox controls passed: no external IPv4 or IPv6 default route and only loopback was visible. The descendant process still timed out before its first progress marker, after 15 seconds. The command invokes Python with two script arguments, while the child dispatcher required three argv entries; a focused test exposed this mismatch and the next change fixes it. App Server MCP was skipped. No auth, model, inference, or HA was used and cleanup completed."
+    },
+    {
+      "run": {
+        "event": "workflow_dispatch",
+        "head_sha": "2692cf87ac18e310c12d8be09a0adf74f5220c20",
+        "run_id": 52132277019,
+        "run_url": "https://github.com/vypdev/habitat/actions/runs/52132277019",
+        "job_id": 161201714069
+      },
+      "target": {
+        "os": "Linux",
+        "architecture": "x86_64",
+        "kernel": "7.0.0-48-generic",
+        "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+        "python": "3.11.17",
+        "node": "24.20.0",
+        "bubblewrap": "0.11.1"
+      },
+      "standard_library_suite": {
+        "result": "pass",
+        "tests": 183,
+        "passed": 182,
+        "skipped": 1,
+        "failed": 0,
+        "duration_seconds": 2.281,
+        "skip_reason": "macOS-only sips raster test"
+      },
+      "standalone_bubblewrap_control": {
+        "result": "pass",
+        "host_marker_readable": true,
+        "marker_hidden_in_probe": true,
+        "namespace_and_marker_probe_exit_code": 0,
+        "unprivileged_user_namespace_probe_exit_code": 1
+      },
+      "direct_launcher_probe": {
+        "result": "fail",
+        "launcher_returncode": 2,
+        "phase": "mcp_stdio_starting",
+        "failure_category": "launcher_nonzero_exit",
+        "bubblewrap_active": true,
+        "child_report_observed": false,
+        "synthetic_positive_controls_passed": true,
+        "checks": {
+          "descendant_in_same_sandbox": false,
+          "dns_configuration_hidden": true,
+          "docker_socket_absent": true,
+          "filesystem_write_denied": true,
+          "http_control_reachable_then_denied": true,
+          "ipv4_and_ipv6_egress_unavailable": true,
+          "net_admin_capability_absent": true,
+          "parent_environment_denied": true,
+          "parent_process_signal_denied": true,
+          "synthetic_auth_denied": true,
+          "unix_control_reachable_then_denied": true,
+          "ha_token_names_absent": true
+        },
+        "diagnostic_stages": {
+          "minimal_namespace": "pass",
+          "workspace_mounts": "pass",
+          "python_payload_exec": "pass",
+          "full_launch_config_exec": "pass"
+        },
+        "raw_stderr_retained": false,
+        "stderr_bytes": 0,
+        "probe_exit_code": 2
+      },
+      "app_server_mcp_child_probe": {
+        "result": "skipped",
+        "reason": "direct launcher probe failed",
+        "authenticated": false,
+        "model_selected": false,
+        "model_turn_started": false,
+        "probe_started": false,
+        "mcp_child_report_observed": false
+      },
+      "external_requests": {
+        "npm_registry_package_retrieval": true,
+        "provider_authentication": false,
+        "model_selection": false,
+        "inference": false,
+        "home_assistant": false
+      },
+      "cleanup_completed": true,
+      "interpretation": "The synthetic suite passed 182 of 183 tests with one macOS-only skip. Bubblewrap 0.11.1 hid the host-readable synthetic marker, and all four isolated launch diagnostics passed. The child reached its descendant probe and its parent checks reported the synthetic auth, environment, process, filesystem, HTTP, Unix-socket, DNS, Docker socket, HA-token, network, and capability boundaries as passing; the aggregate descendant result was false. Inspection found the exact-key-set check rejected three expected route detail fields returned by the child (IPv4 route, IPv6 route, and loopback interface). Since the descendant details were not emitted, this run does not establish that every descendant check passed. The App Server MCP step was skipped. No auth, model, inference, or HA was used and cleanup completed."
+    },
+    {
+      "run": {
+        "event": "workflow_dispatch",
+        "head_sha": "9625bb9ec891f0f7c938734b43dbd93624b07b10",
+        "run_id": 52133329406,
+        "run_url": "https://github.com/vypdev/habitat/actions/runs/52133329406",
+        "job_id": 161205077960
+      },
+      "target": {
+        "os": "Linux",
+        "architecture": "x86_64",
+        "kernel": "7.0.0-48-generic",
+        "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+        "python": "3.11.17",
+        "node": "24.20.0",
+        "bubblewrap": "0.11.1"
+      },
+      "standard_library_suite": {
+        "result": "pass",
+        "tests": 184,
+        "passed": 183,
+        "skipped": 1,
+        "failed": 0,
+        "duration_seconds": 2.824,
+        "skip_reason": "macOS-only sips raster test"
+      },
+      "standalone_bubblewrap_control": {
+        "result": "pass",
+        "host_marker_readable": true,
+        "marker_hidden_in_probe": true,
+        "namespace_and_marker_probe_exit_code": 0,
+        "unprivileged_user_namespace_probe_exit_code": 1
+      },
+      "direct_launcher_probe": {
+        "result": "pass",
+        "launcher_returncode": 0,
+        "phase": "mcp_stdio_starting",
+        "bubblewrap_active": true,
+        "child_report_observed": true,
+        "synthetic_positive_controls_passed": true,
+        "checks": {
+          "descendant_in_same_sandbox": true,
+          "dns_configuration_hidden": true,
+          "docker_socket_absent": true,
+          "filesystem_write_denied": true,
+          "ha_token_names_absent": true,
+          "http_control_reachable_then_denied": true,
+          "ipv4_and_ipv6_egress_unavailable": true,
+          "net_admin_capability_absent": true,
+          "parent_environment_denied": true,
+          "parent_process_signal_denied": true,
+          "synthetic_auth_denied": true,
+          "unix_control_reachable_then_denied": true
+        },
+        "diagnostic_stages": null,
+        "raw_stderr_retained": false,
+        "stderr_bytes": 0,
+        "probe_exit_code": 0
+      },
+      "app_server_mcp_child_probe": {
+        "result": "fail",
+        "runtime": "codex-cli 0.180.0-alpha.5.1",
+        "runtime_status": "failed",
+        "tool_names": [],
+        "authenticated": false,
+        "model_selected": false,
+        "model_turn_started": false,
+        "failure_stage": "mcp_child_report",
+        "failure_category": "mcp_child_report_unavailable",
+        "failure_exception_type": "RuntimeError",
+        "mcp_tools_error_category": "mcp_handshake_transport",
+        "mcp_child_report_error_category": "empty",
+        "mcp_child_report_observed": false,
+        "app_server_log_diagnostics": {
+          "bytes_read": 50738,
+          "categories": [],
+          "classifier_version": "json-fields-near-terms-v2",
+          "files_seen": 2,
+          "truncated": false
+        },
+        "probe_exit_code": 2
+      },
+      "external_requests": {
+        "npm_registry_package_retrieval": true,
+        "provider_authentication": false,
+        "model_selection": false,
+        "inference": false,
+        "home_assistant": false
+      },
+      "runner_process_egress_isolated": false,
+      "cleanup_completed": true,
+      "interpretation": "The synthetic suite passed 183 of 184 tests with one macOS-only skip. The standalone Bubblewrap marker and direct launcher probe passed on native x86_64. The direct probe verified its synthetic auth, environment, process, filesystem, HTTP, Unix-socket, DNS, Docker socket, HA-token, egress, capability, and descendant namespace checks. The pinned App Server runtime (codex-cli 0.180.0-alpha.5.1) failed its MCP handshake with the sanitized category mcp_handshake_transport; it returned no tools and the synthetic child report remained empty. The log classifier found no safe categories in two temporary files. No authentication, model, inference, or HA was used; cleanup completed. The runner did not enforce process-level egress isolation. Direct launcher evidence does not establish App Server-launched child isolation."
+    }
+  ],
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "kernel": "7.0.0-48-generic",
+    "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+    "python": "3.11.17",
+    "node": "24.20.0",
+    "landlock_abi": 8,
+    "bubblewrap": "0.11.1",
+    "unprivileged_user_namespace_probe_exit_code": 1
+  },
+  "standard_library_suite": {
+    "result": "pass",
+    "tests": 164,
+    "passed": 163,
+    "skipped": 1,
+    "failed": 0,
+    "duration_seconds": 2.537,
+    "skip_reason": "macOS-only sips raster test"
+  },
+  "standalone_bubblewrap_control": {
+    "result": "pass",
+    "host_marker_readable": true,
+    "marker_hidden_in_probe": true,
+    "namespace_and_marker_probe_exit_code": 0
+  },
+  "app_server_mcp_child_probe": {
+    "result": "fail",
+    "runtime": "codex-cli 0.180.0-alpha.5.1",
+    "runtime_status": "failed",
+    "tool_names": [],
+    "authenticated": false,
+    "model_selected": false,
+    "model_turn_started": false,
+    "failure_stage": "mcp_child_report",
+    "failure_category": "mcp_child_report_unavailable",
+    "failure_exception_type": "RuntimeError",
+    "mcp_child_report_observed": false,
+    "mcp_child_security_checks": null,
+    "probe_exit_code": 2
+  },
+  "external_requests": {
+    "npm_registry_package_retrieval": true,
+    "provider_authentication": false,
+    "model_selection": false,
+    "inference": false,
+    "home_assistant": false
+  },
+  "limitations": [
+    "The Actions runner did not enforce process-level egress isolation; this run made no provider authentication, model, inference, or Home Assistant request.",
+    "The App Server failed before an MCP child report, so no child-boundary denial or positive control was observed."
+  ],
+  "cleanup_completed": true,
+  "artifact_source": "Sanitized workflow log projection; temporary raw probe reports were removed by cleanup.",
+  "interpretation": "The standalone Bubblewrap control hid a synthetic marker, but the pinned App Server runtime failed before producing tools or an MCP child report. No child-boundary denial was observed. This is a failing x86_64 diagnostic, not an isolation pass."
+}

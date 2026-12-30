@@ -28,14 +28,50 @@ docker run --rm --pull=never --platform linux/arm64 --network=none \
   --read-only --cap-drop=ALL --security-opt no-new-privileges:true \
   --pids-limit 96 --memory 768m --cpus 2.0 \
   --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=1770 \
-  --mount "type=bind,src=$PWD/spikes/f0,dst=/workspace,readonly" \
-  --workdir /workspace --env PYTHONDONTWRITEBYTECODE=1 \
+  --mount "type=bind,src=$PWD,dst=/workspace,readonly" \
+  --workdir /workspace/spikes/f0 --env PYTHONDONTWRITEBYTECODE=1 \
   --entrypoint /usr/bin/python3 \
   habitat-f0-codex-security:0.180.0-alpha.5.1-arm64 -m unittest -v
 ```
 
-The recorded run passed 85 tests and skipped only the `sips` raster test; see
+The 2026-12-27 native OrbStack ARM64 run on commit
+`2fba78a290ac370654e912d6d496bd5e6aad698a` ran 119 tests: 118 passed and
+only the macOS `sips` raster test was skipped, in 1.947 seconds. It used the
+local image digest `sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d`,
+Docker Engine 29.8.2, no network, a read-only root and source mount, and
+dropped all capabilities. See
 [`f0-unit-suite-arm64.json`](artifacts/f0-unit-suite-arm64.json).
+
+The local Darwin arm64 suite on commit
+`1cf5f7b1cbb794a6f4a2375db8171410f6ec5334` ran 135 tests: 134 passed and
+the Linux-only kernel-enforcement test was skipped in 2.475 seconds with
+Python 3.14.6 on macOS 27.2.1. The first sandboxed attempt denied synthetic
+loopback listener binds; the full rerun with local bind permission passed.
+See [`f0-unit-suite-darwin-arm64.json`](artifacts/f0-unit-suite-darwin-arm64.json).
+
+## App Server process sandbox probe on OrbStack ARM64
+
+To run the no-auth, no-model, no-network process-boundary probe against the
+same locally cached image, run:
+
+```sh
+sh spikes/f0/run_app_server_process_sandbox_arm64.sh
+```
+
+The probe executes the pinned native Codex binary directly after installing
+Landlock and seccomp in the App Server process. On the recorded run, Landlock
+ABI 10 and seccomp survived `exec`; the synthetic auth marker was unreadable,
+`fork` was denied, the App Server environment contained only five allowlisted
+names, and no process children appeared. The parent could open the synthetic
+auth marker and create/reap a child before launching the sandboxed process.
+App Server completed `initialize`; its synthetic built-in `command/exec` call
+for `/bin/true` was denied with a permission error, then the process exited 0
+on stdin EOF. No `thread/start`, model identifier, auth, inference, or HA RPC
+was sent. The exact five broker names were checked as a fixture only and were
+not exposed to a model. This narrow process smoke passes; it does not qualify
+all built-ins or tool children, a model-originated turn, x64, or a Habitat
+deployment. See
+[`app-server-process-sandbox-arm64.json`](artifacts/app-server-process-sandbox-arm64.json).
 
 ## Native Linux AMD64 standard-library suite
 
@@ -56,9 +92,156 @@ tests use loopback listeners, so localhost must remain available. The tests
 do not make external network requests and require no Docker, provider
 authentication, or Home Assistant; this command does not enforce the runner's
 egress policy. The maintainer reports Ubuntu, Windows, and Linux x64 machines
-in the `vypdev` group; this Linux command has not yet run on any of them. A
-passing run would establish x86_64 unit-suite evidence only, not Agent Worker
-isolation or deployment qualification.
+in the `vypdev` group. The PR-only workflow
+[`f0-pr-tests.yml`](../../.github/workflows/f0-pr-tests.yml) runs this suite on
+the group’s Linux runners and fails unless the process reports native Linux
+`x86_64` and Python 3.11 or newer. It declares `workflow_dispatch` and has no
+`push` event. PR #2 merged this workflow into `master`; its PR triggers are
+limited to opened, reopened, and ready-for-review events, so it does not run
+for pushes or PR synchronization. A suite-only manual dispatch
+([52065655728](https://github.com/vypdev/habitat/actions/runs/52065655728))
+checked out current branch head `b4206291cd9ca9c644b0fc7d54827b060fa65574`;
+its result is recorded in the sanitized artifact. The 2026-12-27
+[native run](https://github.com/vypdev/habitat/actions/runs/52021816785)
+checked out event SHA `8a29558b33eb56847a93a55f0746b4d2043434b9` exactly, used
+Python 3.14.4, and passed 103 of 104 tests in 2.091 seconds with zero
+failures. Only macOS raster rendering was skipped. The selected child-boundary
+test passed through the test-only Landlock/seccomp wrapper; this runner's
+Landlock ABI was not captured. A prior run on `ubuntu-runner-2` recorded ABI 8
+and passed the earlier wrapper version, before the final `getsockname` and
+`getpeername` denials were added. An intervening successful run was excluded
+because its runner checked out a stale SHA; the workflow now pins
+`${{ github.sha }}` and fails if `HEAD` differs. The sanitized record is
+[`f0-unit-suite-linux-x64.json`](artifacts/f0-unit-suite-linux-x64.json).
+The latest manual dispatch,
+[52065655728](https://github.com/vypdev/habitat/actions/runs/52065655728),
+tested branch head `b4206291cd9ca9c644b0fc7d54827b060fa65574` on native Linux
+x86_64 / Python 3.11.17. It passed 134 of 135 tests in 2.528 seconds; only
+macOS raster rendering was skipped. The selected test-only Landlock/seccomp
+child-boundary test passed with Landlock ABI 8 and complete socket-syscall
+denial. The observed CPU was an AMD Ryzen 7 7730U with SSE2, SSE4.2, AVX, AVX2,
+BMI1, BMI2, FMA, and AES; no cgroup resource limits were reported. This is
+unit and selected wrapper evidence, not Codex child or deployment qualification.
+This establishes tested-revision unit-suite and selected wrapper evidence; it
+does not qualify all child isolation, App Server startup, Agent Worker
+isolation, or a deployment.
+
+Manual dispatch [52262847522](https://github.com/vypdev/habitat/actions/runs/52262847522)
+rechecked the full suite at exact head `050378674d02600b14758c95dabc92415c866286`
+on native Linux x86_64 / Python 3.11.17. It passed 249/250 tests in 2.299
+seconds with only the macOS `sips` raster test skipped. Optional Codex and HA
+probes were disabled. See the sanitized
+[`run 220 artifact`](artifacts/f0-unit-suite-linux-x64-52262847522.json).
+
+## Forced-command OpenSSH transport on native Linux x64
+
+The PR-only OpenSSH transport probe runs directly on native Linux x86_64. To
+reproduce it after OpenSSH is available, run:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 spikes/f0/openssh_local_transport_probe.py
+```
+
+The workflow installs the current Ubuntu apt candidate for
+`openssh-server` only when `sshd`, `ssh`, or `ssh-keygen` is missing. It pins
+the install to that candidate's exact version, blocks package service startup
+with a temporary `policy-rc.d`, and purges the package and any new host keys
+after the probe. The loopback-only process generates temporary Ed25519 keys,
+starts a non-root sshd with a pinned host key and fixed `ForceCommand`, then
+checks accepted and rejected SSH sessions against a reachable synthetic TCP
+control. No Core, Agent Worker, provider, model, or Home Assistant is involved.
+
+PR run [52162842042](https://github.com/vypdev/habitat/actions/runs/52162842042)
+passed 31/31 transport checks with Linux x86_64, Python 3.11.17, and OpenSSH
+server package `1:10.2p1-2ubuntu3.8` (OpenSSH 10.2p1). The test rejected wrong
+client keys and host pins, replaced both arbitrary-command and shell requests
+with the forced command, rejected a requested PTY, and denied direct TCP
+forwarding without reaching the positive control. Temporary keys, server
+process, and storage were removed. The probe itself made no external request;
+Ubuntu apt package retrieval happened before the probe. See the
+[sanitized artifact](artifacts/openssh-transport-linux-x64-52162842042.json).
+This is native x64 transport evidence only; it does not qualify Core pairing,
+the product Worker, provider egress, child isolation, or a deployment.
+
+## HA Green to native x64 runner over OpenSSH
+
+The opt-in workflow input `run_ha_runner_app_server_ssh_probe` starts one
+temporary OpenSSH endpoint on port 2223 on the `vypdev` native Linux x64
+runner. Supply only an Ed25519 public key generated in the HA Terminal through
+`ha_worker_client_public_key`; keep its private half in HA. The runner binds
+only to the address where `ubuntu.runner` resolves on that same runner, pins
+the SSH configuration to public-key authentication and one forced command,
+and emits the temporary host-key fingerprint so HA can pin it before
+connecting. Password login, root login, PTY, client-selected commands, and all
+forwarding are disabled.
+
+The forced command is stable Codex `0.180.0` App Server `--stdio` inside a
+Bubblewrap namespace with separate user, PID, network, IPC, and UTS namespaces,
+read-only runtime mounts, a private temporary home, dropped capabilities, and
+no host network. The HA Terminal sends synthetic `initialize`, `initialized`,
+and `thread/start` JSON-RPC with the exact five synthetic broker schemas, then
+closes stdin. The slice does not authenticate, request a model catalog, start a
+turn, call a tool, or access the Home Assistant API. The runner removes its
+temporary host key, authorized-keys file, server process, installed runtime,
+and npm state after one session or timeout. This probes the live HA-to-runner
+transport and App Server boundary; it is not the Habitat Core/Worker product
+pairing and cannot pass the F0 deployment gate by itself.
+
+Manual run [52244929689](https://github.com/vypdev/habitat/actions/runs/52244929689)
+passed 241/242 native Linux x64 synthetic tests (one macOS-only skip; Python
+3.11.17). Node 24.20.0, npm 11.19.0, and the locked stable Codex `0.180.0`
+runtime installed successfully, and the runner reported its temporary listener
+ready on port 2222. From HA Terminal, `ubuntu.runner:2222` was closed and
+`ssh-keyscan` returned no host key, so host pinning failed before `ssh` or any
+App Server RPC ran. The run was canceled after 5m08s; the runner runtime/npm
+cleanup step passed. HA confirmed the temporary key files absent and port 2222
+closed after cancellation. No provider auth, model listing, inference, HA API,
+or household data was used. This is **BLOCKED** for HAOS transport, not an SSH
+session result. See the [sanitized attempt record](artifacts/ha-green-openssh-app-server-attempt-20261228-02.json).
+
+Manual run [52251112170](https://github.com/vypdev/habitat/actions/runs/52251112170)
+passed 241/242 native Linux x64 synthetic tests (one macOS-only skip; Python
+3.11.17) and installed Node 24.20.0, npm 11.19.0, and locked Codex `0.180.0`.
+The runner failed the port-2222 bind preflight with
+`temporary_ssh_port_unavailable` before sshd started, so HA received no
+endpoint and sent no SSH or App Server RPC. Runtime cleanup passed; HA Terminal
+removed the temporary key pair and confirmed port 2222 closed. The HAOS
+external-worker transport remains **BLOCKED**. See the
+[sanitized attempt record](artifacts/ha-green-openssh-app-server-attempt-20261228-03.json).
+
+The PR workflow also runs `python3 spikes/f0/runner_ssh_port_preflight_probe.py`
+on native Linux x64. It checks only whether the runner can locally bind ports
+2222 and 2223, immediately closes each socket, and reports a fixed category
+without an address or OS error string. It never listens or accepts traffic.
+The diagnostic runs on `pull_request`, or on manual dispatch when
+`run_runner_ssh_port_preflight` is enabled; no `push` event is configured.
+Run [52252966217](https://github.com/vypdev/habitat/actions/runs/52252966217)
+found 2222 in use and 2223 bindable on the runner. The same run passed 247/248
+suite tests (one macOS-only skip) and all 31 local OpenSSH checks, while the
+stable Codex built-in isolation gate still failed. This port snapshot does not
+prove HA reachability or permit opening a listener. See the
+[sanitized artifact](artifacts/runner-ssh-port-preflight-20261228.json).
+
+Manual run [52258431457](https://github.com/vypdev/habitat/actions/runs/52258431457)
+again failed its local bind preflight on port 2222 with
+`temporary_ssh_port_in_use`; it did not start sshd or contact HA. The probe
+was briefly changed to port 2223 after the bind conflict, then returned to
+2222 for one attempt explicitly authorized by the maintainer. Manual run
+[52268906659](https://github.com/vypdev/habitat/actions/runs/52268906659)
+passed 251/252 native x64 tests (one macOS-only skip), but the local runner
+bind again failed with `temporary_ssh_port_in_use`. `sshd` did not start; HA
+made no SSH connection or App Server RPC. Runner cleanup passed, and HA
+confirmed the one-use key files were removed and the port closed. HAOS
+external-worker transport remains **BLOCKED**. See the
+[sanitized artifact](artifacts/ha-green-openssh-app-server-attempt-20261228-05.json).
+
+Manual run [52270556359](https://github.com/vypdev/habitat/actions/runs/52270556359)
+enabled only the bind-only preflight. It passed the native x64 suite 251/252
+(one macOS-only skip); port 2222 was in use and port 2223 was locally
+bindable on that runner instance. Both sockets closed immediately; the HA SSH
+and identity jobs were skipped. This result is specific to that runner
+instance and does not prove HA reachability or authorize another SSH endpoint.
+See the [sanitized preflight artifact](artifacts/runner-ssh-port-preflight-20261228-manual-02.json).
 
 ## Protocol-only App Server startup on OrbStack ARM64
 
@@ -79,6 +262,92 @@ It checks the response against the checked-in App Server initialize schema and
 records only protocol, lifecycle, version, and container-control metadata.
 This verifies local protocol startup, not the worker channel, model-originated
 calls, child isolation, or a Habitat deployment.
+
+## Protocol-only App Server startup on native Linux x64
+
+The PR workflow has an opt-in `workflow_dispatch` input for this check. It
+sets up Node 24.20.0, installs the exact `@openai/codex@0.180.0-alpha.5.1`
+package under runner temp, and runs the existing protocol probe with a fresh
+temporary Codex home. The probe sends only `initialize` and `initialized`,
+checks the documented response fields, and stops on stdin EOF. It sends no
+account, model, thread, turn, or tool RPC and makes no Home Assistant request.
+
+The protocol-startup sample,
+[52060255199](https://github.com/vypdev/habitat/actions/runs/52060255199),
+tested branch head `f48ffb80e678c6ddda9ad6a8079f3f8ca45727e0` on `ubuntu-runner-4`. It installed from the
+committed npm lock, completed the handshake in 188.618 ms, and exited 0. Node
+was 24.20.0, npm 11.19.0, and
+Python 3.11.17. That run also ran the 131-test suite: 130 passed and only
+macOS `sips` raster rendering was skipped. The later suite-only run passed 132
+of 133 tests. See the [sanitized x64 protocol
+result](artifacts/app-server-protocol-startup-linux-x64.json) and [suite
+record](artifacts/f0-unit-suite-linux-x64.json).
+
+The job prepares Node with `setup-node` and fetches the exact npm package, so
+it is not a no-network test. It does not enforce process-level egress
+isolation and does not qualify the CPU baseline, all App Server children, or a
+deployment. The exact npm lock makes this one installed package graph
+repeatable; it does not qualify licensing or redistribution. The runtime
+remains the existing F0 alpha pin; this protocol check does not approve it for
+production.
+
+## Stable App Server under outer Bubblewrap on native Linux x64
+
+The manual `run_codex_stable_x64_bwrap_startup_probe` workflow input installs
+stable `@openai/codex@0.180.0` from the exact npm registry with lifecycle
+scripts disabled. Bubblewrap receives only the runtime package, Node directory,
+and this probe script as read-only mounts, plus `/usr` and required library
+paths. It starts the App Server with a cleared allowlisted environment and
+separate user, mount, PID, network, IPC, and UTS namespaces. Host positive
+controls for synthetic auth/file markers, the parent PID, IPv4, IPv6, and a
+Unix socket are checked before launch and denied inside the boundary. The
+App Server receives only `initialize` and `initialized`, then exits on stdin
+EOF. The check uses no account, model, tool, provider-authentication, inference,
+or Home Assistant RPC.
+
+Native x64 run
+[52153009326](https://github.com/vypdev/habitat/actions/runs/52153009326)
+passed on `ubuntu-runner-3` with Python 3.11.17, Node 24.20.0, Bubblewrap
+0.11.1, and stable `codex-cli 0.180.0`. It observed only the loopback
+interface, no non-loopback default route, empty effective capabilities, an
+allowlisted App Server environment, all positive-control denials, and a
+97.341 ms initialize round trip followed by clean exit. The 191-test suite
+passed 190 tests with one macOS-only `sips` skip. The sanitized result is
+[`app-server-outer-bwrap-startup-stable-x64-52153009326.json`](artifacts/app-server-outer-bwrap-startup-stable-x64-52153009326.json).
+
+This is a test-only App Server process-startup slice. It does not exercise
+model-callable built-ins or tool/MCP descendants, prove product egress policy,
+resolve the unwrapped auth-file leak, or qualify OpenSSH Worker packaging,
+HAOS, or standalone Compose. F0 remains **NO-GO**.
+
+## Locked Codex package startup on OrbStack ARM64
+
+`codex-runtime/package.json` and `package-lock.json` pin the existing
+`@openai/codex@0.180.0-alpha.5.1` wrapper and all six optional platform aliases
+with npm integrity values and exact `registry.npmjs.org` tarball URLs. The
+lock metadata tests pass 5/5. The ARM64 runner installs with `npm ci
+--ignore-scripts`, checks the installed wrapper and native binary against the
+existing image inventory, then starts App Server in the pinned image with
+network disabled and read-only mounts. It sends only `initialize` and
+`initialized`, then EOF.
+
+On 2026-12-27 the locked ARM64 startup passed on commit
+`2fba78a290ac370654e912d6d496bd5e6aad698a`; the pinned image ID was
+`sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d`.
+The latest handshake took 106.030 ms (an earlier run took 89.329 ms). No auth,
+account, model, thread, turn, tool, or HA RPC was sent. See
+[`app-server-protocol-startup-locked-arm64.json`](artifacts/app-server-protocol-startup-locked-arm64.json).
+
+The pinned image's installed APK database has a separate exact inventory of
+45 `aarch64` records with version, APK checksum, build commit, origin, and
+license metadata. `run_verify_apk_package_lock_arm64.sh` compares every record
+in a no-network, read-only container and passes against the pinned image.
+This verifies the current image digest; it does not pin Alpine repository
+inputs for a fresh Dockerfile build. The Dockerfile's full rebuild is still
+not reproducible from the committed APK snapshot alone, and package-license
+and redistribution review remains open. See
+[`apk-installed-package-inventory-check-arm64.json`](artifacts/apk-installed-package-inventory-check-arm64.json)
+and [`runtime-license-inventory-arm64.json`](artifacts/runtime-license-inventory-arm64.json).
 
 ## OpenSSH App Server protocol prototype on OrbStack ARM64
 
@@ -106,13 +375,16 @@ remote `root` login is rejected. Synthetic host-key rotation rejects the old
 pin until Core updates its known-host entry. A synthetic client-key rotation
 rejects the old key, accepts the replacement,
 and rejects the replacement after revocation. An active session survives key
-removal; the synthetic durable broker/job-ledger revocation callback then
-denies subsequent broker calls, closes the SSH channel, and marks the job
-`interrupted`. This is not product Core integration and did not cancel a
-streaming model turn. When synthetic grant persistence was made unwritable,
-the callback still closed a second active channel and the ledger retained a
-`cancel_requested` barrier that rejected retry; after storage access returned,
-Core revoked the grant.
+removal by itself. A test-only paired-session coordinator first removes
+new-session authorization, persists pairing revocation, then closes every
+registered channel. Twelve pairing tests cover active-session closure, stale
+generations, and closure when pairing storage fails. Separately, the synthetic
+durable broker/job-ledger revocation callback denies subsequent broker calls,
+closes an SSH channel, and marks the job `interrupted`. These are not product
+Core integration and did not cancel a streaming model turn. When synthetic
+grant persistence was made unwritable, the callback still closed a second
+active channel and the ledger retained a `cancel_requested` barrier that
+rejected retry; after storage access returned, Core revoked the grant.
 
 The guard installs IPv4 and IPv6 input, output, and forward `DROP` policies
 before Worker creation. Temporary exact-destination exceptions let positive
@@ -140,15 +412,151 @@ tests child isolation.
 
 The result is a no-auth, no-model transport feasibility check with a synthetic
 durable grant-revocation callback, storage-failure path, and one direct
-Core-broker control call. It
-does not qualify one-time pairing, durable key storage/recovery, product Core
-integration, streaming-turn cancellation, provider egress, built-in tool
-isolation, any complete deployment, native AMD64, or HAOS. The
-OpenSSH protocol checks support keeping it as the leading F0 transport
-candidate; the product transport is not selected until lifecycle and
-deployment gates pass. See the
+Core-broker control call. A test-only SQLite pairing registry and active-session
+coordinator pass twelve unit checks. The probe verifies wrong-home/replayed
+code denial, code-digest-only persistence, key rotation, revoked-key reconnect
+denial, private state modes, removal of new-session authorization, and closure
+of an already-open SSH channel. This does not qualify product Core pairing,
+durable key recovery, streaming-turn cancellation, provider egress, built-in
+tool isolation, any complete deployment, native AMD64 App Server, or HAOS. The
+OpenSSH protocol checks support its selection as the product transport
+architecture, but lifecycle and deployment gates remain open. See the
 [sanitized result](artifacts/openssh-app-server-transport-arm64.json) and
 [F0 validation](../../docs/f0-validation.md#deployment-qualification-matrix).
+
+On commit `fcbce95`, the no-auth/no-model preflight was repeated after the
+turn-result normalizer and Linux x64 runner selector changed. OrbStack Linux
+ARM64, Docker 29.8.2, and Codex CLI `0.180.0-alpha.5.1` passed 107/107
+checks; protocol initialize took 266.614 ms, the dynamic-only thread exposed
+the exact five typed broker tools, and no turn or callback ran. It used no
+provider auth, provider egress, HA data, or package download. All temporary
+containers, networks, image, and key directory were removed. Reproduce from
+the repository root with:
+
+```sh
+env -u HABITAT_F0_AUTH_SOURCE \
+  python3 spikes/f0/openssh_app_server_protocol_probe.py
+```
+
+See the [sanitized preflight artifact](artifacts/openssh-app-server-preflight-arm64.json).
+
+On commit `1cf5f7b1cbb794a6f4a2375db8171410f6ec5334`, the no-auth/no-inference
+preflight passed 109/109 checks on OrbStack Linux/ARM64 with Docker 29.8.2.
+The probe now records a successful Core-initiated SSH RPC round trip separately
+from clean close after stdin EOF; both passed in this run. No HA, auth, model
+catalog, inference, or household data was used. See the [channel evidence
+artifact](artifacts/openssh-app-server-channel-evidence-arm64.json).
+
+On commit `41df35688890b2e79fc3e6f6e5600453349bb500`, the local no-auth
+OpenSSH/App Server probe passed 109/109 checks with OrbStack Linux/ARM64 and
+Docker 29.8.2. A first attempt hit a transient Docker CLI pthread-creation
+failure while reading a synthetic control marker; cleanup completed. The
+single rerun with `GOMAXPROCS=2` passed. It covered SSH initialization and
+clean close, pairing, key rotation/revocation, guard failure/restart, synthetic
+Core/HA/LAN and SSRF controls, Landlock ABI 10/seccomp, auth-marker denial,
+and the five typed broker schemas on a dynamic-only thread. No auth, model
+listing, inference, HA, provider egress, or package download occurred. Child
+creation remains denied and Bubblewrap is unavailable in the Worker PATH, so
+this does not qualify MCP or built-in children. See the [run-specific
+artifact](artifacts/openssh-app-server-transport-arm64-20261227T185029Z.json).
+
+On commit `1ec7375e6dabc976f597127f534ee5ace832960f`, the same no-auth,
+no-inference preflight passed 109/109 checks again on OrbStack Linux/ARM64 with
+Docker 29.8.2. The exact five typed broker tools were registered on a
+dynamic-only thread; no provider authentication, model catalog, turn, HA, or
+external package download occurred. Temporary containers, networks, image,
+and key directory were removed. The check remains a transport and guard
+preflight: it intentionally denies child creation and does not qualify
+App Server built-in or MCP child isolation. See the [run-specific sanitized
+artifact](artifacts/openssh-app-server-preflight-arm64-20261228.json).
+
+A fresh no-auth rerun on commit `4b4a90ad236d9be3c1bfb2a51d458e15fc5dfe78`
+also passed 109/109 checks on OrbStack Linux/ARM64 with Docker 29.8.2 and
+Codex CLI `0.180.0-alpha.5.1`. SSH initialize/close and the synthetic guard,
+pairing, and rotation controls passed; initialize took 481.871 ms. The exact
+five typed tools were registered without model listing or inference. All
+temporary containers, networks, image, and key directory were removed. Child
+creation remains intentionally denied, so this is not built-in/MCP child
+isolation or deployment qualification. See the [run-specific sanitized
+artifact](artifacts/openssh-app-server-preflight-arm64-20261228T144207Z.json).
+
+The authenticated-turn artifact also records the Core-initiated SSH round trip
+as passed: initialization and the five-tool turn completed over that channel.
+Its clean EOF close was not observed because the post-turn Docker auth-copy
+status command failed first. The overall authenticated probe remains **FAIL**;
+this evidence clarification does not authorize or repeat inference.
+
+The status observer now retries one read-only Docker exec result when both
+stdout and stderr are empty. It records only fixed attempt labels, with a
+two-read maximum; timeouts and classified failures stop immediately. Focused
+protocol tests passed 20/20 on Darwin ARM64, and the offline ARM64 smoke
+reconfirmed `private` and `absent` labels in a disposable network-none
+container. This does not reproduce or resolve the original post-turn failure,
+and it does not authorize another model turn.
+
+### One authenticated synthetic turn over the SSH worker
+
+The one-turn runner exercises the final forced-command Worker, its process
+sandbox, and the Core callback over the same SSH stdio session. It supplies
+only the five typed architectural broker tools. Core's temporary durable
+SQLite broker grants the synthetic `floor-ground` source for the live turn;
+the model cannot publish. The prompt includes only `fixtures/malicious-evidence.txt`.
+
+Run it manually on native OrbStack ARM64 after receiving explicit approval for
+one authenticated synthetic turn:
+
+```sh
+HABITAT_F0_AUTH_SOURCE=/path/to/private/auth.json \
+  sh spikes/f0/run_openssh_one_synthetic_turn_arm64.sh
+```
+
+When preserving a prior run, set `HABITAT_F0_RESULT_NAME` to a new plain JSON
+filename under `spikes/f0/artifacts`; the runner refuses to overwrite results.
+
+The script refuses to run when its result artifact already exists. It makes
+one `turn/start` call, makes no model-catalog request, and stops if the proxy
+denies a CONNECT. The Worker can connect only to its internal restricted proxy
+at TCP/3128; direct provider connections are denied by the separate network
+guard. The proxy permits exactly these TCP/443 targets:
+
+```text
+auth.openai.com  api.openai.com  chatgpt.com
+sdmntprcentralus.oaiusercontent.com  sdmntprdenmarkeast.oaiusercontent.com
+sdmntpreastus3.oaiusercontent.com  sdmntpritalynorth.oaiusercontent.com
+sdmntprnorthcentralus.oaiusercontent.com  sdmntprnortheu.oaiusercontent.com
+sdmntprsouthcentralus.oaiusercontent.com  sdmntprwestus.oaiusercontent.com
+sdmntprwestus3.oaiusercontent.com
+```
+
+The owner-only auth file is copied from a read-only mount into the private
+Worker `CODEX_HOME` before Landlock is installed. The App Server can open that
+private copy; Landlock denies its source mount, and the App Server cannot
+create a child process. The Worker container was removed after the turn, but
+the artifact's post-turn inspection did not establish whether the copy had
+already disappeared or remained private. The runner checks for a private copy
+before `turn/start` and accepts only `private` or `absent` after the turn; the
+observer now retries one empty-output read and keeps a sanitized per-phase
+attempt trail. Twenty focused protocol tests passed, but this observer change
+has not been exercised by another authenticated turn. No auth value or tool
+payload is retained in the artifact. This tests auth use by the App Server
+itself, not isolation of auth from every child. Bubblewrap remains unavailable;
+the Landlock/seccomp policy stays in force and does not qualify every built-in
+or child path.
+
+The first approved run completed over this SSH path and invoked all five Core
+callbacks, but its typed-result assertions were invalid because the probe
+expected MCP `structuredContent` envelopes from direct Core broker
+dictionaries. After a normalizer fix and regression, one new turn was
+explicitly approved and run on 2026-12-27. It completed in 17,286.733 ms and
+all 18 live-turn checks passed: the exact five calls, typed unpublished
+proposal, floor-grant scope, validation, clarification, hostile synthetic
+evidence, and revocation/denial. Zero CONNECTs were denied. The composite
+probe still reports failure because a post-turn Docker exec in the auth-copy
+inspection failed without a classified reason; all temporary containers and
+networks were removed. The authorization is consumed; do not run another
+inference. See [`f0-validation.md`](../../docs/f0-validation.md#deployment-qualification-matrix),
+the [corrected-turn artifact](artifacts/openssh-app-server-authenticated-turn-arm64-corrected.json),
+and the [earlier artifact](artifacts/openssh-app-server-authenticated-turn-arm64.json).
 
 ## Docker bridge directionality options on OrbStack ARM64
 
@@ -178,7 +586,8 @@ From `spikes/f0/`:
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v \
   test_broker.py test_mcp_stdio.py test_mcp_http.py test_geometry.py \
   test_restricted_connect_proxy.py test_registry_connect_proxy.py \
-  test_job_lifecycle.py test_app_server_ws_isolated_worker_probe.py
+  test_job_lifecycle.py test_app_server_ws_isolated_worker_probe.py \
+  test_worker_pairing.py
 python3 geometry.py
 node app_server_probe.mjs
 node security_denial_probe.mjs
@@ -201,6 +610,17 @@ packaged license files. It also hashes the vendored voice license files and
 `NOTICE.md` and verifies the Codex source-manifest hashes without copying
 license contents. Its output is evidence for review, not a complete license
 or redistribution approval.
+
+For the stable `0.180.0` candidate, the PR-only manual x64 job runs
+`runtime_license_snapshot.py` after `npm ci --ignore-scripts` from the exact
+committed lock. The snapshot records every locked platform package, the two
+installed x64 package manifests and license metadata, the native Codex binary
+digest, and the bundled voice notice and license-file digests. It verifies all
+38 hashes from the package's source manifest. The probe itself uses only the
+Python standard library; the workflow fetches package tarballs only from
+`registry.npmjs.org`. The result is not legal review or redistribution
+approval. See
+[`codex-stable-0.180.0-license-inventory-x64-52309947557.json`](artifacts/codex-stable-0.180.0-license-inventory-x64-52309947557.json).
 
 `app_server_probe.mjs` defaults to the bundled macOS CLI and model
 `gpt-6.3-astra`. Set `HABITAT_F0_CODEX` or `HABITAT_F0_MODEL` to repeat on a
@@ -256,10 +676,12 @@ in a child process and reopen the same ledger, then verify grant revocation and
 fail-closed recovery. The ledger stores lifecycle IDs and state only. One
 regression composes it with the durable synthetic broker: a child issues and
 uses a per-turn grant, then the restarted ledger calls the restarted broker's
-real revoke method and the old grant is denied. Neither spike is connected to
-App Server jobs or production jobs. Run the nine lifecycle tests in the pinned
-ARM64 Compose image with `compose/run-job-lifecycle-arm64.sh`; it has no
-network and records a sanitized result artifact.
+real revoke method and the old grant is denied. The 10-test lifecycle suite
+also exercises synthetic SQLite backup/restore with orphan-grant revocation.
+Neither spike is connected to App Server jobs or production jobs. Run the ten
+lifecycle tests in the pinned ARM64 Compose image with
+`compose/run-job-lifecycle-arm64.sh`; it has no network and records a
+sanitized result artifact.
 
 ## SQLite-backed synthetic broker state
 
@@ -282,11 +704,11 @@ confirmed ARM64 target with:
 ./compose/run-durable-broker-arm64.sh
 ```
 
-The recorded no-network OrbStack ARM64 run passed 41/41 tests and removed its
-temporary container and networks. It started no model, used no authentication,
-and did not contact Home Assistant. The durable adapter was not used by an
-authenticated App Server turn and this test does not qualify Habitat or agent
-isolation. See `artifacts/durable-broker-arm64.json`.
+The latest recorded no-network OrbStack ARM64 run passed 42/42 tests and
+removed its temporary container and networks. It started no model, used no
+authentication, and did not contact Home Assistant. The durable adapter was
+not used by an authenticated App Server turn. This test does not qualify
+Habitat or agent isolation. See `artifacts/durable-broker-arm64.json`.
 
 ## Experimental named permission profile
 
@@ -316,6 +738,31 @@ Compose, or establish that a deployed launcher keeps the same profile active.
 The targeted experimental protocol schemas and hashes are documented in
 [`schemas/experimental/README.md`](schemas/experimental/README.md); regenerate
 the experimental schemas with the exact pinned binary before updating them.
+
+The native Linux x64 follow-up uses stable Codex `0.180.0` and the experimental
+`thread/start.permissions` field with synthetic environment, auth-file,
+filesystem, PID, IPv4, IPv6, and Unix-socket controls. PR run
+[52218639249](https://github.com/vypdev/habitat/actions/runs/52218639249)
+selected `f0-isolation`, and all three host positive controls were reachable.
+Its built-in `command/exec` child exited 1 before a child report, with 186
+stderr bytes projected to the fixed `bubblewrap_setup` category. The result is
+**FAIL**: the profile did not establish any child denial, and the precise
+Bubblewrap failure cause remains unknown. Same-run host diagnostics recorded
+AppArmor enabled, unreadable AppArmor profiles, unprivileged user namespaces
+restricted, system Bubblewrap `0.11.1` present, its namespace marker control
+passing, and a separate unprivileged user-namespace probe failing. These
+observations are consistent with a Bubblewrap prerequisite failure but do not
+prove causation; the tagged [Codex Linux sandbox notes](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/linux-sandbox/README.md)
+describe Bubblewrap and user-namespace requirements. No host policy was
+changed. No auth, model catalog, inference,
+Home Assistant, or external network request was used by the probe. Runner
+process egress was not isolated. The sanitized result is in
+[`codex-stable-0.180.0-experimental-profile-x64-52218639249.json`](artifacts/codex-stable-0.180.0-experimental-profile-x64-52218639249.json).
+
+The PR-only workflow invokes this probe on native x64; a manual run can select
+`run_codex_stable_x64_permission_profile_probe` through `workflow_dispatch`.
+The experiment does not make the experimental profile an approved runtime
+contract and does not qualify HAOS or standalone Compose.
 
 ## Unauthenticated Home Assistant metadata probe
 
@@ -359,6 +806,73 @@ fixed synthetic grant and no model turn was started. It does not prove
 per-turn grant handoff, broker-only tool inventory, malicious-evidence
 containment, or target qualification. The result and one-run latency
 measurements are in `artifacts/app-server-mcp-probe-results.json`.
+
+On native Linux x64, manual runner job 160998619125 installed the exact locked
+runtime and attempted the same no-auth/no-model MCP probe. Standalone
+`bubblewrap 0.11.1` hid a host-readable marker, but App Server reported the MCP
+runtime as `failed`, returned no tools, and did not produce the child report.
+The probe correctly recorded child auth denial as false because no child
+report was observed.
+This is a failed startup diagnostic, not x64 child-isolation evidence. See
+`artifacts/app-server-mcp-sandbox-linux-x64.json`.
+The optional x64 run with the test-only Landlock/seccomp wrapper failed at
+MCP status without an observed child report or Landlock ABI; it therefore
+does not establish wrapper execution. See
+`artifacts/app-server-mcp-landlock-linux-x64.json`.
+
+Stable Codex `0.180.0` was checked on native x64 in run
+`52071546752`. It completed CLI version, App Server initialize, and ephemeral
+thread startup, then failed at MCP status before runtime status, tools, or a
+child report. No child Landlock ABI or auth denial was observed. The probe
+used no provider authentication, model, inference, or HA. Since the alpha and
+stable probes failed at the same stage, the comparison does not isolate a
+version-specific cause. The project pin was not changed. See
+`artifacts/codex-stable-0.180.0-mcp-x64.json`.
+
+The follow-up diagnostic harness records a sanitized wrapper phase before
+setup, after Landlock/seccomp activation, and before MCP stdio execution. It
+rejects incomplete reports as boundary evidence and stops before starting the
+MCP target if any of the nine sandbox controls fail. The focused diagnostic
+tests passed 22 cases on Darwin arm64; the Linux kernel enforcement case was
+skipped. The complete standard-library suite passed 161/162 on Darwin arm64 /
+Python 3.14.6, with one Linux-only skip and local loopback test sockets
+permitted. No provider auth, inference, or HA was used. Later native x64
+no-auth/no-model runs passed this Landlock/seccomp MCP-child probe for both
+the pinned alpha and stable Codex `0.180.0` after the workflow selected
+`/usr/bin/python3` for the MCP child. This confirms the earlier wrapped
+handshake failure was caused by the child interpreter path in this test
+configuration. The separate nested Bubblewrap failure and the unwrapped
+synthetic auth-file leak remain unresolved. See
+`artifacts/app-server-mcp-landlock-child-x64-run83.json` and
+`artifacts/codex-stable-0.180.0-mcp-landlock-x64-run85.json`.
+
+## Native x64 Bubblewrap child probe
+
+The manual `workflow_dispatch` input `run_codex_native_x64_bwrap_mcp_probe`
+first runs the test-only direct launcher against synthetic auth, environment,
+PID, HTTP, Unix-socket, and HA-token markers. It runs the App Server MCP-child
+probe only if that direct launcher passes; the final workflow check fails if
+the required direct or App Server probe does not pass. Automatic PR runs leave
+this optional probe disabled.
+
+On native Linux x86_64, run `52121501710` at commit `1742bdf5194949404c1c076b4d9cc3cf47440d0f`
+passed 168/169 standard-library tests with one macOS raster skip. Bubblewrap
+0.11.1 hid a host-readable marker in its standalone control. The direct
+launcher nevertheless exited 127, captured 195 stderr bytes in a temporary
+file, emitted only `bwrap_error_unclassified` and the byte count, then removed
+the raw file. No preflight report or child report was available, so the App
+Server probe was skipped. No auth, model, inference, or HA was used. Runner
+process egress was not isolated. This is a failed diagnostic, not x64
+child-isolation evidence. See
+`artifacts/app-server-mcp-bwrap-x64.json` and the
+[workflow run](https://github.com/vypdev/habitat/actions/runs/52121501710).
+The next dispatch `52122540332` ran 170 standard-library tests: 169 passed and
+one macOS raster test was skipped, in 2.477 seconds. Bubblewrap 0.11.1 again
+hid the marker, but the launcher still exited 127. Its 195 stderr bytes again
+projected to `bwrap_error_unclassified`; the additional namespace and
+payload-exec matchers did not identify it. The App Server probe was skipped,
+and the native x64 child-isolation gate remains failed. See the same artifact
+and [workflow run](https://github.com/vypdev/habitat/actions/runs/52122540332).
 
 ## Remote Streamable HTTP MCP spike
 
@@ -482,32 +996,34 @@ The result is `artifacts/app-server-remote-mcp-compose-arm64.json`.
 
 The separate authenticated runner mounts the existing auth file read-only,
 copies it into container tmpfs with owner-only permissions, and starts an
-ephemeral dynamic-only thread with the exact five synthetic tools. An earlier
-run, under a two-host proxy, failed after 45 denied CONNECT attempts; a
-subsequent single `model/list` diagnostic identified 26 denied
-`chatgpt.com:443` attempts and made no inference. A later one-turn approval
-used CONNECT destinations `auth.openai.com:443`, `api.openai.com:443`, and
-`chatgpt.com:443`. That turn completed with a delta and zero tool calls; the
-proxy denied 16 attempts to nine other hosts. Under a still later one-turn
-approval, the runner offered the five-tool catalog and hostile synthetic
-evidence. The proxy denied nine unique `*.oaiusercontent.com:443` destinations,
-and the egress monitor interrupted App Server before any broker call or model
-delta. The auth copy was removed at exit. Only denied host:port labels were
-retained; no Home Assistant endpoint or household data was configured. Both
-restricted-egress turns are failure evidence, not a pass. Do not rerun the
-turn command or expand its allowlist without renewed explicit approval:
+ephemeral dynamic-only thread with the exact five synthetic tools. Historical
+runs under a two-host proxy failed before a turn; an earlier one-call
+`model/list` identified denied `chatgpt.com:443` attempts and made no inference.
+A later exact three-host run completed with a delta and zero tool calls, but the
+proxy denied 16 attempts to nine other hosts. Another exact three-host
+five-tool attempt was interrupted before any tool call after nine
+`*.oaiusercontent.com:443` destinations were denied.
 
-```sh
-./compose/run-app-server-one-inference.sh
-```
+After explicit approval for exactly twelve TCP/443 destinations, one real
+synthetic model turn ran on OrbStack ARM64 at 2026-12-26T23:45Z. The model
+called the exact five broker tools, created a typed draft that remained
+unpublished, validated the scoped model, requested clarification, exercised
+hostile synthetic evidence, and was denied out-of-scope source/wall requests.
+The per-turn grant was revoked and a subsequent call was denied. The exact
+allowlist was verified before authentication and the proxy recorded zero
+CONNECT denials. App Server exited cleanly on stdin EOF, the read-only auth
+source mount's temporary owner-only copy was removed, the broker had no host
+port, and the Docker socket was absent. The result records one model turn,
+16,052.773 ms turn time, 636.359 ms thread setup, no Home Assistant access,
+and no household evidence. This one-run authorization is consumed; the turn
+does not qualify all child isolation, streamed cancellation, recovery, budgets,
+HAOS, native x64, or a Habitat deployment.
 
-The latest sanitized result is
-`artifacts/app-server-one-broker-turn-compose-arm64.json`. It records only the
-unique denied host:port labels and safe check outcomes; model response text,
-auth contents, and allowed connection counters are absent. It is failure
-evidence, not a deployment or isolation pass. The earlier completed no-tool
-turn remains in `artifacts/app-server-one-inference-compose-arm64.json`. The
-App Server agent remains disabled on OrbStack and HAOS.
+See `artifacts/app-server-one-broker-turn-compose-arm64.json` for the
+sanitized result. It retains the exact configured host:port allowlist and safe
+outcomes, but no auth contents or model response text. The earlier completed
+no-tool turn remains in `artifacts/app-server-one-inference-compose-arm64.json`.
+The App Server agent remains disabled on OrbStack and HAOS.
 
 `./compose/run-app-server-catalog-diagnostic.sh` issued one separately
 authorized `model/list` RPC on 2026-12-25. This latest run used an explicit
@@ -562,18 +1078,17 @@ Docker socket is mounted. It uses only a synthetic auth marker and local
 loopback HTTP and pathname Unix control endpoints; it does not authenticate,
 list models, start a turn, infer, or contact Home Assistant.
 
-Run the Linux wrapper regression tests:
+Run the diagnostic contract and Linux wrapper regression tests:
 
 ```sh
 docker run --rm --network none --read-only --user 1000:1000 \
   --cap-drop=ALL --security-opt no-new-privileges:true \
   --pids-limit 32 --memory 256m --cpus 1 \
-  --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=1770 \
+  --tmpfs /tmp:rw,noexec,nosuid,size=64m \
   --mount type=bind,source="$(pwd)",target=/workspace,readonly \
-  --workdir /workspace/spikes/f0 --env PYTHONDONTWRITEBYTECODE=1 \
-  --entrypoint /usr/bin/python3 \
+  --workdir /workspace/spikes/f0 --entrypoint python \
   habitat-f0-codex-security:0.180.0-alpha.5.1-arm64 \
-  -m unittest -v test_mcp_landlock_launcher
+  -m unittest -v test_app_server_mcp_probe test_mcp_landlock_launcher
 ```
 
 Run the App Server-launched MCP stdio child probe:
@@ -606,6 +1121,29 @@ container confirmed the Docker socket was absent, and the child environment
 omitted all ten injected synthetic HA-token names. Neither auth file nor parent
 environment bytes were read. See
 `artifacts/app-server-mcp-landlock-child-arm64.json`.
+
+On 2026-12-27, the updated diagnostic modules passed 23/23 tests in 0.688
+seconds on that Linux ARM64 image, including the launcher phase-report schema
+and fail-closed paths. The source checkout was read-only; Docker networking was
+disabled; the container ran as UID 1000 with all capabilities dropped,
+`no-new-privileges`, 32 PIDs, 256 MiB, one CPU, and a 64 MiB `/tmp`. The exact
+image ID and sanitized outcome are recorded in
+[`landlock-diagnostic-tests-arm64.json`](artifacts/landlock-diagnostic-tests-arm64.json).
+The first command attempt used the image's default Node entrypoint and failed
+before running tests because the image probe script was not mounted; the
+successful rerun explicitly selected Python. This was a unit-test run only:
+it did not start App Server or a model and does not change the separate x64
+MCP handshake failure.
+
+The App Server-launched MCP-child probe also passed again on 2026-12-27 after
+the strict child-report schema check landed: MCP connected, all five synthetic
+tools were exercised, and the schema-v1 report recorded all nine Landlock/
+seccomp boundary checks at `mcp_stdio_starting`. The child denied synthetic
+auth, parent-process, process creation, loopback HTTP, and Unix-socket controls
+after positive controls; it did not read auth bytes. App Server start-to-MCP
+ready took 10,188.866 ms. The run used no auth, model, inference, HA, or Docker
+network. The fixed grant and remaining scope limits are in the
+[`phase-report artifact`](artifacts/app-server-mcp-landlock-child-arm64-phase-report.json).
 
 This is a test-only MCP-child wrapper. The thread selected App Server's default
 read-only profile and had `shell_tool` disabled; it did not use the experimental
@@ -923,19 +1461,137 @@ image as a disposable base and installs exact package `@openai/codex@0.180.0`
 in tmpfs. The runtime container can reach only an internal proxy; that proxy
 allows CONNECT only to `registry.npmjs.org:443`. Its root filesystem is
 read-only, it has no host ports or Docker socket, and it runs without extra
-capabilities. The script runs `codex --version` and, only if that succeeds,
-starts App Server and sends `initialize` without selecting a model or starting
-a turn. It does not use authentication, inference, HA, or household data. It
-does not update the project's runtime pin.
+capabilities. The check runs `codex --version`, then starts App Server over
+stdio and sends only `initialize`/`initialized`; it does not authenticate, list
+models, infer, access HA, or use household data. It does not update the
+project's runtime pin.
 
-The fourth approved package install, two later authorized repeats, and a
-further explicitly approved repeat succeeded
-with two allowed registry CONNECTs and no denied destinations each. The
-installed CLI entrypoint was present and executable, but `codex --version`
-exited 1 without stdout on the recorded checks. The latest package install
-took 3,998.112 ms and used two allowed registry CONNECTs, with no denied
-destinations. The captured stderr
-classification is unclassified; no cause is inferred. App Server did not
-start, and the latest check used no auth, model list, turn, or inference. See
-`artifacts/codex-stable-0.180.0-arm64.json`. This runtime candidate remains
-unqualified.
+The original 384 MiB `/tmp` limit caused npm to report parent install success
+while omitting the declared ARM64 optional package. `codex --version` failed,
+and a bounded retry for that exact package reported `ENOSPC`. The sanitized
+result is `artifacts/codex-stable-0.180.0-arm64-384m.json`.
+
+A temporary 1 GiB `/tmp` overlay installed the exact native package and passed
+the CLI version check, stdio protocol initialization, documented response
+shape (`userAgent`, `platformFamily`, `platformOs`), and clean shutdown. Package
+installation took 5,097.798 ms; the process creation call measured 0.285 ms,
+and the initialize/EOF exchange took 69.620 ms. These are single diagnostic
+samples, not startup budgets. The proxy logged three allowed registry CONNECTs and no
+denials. See `artifacts/codex-stable-0.180.0-arm64.json`. The earlier failed
+protocol assertion expected `serverInfo`; stable 0.180.0 returns the fields
+documented in the [Codex App Server initialization contract](https://developers.openai.com/codex/app-server#initialization).
+
+This resolves the storage/protocol-probe failure and confirms no-auth ARM64
+stdio startup. The candidate remains unqualified for provider authentication,
+inference, cancellation, full child isolation, production packaging, and either
+Habitat deployment. The project stays pinned to `0.180.0-alpha.5.1`.
+
+Native x64 follow-up [52203395386](https://github.com/vypdev/habitat/actions/runs/52203395386) ran stable Codex `0.180.0` from the committed lock under the test-only outer Bubblewrap harness. Before creating the synthetic auth marker or starting App Server, it invoked `codex sandbox -- /usr/bin/true`; this exited 1 with 496 stderr bytes projected only to `namespace_setup` and fixed `bubblewrap`/`namespace` markers. The App Server built-in `readOnly` child failed with the same category and no child report. Its nested MCP child status was failed with zero tools. The direct system Bubblewrap probe and separate custom MCP wrapper still passed selected synthetic controls. The run did not use provider authentication, model listing, inference, or HA and did not retain raw stderr. The exact cause remains unknown; see `artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52203395386.json`.
+
+## Direct host stable sandbox diagnostic
+
+`codex_stable_host_sandbox_probe.py` runs stable Codex `0.180.0` directly on
+the x64 runner host, outside the test-only outer Bubblewrap used by the
+App Server comparison. It uses a fresh empty `CODEX_HOME`, `HOME`, and XDG
+directories and runs only `codex sandbox -- /usr/bin/true`. It captures stdout
+and stderr in memory, then emits only the command status, byte counts, timeout
+status, and fixed error category/markers. It does not authenticate, request
+models, start a turn, or access HA. The runner process egress remains outside
+the tested boundary. Its workflow input is manual-dispatch-only and defaults
+to false.
+
+Manual run [52208024644](https://github.com/vypdev/habitat/actions/runs/52208024644)
+on native Linux x86_64 passed the direct startup command with stable Codex
+`0.180.0` and a private empty `CODEX_HOME`. This result covers only
+`codex sandbox -- /usr/bin/true`; it does not qualify process egress, child
+descendants, or a Habitat deployment. See
+`artifacts/codex-stable-host-sandbox-x64-run173.json`.
+
+Run [52243320823](https://github.com/vypdev/habitat/actions/runs/52243320823)
+recorded AppArmor enabled with `apparmor_restrict_unprivileged_userns=1`, a
+failed unprivileged user-namespace probe, and a passing host Bubblewrap
+namespace-marker control (`0.11.1`). The AppArmor profile list was unreadable.
+Within the outer test boundary, `codex sandbox -- /usr/bin/true` and the
+built-in App Server child both failed with only fixed `bubblewrap` and
+`namespace` markers; the dynamic-only thread still initialized. This is
+consistent with the nested-Bubblewrap/AppArmor scenario described in upstream
+[issue #48681](https://github.com/openai/codex/issues/48681), but the runner's
+profile and kernel audit evidence were unavailable, so the exact cause remains
+unconfirmed. No host policy was changed. See the
+[sanitized runner report](artifacts/f0-pr-52243320823.json).
+
+PR run [52247920849](https://github.com/vypdev/habitat/actions/runs/52247920849)
+repeated the same native x64 result: the synthetic suite and 31 OpenSSH checks
+passed, dynamic-only thread startup and the separate custom MCP Bubblewrap
+slice passed selected controls, and the stable built-in child again failed
+`namespace_setup` before a report. Runner egress was not isolated, and both
+HA-to-runner jobs were skipped. See the
+[sanitized artifact](artifacts/f0-pr-52247920849.json).
+
+The comparison across four observed x64 runner names (`ubuntu-runner-1` through `ubuntu-runner-4`) reproduced the same user-namespace restriction and stable built-in `namespace_setup` failure on each. AppArmor profiles remained unreadable, so its causal role is unproven, and the sample is not claimed to exhaust the runner group. See the [sanitized comparison](artifacts/f0-vypdev-x64-runner-namespace-pool-20261228.json).
+
+Manual no-auth run [52338674312](https://github.com/vypdev/habitat/actions/runs/52338674312) passed 270/271 native x64 synthetic tests, with one macOS-only skip. Direct Bubblewrap and the outer unprivileged boundary passed; all seven nested variants failed with `namespace_setup`, including user namespace alone without proc. The errno remains unknown. No Codex, auth, model, inference, HA, or external network was used. This confirms the sampled runner's nested namespace setup failure but does not identify its cause or qualify a Worker child boundary. See the [sanitized matrix](artifacts/bwrap-nested-namespace-x64-52338674312.json).
+
+The no-auth [default-profile auth probe](codex_stable_default_profile_auth_probe.py) ran on OrbStack Ubuntu 24.04.5 ARM64 with stable `0.180.0`, Node `24.20.0`, and Bubblewrap `0.9.0`. With `f0-isolation` configured as the default profile and a four-name App Server environment allowlist, one direct child was denied the synthetic auth file under `CODEX_HOME` and did not inherit a synthetic provider-key variable. From the repository root, repeat it with the already-installed VM runtime:
+
+```sh
+orbctl run -m habitat-f0-worker-arm64 \
+  env PATH=/tmp/node-v24.20.0-linux-arm64/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+  HABITAT_F0_CODEX=/tmp/codex-f0/node_modules/.bin/codex \
+  python3 - < spikes/f0/codex_stable_default_profile_auth_probe.py
+```
+
+The sanitized observation is in [the artifact](artifacts/codex-stable-0.180.0-default-profile-auth-deny-arm64-20261228.json). This one-child result does not qualify MCP descendants, the full isolation gate, or any deployment.
+
+The exact script also passed on native Linux x86_64 in [manual run 52286683945](https://github.com/vypdev/habitat/actions/runs/52286683945), with 252 tests, one macOS-only skip, and no failures. The sanitized run data is in [the x64 artifact](artifacts/codex-stable-0.180.0-default-profile-auth-deny-x64-52286683945.json). The runner's process egress was not isolated; this remains a direct-child check, not an MCP descendant or deployment pass.
+
+For the broader no-auth child matrix, dispatch workflow input `run_codex_stable_x64_default_profile_child_matrix_probe` in `.github/workflows/f0-pr-tests.yml`. It runs stable `0.180.0` under test-only outer Bubblewrap, checks one default-profile `command/exec` child, a synthetic Bubblewrap MCP child, and one descendant of each. It sends `initialize`, `initialized`, `thread/start`, `command/exec`, MCP status, and one synthetic MCP tool call; it never sends model-list or turn requests. This is diagnostic work, not the product network guard or deployment. The ARM64 result is in [the matrix artifact](artifacts/codex-stable-0.180.0-default-profile-child-matrix-arm64-20261228.json). On that run the parent procfs environment was readable but the observed names were allowlisted and excluded `ACCESS_TOKEN` and checked HA-token names. Keep the overall gate **NO-GO** until all required controls, integration, and platform evidence pass.
+
+The [container Bubblewrap diagnostic](artifacts/bwrap-container-seccomp-diagnostic-arm64-20261228.json) records a synthetic OrbStack ARM64 investigation with Docker `29.8.2` and Bubblewrap `0.12.0`. It found that the default profile denied user-namespace creation; temporary syscall allowances enabled only a minimal run without proc, and proc mounting stayed denied when seccomp or AppArmor was individually unconfined. The cause is unknown. The temporary profiles are not product policy, and this artifact is not a standalone Compose pass.
+
+The current Darwin ARM64 run on commit `3ff3db6` passed 259 standard-library tests with one Linux-only kernel test skipped (258 passed; 3.012 seconds) on macOS 27.2.1 / Python 3.14.6. A first workspace-sandbox run could not bind synthetic loopback listeners and reported two bind errors plus one dependent HTTP-server failure; the same command passed with local loopback permission. See the [sanitized result](artifacts/f0-unit-suite-darwin-arm64-20261228-3ff3db6.json).
+
+The [OrbStack host recovery record](artifacts/orbstack-host-recovery-diagnostic-20261228.json) explains why no later container probe ran. After the old app failed signature verification, the official Homebrew cask installed OrbStack 2.3.2; its signature check and Launch Services open still failed, and the CLI timed out waiting for services. `orbctl status` remained `Stopped`. The independent system Calculator trust error leaves the local signing failure inconclusive. The VM and Docker data were not deleted.
+
+A read-only check of the user-identified Home Assistant Green About page confirmed Home Assistant OS, Core `2026.12.3`, Supervisor `2026.12.4`, OS `18.4`, and Frontend `20261125.7`. No entities or device state were read, and no settings or add-ons were changed. This does not qualify the external Worker or HAOS transport; see the [sanitized system-info artifact](artifacts/ha-green-readonly-system-info-20261228.json).
+
+Manual run [52342859658](https://github.com/vypdev/habitat/actions/runs/52342859658) passed 270/271 native x64 synthetic tests (one macOS-only skip; Python 3.11.17) and installed stable Codex `0.180.0`. Its one-shot runner job failed at the local port-2222 bind preflight because the port was occupied. `sshd` never started; HA did not connect, pin a host key, authenticate, or send App Server RPC. Cleanup removed the temporary runner runtime and the HA one-use key files. The run log echoed only the ephemeral public key. No attempt was made to probe the occupying service, retry, or use another port. This does not qualify or disprove OpenSSH. See the [sanitized attempt record](artifacts/ha-green-openssh-app-server-attempt-20261228-10.json).
+
+The Bubblewrap nested-namespace probe now compares a host user-namespace attempt with the same attempt inside the outer boundary, and projects three fixed namespace-policy sysctls as bounded integers. It retains only fixed stderr categories/signatures and errno labels, never raw stderr or host paths. Its focused tests cover the added schema and sanitization. The diagnostic can show whether host and nested probes differ, but it does not prove which host control causes Codex `namespace_setup` or qualify a Worker boundary. See [F0 validation](../../docs/f0-validation.md) for prior results.
+
+On 2026-12-29, a later no-auth run of stable `0.180.0` on native OrbStack Ubuntu `24.04.5` ARM64 passed the default `f0-isolation` profile's selected built-in command and synthetic MCP child/grandchild checks. All 61 outer checks, 25 built-in child checks, 24 built-in grandchild checks, 25 MCP child checks, and 24 MCP grandchild checks passed. It started one ephemeral thread and made one direct synthetic MCP tool call, with no model catalog or turn request. The synthetic access-token marker was only used to verify child environment denial. This does not resolve the earlier `executable_missing` failure, qualify every Codex child or model-originated broker call, or close F0. A repeat was not run because approval review rejected another attempt under the consumed one-shot authorization. See the [sanitized follow-up](artifacts/codex-stable-0.180.0-default-profile-child-arm64-followup-20261229.json) and [F0 validation](../../docs/f0-validation.md).
+
+Manual no-auth run [52608234368](https://github.com/vypdev/habitat/actions/runs/52608234368) on commit `835e25759a917788a56189ea303b30e1946ff391` passed the native Linux x86_64 synthetic suite: 282 tests, 281 passed and one macOS-only skip, in 2.434 seconds on Python `3.11.17`. Bubblewrap `0.11.1` passed the direct and outer-boundary checks. Host `unshare --user --map-root-user /usr/bin/true` and the same command inside the outer boundary both exited 1 with `EPERM`; the host and inner snapshots reported `apparmor_restrict_unprivileged_userns=1` and `unprivileged_userns_clone=1`. All seven nested Bubblewrap variants, including user namespace alone without proc, failed with the fixed `namespace_setup` / `user_namespace_permission_denied` projection. The outer child had empty effective capabilities and the bounded mount summary showed no checked proc overmounts. The runner did not run Codex, provider authentication, model listing, inference, HA, or external requests; it changed no host policy, retained no raw stdout/stderr, and had no process egress guard. The observations support a nested user-namespace restriction on this sampled runner but do not prove that AppArmor or either sysctl caused Codex `0.180.0`'s failure. Native x64 child isolation remains **FAIL**, HAOS remains **BLOCKED**, the Worker stays disabled, and F0 remains **NO-GO**. See the [sanitized artifact](artifacts/bwrap-nested-namespace-x64-52608234368.json).
+
+Manual no-auth run [52610702774](https://github.com/vypdev/habitat/actions/runs/52610702774) on commit `20df0b2648a3d596ffdde95393d445d55980212a` passed the native Linux x86_64 synthetic suite. The bind-only port check found port `2222` in use and `2223` bindable on that runner. It called `bind` then `close` only; no listener or remote connection occurred, and the HA SSH job was skipped. The result is not HA reachability or SSH-session evidence. The probe now targets fixed port `2223` based on this preflight, but that endpoint has not been dispatched. See the [sanitized preflight artifact](artifacts/runner-ssh-port-preflight-x64-52610702774.json). HAOS transport remains **BLOCKED** and F0 remains **NO-GO**.
+
+Manual run [52611970853](https://github.com/vypdev/habitat/actions/runs/52611970853) on commit `7db3f849f9a687e3b4fafd61bb4ca0ab66e3f68d` passed the synthetic standard-library suite on native Linux x86_64. All optional probes were left disabled, including the HA SSH job. This checks the current probe configuration and its tests; it does not start the endpoint or qualify HA reachability. See the [sanitized run summary](artifacts/f0-synthetic-validation-x64-52611970853.json). F0 remains **NO-GO**.
+
+Manual dispatch [52613192760](https://github.com/vypdev/habitat/actions/runs/52613192760) passed the 282-test native Linux x86_64 suite and the authorized no-auth alpha startup slice. Exact Codex `0.181.0-alpha.33` ran initialize, initialized, and ephemeral thread/start inside outer Bubblewrap, confirmed the five synthetic broker schemas, and passed all 41 projected checks. No model, turn, tool child, provider auth, or HA was used; runner process egress was not isolated. This does not resolve stable `0.180.0` child isolation or qualify either deployment. See the [sanitized artifact](artifacts/codex-alpha-thread-start-x64-52613192760.json).
+
+The source comparison between stable `0.180.0` and alpha `0.181.0-alpha.33` found the alpha-only upstream commit `0eeaeab` in Bubblewrap `mask_denial`. It may explain the stable `thread/start` namespace setup failure, but the exact failing path and errno were not captured; stable run 52325691325 and alpha pass 52591229626 both recorded ubuntu-runner-3; later alpha pass 52613192760 recorded ubuntu-runner-2. This same-runner-name observation was not a controlled same-host A/B and did not isolate this code path. These alpha startup passes therefore do not qualify child isolation or deployments. See the [sanitized comparison](artifacts/codex-bwrap-deny-read-upstream-diff-20261229.json).
+
+Manual run [52646163859](https://github.com/vypdev/habitat/actions/runs/52646163859) passed the native x64 synthetic suite (286 tests, one macOS-only skip), then started the authorized temporary HA listener on `ubuntu.runner:2223`. HA Terminal returned `HOST_KEY_SCAN_FAILED` after the 360-second window expired. No SSH session or App Server RPC occurred; the cause remains unknown and the attempt is consumed. HAOS transport remains **BLOCKED** and F0 remains **NO-GO**. See [the sanitized record](artifacts/ha-green-openssh-app-server-attempt-20261230-01.json).
+
+The 2026-12-30 local Darwin ARM64 / Python `3.14.6` suite ran 286 tests with 284 passing, one macOS-only skip, and one synthetic HTTP subprocess startup timeout. A sanitized diagnostic reached module import but did not observe server construction or a port file; the child was cleaned up. The cause remains unknown. See the [sanitized result](artifacts/f0-unit-suite-darwin-arm64-20261230.json).
+
+A later native macOS rerun of the documented suite passed 286 of 287 tests in 2.913 seconds; the only skip was Linux-only kernel enforcement. The prior failure artifact remains unchanged. This pass used the synthetic loopback controls only and does not qualify Linux ARM64, OrbStack, Compose, Worker isolation, or deployment. See the [sanitized follow-up artifact](artifacts/f0-unit-suite-darwin-arm64-loopback-followup-20261230.json).
+
+On 2026-12-30 the OrbStack ARM64 host remained stopped and its existing app failed signature verification. The official Homebrew cask reinstall paused at an administrator-password step while removing a stale Docker symlink. No VM started and no Docker data was deleted. Local ARM64 container validation is blocked until the user completes the reinstall interactively. See the [sanitized host record](artifacts/orbstack-arm64-availability-20261230.json).
+
+Manual run [52652794526](https://github.com/vypdev/habitat/actions/runs/52652794526) passed the 286-test native x64 suite and a one-shot alpha `0.181.0-alpha.33` thread-start probe. The job used Node `24.20.0`, Bubblewrap `0.11.1`, and the exact npm graph, and passed all 41 selected outer-Bubblewrap checks. It sent only initialize, initialized, and ephemeral thread/start (162.212 ms), supplied the five synthetic broker schemas, and made no tool call. A synthetic token environment marker and auth file were boundary fixtures; no provider authentication, model catalog, turn, HA, or household data was used. Cleanup passed; unrelated optional jobs were skipped. Runner process egress was not isolated during npm retrieval. This does not qualify every child or deployment, or resolve the stable `0.180.0` built-in failure. See the [sanitized artifact](artifacts/codex-alpha-thread-start-x64-52652794526.json).
+
+Manual run [52654795838](https://github.com/vypdev/habitat/actions/runs/52654795838) passed the 286-test native x64 synthetic suite, but the native ARM64 Docker job stopped because `docker` was not found in the runner PATH. No Docker server check, image build, Compose startup, or App Server RPC ran. This is a **BLOCKED** runner setup result, not a Codex or isolation failure; see [the sanitized artifact](artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52654795838.json). Standalone Compose remains unqualified and F0 remains **NO-GO**.
+
+Manual run [52679639301](https://github.com/vypdev/habitat/actions/runs/52679639301) passed the native Linux x64 synthetic suite (286/287; one macOS-only skip; Python `3.11.17`; 2.544 seconds). Its selected ARM64 preflight confirmed the native macOS host but found no executable Docker CLI in inherited `PATH`, `~/.orbstack/bin`, or `~/.docker/bin`; it stopped before server discovery, build, Compose, or Codex startup. No provider auth, inference, or HA was used, and cleanup passed. The workflow did not install a CLI. See the [sanitized suite artifact](artifacts/f0-unit-suite-linux-x64-52679639301.json) and [ARM64 artifact](artifacts/codex-stable-0.180.0-locked-arm64-compose-startup-52679639301.json). Standalone Compose remains unqualified and F0 remains **NO-GO**.
+
+Manual run [52671821429](https://github.com/vypdev/habitat/actions/runs/52671821429)
+passed the native Linux x64 suite (287 tests: 286 passed, one macOS-only skip;
+Python `3.11.17`; 2.621 seconds) and started the approved temporary listener on
+`ubuntu.runner:2223`. HA Terminal resolved the hostname, but `ssh-keyscan`
+received no host key and the TCP check could not reach port 2223. The host key
+was not pinned, and no SSH client, App Server RPC, provider auth, model request,
+inference, HA API, entity, or service call occurred. The workflow was canceled
+and runner cleanup passed; HA confirmed the ephemeral key and all probe files
+were absent. This is **BLOCKED** HAOS transport evidence, not an SSH session or
+deployment pass. See the [sanitized attempt](artifacts/ha-green-openssh-app-server-attempt-20261230-02.json).

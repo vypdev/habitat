@@ -1,0 +1,41 @@
+ARG SOURCE_DATE_EPOCH=0
+
+FROM node:24.20.0-alpine@sha256:e67514e5d0f6c46656005e1b693b2ec9d52e80b641307de684d4a015ba7a4eaf
+
+LABEL org.opencontainers.image.title="Habitat F0 locked stable Codex runtime" \
+      org.opencontainers.image.version="0.180.0"
+
+RUN --mount=type=bind,source=codex-runtime/stable-candidate/apk-installed-packages-arm64.txt,target=/mnt/f0-apk-packages,readonly \
+    touch /tmp/f0-apk-timestamp-marker \
+    && sleep 1 \
+    && apk add --no-cache $(cat /mnt/f0-apk-packages) \
+    && if [ -f /var/log/apk.log ]; then : > /var/log/apk.log; fi \
+    && find / -xdev -newer /tmp/f0-apk-timestamp-marker -exec touch -h -d @0 {} + \
+    && touch -h -d @0 /mnt \
+    && rm -f /tmp/f0-apk-timestamp-marker \
+    && touch -h -d @0 /tmp
+
+RUN --mount=type=bind,source=codex-runtime/stable-candidate,target=/mnt/f0-stable,readonly \
+    touch /tmp/f0-npm-timestamp-marker \
+    && sleep 1 \
+    && mkdir -p /opt/codex-runtime \
+    && cp /mnt/f0-stable/package.json /mnt/f0-stable/package-lock.json /opt/codex-runtime/ \
+    && npm ci --prefix /opt/codex-runtime --ignore-scripts --no-audit --no-fund \
+      --fetch-retries=0 --fetch-timeout=20000 \
+      --registry=https://registry.npmjs.org \
+      --cache=/tmp/f0-npm-cache \
+    && test "$(node -p 'require("/opt/codex-runtime/node_modules/@openai/codex/package.json").version')" = 0.180.0 \
+    && test "$(node -p 'require("/opt/codex-runtime/node_modules/@openai/codex-linux-arm64/package.json").version')" = 0.180.0-linux-arm64 \
+    && ln -s /opt/codex-runtime/node_modules/.bin/codex /usr/local/bin/codex \
+    && mkdir -p /var/lib/codex \
+    && chown node:node /var/lib/codex \
+    && rm -rf /tmp/f0-npm-cache /tmp/node-compile-cache /root/.npm \
+    && find / -xdev -newer /tmp/f0-npm-timestamp-marker -exec touch -h -d @0 {} + \
+    && touch -h -d @0 /etc /mnt \
+    && rm -f /tmp/f0-npm-timestamp-marker \
+    && touch -h -d @0 /tmp
+
+WORKDIR /workspace
+USER 1000:1000
+
+ENTRYPOINT ["node", "/workspace/security_denial_probe.mjs"]

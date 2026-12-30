@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "source": "GitHub Actions PR synchronize run logs; projected into this sanitized record after the run",
+  "run": {
+    "id": 52238443220,
+    "job_id": 161542144389,
+    "event": "pull_request:synchronize",
+    "tested_head": "2f31975ee6869a89850e37180206e117acd20583"
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "execution_mode": "native",
+    "python": "3.11.17"
+  },
+  "suite": {
+    "result": "pass",
+    "tests_run": 240,
+    "tests_passed": 239,
+    "tests_skipped": 1,
+    "skip_reason_class": "macOS_only",
+    "duration_seconds": 2.286
+  },
+  "openssh_transport": {
+    "result": "pass",
+    "checks_passed": 31,
+    "openssh_version": "10.2p1",
+    "external_network": false,
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "home_assistant_access": false
+  },
+  "codex_runtime": {
+    "version": "0.180.0",
+    "package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "model_turn_started": false,
+    "home_assistant_access": false,
+    "runner_process_egress_isolated": false
+  },
+  "probes": {
+    "direct_host_builtin_child": {
+      "result": "fail",
+      "failure_category": "probe_exception",
+      "child_report_observed": false,
+      "standalone_codex_sandbox_passed": true,
+      "synthetic_auth_file_removed": true
+    },
+    "outer_bubblewrap_dynamic_only_startup": {
+      "result": "pass",
+      "bubblewrap_version": "0.11.1",
+      "initialize_round_trip_ms": 96.76,
+      "exact_five_broker_schemas_supplied": true,
+      "isolated_dynamic_thread_started_without_turn": true,
+      "tool_child_processes_started": 0,
+      "selected_parent_access_and_namespace_checks_passed": true
+    },
+    "outer_bubblewrap_builtin_child": {
+      "result": "fail",
+      "failure_category": "namespace_setup",
+      "stderr_bytes": 210,
+      "child_report_observed": false
+    },
+    "custom_bubblewrap_mcp_child": {
+      "result": "pass",
+      "runtime_status": "connected",
+      "tool_names": [
+        "get_home_model",
+        "list_sources",
+        "propose_patch",
+        "request_clarification",
+        "validate_model"
+      ],
+      "selected_child_and_descendant_checks_passed": true
+    },
+    "stable_named_permission_profile": {
+      "result": "fail",
+      "failure_category": "bubblewrap_setup",
+      "stderr_bytes": 186,
+      "child_report_observed": false,
+      "host_positive_controls_reachable": true
+    }
+  },
+  "ha_to_runner_ssh_jobs": "skipped",
+  "temporary_runtime_and_synthetic_state_cleanup": "passed",
+  "f0_builtin_isolation_gate": "fail",
+  "f0_status": "NO-GO"
+}

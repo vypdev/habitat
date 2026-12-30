@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-28T09:55:13Z",
+  "source": "Sanitized GitHub Actions job log",
+  "workflow": {
+    "run_id": 52270556359,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52270556359",
+    "job_id": 161646233886,
+    "head_sha": "6b0a6fedda78b08ab051134816a0cf43d81cac60",
+    "event": "workflow_dispatch",
+    "runner_group": "vypdev",
+    "target": "native Linux x86_64",
+    "python": "3.11.17",
+    "conclusion": "success"
+  },
+  "synthetic_suite": {
+    "result": "pass",
+    "tests_run": 252,
+    "tests_passed": 251,
+    "tests_skipped": 1,
+    "skip_reason": "raster rendering requires macOS sips",
+    "duration_seconds": 2.485
+  },
+  "bind_only_port_preflight": {
+    "result": "observed",
+    "target_host": "ubuntu.runner",
+    "ports": {
+      "2222": "temporary_ssh_port_in_use",
+      "2223": "bind_available"
+    },
+    "listeners_started": false,
+    "remote_connections_attempted": false,
+    "raw_addresses_retained": false
+  },
+  "other_jobs": {
+    "ha_runner_app_server_ssh": "skipped",
+    "ha_runner_ssh_identity": "skipped"
+  },
+  "scope": {
+    "ssh_session_started": false,
+    "host_key_scanned": false,
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "home_assistant_api_accessed": false,
+    "household_data_used": false
+  },
+  "interpretation": "This manual run enabled only the local bind-and-close preflight. Port 2222 was unavailable and port 2223 was locally bindable on the runner instance used for this run. Neither socket listened or accepted traffic. This is not a connection test, does not prove availability on every runner in the group or HA reachability, and does not authorize an SSH endpoint. F0 remains NO-GO."
+}

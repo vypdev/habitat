@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "source": "Sanitized projection of GitHub Actions PR run logs; raw logs not retained",
+  "run": {
+    "id": 52255471365,
+    "job_id": 161596413447,
+    "event": "pull_request:synchronize",
+    "head_sha": "a82380e279214de09478aee7e70c58f24faa1140"
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "execution_mode": "native",
+    "runner_group": "vypdev",
+    "python": "3.11.17"
+  },
+  "suite": {
+    "result": "pass",
+    "tests_run": 248,
+    "tests_passed": 247,
+    "tests_skipped": 1,
+    "skip_reason_class": "macOS_only",
+    "duration_seconds": 2.312
+  },
+  "openssh_transport": {
+    "result": "pass",
+    "checks_passed": 31,
+    "openssh_version": "10.2p1",
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "home_assistant_api_accessed": false
+  },
+  "codex_runtime": {
+    "version": "0.180.0",
+    "provider_authenticated": false,
+    "model_selected": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "direct_builtin_child": {
+      "result": "fail",
+      "failure_category": "probe_exception",
+      "child_report_observed": false,
+      "standalone_codex_sandbox_passed": true
+    },
+    "experimental_permission_profile_child": {
+      "profile": "f0-isolation",
+      "result": "fail",
+      "failure_category": "bubblewrap_setup",
+      "child_report_observed": false
+    },
+    "outer_bubblewrap_dynamic_only_startup": {
+      "result": "pass",
+      "bubblewrap_version": "0.11.1",
+      "tool_child_processes_started": 0,
+      "exact_five_broker_schemas_supplied": true
+    },
+    "outer_bubblewrap_builtin_child": {
+      "result": "fail",
+      "failure_category": "namespace_setup",
+      "standalone_codex_sandbox_exit_code": 1,
+      "standalone_codex_sandbox_stderr_bytes": 496,
+      "command_exit_code": 1,
+      "command_stderr_bytes": 210,
+      "child_report_observed": false
+    },
+    "custom_bubblewrap_mcp_child": {
+      "result": "pass",
+      "runtime_status": "connected",
+      "tool_names": [
+        "get_home_model",
+        "list_sources",
+        "propose_patch",
+        "request_clarification",
+        "validate_model"
+      ],
+      "selected_child_and_descendant_checks_passed": true
+    }
+  },
+  "ha_to_runner_jobs": "skipped",
+  "runner_process_egress_isolated": false,
+  "temporary_runtime_and_synthetic_state_cleanup": "passed",
+  "f0_builtin_isolation_gate": "fail",
+  "f0_status": "NO-GO"
+}

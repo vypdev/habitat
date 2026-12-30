@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "probe": "direct versus nested unprivileged Bubblewrap namespace setup",
+  "workflow_run_id": 52314297276,
+  "workflow_conclusion": "success",
+  "head_commit": "66a11146518a8f55c135e12f5898b1e0ed049ab6",
+  "jobs": {
+    "synthetic_suite": 161792475531,
+    "namespace_diagnostic": 161792618784
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "python": "3.11.17",
+    "bubblewrap": "0.11.1"
+  },
+  "suite": {
+    "command": "cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+    "passed": 266,
+    "skipped": 1,
+    "errors": 0,
+    "failures": 0
+  },
+  "diagnostic_command": "python3 spikes/f0/bwrap_nested_namespace_probe.py",
+  "direct_bwrap": {
+    "exit_code": 0,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stderr_category": "empty",
+    "timed_out": false
+  },
+  "outer_bwrap": {
+    "exit_code": 0,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "stderr_category": "empty",
+    "timed_out": false,
+    "apparmor_profile_category": "unpriv_bwrap",
+    "effective_capabilities_empty": true
+  },
+  "nested_bwrap": {
+    "exit_code": 1,
+    "stdout_bytes": 0,
+    "stderr_bytes": 210,
+    "stderr_category": "namespace_setup",
+    "timed_out": false
+  },
+  "result": "Nested Bubblewrap failed during namespace setup after the direct host probe and unprivileged outer boundary succeeded.",
+  "scope": {
+    "codex_started": false,
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference_started": false,
+    "home_assistant_accessed": false,
+    "external_network_requested": false,
+    "runner_process_egress_isolated": false,
+    "host_policy_changed": false,
+    "raw_stdout_retained": false,
+    "raw_stderr_retained": false
+  }
+}

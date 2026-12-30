@@ -170,5 +170,27 @@
       "operating_system": "18.4",
       "supervisor": "2026.12.4"
     }
+  },
+  "revalidation_2026_12_27": {
+    "app_version": "0.1.4",
+    "app_state_before_start": "stopped",
+    "started_from_home_assistant_ui": true,
+    "ingress_http_status": 200,
+    "ingress_prefix_header_present": true,
+    "remote_user_id_header_present": true,
+    "runtime_architecture": "arm64",
+    "node_version": "v24.20.0",
+    "server_child_uid": 1000,
+    "forbidden_token_names_in_server_child": [],
+    "parent_token_name_presence": {
+      "SUPERVISOR_TOKEN": true,
+      "HASSIO_TOKEN": true
+    },
+    "direct_terminal_probe_status": 403,
+    "direct_terminal_probe_source": "Pre-existing Terminal & SSH transcript; not executed during this revalidation.",
+    "final_app_state": "stopped",
+    "persistent_settings_changed": false,
+    "entity_state_or_service_data_accessed": false,
+    "scope_limit": "Synthetic Supervisor app contract harness only; no Codex App Server, Agent Worker, HA API, registries, device states, or services were accessed. Only presence booleans were observed; no token or user ID values were retained."
   }
 }

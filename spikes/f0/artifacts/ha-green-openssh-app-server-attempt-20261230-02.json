@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-30",
+  "probe": "One approved HA Green to temporary native x64 runner OpenSSH/App Server attempt",
+  "run": {
+    "id": 52671821429,
+    "number": 260,
+    "url": "https://github.com/vypdev/habitat/actions/runs/52671821429",
+    "head_sha": "6754b2b9c905a2571f3a28c0299ebe6b91b9508e",
+    "branch": "f0/openssh-pairing-pr-tests",
+    "event": "workflow_dispatch"
+  },
+  "qualification": "BLOCKED for HAOS transport. The runner announced a temporary listener, but HA could not reach TCP/2223 or obtain a host key. No SSH session or App Server RPC occurred.",
+  "runner": {
+    "platform": "native Linux x86_64",
+    "python": "3.11.17",
+    "node": "24.20.0",
+    "codex": "0.180.0",
+    "listener_port": 2223,
+    "listener_deadline_seconds": 360,
+    "synthetic_suite": {
+      "tests": 287,
+      "passed": 286,
+      "skipped": 1,
+      "duration_seconds": 2.621
+    },
+    "job_conclusion": "cancelled",
+    "runtime_cleanup": "passed"
+  },
+  "home_assistant": {
+    "machine": "Home Assistant Green",
+    "operating_system": "Home Assistant OS 18.4",
+    "core": "2026.12.3",
+    "supervisor": "2026.12.4",
+    "architecture": "aarch64",
+    "target_hostname": "ubuntu.runner",
+    "literal_target_address_recorded": false
+  },
+  "checks": {
+    "runner_listener_announced_ready": true,
+    "hostname_resolution_succeeded": true,
+    "tcp_port_2223_reachable": false,
+    "ssh_keyscan_returned_host_key": false,
+    "host_key_pinned": false,
+    "ssh_client_started": false,
+    "ssh_authentication_attempted": false,
+    "ssh_session_opened": false,
+    "app_server_rpc_sent": false,
+    "provider_authentication_used": false,
+    "model_catalog_requested": false,
+    "inference_started": false,
+    "home_assistant_api_accessed": false,
+    "entity_state_read": false,
+    "service_invoked": false,
+    "household_data_used": false,
+    "workflow_listener_cancelled": true,
+    "runner_runtime_removed": true,
+    "ha_ephemeral_key_and_probe_files_absent": true
+  },
+  "ha_terminal_checks": [
+    "DNS resolution for ubuntu.runner succeeded.",
+    "ssh-keyscan -v -T 6 -p 2223 -t ed25519 ubuntu.runner returned zero host-key records.",
+    "nc -vz -w 2 ubuntu.runner 2223 failed; the exact network failure cause was not established."
+  ],
+  "limits": [
+    "The workflow fetched the locked stable runtime from registry.npmjs.org before starting the listener; process-level egress was not isolated during package retrieval.",
+    "The observed TCP failure does not establish whether routing, filtering, or another endpoint condition prevented access.",
+    "This attempt does not qualify the Core/Worker product pairing, persistent key recovery, session lifecycle, isolation, or HAOS deployment."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "workflow": {
+    "run_id": 52262172299,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52262172299",
+    "run_number": 219,
+    "event": "workflow_dispatch",
+    "head_sha": "c15aa65d61c995a7d6a3e9a8674ca5b43cf03efe",
+    "branch": "f0/openssh-pairing-pr-tests",
+    "runner_group": "vypdev",
+    "job_id": 161618505215,
+    "job_conclusion": "success"
+  },
+  "target": {
+    "platform": "native Linux x86_64",
+    "python": "3.11.17"
+  },
+  "suite": {
+    "tests_run": 249,
+    "passed": 248,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 1,
+    "skip_reason": "raster rendering requires macOS sips",
+    "duration_seconds": 2.311
+  },
+  "optional_probes": {
+    "codex_startup_or_child": false,
+    "ha_ssh_identity": false,
+    "ha_worker_ssh": false,
+    "auth": false,
+    "inference": false
+  },
+  "scope": "Synthetic unit suite only. No external provider, model, HA API, or household data was used; HA jobs were skipped."
+}

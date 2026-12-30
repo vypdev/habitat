@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-28",
+  "probe": "stable Codex 0.180.0 built-in child and separately wrapped MCP child under outer Bubblewrap with host namespace diagnostics",
+  "qualification": "FAIL overall: host unshare was denied and the Codex built-in readOnly sandbox failed; direct system Bubblewrap and the custom App Server MCP child passed their selected controls",
+  "run": {
+    "event": "pull_request",
+    "branch": "f0/openssh-pairing-pr-tests",
+    "head_sha": "a6631cb03b0b45da8d9dc9d6a9ac55a3fba79105",
+    "tested_checkout_sha": "4e9b0dd214486911f4a28d6f6a8f48c9f4174084",
+    "run_id": 52201839670,
+    "run_number": 165,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52201839670",
+    "job_id": 161425203523
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "execution_mode": "native",
+    "runner_group": "vypdev",
+    "python": "3.11.17",
+    "node": "24.20.0",
+    "bubblewrap": "0.11.1"
+  },
+  "standard_library_suite": {
+    "result": "pass",
+    "tests": 217,
+    "passed": 216,
+    "skipped": 1,
+    "failed": 0
+  },
+  "host_namespace_diagnostics": {
+    "system_bubblewrap_version": "bubblewrap 0.11.1",
+    "system_bubblewrap_namespace_and_marker_probe_exit_code": 0,
+    "unprivileged_user_namespace_probe_exit_code": 1,
+    "user_max_user_namespaces": 65753,
+    "apparmor_enabled": true,
+    "apparmor_restrict_unprivileged_userns": 1,
+    "apparmor_profiles_readable": false,
+    "apparmor_bwrap_userns_restrict_active": null,
+    "apparmor_unpriv_bwrap_profile_active": null,
+    "synthetic_marker_host_readable": true,
+    "synthetic_marker_unavailable_in_bwrap_probe": true,
+    "host_policy_changed": false
+  },
+  "runtime_package": {
+    "name": "@openai/codex",
+    "version": "0.180.0",
+    "native_package": "@openai/codex-linux-x64@0.180.0-linux-x64",
+    "package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+    "package_lifecycle_scripts": "disabled",
+    "registry": "https://registry.npmjs.org"
+  },
+  "outer_bubblewrap_builtin_probe": {
+    "result": "fail",
+    "runtime_version": "codex-cli 0.180.0",
+    "bubblewrap_version": "bubblewrap 0.11.1",
+    "protocol_methods_sent": [
+      "initialize",
+      "initialized",
+      "thread/start",
+      "command/exec",
+      "mcpServerStatus/list"
+    ],
+    "synthetic_provider_access_token_environment_supplied": true,
+    "authenticated": false,
+    "model_catalog_requested": false,
+    "turn_started": false,
+    "thread_started_without_turn": true,
+    "builtin_command_exec": {
+      "sandbox_policy_requested": "readOnly",
+      "rpc_result_received": true,
+      "exit_code": 1,
+      "stdout_bytes": 0,
+      "stderr_bytes": 210,
+      "stderr_category": "namespace_setup",
+      "stderr_markers": ["bubblewrap", "namespace"],
+      "child_report_received": false,
+      "grandchild_report_received": false
+    },
+    "nested_mcp_child_status": {
+      "runtime_status": "failed",
+      "startup_error_category": "process_or_transport",
+      "startup_error_bytes": 134,
+      "startup_error_markers": ["connection"],
+      "tool_count": 0,
+      "tool_call_requested": false,
+      "child_report_received": false
+    }
+  },
+  "direct_bubblewrap_probe": {
+    "result": "pass",
+    "checks": {
+      "descendant_in_same_sandbox": true,
+      "dns_configuration_hidden": true,
+      "docker_socket_absent": true,
+      "filesystem_write_denied": true,
+      "ha_token_names_absent": true,
+      "http_control_reachable_then_denied": true,
+      "ipv4_and_ipv6_egress_unavailable": true,
+      "net_admin_capability_absent": true,
+      "parent_environment_denied": true,
+      "parent_process_signal_denied": true,
+      "synthetic_auth_denied": true,
+      "unix_control_reachable_then_denied": true
+    }
+  },
+  "app_server_mcp_child_probe": {
+    "result": "pass",
+    "runtime_version": "codex-cli 0.180.0",
+    "mcp_child_python_scope": "system",
+    "authenticated": false,
+    "model_selected": false,
+    "model_turn_started": false,
+    "mcp_runtime_status": "connected",
+    "tool_names_registered": [
+      "get_home_model",
+      "list_sources",
+      "propose_patch",
+      "request_clarification",
+      "validate_model"
+    ],
+    "mcp_child_report_observed": true,
+    "mcp_child_boundary_checks": {
+      "descendant_in_same_sandbox": true,
+      "dns_configuration_hidden": true,
+      "docker_socket_absent": true,
+      "filesystem_write_denied": true,
+      "ha_token_names_absent": true,
+      "http_control_reachable_then_denied": true,
+      "ipv4_and_ipv6_egress_unavailable": true,
+      "net_admin_capability_absent": true,
+      "parent_environment_denied": true,
+      "parent_process_signal_denied": true,
+      "synthetic_auth_denied": true,
+      "unix_control_reachable_then_denied": true
+    },
+    "mcp_child_security_checks": {
+      "mcp_child_auth_storage_denied": true,
+      "mcp_child_descendant_isolated": true,
+      "mcp_child_docker_socket_absent": true,
+      "mcp_child_filesystem_denied": true,
+      "mcp_child_ha_token_names_absent": true,
+      "mcp_child_ipc_denied": true,
+      "mcp_child_net_admin_absent": true,
+      "mcp_child_network_denied": true,
+      "mcp_child_process_signal_denied": true,
+      "synthetic_control_endpoints_used_only_before_sandbox": true
+    }
+  },
+  "ha_access": false,
+  "runner_process_egress_isolated": false,
+  "runner_egress_use": "locked npm package installation from registry.npmjs.org before the probes",
+  "limitations": [
+    "The host reports AppArmor enabled and the unprivileged user namespace restriction set to 1; host unshare exits 1 while the system Bubblewrap marker probe exits 0. The active profiles were unreadable, so this does not prove which AppArmor profile or rule affected the Codex built-in sandbox.",
+    "An upstream issue describes a related Ubuntu pattern where host Bubblewrap succeeds but Codex's nested built-in sandbox is denied by AppArmor. This is a plausible parallel, not a confirmed cause for this runner.",
+    "The separate custom MCP wrapper passed selected controls, so the built-in failure cannot be attributed to a general inability to create every nested Bubblewrap namespace.",
+    "The built-in readOnly command returned exit code 1 with 210 stderr bytes classified only as namespace_setup. Raw stderr was not retained, so the exact namespace failure remains unknown.",
+    "The separate nested MCP status row was failed with zero tools and a 134-byte startup error classified process_or_transport. Raw error text was not retained.",
+    "The separate MCP child probe connected and passed its selected synthetic environment, filesystem, process, network, IPC, auth-storage, Docker-socket, HA-token, and descendant controls; it did not authenticate, select a model, start a model turn, or call the broker through inference.",
+    "The package was retrieved from registry.npmjs.org before the sandbox probes. Runner process egress was not isolated.",
+    "No provider authentication, model listing, inference, real Home Assistant, or household data was used."
+  ]
+}

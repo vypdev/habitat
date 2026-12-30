@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "probe": "Habitat F0 standard-library synthetic test suite",
+  "date": "2026-12-28",
+  "source_commit": "3ff3db60b4abff8dec77bf18125f3dc90268c40f",
+  "target": {
+    "os": "macOS 27.2.1",
+    "architecture": "arm64",
+    "python": "3.14.6"
+  },
+  "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+  "attempts": [
+    {
+      "execution": "workspace sandbox",
+      "result": "fail_environment_restriction",
+      "tests_run": 259,
+      "failures": 1,
+      "errors": 2,
+      "skipped": 1,
+      "cause": "the sandbox denied binding synthetic 127.0.0.1 loopback listeners; the HTTP-server assertion failed after its child listener could not start",
+      "external_network_used": false
+    },
+    {
+      "execution": "local run with loopback bind permission",
+      "result": "pass",
+      "tests_run": 259,
+      "passed": 258,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "skip_reason": "Linux-only kernel enforcement test",
+      "duration_seconds": 3.012,
+      "external_network_used": false
+    }
+  ],
+  "scope": {
+    "synthetic_fixtures_only": true,
+    "loopback_only_network_tests": true,
+    "provider_authentication": false,
+    "model_catalog_requested": false,
+    "inference_started": false,
+    "home_assistant_access": false,
+    "household_data_used": false
+  },
+  "interpretation": "The standard-library suite passes on Darwin ARM64 with loopback permission. This does not qualify Linux x64, Docker isolation, HAOS, or either supported deployment.",
+  "f0_gate": "NO-GO"
+}

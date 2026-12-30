@@ -1,0 +1,235 @@
+{
+  "command": "cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+  "earlier_previous_run": {
+    "child_boundary_test": "passed on native x86_64; selected test-only Landlock/seccomp wrapper denied synthetic auth, process, network, IPC, and Docker controls",
+    "event": "workflow_dispatch",
+    "git_head_sha": "1ba580c634e5e4d59d86f9b22ebcde0a0d455d87",
+    "job_id": 160963205696,
+    "landlock_abi": 8,
+    "run_id": 52057690097,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52057690097",
+    "runner_name": "ubuntu-runner-2",
+    "test_run_duration_seconds": 2.105,
+    "tests": {
+      "failed": 0,
+      "passed": 130,
+      "skip_reasons": [
+        "Raster rendering requires macOS sips."
+      ],
+      "skipped": 1,
+      "total": 131
+    }
+  },
+  "earlier_run": {
+    "child_boundary_test": "passed on native x86_64; selected test-only Landlock/seccomp wrapper denied synthetic auth, process, network, IPC, and Docker controls; ABI 8 used seccomp for the complete socket syscall denial path",
+    "completed_at": "2026-12-27T05:03:16Z",
+    "event": "workflow_dispatch",
+    "git_head_sha": "f48ffb80e678c6ddda9ad6a8079f3f8ca45727e0",
+    "job_id": 160971399112,
+    "job_url": "https://github.com/vypdev/habitat/actions/runs/52060255199/job/160971399112",
+    "landlock_abi": 8,
+    "limitations": [
+      "No Codex startup, Docker, Home Assistant, secrets, provider authentication, model listing, or inference was used.",
+      "The passing child-boundary result is from the test-only Landlock/seccomp wrapper, not the Codex App Server complete built-in or MCP child boundary.",
+      "The standard-library suite does not qualify App Server startup or either integrated deployment topology."
+    ],
+    "observed_at": "2026-12-27T05:02:58Z",
+    "run_id": 52060255199,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52060255199",
+    "target": {
+      "available_cpu_affinity_count": 8,
+      "cgroup_limits_reported": {},
+      "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics",
+      "instruction_flags_observed": [
+        "sse2",
+        "sse4_2",
+        "avx",
+        "avx2",
+        "bmi1",
+        "bmi2",
+        "fma",
+        "aes"
+      ],
+      "kernel_release": "7.0.0-48-generic",
+      "logical_cpu_count": 8
+    },
+    "test_run_duration_seconds": 2.112,
+    "tests": {
+      "failed": 0,
+      "passed": 130,
+      "skip_reasons": [
+        "Raster rendering requires macOS sips."
+      ],
+      "skipped": 1,
+      "total": 131
+    }
+  },
+  "excluded_run": {
+    "checked_out_sha": "9d7d5e4e8acecab00a4d23a21211f23157fbc9bb",
+    "reason": "Runner checkout was stale despite a successful job; this result is excluded. The workflow now pins github.sha and asserts the checked-out HEAD.",
+    "reported_head_sha": "b1392ddf0b6c3a7a4f350bb0b53858a309138791",
+    "run_id": 52021606605
+  },
+  "historical_latest_run": {
+    "child_boundary_test": "passed; Landlock/seccomp test-only wrapper denied all socket syscalls; ABI was not logged on this runner",
+    "completed_at": "2026-12-26T23:01:02Z",
+    "event": "workflow_dispatch",
+    "git_head_sha": "8a29558b33eb56847a93a55f0746b4d2043434b9",
+    "job_id": 160847724684,
+    "job_url": "https://github.com/vypdev/habitat/actions/runs/52021816785/job/160847724684",
+    "landlock_abi": null,
+    "limitations": [
+      "No Docker, Home Assistant, secrets, provider authentication, model listing, or inference was used.",
+      "The passing child-boundary result is from the test-only Landlock/seccomp wrapper, not the Codex App Server's complete built-in or MCP child boundary.",
+      "This unit suite does not qualify App Server startup or either integrated deployment topology."
+    ],
+    "observed_at": "2026-12-26T23:00:47Z",
+    "run_id": 52021816785,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52021816785",
+    "test_run_duration_seconds": 2.091,
+    "tests": {
+      "failed": 0,
+      "passed": 103,
+      "skip_reasons": [
+        "Raster rendering requires macOS sips."
+      ],
+      "skipped": 1,
+      "total": 104
+    }
+  },
+  "latest_run": {
+    "event": "workflow_dispatch",
+    "git_head_sha": "3b8cced50af2a579287472fb764d44ea74684934",
+    "job_id": 161098182526,
+    "job_url": "https://github.com/vypdev/habitat/actions/runs/52099913226/job/161098182526",
+    "run_id": 52099913226,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52099913226",
+    "runner_name": "ubuntu-runner-2",
+    "observed_at": "2026-12-27T11:14:05Z",
+    "completed_at": "2026-12-27T11:14:05Z",
+    "target": {
+      "available_cpu_affinity_count": 8,
+      "cgroup_limits_reported": {},
+      "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics",
+      "instruction_flags_observed": [
+        "sse2",
+        "sse4_2",
+        "avx",
+        "avx2",
+        "bmi1",
+        "bmi2",
+        "fma",
+        "aes"
+      ],
+      "kernel_release": "7.0.0-48-generic",
+      "logical_cpu_count": 8,
+      "landlock_abi": 8,
+      "bubblewrap_version": "0.11.1",
+      "bubblewrap_marker_probe_exit_code": 0,
+      "direct_unshare_user_namespace_probe_exit_code": 1
+    },
+    "test_run_duration_seconds": 2.407,
+    "tests": {
+      "failed": 0,
+      "passed": 158,
+      "skip_reasons": [
+        "Raster rendering requires macOS sips."
+      ],
+      "skipped": 1,
+      "total": 159
+    },
+    "stable_mcp_probe": {
+      "result": "fail",
+      "runtime_version": "codex-cli 0.180.0",
+      "model_selected": false,
+      "model_turn_started": false,
+      "authenticated": false,
+      "runtime_status": "failed",
+      "tool_names": [],
+      "failure_stage": "mcp_status",
+      "failure_category": "mcp_child_report_unavailable",
+      "mcp_tools_error_category": "mcp_handshake",
+      "mcp_tools_error_summary": "MCP startup failed: handshaking with MCP server failed: connection closed: initialize response: connection closed: initialize response",
+      "child_report_error_category": "empty",
+      "child_report_observed": false,
+      "app_server_log_diagnostics": {
+        "classifier_version": "json-fields-near-terms-v2",
+        "files_seen": 4,
+        "bytes_read": 132978,
+        "truncated": false,
+        "categories": []
+      },
+      "probe_exit_code": 2
+    },
+    "runtime_package": {
+      "name": "@openai/codex",
+      "version": "0.180.0",
+      "temporary_lock_sha256": "f9f43f43b620a3a795c0afd9e8618f7ea461b60cf52824d449723d369b6d240a",
+      "lockfile_committed": false,
+      "package_scripts_executed": false
+    },
+    "limitations": [
+      "The standard-library suite passed, but the selected App Server MCP probe failed before child-boundary evidence.",
+      "No provider authentication, model selection, model turn, inference, or Home Assistant access was used.",
+      "The runner does not have Docker; no integrated Compose deployment was run.",
+      "One native x64 runner sample does not establish a low-ISA x86_64 baseline or workload CPU/RAM budgets.",
+      "The host bubblewrap marker probe succeeded, but this does not prove that the App Server MCP child used bubblewrap successfully.",
+      "The npm package lock was generated in runner temp and was not committed."
+    ]
+  },
+  "previous_run": {
+    "child_boundary_test": "passed on native x86_64; selected test-only Landlock/seccomp wrapper denied synthetic auth, process, network, IPC, and Docker controls; ABI 8 used seccomp for the complete socket syscall denial path",
+    "completed_at": "2026-12-27T05:58:33Z",
+    "event": "workflow_dispatch",
+    "git_head_sha": "b4206291cd9ca9c644b0fc7d54827b060fa65574",
+    "job_id": 160988545312,
+    "job_url": "https://github.com/vypdev/habitat/actions/runs/52065655728/job/160988545312",
+    "landlock_abi": 8,
+    "limitations": [
+      "The workflow ran the standard-library suite only; the optional Codex initialize-only startup was disabled.",
+      "No Docker, Home Assistant, secrets, provider authentication, model listing, or inference was used.",
+      "The passing child-boundary result is from the test-only Landlock/seccomp wrapper, not the Codex App Server complete built-in or MCP child boundary.",
+      "The standard-library suite does not qualify App Server startup or either integrated deployment topology.",
+      "One native x64 runner sample does not establish a low-ISA x86_64 baseline or workload CPU/RAM budgets."
+    ],
+    "observed_at": "2026-12-27T05:56:25Z",
+    "run_id": 52065655728,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52065655728",
+    "target": {
+      "available_cpu_affinity_count": 8,
+      "cgroup_limits_reported": {},
+      "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics",
+      "instruction_flags_observed": [
+        "sse2",
+        "sse4_2",
+        "avx",
+        "avx2",
+        "bmi1",
+        "bmi2",
+        "fma",
+        "aes"
+      ],
+      "kernel_release": "7.0.0-48-generic",
+      "logical_cpu_count": 8
+    },
+    "test_run_duration_seconds": 2.528,
+    "tests": {
+      "failed": 0,
+      "passed": 134,
+      "skip_reasons": [
+        "Raster rendering requires macOS sips."
+      ],
+      "skipped": 1,
+      "total": 135
+    }
+  },
+  "result": "pass",
+  "runner": {
+    "architecture": "x86_64",
+    "group": "vypdev",
+    "os": "Linux",
+    "python": "3.11.17"
+  },
+  "schema_version": 3,
+  "scope": "standard-library synthetic F0 unit suite plus opt-in stable Codex 0.180.0 MCP child comparison; unit suite passed but MCP child probe failed before child-boundary evidence"
+}

@@ -1,0 +1,9 @@
+{
+  "name": "habitat-f0-codex-stable-candidate",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Disposable F0 stable Codex candidate package graph",
+  "dependencies": {
+    "@openai/codex": "0.180.0"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "schema": "habitat.f0.sibling_runner_workflow_review.v1",
+  "reviewed_at_utc": "2026-12-29T22:12:41Z",
+  "repository": "vypdev/homeassistant-gateway",
+  "source_commit": "9d4e159182f7c955406c37fd372ee3ec50ed2b87",
+  "review_type": "read-only source review; no workflow dispatched",
+  "workflows": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "69bf62242cecfc7975db708959618c121099451a",
+      "url": "https://github.com/vypdev/homeassistant-gateway/blob/9d4e159182f7c955406c37fd372ee3ec50ed2b87/.github/workflows/ci.yml",
+      "triggers": ["pull_request", "merge_group", "push"],
+      "linux_test_runner": {
+        "group": "vypdev",
+        "labels": ["self-hosted", "codex", "Linux"],
+        "x64_label_present": false
+      },
+      "home_assistant_test_scope": {
+        "backend_test_command": "python -m pytest -m \"not live\"",
+        "fake_ha_integration_test": "tests/test_fake_home_assistant_integration.py",
+        "live_smoke_target_in_ci": false
+      },
+      "docker_packaging": {
+        "runner": "self-hosted macOS ARM64",
+        "qemu_enabled": true,
+        "buildx_platform": "linux/amd64",
+        "push": false
+      }
+    },
+    {
+      "path": ".github/workflows/docker-runner.yml",
+      "blob_sha": "8ee343b0031593eed5144044170ce4a19aecc667",
+      "url": "https://github.com/vypdev/homeassistant-gateway/blob/9d4e159182f7c955406c37fd372ee3ec50ed2b87/.github/workflows/docker-runner.yml",
+      "triggers": ["pull_request", "workflow_dispatch"],
+      "runner": "self-hosted macOS ARM64",
+      "qemu_and_buildx": true,
+      "platforms": ["linux/amd64", "linux/arm64", "linux/arm/v7"],
+      "push": false
+    }
+  ],
+  "f0_interpretation": "The sibling repository uses the vypdev runner group, but its Linux workflow does not select an X64 label and its Docker platform builds run on macOS ARM64 with QEMU/Buildx. Its Home Assistant integration test is fake and its live smoke step declares no live target. These are CI-design references only, not native x64, live HA, or Habitat Agent Worker qualification. Do not copy its push trigger into Habitat F0."
+}

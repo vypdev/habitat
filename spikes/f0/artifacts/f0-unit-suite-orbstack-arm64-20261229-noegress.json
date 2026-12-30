@@ -1,0 +1,44 @@
+{
+  "schema": "habitat.f0.unit_suite_run.v1",
+  "observed_at_utc": "2026-12-29T22:01:35Z",
+  "host": {
+    "os": "macOS 27.3.1",
+    "architecture": "arm64",
+    "docker_daemon": "linux/aarch64 29.10.2"
+  },
+  "container": {
+    "image": "habitat-f0-http-mcp-broker:synthetic-arm64",
+    "image_id": "sha256:34ea95b9f94bc64d505182bb460aa6b62925ad3800012a47a513bcb3755f06bb",
+    "python": "3.14.11",
+    "network": "none",
+    "root_filesystem_read_only": true,
+    "workspace_read_only": true,
+    "user": "65534:65534",
+    "capabilities": "all dropped",
+    "no_new_privileges": true,
+    "docker_socket_mounted": false,
+    "writable_tmp": "64 MiB tmpfs"
+  },
+  "command": "docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m,uid=65534,gid=65534 --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges --volume <repo-checkout>:/workspace:ro --workdir /workspace/spikes/f0 --env PYTHONDONTWRITEBYTECODE=1 --entrypoint python3 habitat-f0-http-mcp-broker:synthetic-arm64 -m unittest -v",
+  "result": {
+    "tests_run": 282,
+    "passed": 281,
+    "skipped": 1,
+    "failures": 0,
+    "errors": 0,
+    "duration_seconds": 2.152,
+    "skipped_test": "test_geometry.GeometryTests.test_raster_calibration_and_result_artifacts",
+    "skip_reason": "The Linux container does not include macOS sips."
+  },
+  "scope": {
+    "synthetic_data_only": true,
+    "external_network_available": false,
+    "provider_authentication": false,
+    "model_catalog": false,
+    "inference": false,
+    "home_assistant": false,
+    "household_data": false,
+    "interpretation": "PASS for the standard-library unit suite in this disposable no-egress ARM64 container only. This does not qualify the Agent Worker runtime, every child boundary, provider egress, HAOS, or standalone deployment."
+  },
+  "host_sandbox_note": "The same suite on the macOS host could not complete its nested synthetic loopback child server: the server process imported the module but did not return from its loopback bind stage or create the temporary port file. No raw child stderr was retained. The isolated Linux container run is the reported suite result."
+}

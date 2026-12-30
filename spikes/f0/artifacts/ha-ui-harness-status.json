@@ -23,9 +23,10 @@
     "Before the recheck, the app info page displayed stopped while its logs page showed repeated listening lines and no reported errors; the UI was reconnecting, so the log view may be stale and is not a current health check. A temporary start/Ingress/stop recheck later confirmed the harness response only.",
     "The 12.3 percent CPU and 34.25 MB memory values are a single UI snapshot of the tiny harness during recheck, not App Server or agent performance evidence.",
     "Current versions were read from the Home Assistant About page during this recheck; hardware model is recorded by the earlier HAOS harness artifact.",
-    "This observation does not qualify Habitat or its agent on HAOS."
+    "This observation does not qualify Habitat or its agent on HAOS.",
+    "A later 2026-12-27 start/Ingress/stop revalidation of installed version 0.1.4 is recorded in revalidation_2026_12_27; it does not qualify the Agent Worker."
   ],
-  "latest_recheck": {
+  "earlier_recheck_2026_12_25": {
     "started_from_ui": true,
     "running_state_observed": true,
     "ingress_content_loaded": true,
@@ -48,6 +49,26 @@
     "configuration_changed": false,
     "device_or_entity_state_read": false
   },
+  "read_only_ui_status_2026_12_27": {
+    "app_state_displayed": "stopped",
+    "app_version_displayed": "0.1.2",
+    "configuration_changed": false,
+    "device_or_entity_state_read": false,
+    "logs_page_reported_errors": false,
+    "logs_page_stream_reconnecting": true,
+    "logs_page_listening_lines_visible": true,
+    "logs_interpretation": "The stopped info-page state and reconnecting log stream make the visible listening lines unsuitable as a current health check.",
+    "source": "Authenticated Home Assistant app information and logs pages",
+    "scope_limit": "Read-only UI observation only. No start, stop, API, entity, registry, device, state, or service operation occurred. This current UI version display does not replace the 0.1.4 sample-harness execution recorded on 2026-12-26.",
+    "target_versions_reconfirmed": {
+      "installation_method": "Home Assistant OS",
+      "hardware_model": "Home Assistant Green",
+      "core": "2026.12.3",
+      "supervisor": "2026.12.4",
+      "operating_system": "18.4",
+      "frontend": "20261125.7"
+    }
+  },
   "target": {
     "installation_method": "Home Assistant OS",
     "versions_observed_on_about_page": {
@@ -60,5 +81,22 @@
   "observed_at": "2026-12-25T21:21:06Z",
   "probe": "Home Assistant UI harness recheck and version observation",
   "result": "partial_observation",
-  "synthetic_data_only": true
+  "synthetic_data_only": true,
+  "revalidation_2026_12_27": {
+    "app_version": "0.1.4",
+    "app_state_before_start": "stopped",
+    "started_from_home_assistant_ui": true,
+    "ingress_http_status": 200,
+    "ingress_prefix_header_present": true,
+    "remote_user_id_header_present": true,
+    "runtime_architecture": "arm64",
+    "node_version": "v24.20.0",
+    "server_child_uid": 1000,
+    "forbidden_token_names_in_child": [],
+    "direct_terminal_probe_status": 403,
+    "final_app_state": "stopped",
+    "persistent_settings_changed": false,
+    "entity_state_or_service_data_accessed": false,
+    "scope_limit": "Synthetic harness only; no HA API, registries, device states, services, token values, or user ID values were accessed or retained."
+  }
 }

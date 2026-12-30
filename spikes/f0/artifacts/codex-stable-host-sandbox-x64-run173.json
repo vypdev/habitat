@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-28",
+  "probe": "stable Codex 0.180.0 direct host sandbox startup",
+  "qualification": "PASS for direct sandbox startup only; this does not qualify egress isolation or all built-in and MCP child boundaries",
+  "run": {
+    "event": "workflow_dispatch",
+    "branch": "f0/openssh-pairing-pr-tests",
+    "head_sha": "eeca304f35f615de3ad09200ce2fd0d27eb91fa5",
+    "run_id": 52208024644,
+    "run_number": 173,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52208024644",
+    "job_id": 161445020196
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "execution_mode": "native",
+    "runner_group": "vypdev",
+    "python": "3.11.17",
+    "node": "24.20.0"
+  },
+  "runtime_package": {
+    "name": "@openai/codex",
+    "version": "0.180.0",
+    "native_package": "@openai/codex-linux-x64@0.180.0-linux-x64",
+    "package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+    "package_lifecycle_scripts": "disabled",
+    "registry": "https://registry.npmjs.org"
+  },
+  "direct_sandbox_probe": {
+    "result": "pass",
+    "command": "codex sandbox -- /usr/bin/true",
+    "runtime_version_matches_lock": true,
+    "runtime_version_probe_exit_code": 0,
+    "sandbox_command_started": true,
+    "sandbox_exit_code": 0,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "timed_out": false,
+    "raw_output_retained": false,
+    "private_empty_codex_home": true,
+    "private_auth_file_present": false,
+    "authenticated": false,
+    "model_catalog_requested": false,
+    "turn_started": false,
+    "inference": false,
+    "home_assistant_access": false
+  },
+  "limits": {
+    "runner_process_egress_isolated": false,
+    "outer_bubblewrap_comparison": "not run in this dispatch",
+    "full_builtin_child_isolation_qualified": false,
+    "mcp_child_isolation_qualified": false,
+    "deployment_qualified": false
+  }
+}

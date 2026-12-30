@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "probe_name": "local_orbstack_read_only_launch_preflight",
+  "observed_date": "2026-12-30",
+  "target": {
+    "scope": "local_macOS_host_not_GitHub_runner",
+    "host_os": "macOS 27.3.1",
+    "host_architecture": "arm64"
+  },
+  "existing_installation": {
+    "homebrew_cask_record": "orbstack 2.3.2,25458",
+    "application_bundle_info_plist_present_before_repair": false,
+    "docker_cli_in_path": false,
+    "orbstack_docker_socket_present": false,
+    "launch_attempt_result": "failed_kLSNoExecutableErr"
+  },
+  "temporary_package_check": {
+    "version": "2.3.2,25458",
+    "architecture": "arm64",
+    "source_url": "https://cdn-updates.orbstack.dev/arm64/OrbStack_v2.3.2_25458_arm64.dmg",
+    "checksum_source": "https://github.com/Homebrew/homebrew-cask/blob/HEAD/Casks/o/orbstack.rb",
+    "sha256_expected": "e131c9f385f65fa61fcbc73829121f116f788fb774fad2833d01725fd2299ce5",
+    "sha256_observed": "e131c9f385f65fa61fcbc73829121f116f788fb774fad2833d01725fd2299ce5",
+    "checksum_match": true,
+    "read_only_mount": true,
+    "app_bundle_and_main_executable_present": true,
+    "codesign_verify_result": "invalid_signature_code_or_signature_modified",
+    "application_open_result": "failed_kLSNoExecutableErr",
+    "orb_runtime_started": false,
+    "docker_daemon_queried": false,
+    "compose_started": false
+  },
+  "reinstall_attempt": {
+    "result": "blocked_before_install",
+    "reason": "Homebrew required sudo to replace the root-owned global Docker symlink; no interactive terminal was available",
+    "homebrew_cellar_writable": false,
+    "credentials_entered": false,
+    "interactive_sudo_prompt_available": false,
+    "system_symlink_changed": false
+  },
+  "cleanup": {
+    "temporary_dmg_removed": true,
+    "read_only_image_detached": true,
+    "probe_created_containers_or_networks": false
+  },
+  "provider_authentication": false,
+  "model_catalog_requested": false,
+  "inference": false,
+  "home_assistant_access": false,
+  "deployment_qualification": false,
+  "interpretation": "This local-host check is separate from the vypdev GitHub runner result. The exact ARM64 DMG matched the SHA-256 in the Homebrew cask definition, but macOS rejected the mounted app bundle during code-signature verification and LaunchServices did not open it. No signature bypass, re-signing, privileged symlink change, runtime launch, Docker daemon request, Compose probe, provider request, or Home Assistant access occurred. This does not establish a defect in the package or the GitHub runner; its cause remains undetermined. The temporary image was detached and deleted."
+}

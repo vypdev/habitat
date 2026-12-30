@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-30",
+  "workflow_run": {
+    "repository": "vypdev/habitat",
+    "run_id": 52679639301,
+    "run_number": 263,
+    "job_id": 163030351372,
+    "head_sha": "797fba8ad685a46c3984f471aa0a00d0f06c7e5e",
+    "branch": "f0/openssh-pairing-pr-tests",
+    "event": "workflow_dispatch"
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "runner_group": "vypdev",
+    "python_version": "3.11.17"
+  },
+  "host_preflight": {
+    "runner_name": "ubuntu-runner-1",
+    "machine_name": "ubuntu-runner",
+    "kernel_release": "7.0.0-48-generic",
+    "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics",
+    "logical_cpu_count": 8,
+    "available_cpu_affinity_count": 8,
+    "cpu_features_observed": [
+      "SSE2",
+      "SSE4.2",
+      "AVX",
+      "AVX2",
+      "BMI1",
+      "BMI2",
+      "FMA",
+      "AES"
+    ],
+    "cgroup_limits": {},
+    "landlock_abi": 8,
+    "seccomp_enforced_before_suite": false,
+    "no_new_privs_before_suite": false
+  },
+  "suite": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+    "tests_run": 287,
+    "passed": 286,
+    "skipped": 1,
+    "skip_reason": "macOS-only raster test",
+    "failed": 0,
+    "duration_seconds": 2.544
+  },
+  "optional_jobs": {
+    "only_arm64_startup_preflight_selected": true,
+    "provider_or_runtime_probes_started": false,
+    "ha_jobs_started": false,
+    "other_optional_jobs_skipped": true
+  },
+  "scope": {
+    "provider_authentication": false,
+    "model_catalog_or_inference": false,
+    "home_assistant_api": false,
+    "household_data": false,
+    "ssh_session_started": false,
+    "temporary_listener_started": false,
+    "runner_process_egress_isolation_enforced": false
+  },
+  "interpretation": "The native Linux x64 standard-library suite passed during the one-input ARM64 Docker preflight dispatch. Its host preflight recorded an eight-logical-CPU AMD Ryzen 7 7730U with AVX2/FMA and no exposed cgroup limits; this is runner host metadata, not Worker resource-budget evidence or a low-ISA x86_64 baseline. The suite confirms synthetic test compatibility on this x64 runner only. Provider, model, HA, SSH, and other optional probes did not run; runner process egress was not isolated. This does not qualify Agent Worker isolation or either deployment. F0 remains NO-GO."
+}

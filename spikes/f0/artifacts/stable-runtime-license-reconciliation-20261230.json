@@ -1,0 +1,70 @@
+{
+  "assessment": "PASS for offline metadata consistency only; no image build, container run, external request, provider authentication, inference, or Home Assistant access occurred.",
+  "candidate": {
+    "apk_lock_sha256": "3462967d406a511e2d7967c8b86ecb2c6cbf1eeb737c1f1cb5ad729d8cde4b82",
+    "base_image": "node:24.20.0-alpine@sha256:e67514e5d0f6c46656005e1b693b2ec9d52e80b641307de684d4a015ba7a4eaf",
+    "codex_version": "0.180.0",
+    "image_lock": "spikes/f0/codex-runtime/stable-candidate/image-lock-arm64.json",
+    "image_lock_sha256": "483dda49e2ea3719d76a7edb3243d79e1dd7adba1c0c608a20f81bb57c53668b",
+    "npm_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+    "platform": "linux/arm64 APK candidate; npm graph cross-checked against native linux-x64 inventory"
+  },
+  "checks": {
+    "arm64_apk_inventory": {
+      "base_image_matches_candidate": true,
+      "candidate_package_list": "spikes/f0/codex-runtime/stable-candidate/apk-installed-packages-arm64.txt",
+      "candidate_record_count": 45,
+      "exact_name_version_set_match": true,
+      "inventory": "spikes/f0/codex-runtime/apk-installed-package-inventory-arm64.json",
+      "inventory_base_image": "node:24.20.0-alpine@sha256:e67514e5d0f6c46656005e1b693b2ec9d52e80b641307de684d4a015ba7a4eaf",
+      "inventory_image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+      "inventory_image_id": "sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d",
+      "inventory_sha256": "55314101fa09ed1d1497078c8130c6b81565d89daec9e036728b2fa79f057c4f",
+      "licensed_records": 45,
+      "raw_license_field_counts": {
+        "Apache-2.0": 2,
+        "BSD-2-Clause": 1,
+        "BSD-3-Clause OR GPL-2.0-only": 1,
+        "BSD-3-Clause OR GPL-2.0-or-later": 1,
+        "GPL-2.0-only": 8,
+        "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later": 1,
+        "GPL-2.0-or-later AND LGPL-2.1-or-later": 2,
+        "GPL-2.0-or-later OR LGPL-3.0-or-later": 2,
+        "GPL-3.0-or-later": 2,
+        "LGPL-2.1-or-later": 1,
+        "MIT": 9,
+        "MIT AND BSD-2-Clause AND GPL-2.0-or-later": 1,
+        "MPL-2.0 AND MIT": 1,
+        "PSF-2.0": 5,
+        "X11": 3,
+        "Zlib": 1,
+        "blessing": 1,
+        "bzip2-1.0.6": 1,
+        "curl": 2
+      },
+      "result": "pass"
+    },
+    "stable_x64_npm_inventory": {
+      "candidate_lock_matches_inventory": true,
+      "installed_package_count": 2,
+      "inventory": "spikes/f0/artifacts/codex-stable-0.180.0-license-inventory-x64-52626300202.json",
+      "lock_package_count": 7,
+      "package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+      "result": "pass",
+      "source_manifest_hash_entries": 38,
+      "source_manifest_hashes_verified": 38,
+      "target": "linux-x64-native",
+      "voice_license_file_count": 7,
+      "voice_notice_path": "NOTICE.md",
+      "voice_notice_sha256": "40097a1799441051aa0b6645cdc819cceb19be73cdd265eb602aa2b15e0b1f48"
+    }
+  },
+  "limits": [
+    "The ARM64 license metadata came from a previously inventoried image tag; its 45 exact name/version records match the candidate list and the base image digest matches, but the candidate image config digest was not rebuilt or independently inspected in this check.",
+    "The Dockerfile and Alpine repository inputs are not proven reproducible by this metadata comparison.",
+    "The x64 npm snapshot installed 2 of 7 lock records; it verifies the installed wrapper and x64 alias metadata plus the recorded bundle notices, not every platform alias as installed content.",
+    "Raw license expressions and notices still require maintainer review for dependency choice and redistribution. This is not a legal approval."
+  ],
+  "observed_at_utc": "2026-12-30T02:53:05.168153+00:00",
+  "schema_version": 1
+}

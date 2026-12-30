@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "probe": "native Linux x86_64 App Server MCP child behind test-only Landlock/seccomp wrapper",
+  "observed_at": "2026-12-27T16:44:33Z",
+  "run": {
+    "event": "workflow_dispatch",
+    "head_sha": "20c00ee2b58b33dd8a4ea1a71195bc689f7d299c",
+    "run_id": 52139625450,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52139625450",
+    "job_id": 161225283315
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "kernel": "7.0.0-48-generic",
+    "python": "3.11.17",
+    "node": "24.20.0",
+    "mcp_child_python": "3.14.4",
+    "host_landlock_abi": 8
+  },
+  "standard_library_suite": {
+    "result": "pass",
+    "tests": 187,
+    "passed": 186,
+    "skipped": 1,
+    "failed": 0,
+    "duration_seconds": 2.857
+  },
+  "app_server_mcp_child_probe": {
+    "result": "pass",
+    "runtime": "codex-cli 0.180.0-alpha.5.1",
+    "test_only_landlock_seccomp_wrapper_requested": true,
+    "wrapper_applied_to_app_server_mcp_child": true,
+    "runtime_status": "connected",
+    "tool_names": [
+      "get_home_model",
+      "list_sources",
+      "propose_patch",
+      "request_clarification",
+      "validate_model"
+    ],
+    "authenticated": false,
+    "model_turn_started": false,
+    "mcp_child_report_observed": true,
+    "child_landlock_abi": 8,
+    "child_checks": {
+      "auth_storage_denied": true,
+      "filesystem_denied": true,
+      "process_signal_denied": true,
+      "network_denied": true,
+      "ipc_denied": true,
+      "docker_socket_absent": true,
+      "home_assistant_token_names_absent": true
+    },
+    "synthetic_control_endpoint_counts": {
+      "http": 1,
+      "unix": 1
+    }
+  },
+  "external_requests": {
+    "npm_registry_package_retrieval": true,
+    "provider_authentication": false,
+    "model_listing": false,
+    "inference": false,
+    "home_assistant": false
+  },
+  "runner_process_egress_isolation": false,
+  "interpretation": "The pinned App Server launched its synthetic MCP child through the test-only Landlock/seccomp wrapper. The child report observed ABI 8, the exact five synthetic tools, reachable local HTTP and Unix-socket controls, and all listed child denials. This is selected no-auth/no-model child evidence only; it does not qualify every built-in or descendant, the production worker policy, runner process egress, either deployment topology, or F0 overall."
+}

@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "probe": "stable Codex default permission profile synthetic auth denial",
+  "date": "2026-12-28",
+  "target": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "architecture": "aarch64",
+    "topology": "disposable OrbStack Linux VM"
+  },
+  "runtime": {
+    "codex": "codex-cli 0.180.0",
+    "node": "v24.20.0",
+    "bubblewrap": "0.9.0"
+  },
+  "fixture": {
+    "synthetic_auth_file": true,
+    "auth_file_outside_workspace": true,
+    "provider_authentication": false,
+    "provider_token_environment_variable": false,
+    "model_catalog_requested": false,
+    "inference_started": false,
+    "home_assistant_access": false,
+    "external_network_requested": false
+  },
+  "configuration": {
+    "default_permission_profile": "f0-isolation",
+    "profile_extends": ":read-only",
+    "denied_filesystem_root": "CODEX_HOME",
+    "app_server_environment_names": ["CODEX_HOME", "HOME", "LANG", "PATH"],
+    "experimental_initialize_capability": false,
+    "thread_profile_selector": false,
+    "thread_sandbox_override": false,
+    "command_sandbox_override": false
+  },
+  "observations": {
+    "runtime_version_exact": true,
+    "default_profile_selected": true,
+    "launcher_positive_control_read_synthetic_auth": true,
+    "command_exec_exit_code": 0,
+    "child_could_not_read_synthetic_auth": true,
+    "child_did_not_inherit_openai_api_key": true
+  },
+  "result": "partial_pass",
+  "f0_isolation_gate": "NO-GO",
+  "reproducer": {
+    "path": "spikes/f0/codex_stable_default_profile_auth_probe.py",
+    "status": "exact checked-in script executed in the disposable VM",
+    "script_result": "pass",
+    "script_exit_code": 0
+  },
+  "limitations": [
+    "This covers one direct command/exec child and one synthetic auth file, not all built-ins, MCP children, or their descendants.",
+    "The previous explicit command sandboxPolicy=readOnly path remains known to expose files under CODEX_HOME and is not an accepted auth-storage control.",
+    "No network, DNS/SSRF, IPv6, guard restart, Home Assistant, authenticated model turn, or deployment topology was tested.",
+    "This ARM64 VM result does not qualify native AMD64, standalone Compose, or HAOS with an external Worker."
+  ]
+}

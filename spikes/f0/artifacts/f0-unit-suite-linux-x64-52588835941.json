@@ -1,0 +1,59 @@
+{
+  "external_network_requests": false,
+  "home_assistant_access": false,
+  "household_data_used": false,
+  "interpretation": "Native x64 synthetic test-suite PASS only. The read-only user-namespace restriction remains correlated with, but does not prove the cause of, prior Codex namespace_setup failures. This run does not change R-SEC-02 or F0 status.",
+  "optional_probes": {
+    "alpha_runtime": false,
+    "codex_runtime_or_child": false,
+    "ha_ssh_identity": false,
+    "ha_worker_ssh": false,
+    "inference": false,
+    "license_inventory": false,
+    "model_catalog": false,
+    "nested_bubblewrap_diagnostic": false,
+    "provider_authentication": false
+  },
+  "probe": "f0_standard_library_suite_and_read_only_host_preflight",
+  "read_only_host_diagnostics": {
+    "apparmor_enabled": true,
+    "apparmor_profiles_readable": false,
+    "bubblewrap": "0.11.1",
+    "bubblewrap_namespace_marker_probe_exit_code": 0,
+    "cgroup_limits": {},
+    "host_policy_changed": false,
+    "landlock_abi": 8,
+    "seccomp_mode": 0,
+    "unprivileged_user_namespace_probe_exit_code": 1,
+    "unprivileged_userns_restriction": 1
+  },
+  "result": "pass",
+  "schema_version": 1,
+  "scope": "Synthetic unit suite, local SSH transport checks, and read-only runner capability diagnostics only. No Codex runtime probe or HA SSH job ran.",
+  "suite": {
+    "duration_seconds": 2.421,
+    "errors": 0,
+    "failed": 0,
+    "passed": 275,
+    "skip_reason": "raster rendering requires macOS sips",
+    "skipped": 1,
+    "tests_run": 276
+  },
+  "target": {
+    "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics",
+    "kernel": "7.0.0-48-generic",
+    "platform": "native Linux x86_64",
+    "python": "3.11.17"
+  },
+  "workflow": {
+    "branch": "f0/openssh-pairing-pr-tests",
+    "event": "workflow_dispatch",
+    "head_sha": "18a112bd02885fc6988e9d8b452525d083aa7f5f",
+    "job_conclusion": "success",
+    "job_id": 162724721209,
+    "run_id": 52588835941,
+    "run_number": 242,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52588835941",
+    "runner_group": "vypdev"
+  }
+}

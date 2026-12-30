@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "probe": "Bubblewrap startup inside a restricted Worker-container prototype",
+  "date": "2026-12-28",
+  "target": {
+    "host": "OrbStack",
+    "docker_engine": "29.8.2",
+    "docker_platform": "linux/aarch64",
+    "image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+    "image_digest": "sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d",
+    "bubblewrap": "0.12.0"
+  },
+  "scope": {
+    "synthetic_only": true,
+    "network_mode": "none",
+    "provider_authentication": false,
+    "model_catalog_requested": false,
+    "inference_started": false,
+    "home_assistant_access": false,
+    "household_data_used": false,
+    "product_configuration_changed": false
+  },
+  "seccomp_reference": {
+    "source": "https://github.com/moby/moby/blob/docker-v29.8.2/vendor/github.com/moby/profiles/seccomp/default.json",
+    "default_profile_sha256": "536529b665dd0972c37bfb569f5d4ac8a53592e7b00752bc39ff063ca9864c74",
+    "temporary_narrow_candidate_sha256": "45a1f0d7280b98611ae07649594a8d1d3419a08341c055979e62c66bdb1ae324",
+    "candidate_committed_or_used_as_product_policy": false
+  },
+  "observations": [
+    {
+      "variant": "Docker default seccomp and AppArmor",
+      "operation": "Bubblewrap user namespace startup in a read-only container with all capabilities dropped and no-new-privileges",
+      "result": "fail",
+      "detail": "unshare(CLONE_NEWUSER) returned EPERM; Bubblewrap --unshare-user failed"
+    },
+    {
+      "variant": "temporary profile allowing unshare(CLONE_NEWUSER) only",
+      "operation": "Bubblewrap namespace startup",
+      "result": "fail",
+      "detail": "the syscall succeeded, but Bubblewrap failed at a later setup step"
+    },
+    {
+      "variant": "temporary broad diagnostic profile allowing clone, unshare, mount, pivot_root, and umount2",
+      "operation": "Bubblewrap namespace startup against a minimal root without proc",
+      "result": "partial_pass",
+      "detail": "Bubblewrap created user, PID, network, IPC, and UTS namespaces and ran id; this did not test proc mounting or establish a safe product profile"
+    },
+    {
+      "variant": "temporary narrow candidate allowing clone only when CLONE_NEWUSER is present, plus mount, pivot_root, and umount2; unshare remained denied",
+      "operation": "Bubblewrap minimal-root run as the image default UID 1000, without proc",
+      "result": "partial_pass",
+      "detail": "the minimal run succeeded"
+    },
+    {
+      "variant": "same narrow candidate",
+      "operation": "Bubblewrap run as UID 1002 with --proc /proc",
+      "result": "fail",
+      "detail": "Bubblewrap reported that mounting proc on /proc was not permitted"
+    },
+    {
+      "variant": "seccomp unconfined with default AppArmor",
+      "operation": "Bubblewrap run with --proc /proc",
+      "result": "fail",
+      "detail": "proc mount remained not permitted"
+    },
+    {
+      "variant": "AppArmor unconfined with the temporary narrow seccomp candidate",
+      "operation": "Bubblewrap run with --proc /proc",
+      "result": "fail",
+      "detail": "proc mount remained not permitted"
+    }
+  ],
+  "follow_up_host_state": {
+    "orbctl_status": "Stopped",
+    "existing_vm_start_attempt": "timed out before the VM became available",
+    "additional_probe_run": false
+  },
+  "root_cause_hypotheses": [
+    {
+      "hypothesis": "The outer container's masked or overmounted procfs entries may make the requested inner procfs mount too revealing to the kernel.",
+      "status": "plausible_unconfirmed",
+      "basis": "The kernel documents visibility checks for new procfs mounts in user namespaces, and Bubblewrap issue 738 reports the same EPERM symptom for nested procfs mounts when outer proc paths are masked.",
+      "missing_evidence": "This run did not capture sanitized /proc/self/mountinfo or an exact kernel mount error beyond EPERM.",
+      "references": [
+        "https://www.kernel.org/doc/html/latest/filesystems/proc.html#mount-restrictions",
+        "https://github.com/containers/bubblewrap/issues/738"
+      ]
+    }
+  ],
+  "conclusion": {
+    "container_bubblewrap_qualification": "FAIL",
+    "root_cause_identified": false,
+    "f0_isolation_gate": "NO-GO",
+    "worker_enablement": "disabled"
+  },
+  "limitations": [
+    "These are container-runtime diagnostics, not a Habitat Worker deployment or a supported standalone Compose result.",
+    "A minimal-root Bubblewrap run without proc is not sufficient process isolation evidence.",
+    "The temporary broad and narrow profiles were diagnostic only and must not be used as product policy.",
+    "The proc-mount denial persisted when either seccomp or AppArmor was independently unconfined; the tested results do not identify the cause.",
+    "This does not qualify every built-in or MCP child, the product egress guard, HAOS, or native AMD64 Docker."
+  ]
+}

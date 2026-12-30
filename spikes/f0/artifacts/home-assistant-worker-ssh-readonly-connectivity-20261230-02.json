@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "observed_at_utc": "2026-12-30T05:23:02Z",
+  "probe": "Read-only TCP reachability from the authenticated Home Assistant Green Terminal & SSH add-on to ubuntu.runner",
+  "target": {
+    "hostname": "ubuntu.runner",
+    "resolved_address_recorded": false
+  },
+  "checks": {
+    "tcp_port_22_open": true,
+    "tcp_port_2222_open": false,
+    "tcp_port_2223_open": false,
+    "ssh_keyscan_performed": false,
+    "ssh_authentication_attempted": false,
+    "ssh_session_opened": false,
+    "app_server_started": false,
+    "home_assistant_api_accessed": false,
+    "entity_state_read": false,
+    "service_invoked": false,
+    "file_created": false,
+    "configuration_changed": false
+  },
+  "command": "for port in 22 2222 2223; do if nc -z -w 2 ubuntu.runner \"$port\" >/dev/null 2>&1; then printf 'tcp_%s=open\\n' \"$port\"; else printf 'tcp_%s=closed\\n' \"$port\"; fi; done",
+  "interpretation": "HA Green can reach the existing SSH service on TCP/22, but not the temporary probe ports 2222 or 2223. This is reachability evidence only; it does not identify an authorized-keys path, open an SSH session, or qualify an external Worker."
+}

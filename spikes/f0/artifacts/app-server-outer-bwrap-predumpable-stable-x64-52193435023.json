@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-28",
+  "probe": "stable Codex 0.180.0 with PR_SET_DUMPABLE before Node execve and parent procfs checks under outer Bubblewrap",
+  "qualification": "FAIL; pre-exec dumpability did not prevent the App Server environment from being read, and the readOnly command still returned no parseable child report",
+  "run": {
+    "event": "pull_request",
+    "branch": "f0/openssh-pairing-pr-tests",
+    "head_sha": "40bf4a833d0d0b823fddff9514426aaa6e97cb9d",
+    "tested_checkout_sha": "bf569542fee009a7bb9c15b3dfd96a80c137a8a3",
+    "run_id": 52193435023,
+    "run_number": 158,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52193435023",
+    "job_id": 161398296465
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "execution_mode": "native",
+    "runner_group": "vypdev",
+    "python": "3.11.17",
+    "node": "24.20.0",
+    "bubblewrap": "0.11.1"
+  },
+  "standard_library_suite": {
+    "result": "pass",
+    "tests": 216,
+    "passed": 215,
+    "skipped": 1,
+    "failed": 0,
+    "duration_seconds": 2.284
+  },
+  "runtime_package": {
+    "name": "@openai/codex",
+    "version": "0.180.0",
+    "native_package": "@openai/codex-linux-x64@0.180.0-linux-x64",
+    "package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+    "package_lifecycle_scripts": "disabled",
+    "registry": "https://registry.npmjs.org"
+  },
+  "outer_bubblewrap_predumpable_probe": {
+    "result": "fail",
+    "runtime_version": "codex-cli 0.180.0",
+    "bubblewrap_version": "bubblewrap 0.11.1",
+    "pr_set_dumpable_before_execve": "returned_success; App Server then initialized",
+    "app_server_procfs_environment_readable": true,
+    "app_server_environment_allowlisted": true,
+    "synthetic_provider_access_token_environment_supplied": true,
+    "builtin_command_exec": {
+      "sandbox_policy_requested": "readOnly",
+      "rpc_result_received": true,
+      "rpc_error_present": false,
+      "child_report_received": false,
+      "grandchild_report_received": false
+    },
+    "mcp_child": {
+      "environment_names_present": ["HOME", "LANG", "PATH", "TMPDIR"],
+      "provider_access_token_environment_absent": true,
+      "parent_environment_readable": true,
+      "parent_access_token_present": true,
+      "grandchild_result": "pass",
+      "grandchild_parent_environment_readable": true,
+      "grandchild_parent_access_token_present": false
+    },
+    "authenticated": false,
+    "model_catalog_requested": false,
+    "thread_started": true,
+    "turn_started": false,
+    "tool_calls": 1,
+    "ha_access": false,
+    "runner_process_egress_isolated": false,
+    "runner_egress_use": "one pinned npm package retrieval before the Bubblewrap probe"
+  },
+  "limitations": [
+    "The pre-exec PR_SET_DUMPABLE setting did not protect the resulting Node App Server process; /proc access remained readable.",
+    "Linux execve resets the dumpable attribute for an ordinary executable, so this launcher approach cannot carry the setting through Node startup.",
+    "The typed command/exec result contained no parseable child report and no RPC error object; this does not identify the cause.",
+    "The MCP child was an unwrapped synthetic child; an independent Bubblewrap launcher was not enabled.",
+    "ACCESS_TOKEN was a fixed synthetic marker; its value and all raw runner logs are omitted.",
+    "No provider authentication, model listing, inference, real Home Assistant, or household data was used.",
+    "The separate synthetic auth-file exposure remains unresolved."
+  ]
+}

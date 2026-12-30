@@ -72,9 +72,24 @@ it and treats errors from `open()` separately from `close()` so only open
 denials count. The server child attempts read-only opens of
 `/proc/<parent-pid>/environ` and `/proc/1/environ`, immediately closing any
 successful descriptor without reading bytes. Both opens were denied with
-EACCES or EPERM in native ARM64 and emulated AMD64 Compose runs. This measures
-the sample container's parent/init boundary only; the HAOS installation
-remains 0.1.2 and has not run this check.
+EACCES or EPERM in native ARM64 and emulated AMD64 Compose runs. The 0.1.4
+package was also rechecked on HAOS: on 2026-12-27 it was started manually,
+returned HTTP 200 through authenticated UI Ingress, reported `arm64`, Node
+`v24.20.0`, UID 1000, and no tested token names in the child, then was stopped.
+The already visible Terminal & SSH transcript showed HTTP 403 for a request to
+the app's direct hostname; that request was not run during this revalidation.
+No entity state, service, HA API, registry, token value, or user ID value was
+read or retained. This is sample app contract evidence only; it does not
+qualify the Habitat Agent Worker or either deployment.
+
+A later authenticated Chrome UI recheck on 2026-12-27 found the installed
+0.1.4 app stopped, started it manually for a health response, then stopped it
+again. The response reported ARM64, Node `v24.20.0`, UID 1000, both ingress
+header-presence checks, and an empty `forbidden_token_names_in_child` list.
+Only parent token-name presence booleans were observed; no token values or
+user ID value were retained. No entity state or service was accessed, and no
+app settings changed. The [sanitized UI record](../artifacts/home-assistant-f0-harness-ui-20261227.json)
+is another harness-only observation, not Agent Worker evidence.
 
 The runner builds and starts the app, probes the synthetic Ingress peer and
 direct peer, restarts the container, then stops and starts it. Each successful

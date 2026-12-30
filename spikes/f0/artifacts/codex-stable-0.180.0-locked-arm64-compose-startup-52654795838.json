@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "probe_name": "codex_stable_0.180.0_native_arm64_compose_startup",
+  "workflow_run_id": 52654795838,
+  "workflow_run_url": "https://github.com/vypdev/habitat/actions/runs/52654795838",
+  "run_number": 254,
+  "job_id": 162948544269,
+  "job_url": "https://github.com/vypdev/habitat/actions/runs/52654795838/job/162948544269",
+  "event": "workflow_dispatch",
+  "head_branch": "f0/openssh-pairing-pr-tests",
+  "head_sha": "0e1254b3aa2ea28c4cea1df83b6fff5757dbdfb1",
+  "observed_date": "2026-12-30",
+  "target": {
+    "runner_group": "vypdev",
+    "host_os": "Darwin",
+    "host_architecture": "arm64",
+    "native_host_check_passed": true,
+    "docker_server_platform": "not_observed"
+  },
+  "synthetic_suite": {
+    "result": "pass",
+    "tests_run": 286,
+    "passed": 285,
+    "skipped": 1,
+    "skip_reason": "macOS-only raster test",
+    "elapsed_seconds": 2.634
+  },
+  "compose_probe": {
+    "result": "blocked_before_runtime_probe",
+    "failed_step": "Verify Apple Silicon host and native Linux ARM64 Docker server",
+    "failure_category": "docker_cli_not_found_in_runner_path",
+    "sanitized_error": "docker: command not found",
+    "docker_version_succeeded": false,
+    "docker_compose_version_succeeded": false,
+    "docker_image_build_started": false,
+    "container_or_network_created_by_probe": false,
+    "app_server_started": false,
+    "app_server_rpc_sent": false,
+    "proxy_destination_tested": false,
+    "authenticated": false,
+    "model_list_called": false,
+    "model_turn_started": false,
+    "inference": false,
+    "home_assistant_access": false
+  },
+  "cleanup": {
+    "cleanup_step_ran": true,
+    "temporary_docker_client_config_created": false,
+    "probe_created_compose_resources": false,
+    "docker_image_removal_command_could_not_run": true,
+    "probe_temporary_files_created": false
+  },
+  "interpretation": "The native Darwin ARM64 host checks and Linux x86_64 synthetic suite passed. The Docker preflight stopped because the docker executable was not available in the runner job PATH. No Docker server platform was observed and the image build, Compose probe, and App Server startup did not run. This is an environment BLOCKED result, not a runtime or isolation failure. The run did not use provider authentication, model listing, inference, Home Assistant, or household data. Standalone ARM64 Compose remains unqualified and F0 remains NO-GO."
+}

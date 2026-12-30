@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "probe": "stable Codex 0.180.0 synthetic MCP status comparison under emulated Linux x86_64 userspace",
+  "observed_at": "2026-12-27T09:50:49Z",
+  "target": {
+    "host_os": "Linux",
+    "host_architecture": "arm64",
+    "container_os": "Linux",
+    "requested_container_architecture": "amd64",
+    "process_architecture": "x64",
+    "emulated": true,
+    "docker_version": "29.8.2",
+    "base_image": "node:24.21.0-bookworm-slim",
+    "base_image_digest": "sha256:470015c1ab1577c19efce2e80cdad4afd9c682cf8f4dcf3dccae5abfd9113397",
+    "node_version": "24.21.0"
+  },
+  "runtime_package": {
+    "name": "@openai/codex",
+    "version": "0.180.0",
+    "package_integrity": "sha512-zzTQhaseqFwVMeOSQmZEsNfdB/WfNwntpu2AQ9LBpolgdCPJswsdPSbjqT4e4jzrUjM/bcNyCtzoVEfk3UUNXA==",
+    "linux_x64_package_integrity": "sha512-J4NDVus5omTCK+onN+a8KFUcXmP2ddc3FB/FPikrGQfIU5eJyMZ/5gu5bvp49+9pbbvx2YwO6VDMqmT+arcyQg==",
+    "temporary_lock_sha256": "9d1859f8fc3362183d2035fc9ca5e0e0113d955c39fa0d15628e0536593aa3fa",
+    "package_scripts_executed": false,
+    "project_pin_changed": false
+  },
+  "package_retrieval": {
+    "allowed_connect_target": "registry.npmjs.org:443",
+    "allowed_connect_count": 2,
+    "denied_connect_count": 0,
+    "install_flags": ["--ignore-scripts", "--no-audit", "--no-fund"]
+  },
+  "protocol_probe": {
+    "result": "pass",
+    "network": "none",
+    "read_only_root": true,
+    "all_capabilities_dropped": true,
+    "no_new_privileges": true,
+    "provider_authentication": false,
+    "model_selected": false,
+    "turn_started": false,
+    "inference": false,
+    "home_assistant_accessed": false,
+    "runtime_version": "codex-cli 0.180.0",
+    "app_server_initialize_ms": 1005.309891,
+    "ephemeral_thread_started": true,
+    "mcp_registration": "pass",
+    "mcp_runtime_status": "connected",
+    "tool_names": [
+      "get_home_model",
+      "list_sources",
+      "propose_patch",
+      "request_clarification",
+      "validate_model"
+    ],
+    "exact_five_tool_catalog": true,
+    "tool_calls_made": false,
+    "synthetic_mcp_server": true,
+    "f0_worker_wrapper_used": false
+  },
+  "cleanup": {
+    "temporary_containers_remaining": 0,
+    "temporary_networks_remaining": 0
+  },
+  "interpretation": "Stable Codex 0.180.0 registered the synthetic MCP server and returned the exact five-tool catalog inside a Linux x86_64 userspace emulated on OrbStack ARM64. Runtime networking was disabled for the protocol check. This comparison differs from the native x64 runner in host/emulation conditions, base image, and Node 24.21.0 versus runner Node 24.20.0. It did not use the F0 Worker wrapper, did not call a tool, and does not demonstrate MCP-child isolation or native AMD64 support. It narrows the failure to a condition not reproduced by this environment but does not establish the native-runner root cause; the native x64 failure and F0 gate remain unresolved."
+}

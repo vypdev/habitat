@@ -14,6 +14,17 @@ from http.server import BaseHTTPRequestHandler
 
 
 ALLOWED_HOSTS = frozenset({"auth.openai.com", "api.openai.com", "chatgpt.com"})
+SYNTHETIC_TURN_STORAGE_HOSTS = frozenset({
+    "sdmntprcentralus.oaiusercontent.com",
+    "sdmntprdenmarkeast.oaiusercontent.com",
+    "sdmntpreastus3.oaiusercontent.com",
+    "sdmntpritalynorth.oaiusercontent.com",
+    "sdmntprnorthcentralus.oaiusercontent.com",
+    "sdmntprnortheu.oaiusercontent.com",
+    "sdmntprsouthcentralus.oaiusercontent.com",
+    "sdmntprwestus.oaiusercontent.com",
+    "sdmntprwestus3.oaiusercontent.com",
+})
 COUNTERS = Counter()
 COUNTER_LOCK = threading.Lock()
 MAX_CONNECT_IDLE_SECONDS = 180
@@ -62,6 +73,18 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/healthz":
             payload = b"ready"
             self.send_response(200)
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        if self.path == "/policy":
+            allowed_hosts = getattr(self.server, "allowed_hosts", ALLOWED_HOSTS)
+            payload = json.dumps(
+                {"allowed_connect_targets": [f"{host}:443" for host in sorted(allowed_hosts)]},
+                separators=(",", ":"),
+            ).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(payload)))
             self.end_headers()
             self.wfile.write(payload)
@@ -126,11 +149,17 @@ def main() -> int:
         "--allow-auth-and-api-only", action="store_true",
         help="restrict CONNECT destinations to auth.openai.com:443 and api.openai.com:443",
     )
+    parser.add_argument(
+        "--allow-synthetic-turn-storage-hosts", action="store_true",
+        help="add only the nine exact OpenAI content hosts recorded for the synthetic F0 turn",
+    )
     args = parser.parse_args()
     allowed_hosts = (
         frozenset({"auth.openai.com", "api.openai.com"})
         if args.allow_auth_and_api_only else ALLOWED_HOSTS
     )
+    if args.allow_synthetic_turn_storage_hosts:
+        allowed_hosts = allowed_hosts | SYNTHETIC_TURN_STORAGE_HOSTS
     with Server(("0.0.0.0", 3128), Handler) as server:
         server.allowed_hosts = allowed_hosts
         server.serve_forever(poll_interval=0.25)

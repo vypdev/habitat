@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "comparison_name": "codex_linux_bwrap_missing_deny_read_masks",
+  "sources": {
+    "stable_tag": "rust-v0.180.0",
+    "alpha_tag": "rust-v0.181.0-alpha.33",
+    "stable_file": "https://raw.githubusercontent.com/openai/codex/rust-v0.180.0/codex-rs/linux-sandbox/src/bwrap.rs",
+    "alpha_file": "https://raw.githubusercontent.com/openai/codex/rust-v0.181.0-alpha.33/codex-rs/linux-sandbox/src/bwrap.rs",
+    "upstream_commit": "https://github.com/openai/codex/commit/0eeaeabf4ced1aa1cc7c82bb8c6176ea6311c671",
+    "commit_subject": "Skip masks for missing deny_read paths the sandbox cannot create"
+  },
+  "source_observation": {
+    "change_present_in_stable_tag": false,
+    "change_present_in_alpha_tag": true,
+    "changed_area": "linux-sandbox bwrap.rs mask_denial",
+    "alpha_adds_skip_only_when": [
+      "the denied path is missing without following symlinks",
+      "its parent is a covering read or write mount held through a file descriptor",
+      "the parent is owned by a different effective user",
+      "the kernel denies write and execute access to the parent",
+      "the missing path has a single mount path",
+      "the parent and all relevant ancestors are pinned mount destinations"
+    ],
+    "upstream_rationale": "Bubblewrap may fail to start if a deny_read mask needs a mount point the caller cannot create.",
+    "upstream_caveat": "A live read-only bind may expose a later host-created path to the running command and its children if host permissions allow."
+  },
+  "runtime_evidence": {
+    "stable_x64_startup_failure_run": "https://github.com/vypdev/habitat/actions/runs/52325691325",
+    "stable_observed_failure": "thread/start failed with namespace_setup before a thread or child started",
+    "alpha_x64_startup_pass_run": "https://github.com/vypdev/habitat/actions/runs/52613192760",
+    "alpha_observed_result": "initialize, initialized, and ephemeral thread/start passed; five synthetic broker schemas supplied; no tool child launched",
+    "stable_runner_name": "ubuntu-runner-3",
+    "alpha_startup_pass_runs": [
+      {
+        "run_id": 52591229626,
+        "runner_name": "ubuntu-runner-3",
+        "head_sha": "18a112bd02885fc6988e9d8b452525d083aa7f5f",
+        "result": "initialize, initialized, and ephemeral thread/start passed; no tool child launched",
+        "runner_name_source": "Sanitized target.runner_name field in the corresponding alpha run artifact."
+      },
+      {
+        "run_id": 52613192760,
+        "runner_name": "ubuntu-runner-2",
+        "head_sha": "dd881232478dc31e70ef15e625994d5434e02dd7",
+        "result": "initialize, initialized, and ephemeral thread/start passed; no tool child launched",
+        "runner_name_source": "Sanitized target.runner_name field in the corresponding alpha run artifact."
+      }
+    ],
+    "same_runner_name_pass_observed": true,
+    "controlled_same_host_ab": false,
+    "stable_runner_name_source": "Sanitized runner name extracted from the GitHub Actions job log; raw log not retained."
+  },
+  "interpretation": "The source difference and alpha startup passes are consistent with the missing deny_read mask change being relevant to the stable x64 thread/start failure. Stable run 52325691325 and alpha run 52591229626 recorded the same runner name, ubuntu-runner-3; a later alpha pass ran on ubuntu-runner-2. The same-name observation is not a controlled same-host A/B: no host fingerprint or matched environment snapshot was captured, the exact failing path and errno are unknown, and the probe did not isolate the changed code path. Causation remains unproven.",
+  "status": {
+    "stable_codex_pin_changed": false,
+    "native_x64_child_isolation": "FAIL",
+    "deployment_qualification": "BLOCKED",
+    "f0": "NO-GO"
+  },
+  "stable_job_log_review": {
+    "job_id": 161831469053,
+    "log_character_count": 112111,
+    "namespace_setup_mentions": 3,
+    "deny_read_mentions": 0,
+    "errno_mentions": 0,
+    "enoent_mentions": 0,
+    "eperm_mentions": 0,
+    "json_path_field_mentions": 0,
+    "path_like_lines_detected": false,
+    "raw_log_retained": false,
+    "interpretation": "The available job log contains no exact mask path or errno signal needed to associate the stable failure with the upstream deny_read change. The path-like-text check covered only the listed common absolute-path prefixes.",
+    "common_absolute_path_roots_checked": [
+      "/tmp",
+      "/proc",
+      "/run",
+      "/home",
+      "/root",
+      "/usr",
+      "/var"
+    ]
+  },
+  "latest_runtime_tag_review": {
+    "reviewed_at_utc": "2026-12-29T21:46:52Z",
+    "npm_versions_url": "https://www.npmjs.com/package/%40openai/codex?activeTab=versions",
+    "npm_dist_tags_observed": {
+      "latest": "0.180.0",
+      "alpha": "0.181.0-alpha.34"
+    },
+    "latest_alpha_release_url": "https://github.com/openai/codex/releases/tag/rust-v0.181.0-alpha.34",
+    "linux_sandbox_source_blob_shas": {
+      "rust-v0.180.0": "62f67ac7e2421f85a5cc6c0c078e758756922c4d",
+      "rust-v0.181.0-alpha.33": "3f7d72374858a67c8fe40bb236c0ee13c9334b73",
+      "rust-v0.181.0-alpha.34": "3f7d72374858a67c8fe40bb236c0ee13c9334b73"
+    },
+    "alpha33_alpha34_bwrap_source_identical": true,
+    "alpha34_runtime_probe": "not_run",
+    "stable_pin_changed": false,
+    "interpretation": "The npm latest tag remains 0.180.0 and alpha is 0.181.0-alpha.34. The exact Linux sandbox bwrap.rs Git blob is identical in alpha.33 and alpha.34 and differs from stable 0.180.0. This confirms the observed source change persists in the latest alpha, but it does not qualify alpha.34 runtime behavior, child isolation, or a deployment."
+  }
+}

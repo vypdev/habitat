@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-28",
+  "probe": "stable Codex 0.180.0 built-in child and nested Bubblewrap MCP child under outer Bubblewrap",
+  "qualification": "FAIL; thread/start succeeded but MCP status reported failed with zero tools and a connection-related toolsError",
+  "run": {
+    "event": "pull_request",
+    "branch": "f0/openssh-pairing-pr-tests",
+    "head_sha": "7b6cd993d12ac81fe3a2ad24b9f9e14095cfbfe4",
+    "tested_checkout_sha": "64385f48dac88e6ee129434fd8eca81602609bce",
+    "run_id": 52199328150,
+    "run_number": 163,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52199328150",
+    "job_id": 161417214535
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "execution_mode": "native",
+    "runner_group": "vypdev",
+    "python": "3.11.17",
+    "node": "24.20.0",
+    "bubblewrap": "0.11.1"
+  },
+  "standard_library_suite": {
+    "result": "pass",
+    "tests": 217,
+    "passed": 216,
+    "skipped": 1,
+    "failed": 0,
+    "duration_seconds": 2.308
+  },
+  "runtime_package": {
+    "name": "@openai/codex",
+    "version": "0.180.0",
+    "native_package": "@openai/codex-linux-x64@0.180.0-linux-x64",
+    "package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+    "package_lifecycle_scripts": "disabled",
+    "registry": "https://registry.npmjs.org"
+  },
+  "outer_bubblewrap_builtin_and_nested_mcp_probe": {
+    "result": "fail",
+    "runtime_version": "codex-cli 0.180.0",
+    "bubblewrap_version": "bubblewrap 0.11.1",
+    "protocol_methods_sent": [
+      "initialize",
+      "initialized",
+      "thread/start",
+      "command/exec",
+      "mcpServerStatus/list"
+    ],
+    "synthetic_provider_access_token_environment_supplied": true,
+    "thread_start": {
+      "started": true,
+      "rpc_error_present": false
+    },
+    "synthetic_codex_auth_file": {
+      "created_after_thread_start": true,
+      "host_positive_control_open": true,
+      "removed_after_app_server_stop": true
+    },
+    "builtin_command_exec": {
+      "sandbox_policy_requested": "readOnly",
+      "rpc_result_received": true,
+      "rpc_error_present": false,
+      "exit_code": 1,
+      "stdout_bytes": 0,
+      "stderr_bytes": 210,
+      "stderr_category": "sandbox_setup",
+      "stderr_markers": ["bubblewrap", "namespace"],
+      "child_report_received": false,
+      "grandchild_report_received": false
+    },
+    "nested_mcp_child": {
+      "launcher_registered": "nested-bubblewrap",
+      "status_response_typed": true,
+      "rpc_error_present": false,
+      "server_row_present": true,
+      "runtime_status": "failed",
+      "startup_error_present": true,
+      "startup_error_category": "other_or_unspecified",
+      "startup_error_bytes": 134,
+      "startup_error_markers": ["connection"],
+      "tool_count": 0,
+      "tool_call_requested": false,
+      "child_report_received": false
+    },
+    "authenticated": false,
+    "model_catalog_requested": false,
+    "turn_started": false,
+    "tool_calls": 0,
+    "ha_access": false,
+    "runner_process_egress_isolated": false,
+    "runner_egress_use": "one pinned npm package retrieval before the Bubblewrap probe"
+  },
+  "limitations": [
+    "The thread/start response created an ephemeral thread without a model turn; this does not establish a provider session.",
+    "The readOnly built-in command result had exit code 1, empty stdout, and 210 bytes of stderr categorized as sandbox_setup. Its only safe markers were bubblewrap and namespace; raw stderr was not retained.",
+    "The MCP status row reported runtimeStatus failed and zero tools. A 134-byte toolsError had only the safe marker connection and remained other_or_unspecified; its raw content and exact cause were not retained.",
+    "No MCP tool-call or child report was received; nested MCP child isolation is not qualified.",
+    "A fixed synthetic ACCESS_TOKEN marker and a synthetic auth file were used. Neither was a provider credential; no provider authentication, model listing, inference, real Home Assistant, or household data was used.",
+    "Runner process egress was not isolated; the only external retrieval was the pinned package from registry.npmjs.org before the probe."
+  ]
+}

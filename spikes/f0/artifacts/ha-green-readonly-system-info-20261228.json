@@ -1,0 +1,31 @@
+{
+  "observed_at": "2026-12-28T14:47:50Z",
+  "probe": "read-only Home Assistant About page check",
+  "qualification": {
+    "external_agent_worker_deployed": false,
+    "gate": "BLOCKED",
+    "haos_host_identified": true,
+    "worker_channel_qualified": false
+  },
+  "result": "pass",
+  "scope": {
+    "authenticated_ui_session": true,
+    "configuration_or_addon_changed": false,
+    "credentials_or_tokens_read": false,
+    "entity_or_device_state_read": false,
+    "read_only": true,
+    "service_or_event_called": false
+  },
+  "target": {
+    "cpu_architecture": "not verified",
+    "hardware_model": "not verified",
+    "installation_method": "Home Assistant OS",
+    "user_identified_device": "Home Assistant Green"
+  },
+  "versions": {
+    "frontend": "20261125.7",
+    "home_assistant_core": "2026.12.3",
+    "operating_system": "18.4",
+    "supervisor": "2026.12.4"
+  }
+}

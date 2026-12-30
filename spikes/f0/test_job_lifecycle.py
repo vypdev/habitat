@@ -47,7 +47,11 @@ os._exit(0)
         result = subprocess.run(
             [sys.executable, "-c", code, str(self.path)],
             cwd=pathlib.Path(__file__).parent,
-            env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "PYTHONDONTWRITEBYTECODE": "1"},
+            env={
+                "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                "PYTHONDONTWRITEBYTECODE": "1",
+                **({"LD_LIBRARY_PATH": os.environ["LD_LIBRARY_PATH"]} if os.environ.get("LD_LIBRARY_PATH") else {}),
+            },
             capture_output=True, check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr.decode(errors="replace"))
@@ -71,10 +75,26 @@ os._exit(0)
         result = subprocess.run(
             [sys.executable, "-c", code, str(self.path), str(state_path), str(fixture_path)],
             cwd=pathlib.Path(__file__).parent,
-            env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "PYTHONDONTWRITEBYTECODE": "1"},
+            env={
+                "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                "PYTHONDONTWRITEBYTECODE": "1",
+                **({"LD_LIBRARY_PATH": os.environ["LD_LIBRARY_PATH"]} if os.environ.get("LD_LIBRARY_PATH") else {}),
+            },
             capture_output=True, check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr.decode(errors="replace"))
+
+    @staticmethod
+    def sqlite_online_backup(source_path, destination_path):
+        """Use SQLite's online backup API for a consistent synthetic snapshot."""
+        source = sqlite3.connect(source_path)
+        destination = sqlite3.connect(destination_path)
+        try:
+            source.backup(destination)
+        finally:
+            destination.close()
+            source.close()
+        os.chmod(destination_path, 0o600)
 
     def test_three_total_attempts_allow_only_two_retries(self):
         for attempt_no in (1, 2, 3):
@@ -147,6 +167,51 @@ os._exit(0)
             broker_after_restart.call("list_sources", {}, grant_id=grant_id,
                 thread_id="thread-1", turn_id="turn-1")
         self.assertEqual(after_restart.status("job-synth")["state"], "interrupted")
+
+    def test_synthetic_sqlite_backup_restore_revokes_orphaned_grant_without_auth_secret(self):
+        fixture = json.loads(FIXTURE)
+        source_broker_path = pathlib.Path(self.temp.name) / "synthetic-broker.sqlite"
+        backup_broker_path = pathlib.Path(self.temp.name) / "backup-broker.sqlite"
+        restored_broker_path = pathlib.Path(self.temp.name) / "restored-broker.sqlite"
+        backup_ledger_path = pathlib.Path(self.temp.name) / "backup-jobs.sqlite"
+        restored_ledger_path = pathlib.Path(self.temp.name) / "restored-jobs.sqlite"
+        source_broker = DurableScopedBroker(fixture, state_path=source_broker_path, clock=lambda: 1000.0)
+        grant = source_broker.issue_grant(
+            home_id=fixture["home_id"], thread_id="thread-restore", turn_id="turn-restore",
+            source_ids=["source-ground-plan"], operations=["list_sources"], ttl_seconds=60,
+        )
+        session_token = "synthetic-session-token-for-backup-test-12345"
+        source_broker.register_mcp_session(session_token)
+        source_broker.bind_mcp_session(session_token, grant.grant_id)
+        attempt = self.ledger.start_attempt(
+            job_id="job-synth", thread_id="thread-restore", turn_id="turn-restore",
+            grant_id=grant.grant_id,
+        )
+        self.assertEqual(attempt.state, "active")
+
+        self.sqlite_online_backup(source_broker_path, backup_broker_path)
+        self.sqlite_online_backup(self.path, backup_ledger_path)
+        self.sqlite_online_backup(backup_broker_path, restored_broker_path)
+        self.sqlite_online_backup(backup_ledger_path, restored_ledger_path)
+
+        for path in (backup_broker_path, backup_ledger_path, restored_broker_path, restored_ledger_path):
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+        backup_bytes = backup_broker_path.read_bytes() + backup_ledger_path.read_bytes()
+        self.assertNotIn(session_token.encode("ascii"), backup_bytes)
+        self.assertNotIn(b"sk-test-", backup_bytes)
+
+        restored_broker = DurableScopedBroker(fixture, state_path=restored_broker_path,
+                                              clock=lambda: 1001.0)
+        restored_ledger = F0JobLedger(restored_ledger_path, clock=lambda: 1001.0)
+        self.assertEqual(restored_broker.mcp_session_authorization(session_token)[1]["grant_id"], grant.grant_id)
+        result = restored_ledger.recover_after_restart(
+            revoke_grant=restored_broker.revoke_grant, retry_safe_attempts=set(),
+        )
+        self.assertEqual(result, ["job-synth:1:recovery_required"])
+        with self.assertRaisesRegex(BrokerError, "grant_denied"):
+            restored_broker.call("list_sources", {}, grant_id=grant.grant_id,
+                                 thread_id="thread-restore", turn_id="turn-restore")
+        self.assertEqual(restored_ledger.status("job-synth")["state"], "recovery_required")
 
     def test_restart_with_uncertain_effect_blocks_until_reconciled(self):
         self.launch_orphaned_attempt_in_child()

@@ -17,6 +17,8 @@ trap cleanup EXIT HUP INT TERM
 
 docker image inspect --format '{{.Os}}/{{.Architecture}}' \
   habitat-f0-codex-security:0.180.0-alpha.5.1-arm64 | grep -Fx 'linux/arm64' >/dev/null
+image_digest=$(docker image inspect --format '{{.Id}}' \
+  habitat-f0-codex-security:0.180.0-alpha.5.1-arm64)
 
 if docker compose --project-name "$project_name" --file "$compose_file" \
   run --rm --no-TTY --pull never --entrypoint /usr/bin/python3 appserver-smoke \
@@ -30,7 +32,7 @@ cat "$tmp_output"
 docker compose --project-name "$project_name" --file "$compose_file" down --volumes >/dev/null 2>&1 || true
 leftover_containers=$(docker ps -a --filter "name=$project_name" --format '{{.ID}}' | wc -l | tr -d ' ')
 leftover_networks=$(docker network ls --filter "name=$project_name" --format '{{.ID}}' | wc -l | tr -d ' ')
-python3 - "$tmp_output" "$artifact" "$run_status" "$docker_context" "$daemon_platform" \
+python3 - "$tmp_output" "$artifact" "$run_status" "$docker_context" "$daemon_platform" "$image_digest" \
   "$leftover_containers" "$leftover_networks" <<'PY'
 import json
 import pathlib
@@ -38,7 +40,7 @@ import re
 import sys
 from datetime import datetime, timezone
 
-output_path, artifact_path, status_text, docker_context, daemon_platform, containers_text, networks_text = sys.argv[1:]
+output_path, artifact_path, status_text, docker_context, daemon_platform, image_digest, containers_text, networks_text = sys.argv[1:]
 raw = pathlib.Path(output_path).read_text(errors="replace")
 test_re = re.compile(r"^(test_[A-Za-z0-9_]+) \([^)]*\) \.\.\. (ok|FAIL|ERROR)$", re.M)
 tests = [{"name": name, "result": result.lower()} for name, result in test_re.findall(raw)]
@@ -46,8 +48,9 @@ summary = re.search(r"^Ran (\d+) tests? in ([0-9.]+)s$", raw, re.M)
 run_status = int(status_text)
 leftover_containers = int(containers_text)
 leftover_networks = int(networks_text)
-tests_passed = (run_status == 0 and summary is not None and int(summary.group(1)) == 9
-                and len(tests) == 9 and all(item["result"] == "ok" for item in tests))
+expected_tests = 10
+tests_passed = (run_status == 0 and summary is not None and int(summary.group(1)) == expected_tests
+                and len(tests) == expected_tests and all(item["result"] == "ok" for item in tests))
 cleanup_passed = leftover_containers == 0 and leftover_networks == 0
 passed = tests_passed and cleanup_passed
 result = {
@@ -59,6 +62,7 @@ result = {
         "container_platform": "linux/arm64",
     },
     "image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+    "image_digest": image_digest,
     "container_controls": {
         "network": "none",
         "root_filesystem_read_only": True,

@@ -1,0 +1,92 @@
+{
+  "app_server_log_diagnostics": {
+    "bytes_read": 50738,
+    "categories": [],
+    "classifier_version": "json-fields-near-terms-v2",
+    "files_seen": 2,
+    "truncated": false
+  },
+  "artifact_source": "sanitized projection emitted in the workflow log; temporary raw probe reports were removed by cleanup",
+  "cleanup_completed": true,
+  "model_selected": false,
+  "model_turn_started": false,
+  "observed_on": "2026-12-27",
+  "probe": {
+    "app_server_process_returncode": null,
+    "failure_category": "mcp_child_report_unavailable",
+    "failure_exception_type": "RuntimeError",
+    "failure_stage": "mcp_child_report",
+    "landlock_abi": null,
+    "mcp_child_report_error_category": "empty",
+    "mcp_child_report_observed": false,
+    "mcp_runtime_status": "failed",
+    "mcp_tools_error_category": "mcp_handshake_transport",
+    "mcp_tools_error_present": true,
+    "probe_exit_code": 2,
+    "result": "fail",
+    "tool_names": []
+  },
+  "provider_authentication": false,
+  "runtime": {
+    "installed_package_count": 2,
+    "lifecycle_scripts": "disabled",
+    "lock_sha256": "f9f43f43b620a3a795c0afd9e8618f7ea461b60cf52824d449723d369b6d240a",
+    "name": "@openai/codex",
+    "npm": "11.19.0",
+    "registry": "registry.npmjs.org",
+    "version": "0.180.0"
+  },
+  "runner": {
+    "architecture": "x86_64",
+    "bwrap": {
+      "available": true,
+      "host_marker_readable": true,
+      "marker_hidden_in_probe": true,
+      "version": "0.11.1"
+    },
+    "cpu": {
+      "logical_count": 8,
+      "model": "AMD Ryzen 7 7730U with Radeon Graphics",
+      "vendor": "AuthenticAMD",
+      "verified_flags": [
+        "sse2",
+        "sse4_2",
+        "avx",
+        "avx2",
+        "bmi1",
+        "bmi2",
+        "fma",
+        "aes"
+      ]
+    },
+    "cgroup_limits": {},
+    "kernel": "7.0.0-48-generic",
+    "landlock_abi": 8,
+    "node": "24.20.0",
+    "os": "Linux",
+    "python": "3.11.17",
+    "unprivileged_user_namespace_probe_exit_code": 1,
+    "workflow_process_seccomp": "0",
+    "workflow_process_no_new_privileges": "0"
+  },
+  "scope": "One synthetic workflow_dispatch. The suite used synthetic fixtures. The stable MCP probe used no auth, model selection, inference, or Home Assistant. The runtime package was downloaded from the exact npm registry only; the Actions workflow did not enforce process-level egress isolation.",
+  "standard_library_suite": {
+    "duration_seconds": 2.517,
+    "failed": 0,
+    "passed": 161,
+    "skipped": 1,
+    "skip_reason": "macOS-only sips raster test",
+    "tests_run": 162
+  },
+  "tested_commit": "d0cb9b50b50447b21cdb1983c3e1a36078e3698e",
+  "workflow": {
+    "conclusion": "failure",
+    "event": "workflow_dispatch",
+    "job_id": 161127581010,
+    "name": "Habitat F0 PR tests",
+    "run_id": 52109069886,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52109069886",
+    "stable_probe_input": true,
+    "workflow_artifact_uploaded": false
+  }
+}

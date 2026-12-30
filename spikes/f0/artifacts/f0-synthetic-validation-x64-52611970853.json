@@ -1,0 +1,31 @@
+{
+  "schema": "habitat.f0.synthetic_validation.v1",
+  "workflow_run": "52611970853",
+  "commit": "7db3f849f9a687e3b4fafd61bb4ca0ab66e3f68d",
+  "event": "workflow_dispatch",
+  "runner": {
+    "group": "vypdev",
+    "os": "Linux",
+    "architecture": "x86_64",
+    "python": "3.11"
+  },
+  "synthetic_suite": {
+    "status": "passed",
+    "job_duration_seconds": 13
+  },
+  "optional_probes": {
+    "ha_runner_app_server_ssh": "skipped",
+    "codex_alpha_thread_start": "skipped",
+    "nested_bubblewrap_diagnostic": "skipped",
+    "codex_license_inventory": "skipped",
+    "ssh_identity_comparison": "not_enabled"
+  },
+  "scope": {
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "home_assistant_api_accessed": false,
+    "household_data_used": false
+  },
+  "interpretation": "The current branch commit passed its synthetic standard-library suite on native Linux x86_64. The run did not start an SSH endpoint or qualify HA reachability, Worker isolation, or a deployment. F0 remains NO-GO."
+}

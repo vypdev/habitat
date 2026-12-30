@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "run": {
+    "id": 52711868859,
+    "number": 278,
+    "url": "https://github.com/vypdev/habitat/actions/runs/52711868859",
+    "head_sha": "1cf12af5a6bd3a438c04e281f1161d165960773a",
+    "event": "workflow_dispatch",
+    "job_id": 163135982236,
+    "job_conclusion": "success"
+  },
+  "probe": "read-only effective runner sshd policy using a temporary parser host key",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "runner_group": "vypdev",
+    "runner_name": "ubuntu-runner-3"
+  },
+  "sshd": {
+    "binary_available": true,
+    "configuration_parsed": true,
+    "configuration_parse_source": "runner_user_with_ephemeral_parser_host_key",
+    "configuration_parse_exit_code": 0,
+    "port_22_configured": true,
+    "public_key_authentication_enabled": true,
+    "password_authentication_enabled": true,
+    "forced_command_configured_globally": false,
+    "authorized_keys_command_configured": false,
+    "authorized_keys_candidate_source": "effective_sshd_test_output",
+    "authorized_keys_candidate_count": 2,
+    "authorized_keys_candidates": [
+      {
+        "exists": false,
+        "inside_home": true,
+        "owned_by_runner_user": false,
+        "mode_0600": false,
+        "writeable_by_runner_user": false,
+        "parent_owned_by_runner_user": false,
+        "parent_not_group_world_writable": false
+      },
+      {
+        "exists": false,
+        "inside_home": true,
+        "owned_by_runner_user": false,
+        "mode_0600": false,
+        "writeable_by_runner_user": false,
+        "parent_owned_by_runner_user": false,
+        "parent_not_group_world_writable": false
+      }
+    ],
+    "authorized_keys_contents_read": false
+  },
+  "endpoint_correlation": {
+    "current_host_key_comparison_performed": false,
+    "historical_ha_observed_host_key_match_run": 52186776222,
+    "historical_match_runner_name": "ubuntu-runner-4",
+    "same_runner_as_current_policy_probe": false,
+    "interpretation": "The policy result is from ubuntu-runner-3 and is not evidence for the current ubuntu.runner endpoint; the historical HA host-key match was observed on ubuntu-runner-4."
+  },
+  "effects": {
+    "temporary_parser_host_key_generated_in_runner_temp": true,
+    "temporary_parser_host_key_printed_or_added_to_artifact": false,
+    "temporary_parser_host_key_cleanup_verified": true,
+    "authorized_keys_key_file_written": false,
+    "ssh_connection_attempted": false,
+    "ssh_authentication_attempted": false,
+    "service_started_or_reconfigured": false,
+    "home_assistant_accessed": false,
+    "external_network_used": false
+  },
+  "qualification": {
+    "result": "PASS for effective policy inspection on ubuntu-runner-3 only",
+    "haos_external_worker": "BLOCKED",
+    "f0": "NO-GO",
+    "limitations": [
+      "No SSH client key was installed and no SSH connection or authentication was attempted.",
+      "The effective policy was not collected from the runner historically correlated to ubuntu.runner.",
+      "The globally enabled password-authentication setting is recorded as observed and was not changed.",
+      "No host-key persistence, forced-command key, Worker pairing, or deployment behavior was tested."
+    ]
+  }
+}

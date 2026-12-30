@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-28T08:03:00Z",
+  "source": "Sanitized GitHub Actions pull_request job log",
+  "workflow": {
+    "run_id": 52252966217,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52252966217",
+    "job_id": 161588321469,
+    "head_sha": "f60871310fc51b4e8a8e1780d541be2de14136f7",
+    "event": "pull_request",
+    "runner_group": "vypdev",
+    "target": "native Linux x86_64",
+    "python": "3.11.17"
+  },
+  "synthetic_suite": {
+    "result": "pass",
+    "tests_run": 248,
+    "tests_passed": 247,
+    "tests_skipped": 1,
+    "duration_seconds": 2.323
+  },
+  "local_openssh_transport": {
+    "result": "pass",
+    "checks_passed": 31,
+    "openssh_server_package_version": "1:10.2p1-2ubuntu3.8"
+  },
+  "bind_only_port_preflight": {
+    "result": "observed",
+    "target_host": "ubuntu.runner",
+    "ports": {
+      "2222": "temporary_ssh_port_in_use",
+      "2223": "bind_available"
+    },
+    "listeners_started": false,
+    "remote_connections_attempted": false,
+    "raw_addresses_retained": false
+  },
+  "scope": {
+    "ssh_session_started": false,
+    "host_key_scanned": false,
+    "home_assistant_api_accessed": false,
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "household_data_used": false
+  },
+  "interpretation": "During this later pull_request snapshot, a local bind on port 2222 failed with the fixed in-use category and port 2223 could be bound and immediately closed. This does not prove the exact errno from the earlier manual attempt, establish HA reachability, or authorize opening a listener on either port.",
+  "f0_gate_effect": "The HAOS external-worker SSH gate remains BLOCKED because no HA-to-runner session was established. F0 remains NO-GO."
+}

@@ -1,0 +1,12 @@
+services:
+  runtime:
+    volumes:
+      - type: bind
+        source: ../app_server_bwrap_startup_probe.py
+        target: /workspace/app_server_bwrap_startup_probe.py
+        read_only: true
+      - type: bind
+        source: ../codex_stable_builtin_arm64_probe.py
+        target: /workspace/codex_stable_builtin_arm64_probe.py
+        read_only: true
+    entrypoint: ["/usr/bin/python3", "/workspace/codex_stable_builtin_arm64_probe.py"]

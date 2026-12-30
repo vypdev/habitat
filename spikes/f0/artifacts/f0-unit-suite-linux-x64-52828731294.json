@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "workflow_run_id": 52828731294,
+  "workflow_run_url": "https://github.com/vypdev/habitat/actions/runs/52828731294",
+  "job_id": 163532722005,
+  "event": "workflow_dispatch",
+  "head_branch": "f0/openssh-pairing-pr-tests",
+  "head_sha": "d1c1f14762cf8f1fbf43f3c6436275dada7987aa",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "native_runner": true,
+    "runner_group": "vypdev",
+    "python": "3.11.17",
+    "kernel": "7.0.0-48-generic",
+    "landlock_abi": 8
+  },
+  "suite": {
+    "result": "pass",
+    "tests_run": 300,
+    "passed": 299,
+    "skipped": 1,
+    "skip_reason": "raster rendering requires macOS sips",
+    "elapsed_seconds": 2.83
+  },
+  "read_only_host_preflight": {
+    "probe_effect": "read-only; queried Landlock ABI and read procfs/cgroup metadata; installed no policy",
+    "host_policy_changed": false
+  },
+  "scope": {
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference_started": false,
+    "home_assistant_accessed": false,
+    "household_data_used": false,
+    "runner_process_egress_isolated": false,
+    "optional_runtime_probes_selected": false
+  }
+}

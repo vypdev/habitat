@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "probe_name": "vypdev_arm64_runner_inventory_readonly",
+  "observed_date": "2026-12-30",
+  "source": "authenticated GitHub organization Actions runner settings; read only",
+  "runner_group": "vypdev",
+  "architecture": "ARM64",
+  "runners": [
+    {
+      "name": "apple-silicon-runner-1",
+      "labels": ["self-hosted", "macOS", "ARM64"],
+      "status_at_observation": "idle"
+    },
+    {
+      "name": "apple-silicon-runner-2",
+      "labels": ["self-hosted", "macOS", "ARM64"],
+      "status_at_observation": "idle"
+    }
+  ],
+  "unique_docker_runner_label_available": false,
+  "runner_settings_changed": false,
+  "jobs_launched": false,
+  "historical_docker_workflow": {
+    "repository": "vypdev/homeassistant-gateway",
+    "workflow_path": ".github/workflows/docker-runner.yml",
+    "run_id": 40161726853,
+    "run_url": "https://github.com/vypdev/homeassistant-gateway/actions/runs/40161726853",
+    "completed_at_utc": "2026-10-25T04:41:21Z",
+    "runner_name": "apple-silicon-runner-1",
+    "runner_labels": ["self-hosted", "macOS", "ARM64"],
+    "result": "success",
+    "scope": "private Docker client check, test suite, QEMU/Buildx, and unpublished multi-architecture smoke build",
+    "current_availability_proven": false
+  },
+  "recent_habitat_preflights": [
+    {
+      "run_id": 52702152996,
+      "runner_name": "apple-silicon-runner-1",
+      "result": "docker_cli_missing"
+    },
+    {
+      "run_id": 52732050379,
+      "runner_name": "apple-silicon-runner-2",
+      "result": "docker_cli_missing_and_local_socket_not_found"
+    }
+  ],
+  "interpretation": "The two current ARM64 runners have identical generic labels, so a workflow cannot select one by name. The older homeassistant-gateway Docker success on runner 1 is historical; later Habitat preflights found no usable Docker client on runner 1 and no client or socket on runner 2. No current ARM64 Docker host is qualified. Provision and verify a Docker client plus native linux/arm64 daemon on one runner before repeating the standalone Compose slice.",
+  "no_effects": {
+    "runner_configuration_changed": false,
+    "workflow_dispatched": false,
+    "daemon_contacted": false,
+    "container_or_network_created": false,
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference_started": false,
+    "home_assistant_accessed": false
+  }
+}

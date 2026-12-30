@@ -1,4 +1,7 @@
 services:
+  proxy:
+    command: ["/workspace/restricted_connect_proxy.py", "--allow-synthetic-turn-storage-hosts"]
+
   one_inference:
     image: habitat-f0-codex-security:0.180.0-alpha.5.1-arm64
     platform: linux/arm64

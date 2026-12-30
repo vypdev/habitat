@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-27T19:54:16Z",
+  "workflow_run": "https://github.com/vypdev/habitat/actions/runs/52162842042",
+  "commit": "38c8042c7b42800fa0c471fdd78ef5424ebb7780",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "execution_mode": "native",
+    "runner_group": "vypdev"
+  },
+  "unit_suite": {
+    "python": "3.11.17",
+    "tests_run": 194,
+    "passed": 193,
+    "skipped": 1,
+    "failed": 0,
+    "duration_seconds": 2.468
+  },
+  "openssh_server_package_version": "1:10.2p1-2ubuntu3.8",
+  "openssh_versions": {
+    "sshd": "OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026",
+    "ssh": "OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026"
+  },
+  "result": "pass",
+  "checks": {
+    "openssh_tools_present": true,
+    "server_process_non_root": true,
+    "sshd_config_syntax_valid": true,
+    "sshd_effective_config_complete": true,
+    "effective_authenticationmethods": true,
+    "effective_passwordauthentication": true,
+    "effective_kbdinteractiveauthentication": true,
+    "effective_permitrootlogin": true,
+    "effective_permittty": true,
+    "effective_allowtcpforwarding": true,
+    "effective_allowagentforwarding": true,
+    "effective_x11forwarding": true,
+    "effective_allowstreamlocalforwarding": true,
+    "effective_permittunnel": true,
+    "effective_disableforwarding": true,
+    "effective_forcecommand": true,
+    "synthetic_forward_control_reachable": true,
+    "control_count_before_ssh": true,
+    "sshd_listener_loopback_ready": true,
+    "pinned_host_key_and_public_key_accepted": true,
+    "arbitrary_remote_command_replaced_by_forcecommand": true,
+    "interactive_shell_request_replaced_by_forcecommand": true,
+    "incorrect_client_key_rejected": true,
+    "incorrect_host_key_rejected": true,
+    "pty_client_completed": true,
+    "pty_request_denial_reported": true,
+    "pty_request_rejected_by_client": true,
+    "direct_tcp_forwarding_denied": true,
+    "sshd_remained_live_during_checks": true,
+    "server_process_stopped": true,
+    "temporary_storage_removed": true
+  },
+  "provider_authenticated": false,
+  "model_catalog_requested": false,
+  "inference": false,
+  "home_assistant_access": false,
+  "probe_external_network": false,
+  "package_provisioning": {
+    "method": "Ubuntu apt candidate pinned to the exact package version installed for this run",
+    "system_service_start": "blocked by a temporary policy-rc.d",
+    "package_and_new_host_keys_removed_after_probe": true,
+    "package_fetch_was_outside_the_loopback_probe": true
+  },
+  "qualification_limit": "Synthetic OpenSSH transport behavior only; no Habitat Core/Worker integration, pairing store, App Server, network guard, provider egress, or deployment was exercised."
+}

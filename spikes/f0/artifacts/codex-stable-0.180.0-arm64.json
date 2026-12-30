@@ -1,40 +1,81 @@
 {
   "allowed_connect_destination": "registry.npmjs.org:443",
+  "app_server_exit_code": 0,
   "authenticated": false,
   "checks": {
+    "app_server_clean_shutdown": true,
     "codex_binary_present": true,
     "exact_stable_package_install": true,
-    "stable_cli_version_matches": false
+    "initialize_response_contract_matches": true,
+    "jsonrpc_initialize_succeeded": true,
+    "stable_cli_version_matches": true,
+    "stdio_protocol_connected": true
   },
   "cli_entrypoint_executable": true,
   "cli_entrypoint_mode_octal": "0o755",
-  "cli_version": "",
-  "cli_version_exit_code": 1,
-  "cli_version_failure_kind": "unclassified_nonzero_exit",
+  "cli_version": "codex-cli 0.180.0",
+  "cli_version_exit_code": 0,
   "denied_connect_destinations": [],
-  "error_stage": "version_check",
   "home_assistant_access": false,
   "household_data_used": false,
   "inference": false,
+  "initialize_response_error": false,
+  "initialize_response_present": true,
+  "initialize_response_shape": {
+    "contract_fields_present": {
+      "platformFamily": true,
+      "platformOs": true,
+      "userAgent": true
+    },
+    "result_keys": [
+      "codexHome",
+      "platformFamily",
+      "platformOs",
+      "userAgent"
+    ],
+    "result_type": "object"
+  },
   "metrics": {
-    "package_install_ms": 3998.112
+    "app_server_startup_ms": 0.285,
+    "initialize_rpc_ms": 69.62,
+    "package_install_ms": 5097.798
   },
   "model_list_called": false,
   "model_selected": false,
   "model_turn_started": false,
+  "native_package": {
+    "platform_binary_declared": false,
+    "platform_cpu_constraint": "arm64",
+    "platform_libc_constraint": "unspecified_or_other",
+    "platform_os_constraint": "linux",
+    "platform_package_declared": true,
+    "platform_package_manifest_present": true,
+    "platform_package_name": "@openai/codex-linux-arm64",
+    "platform_package_present": true,
+    "platform_package_requested_version": "npm:@openai/codex@0.180.0-linux-arm64",
+    "platform_package_version": "0.180.0-linux-arm64",
+    "registry_metadata_exit_code": 0,
+    "wrapper_manifest_present": true,
+    "wrapper_version": "0.180.0"
+  },
   "node_version": "v24.20.0",
-  "observed_at": "2026-12-25T21:35:56.795355+00:00",
+  "npm_optional_dependency_warning": false,
+  "npm_version": "11.19.0",
+  "observed_at": "2026-12-26T21:34:27.762015+00:00",
   "probe": "disposable Codex stable 0.180.0 startup and initialize protocol check",
   "project_pin_changed": false,
   "proxy_connect_counts": {
-    "allowed": 2,
-    "allowed:registry.npmjs.org": 2
+    "allowed": 3,
+    "allowed:registry.npmjs.org": 3
   },
   "requested_package": "@openai/codex@0.180.0",
-  "result": "fail",
+  "result": "pass",
+  "stdio_json_message_count": 1,
   "target": {
     "architecture": "aarch64",
     "os": "Linux"
   },
+  "temporary_storage_capacity_bytes": 1073741824,
+  "temporary_storage_free_bytes_after_install": 444600320,
   "tmp_mount_noexec": false
 }

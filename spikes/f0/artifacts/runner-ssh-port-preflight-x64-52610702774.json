@@ -1,0 +1,31 @@
+{
+  "schema": "habitat.f0.runner_ssh_port_preflight.v1",
+  "workflow_run": "52610702774",
+  "commit": "20df0b2648a3d596ffdde95393d445d55980212a",
+  "runner": {
+    "group": "vypdev",
+    "os": "Linux",
+    "architecture": "x86_64",
+    "python": "3.11.17"
+  },
+  "probe": {
+    "target_host": "ubuntu.runner",
+    "result": "observed",
+    "ports": {
+      "2222": "temporary_ssh_port_in_use",
+      "2223": "bind_available"
+    },
+    "listeners_started": false,
+    "remote_connections_attempted": false,
+    "raw_addresses_retained": false
+  },
+  "scope": {
+    "ha_ssh_job": "skipped",
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "home_assistant_api_accessed": false,
+    "household_data_used": false
+  },
+  "interpretation": "The manual run executed the synthetic suite and a local bind-then-close check only. Port 2222 was unavailable and port 2223 was locally bindable on the sampled runner. No listener or remote connection was attempted. This does not establish HA reachability, availability across the runner group, or an SSH session result. HAOS transport remains BLOCKED and F0 remains NO-GO."
+}

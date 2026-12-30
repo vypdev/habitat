@@ -1,0 +1,143 @@
+{
+  "app_server_environment_names": [
+    "CODEX_HOME",
+    "HOME",
+    "LANG",
+    "PATH",
+    "TMPDIR"
+  ],
+  "app_server_exit_code": 0,
+  "authenticated": false,
+  "checks": {
+    "account_rpc_not_sent": true,
+    "app_server_clean_exit": true,
+    "app_server_process_stopped": true,
+    "codex_auth_file_absent_after_stop": true,
+    "codex_auth_file_absent_before_start": true,
+    "ha_token_names_absent_from_child_environment": true,
+    "initialize_contract_matches_v1_schema": true,
+    "initialize_error_absent": true,
+    "initialize_result_typed": true,
+    "initialized_notification_sent": true,
+    "model_or_tool_rpc_not_sent": true,
+    "model_selection_not_requested": true,
+    "pinned_cli_version_available": true,
+    "protocol_startup_passed": true,
+    "thread_turn_and_tool_rpcs_not_sent": true
+  },
+  "codex_auth_file_present_after_stop": false,
+  "codex_auth_file_present_before_start": false,
+  "codex_home_matches": true,
+  "ha_access": false,
+  "home_assistant_token_names_in_child_environment": [],
+  "initialize_result_keys": [
+    "codexHome",
+    "platformFamily",
+    "platformOs",
+    "userAgent"
+  ],
+  "initialize_round_trip_ms": 106.03,
+  "model_catalog_requested": false,
+  "model_selected": false,
+  "observed_at": "2026-12-27T02:16:32.890138+00:00",
+  "package_lock": {
+    "install_command": "npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org --fetch-retries=0 --fetch-timeout=20000 --os=linux --cpu=arm64",
+    "installed_codex_manifest_sha256": {
+      "0.180.0-alpha.5.1": "5322638f7f17b4ce9cb92437c4e8863038c007db5243b65447566bb34e1d4a2e",
+      "0.180.0-alpha.5.1-linux-arm64": "7d1abb3da045bab648f838b499a3f382c8d989bd38ee375ba426971b34e8b42f"
+    },
+    "installed_package_count": 2,
+    "lockfile_version": 3,
+    "native_binary_sha256": "2cfd2b33d90a85f06ed96bb2de8cb4f8132adca8fb120c0b13c26cef367eaeae",
+    "network_registry": "registry.npmjs.org:443",
+    "npm_ci_version": "11.19.0",
+    "package_tarballs": [
+      {
+        "host": "registry.npmjs.org",
+        "integrity": "sha512-h12j1D7jKPsRyKO144aMYg7aOkRlL9PbslpVYCujxRD2ZNftRk6V1gqwF7JUadiOF80upkcuH/PF9UNMTpN4zg==",
+        "node_modules_path": "node_modules/@openai/codex",
+        "resolved": "https://registry.npmjs.org/@openai/codex/-/codex-0.180.0-alpha.5.1.tgz",
+        "version": "0.180.0-alpha.5.1"
+      },
+      {
+        "host": "registry.npmjs.org",
+        "integrity": "sha512-plZt+qJuqfEFwRqIA8IWnDSquNH+1tmfUnm3tLiOHHaIHcazUbHqzocBRh3AWtifksmD9p8JyYT/TKUGFsbgHw==",
+        "node_modules_path": "node_modules/@openai/codex-darwin-arm64",
+        "resolved": "https://registry.npmjs.org/@openai/codex/-/codex-0.180.0-alpha.5.1-darwin-arm64.tgz",
+        "version": "0.180.0-alpha.5.1-darwin-arm64"
+      },
+      {
+        "host": "registry.npmjs.org",
+        "integrity": "sha512-/xp+M/CCsvs2nxnh3Aq38YwwbYz1A/n4JfiRREXS6p87bM10rgEWhBRxIsE0aRJ3t42snbguQ3G6fCh2w4S2aQ==",
+        "node_modules_path": "node_modules/@openai/codex-darwin-x64",
+        "resolved": "https://registry.npmjs.org/@openai/codex/-/codex-0.180.0-alpha.5.1-darwin-x64.tgz",
+        "version": "0.180.0-alpha.5.1-darwin-x64"
+      },
+      {
+        "host": "registry.npmjs.org",
+        "integrity": "sha512-1/CiLC0Ri4OhoKEXrESEzZv8x2nGDNvlBAqHdqqV0TD4kvoYZ6BTelP4voRpiuvuKqpsj6H+YLxZ21waKDd9Zw==",
+        "node_modules_path": "node_modules/@openai/codex-linux-arm64",
+        "resolved": "https://registry.npmjs.org/@openai/codex/-/codex-0.180.0-alpha.5.1-linux-arm64.tgz",
+        "version": "0.180.0-alpha.5.1-linux-arm64"
+      },
+      {
+        "host": "registry.npmjs.org",
+        "integrity": "sha512-RGTXHim36ObcUaJ/f/DQdER2dOrQN33z5sD7cDX8iLYWxozLGdDLfrjwNteX/YlUcWP6MVGyaMCiw5dr+fogIQ==",
+        "node_modules_path": "node_modules/@openai/codex-linux-x64",
+        "resolved": "https://registry.npmjs.org/@openai/codex/-/codex-0.180.0-alpha.5.1-linux-x64.tgz",
+        "version": "0.180.0-alpha.5.1-linux-x64"
+      },
+      {
+        "host": "registry.npmjs.org",
+        "integrity": "sha512-gtwZM8mnQDkn1PnuG30pH0MJ9B9Z7kju3yyZFQXl1j2JYKAVj/tGtvPFg8WTLASc8eyhvnpvYDY++5iEwnV5HA==",
+        "node_modules_path": "node_modules/@openai/codex-win32-arm64",
+        "resolved": "https://registry.npmjs.org/@openai/codex/-/codex-0.180.0-alpha.5.1-win32-arm64.tgz",
+        "version": "0.180.0-alpha.5.1-win32-arm64"
+      },
+      {
+        "host": "registry.npmjs.org",
+        "integrity": "sha512-IJFFZv7VnF4KYQaNDYqJ5HzZkuXqbXCSwVUqqQF5Ii/B5S3aLGKGFBHYkl1mq19uaxD/K0/8TZCX0goQZscnlA==",
+        "node_modules_path": "node_modules/@openai/codex-win32-x64",
+        "resolved": "https://registry.npmjs.org/@openai/codex/-/codex-0.180.0-alpha.5.1-win32-x64.tgz",
+        "version": "0.180.0-alpha.5.1-win32-x64"
+      }
+    ],
+    "sha256": "831322d1515042a1c60a69c89190df041c7ee7b9308d4798335d775dac252bd0",
+    "wrapper_and_binary_match_existing_image_inventory": true
+  },
+  "platform_family": "unix",
+  "platform_os": "linux",
+  "probe": "Codex App Server stdio protocol startup only",
+  "protocol_methods_sent": [
+    "initialize",
+    "initialized"
+  ],
+  "recorded_at_utc": "2026-12-27T02:16:33.447477+00:00",
+  "result": "pass",
+  "runner": {
+    "capabilities": "all dropped",
+    "cpu_limit": 1.0,
+    "image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+    "image_id": "sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d",
+    "locked_package_mount": "temporary npm ci result, read-only",
+    "memory_limit_mib": 512,
+    "network": "none",
+    "no_new_privileges": true,
+    "pids_limit": 32,
+    "platform": "linux/arm64",
+    "root_filesystem": "read-only",
+    "source_mount": "spikes/f0 read-only",
+    "user": "1000:1000"
+  },
+  "runtime_path": "/locked-project/node_modules/.bin/codex",
+  "runtime_version": "codex-cli 0.180.0-alpha.5.1",
+  "scope": "Linux aarch64 protocol startup only. No auth, account read, model selection/list, thread, turn, tool, Home Assistant request, or household data. This probe does not enforce process-level network isolation.",
+  "shutdown_method": "stdin_eof",
+  "startup_pid_observed": true,
+  "tested_commit": "2fba78a290ac370654e912d6d496bd5e6aad698a",
+  "thread_started": false,
+  "tool_calls": 0,
+  "turn_started": false,
+  "user_agent_present": true,
+  "version_command_exit_code": 0
+}

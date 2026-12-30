@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-28T07:14:08Z",
+  "source": "Sanitized GitHub Actions job summaries/logs and HA Green Terminal observations",
+  "workflow": {
+    "run_id": 52244929689,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52244929689",
+    "head_sha": "c07e44286f888e6566322ce0da8e49de300f9861",
+    "branch": "f0/openssh-pairing-pr-tests",
+    "event": "workflow_dispatch",
+    "runner_group": "vypdev",
+    "suite_job_id": 161562697417,
+    "ssh_job_id": 161562805631,
+    "workflow_conclusion": "cancelled"
+  },
+  "synthetic_suite": {
+    "target": "native Linux x86_64",
+    "python": "3.11.17",
+    "result": "pass",
+    "tests_run": 242,
+    "tests_passed": 241,
+    "tests_skipped": 1,
+    "duration_seconds": 2.492
+  },
+  "runtime_install": {
+    "result": "passed",
+    "node": "24.20.0",
+    "npm": "11.19.0",
+    "codex_app_server": "0.180.0",
+    "installation": "committed npm lock; npm ci --ignore-scripts"
+  },
+  "runner_listener": {
+    "result": "ready_on_runner",
+    "target_alias": "ubuntu.runner",
+    "port": 2222,
+    "session_deadline_seconds": 360,
+    "authentication": "one-use Ed25519 public key only",
+    "forced_command": "isolated stable Codex App Server --stdio",
+    "pty": false,
+    "forwarding": false,
+    "host_key_fingerprint": "redacted"
+  },
+  "ha_terminal_probe": {
+    "one_use_ed25519_key_generated": true,
+    "only_public_key_supplied_to_workflow": true,
+    "private_key_sent_to_workflow": false,
+    "host_key_scan_returned_a_key": false,
+    "host_key_pin_created": false,
+    "tcp_2222_reachable_from_ha": false,
+    "observed_network_result": "closed",
+    "ssh_client_invoked": false,
+    "client_key_authenticated": false,
+    "ssh_session_started": false,
+    "app_server_initialize_sent": false,
+    "app_server_thread_start_sent": false,
+    "dynamic_tools_called": false,
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "home_assistant_api_accessed": false,
+    "household_data_used": false
+  },
+  "cleanup": {
+    "workflow_cancelled_by_operator_after_port_probe": true,
+    "workflow_runtime_and_npm_cleanup_step": "passed",
+    "ha_terminal_private_key_removed": true,
+    "ha_terminal_public_key_removed": true,
+    "ha_terminal_temporary_host_pin_removed_or_never_created": true,
+    "post_cancel_tcp_2222_result": "closed"
+  },
+  "failure_category": "ha_to_runner_tcp_2222_unreachable",
+  "root_cause": "unresolved",
+  "f0_gate_effect": "HAOS external-worker SSH transport remains BLOCKED; this run established no SSH or App Server protocol result. F0 remains NO-GO."
+}

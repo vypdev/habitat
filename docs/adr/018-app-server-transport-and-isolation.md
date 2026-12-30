@@ -126,10 +126,11 @@ closed. Local tests also exercise concurrent compare-and-swap, idempotency,
 consent expiry, and revocation. An opt-in SQLite-backed F0 broker now persists
 synthetic grants, consent, draft CAS, idempotency results, and clarifications;
 its HTTP regression survives broker process restart and then denies calls
-after host revocation. The 41/41 broker/HTTP/lifecycle tests passed on OrbStack
-ARM64 with no network. This state adapter is not used by the authenticated App
-Server integration or a Habitat runtime. The durability probe does not change
-the App Server boundary result: the stdio MCP child still opened a synthetic
+after host revocation. The latest 42/42 broker/HTTP/lifecycle tests passed on
+OrbStack ARM64 with no network, including synthetic backup/restore and
+orphan-grant revocation. This state adapter is not used by the authenticated
+App Server integration or a Habitat runtime. The durability probe does not
+change the App Server boundary result: the stdio MCP child still opened a synthetic
 auth file. A later host bridge connects
 experimental dynamic functions to the HTTP broker for one live synthetic
 turn, as described below.
@@ -238,14 +239,19 @@ allowed destinations `auth.openai.com:443`, `api.openai.com:443`, and
 calls, but the proxy denied 16 attempts to nine other hosts. A separate
 one-call approval authorized a strict two-host `model/list` diagnostic; it
 completed without creating a thread or starting inference and denied
-`chatgpt.com:443`. Under a later single-turn approval, a Compose probe offered
-the exact broker tool inventory and synthetic hostile evidence. The proxy
-denied nine unique `*.oaiusercontent.com:443` destinations; an egress monitor
-interrupted the turn before any tool call or response delta. The artifact
-retains only denied host:port labels. No further inference or destination
-expansion is approved. This does not qualify the child boundary or deployment.
-Keep the ADR proposed and the agent disabled. See the [OrbStack
-evidence](../f0-validation.md#deployment-qualification-matrix).
+`chatgpt.com:443`. One later three-host broker-turn probe was interrupted
+before any tool call by nine denied `*.oaiusercontent.com:443` destinations.
+After explicit grouped approval for exactly twelve TCP/443 hosts, one
+OrbStack ARM64 turn completed on 2026-12-26T23:45Z. The model called all five
+broker tools with synthetic hostile evidence; DTO scope, non-publication,
+validation, clarification, out-of-scope denial, grant revocation, and
+post-revocation denial passed. The proxy recorded zero denials, the auth copy
+was removed, and App Server exited cleanly. The single-turn authorization is
+consumed. This is a broker-turn slice only; it does not qualify child
+isolation, streaming cancellation, recovery, workload budgets, HAOS, x64, or
+an integrated deployment. Keep the ADR proposed and the agent disabled. See
+the [sanitized run artifact](../../spikes/f0/artifacts/app-server-one-broker-turn-compose-arm64.json)
+and [OrbStack evidence matrix](../f0-validation.md#deployment-qualification-matrix).
 
 A later no-model probe wrapped an actual App Server-launched MCP stdio child
 with test-only Landlock/seccomp on the same ARM64 daemon. It denied selected
@@ -328,3 +334,108 @@ cannot be attributed to a kernel setting or seccomp from this observation.
 No policy or privilege was relaxed, and Linux sandbox qualification remains
 blocked. See the [diagnostic record](../f0-validation.md#linux-app-server-dynamic-only-smoke)
 and [sanitized artifact](../../spikes/f0/artifacts/app-server-linux-userns-diagnostic-arm64.json).
+
+A later native x64 stable `0.180.0` outer-Bubblewrap probe confirmed another
+independent failure. The direct built-in `command/exec` child inherited a
+synthetic `ACCESS_TOKEN` marker supplied to App Server, and its grandchild did
+not return a typed report. The synthetic MCP child and grandchild omitted the
+marker and passed their selected checks. An environment filter can be tested
+as a candidate mitigation, but it does not establish that children cannot
+inspect a parent process environment or access the auth file. Keep the
+Agent Worker disabled until all child paths pass the complete isolation gate.
+See the [sanitized x64 result](../../spikes/f0/artifacts/app-server-outer-bwrap-builtin-stable-x64-52188851418.json).
+
+PR follow-up [52190720987](https://github.com/vypdev/habitat/actions/runs/52190720987)
+confirmed that distinction on native Linux x64. `ignore_default_excludes =
+false` removed the synthetic `ACCESS_TOKEN` name from the tested child
+environments, but both the built-in child and MCP child could read the App
+Server parent environment through procfs and observe the marker. The inner
+Codex runtime sandbox and independent MCP Bubblewrap launcher were not enabled
+in that test mode, so this is not evidence that either mechanism fails. It
+does show that environment filtering alone is insufficient. The all-child
+isolation gate remains **FAIL**. See the
+[sanitized result](../../spikes/f0/artifacts/app-server-outer-bwrap-parent-env-stable-x64-52190720987.json).
+
+PR run [52191539722](https://github.com/vypdev/habitat/actions/runs/52191539722)
+requested the normal `readOnly` policy for the built-in command, but no child
+report returned; the RPC error was not safely classified in that run. The
+unwrapped MCP child still read the App Server parent environment. This leaves
+the Codex sandbox result unknown and the unwrapped MCP path failed. The probe
+adds a fixed-category RPC error projection for the next run. See the
+[sanitized result](../../spikes/f0/artifacts/app-server-outer-bwrap-readonly-stable-x64-52191539722.json).
+
+PR follow-up [52192171079](https://github.com/vypdev/habitat/actions/runs/52192171079)
+received a typed `readOnly` command result, but no parseable child report or
+RPC error object. The synthetic MCP child still read the App Server parent
+environment. This leaves the direct child result unexplained and keeps the
+all-child gate **FAIL**. See the
+[sanitized diagnostic](../../spikes/f0/artifacts/app-server-outer-bwrap-readonly-diagnostic-stable-x64-52192171079.json).
+
+PR run [52193435023](https://github.com/vypdev/habitat/actions/runs/52193435023)
+showed that setting `PR_SET_DUMPABLE=0` before Node exec did not protect the
+App Server environment: Linux resets dumpability during ordinary `execve`,
+and the MCP child still read the synthetic marker. This pre-exec wrapper is
+not a usable fix. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-predumpable-stable-x64-52193435023.json).
+
+PR run [52195303790](https://github.com/vypdev/habitat/actions/runs/52195303790)
+passed 214/215 tests with one macOS-only skip. Under outer Bubblewrap,
+`readOnly` command/exec returned exit code 1, empty stdout, and stderr in the
+fixed `sandbox_setup` category. The nested-Bubblewrap MCP launcher was
+registered, but `thread/start` failed before MCP status or tool-call. The
+thread-start cause was not safely classified and remains unknown. The direct
+child probe failed and the nested MCP child's isolation was not exercised;
+no provider auth, model, inference, or HA was used. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52195303790.json).
+
+Follow-up run [52197334081](https://github.com/vypdev/habitat/actions/runs/52197334081)
+started the thread after delaying the synthetic auth file, but the
+`readOnly` direct command still failed and App Server did not report the
+nested Bubblewrap MCP server connected. No MCP tool-call or child report was
+received, so this run does not qualify the nested child boundary. The launch
+failure remains unclassified. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52197334081.json).
+
+Run [52198108313](https://github.com/vypdev/habitat/actions/runs/52198108313)
+showed `runtimeStatus: failed` in a typed MCP status row after thread start.
+That diagnostic did not read the schema's `toolsError` field, so it did not
+identify the nested launcher cause. No MCP call or child report was received;
+transport and isolation remain unqualified. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52198108313.json).
+
+PR run [52198666296](https://github.com/vypdev/habitat/actions/runs/52198666296)
+reported MCP status `failed`, a nonempty `toolsError`, and zero tools. Its
+fixed category remained `other_or_unspecified`, so no cause or child report
+was established. The direct `readOnly` command continued to fail with
+`sandbox_setup`; worker isolation remains **FAIL**. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52198666296.json).
+
+PR run [52199328150](https://github.com/vypdev/habitat/actions/runs/52199328150)
+recorded only `bubblewrap` and `namespace` markers for the failed direct
+command. The MCP row was `failed` with zero tools, and its nonempty
+`toolsError` carried only a `connection` marker, still categorized
+`other_or_unspecified`. No child report or tool-call occurred; runtime and
+worker isolation remain unqualified. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52199328150.json).
+
+PR run [52200593760](https://github.com/vypdev/habitat/actions/runs/52200593760)
+passed a separate stable `0.180.0` MCP-child slice with all five synthetic
+tools and selected boundary checks. The Codex built-in `readOnly` command
+still failed with `namespace_setup`, so the runtime's complete child-isolation
+gate remains **FAIL**. No auth, model, inference, or HA was used. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52200593760.json).
+
+Follow-up PR run [52201839670](https://github.com/vypdev/habitat/actions/runs/52201839670)
+observed AppArmor enabled with user-namespace restriction `1`; host `unshare`
+failed while system Bubblewrap and the custom MCP child passed. The active
+profiles were unreadable, so this does not establish why the built-in command
+failed `namespace_setup`. Runtime child isolation remains **FAIL**. See the
+[sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52201839670.json).
+
+PR run [52203395386](https://github.com/vypdev/habitat/actions/runs/52203395386) found that stable Codex `0.180.0`'s standalone `codex sandbox -- /usr/bin/true` and App Server built-in `readOnly` child both fail with safe `namespace_setup` markers and no child report. Its nested MCP status reported failure with zero tools, while direct system Bubblewrap and the custom MCP wrapper passed selected controls. The failure cause is not established, and the complete runtime child-isolation gate remains **FAIL**. No auth, model, inference, or HA was used. See the [sanitized artifact](../../spikes/f0/artifacts/app-server-outer-bwrap-nested-mcp-stable-x64-52203395386.json).
+
+The later native x64 namespace matrix [52338674312](https://github.com/vypdev/habitat/actions/runs/52338674312) passed direct and outer unprivileged Bubblewrap controls, then failed all seven nested variants with `namespace_setup`, including user namespace alone without proc. The exact errno and cause remain unknown; this diagnostic does not launch Codex or qualify its child boundaries. R-SEC-02 remains **FAIL** and F0 remains **NO-GO**. See the [sanitized matrix](../../spikes/f0/artifacts/bwrap-nested-namespace-x64-52338674312.json).
+
+Manual native x64 diagnostic [52724484374](https://github.com/vypdev/habitat/actions/runs/52724484374) passed direct and outer Bubblewrap controls but failed host and all seven nested user-namespace variants with `EPERM` / `user_namespace_permission_denied`. The host reported the AppArmor unprivileged user-namespace restriction, but its active profiles were unavailable, so this does not prove the cause of Codex `namespace_setup`. No Codex child ran. Keep the child-isolation gate **FAIL**; this diagnostic does not change the selected transport or qualify a deployment. See the [sanitized artifact](../../spikes/f0/artifacts/bwrap-nested-namespace-x64-52724484374.json).
+
+The approved alpha child attempt [52725790793](https://github.com/vypdev/habitat/actions/runs/52725790793) started an ephemeral thread but the built-in child failed at `namespace_setup`; MCP returned failed with zero tools and no child report. This does not change the transport decision or qualify child isolation. Stable `0.180.0` remains pinned and R-SEC-02 remains **FAIL**. See the [sanitized artifact](../../spikes/f0/artifacts/codex-alpha-bwrap-child-x64-52725790793.json).

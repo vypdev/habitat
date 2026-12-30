@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "probe": "stable Codex 0.180.0 native Linux x86_64 synthetic MCP child comparison",
+  "observed_at": "2026-12-27T11:14:05Z",
+  "run": {
+    "event": "workflow_dispatch",
+    "head_sha": "3b8cced50af2a579287472fb764d44ea74684934",
+    "run_id": 52099913226,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52099913226",
+    "job_id": 161098182526,
+    "duration_seconds": 73
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "kernel": "7.0.0-48-generic",
+    "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+    "logical_cpu_count": 8,
+    "available_cpu_affinity_count": 8,
+    "python": "3.11.17",
+    "node": "24.20.0",
+    "npm": "11.19.0",
+    "host_landlock_abi": 8,
+    "runner": "ubuntu-runner-2",
+    "runner_group": "vypdev"
+  },
+  "standard_library_suite": {
+    "result": "pass",
+    "tests": 159,
+    "passed": 158,
+    "skipped": 1,
+    "failed": 0,
+    "duration_seconds": 2.407
+  },
+  "runtime_package": {
+    "name": "@openai/codex",
+    "version": "0.180.0",
+    "temporary_lock_sha256": "f9f43f43b620a3a795c0afd9e8618f7ea461b60cf52824d449723d369b6d240a",
+    "lockfile_committed": false,
+    "package_scripts_executed": false
+  },
+  "app_server_mcp_child_probe": {
+    "result": "fail",
+    "runtime": "codex-cli 0.180.0",
+    "test_only_landlock_seccomp_wrapper_requested": true,
+    "failure_stage": "mcp_status",
+    "failure_category": "mcp_child_report_unavailable",
+    "failure_exception_type": "RuntimeError",
+    "app_server_initialize_completed": true,
+    "ephemeral_thread_created": true,
+    "runtime_status": "failed",
+    "tool_names": [],
+    "mcp_tools_error_category": "mcp_handshake",
+    "mcp_tools_error_summary": "MCP startup failed: handshaking with MCP server failed: connection closed: initialize response: connection closed: initialize response",
+    "mcp_child_report_error_category": "empty",
+    "mcp_child_report_observed": false,
+    "child_landlock_abi": "not_observed",
+    "child_auth_denial_observed": false,
+    "authenticated": false,
+    "model_selected": false,
+    "model_turn_started": false,
+    "app_server_process_returncode": null,
+    "probe_exit_code": 2,
+    "app_server_log_diagnostics": {
+      "classifier_version": "json-fields-near-terms-v2",
+      "files_seen": 4,
+      "bytes_read": 132978,
+      "truncated": false,
+      "categories": []
+    }
+  },
+  "external_requests": {
+    "npm_registry_package_retrieval": true,
+    "provider_authentication": false,
+    "model_or_inference": false,
+    "home_assistant": false,
+    "model_selected": false,
+    "model_turn_started": false
+  },
+  "diagnostic_follow_up": {
+    "code_commit": "3b8cced50af2a579287472fb764d44ea74684934",
+    "status": "run_on_native_x64_in_52099913226_child_report_unavailable",
+    "projection": "bounded category names, file count, byte count, and truncation state from temporary App Server log and stderr files; raw text is not retained",
+    "observed": {
+      "classifier_version": "json-fields-near-terms-v2",
+      "files_seen": 4,
+      "bytes_read": 132978,
+      "truncated": false,
+      "categories": []
+    },
+    "local_tests": {
+      "result": "pass",
+      "tests": 2,
+      "scope": "synthetic diagnostic classification and symlink rejection"
+    }
+  },
+  "interpretation": "The latest native Linux x86_64 run on stable Codex 0.180.0 completed initialize and ephemeral thread startup, then failed at MCP status with a sanitized initialize-response connection-closed error. No runtime tools or child boundary report were observed, so no child denial was proven. The separate host bubblewrap 0.11.1 marker probe passed although the direct unshare user-namespace check exited 1; this does not prove that the App Server MCP child used bubblewrap successfully. The JSON-field-separated diagnostic found no categories across 132,978 bytes of temporary logs. No provider auth, model selection, turn, inference, or HA request occurred. The project runtime pin remains unchanged.",
+  "standalone_bubblewrap_probe": {
+    "result": "pass",
+    "version": "bubblewrap 0.11.1",
+    "namespace_and_synthetic_marker_probe_exit_code": 0,
+    "synthetic_marker_readable_by_host": true,
+    "synthetic_marker_unavailable_in_probe_namespace": true,
+    "separate_unshare_user_namespace_probe_exit_code": 1
+  },
+  "follow_up_runs": [
+    {
+      "run_id": 52099913226,
+      "head_sha": "3b8cced50af2a579287472fb764d44ea74684934",
+      "job_id": 161098182526,
+      "run_url": "https://github.com/vypdev/habitat/actions/runs/52099913226",
+      "runtime_version": "codex-cli 0.180.0",
+      "model_selected": false,
+      "model_turn_started": false,
+      "authenticated": false,
+      "result": "fail",
+      "failure_stage": "mcp_status",
+      "failure_category": "mcp_child_report_unavailable",
+      "runtime_status": "failed",
+      "tool_names": [],
+      "mcp_tools_error_category": "mcp_handshake",
+      "mcp_child_report_error_category": "empty",
+      "child_report_observed": false,
+      "probe_exit_code": 2
+    }
+  ]
+}

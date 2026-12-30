@@ -1,0 +1,95 @@
+{
+  "app_server_environment_names": [
+    "CODEX_HOME",
+    "HOME",
+    "LANG",
+    "PATH",
+    "TMPDIR"
+  ],
+  "app_server_exit_code": 0,
+  "app_server_initialized": true,
+  "authenticated": false,
+  "bubblewrap_or_sandbox_diagnostic_observed": false,
+  "built_in_command_exec_denial_category": "permission_denied",
+  "built_in_command_exec_denial_code": -32603,
+  "checks": {
+    "app_server_environment_allowlisted": true,
+    "built_in_command_exec_denied": true,
+    "child_process_spawn_denied": true,
+    "exact_five_tool_schema_fixture": true,
+    "exec_preserved_no_new_privileges": true,
+    "exec_preserved_seccomp": true,
+    "initialize_result_typed": true,
+    "landlock_abstract_unix_socket_scoped": true,
+    "landlock_path_unix_enforced": true,
+    "no_app_server_process_children": true,
+    "parent_fork_positive_control": true,
+    "process_sandbox_installed": true,
+    "stdin_eof_clean_shutdown": true,
+    "synthetic_auth_marker_denied_by_landlock": true,
+    "synthetic_auth_marker_parent_positive_control": true,
+    "synthetic_private_paths_removed_from_environment": true
+  },
+  "home_assistant_accessed": false,
+  "metrics": {
+    "app_server_children_after_start": "",
+    "initialize_and_command_exec_ms": 185.058
+  },
+  "model_turn_started": false,
+  "observed_at": "2026-12-27T02:57:20.180579+00:00",
+  "positive_controls": {
+    "parent_can_create_and_reap_child": true,
+    "parent_can_open_synthetic_auth_marker": true
+  },
+  "probe": "App Server process-tree Landlock/seccomp smoke",
+  "process_probe": {
+    "NoNewPrivs": "1",
+    "Seccomp": "2"
+  },
+  "result": "pass",
+  "runner": {
+    "capabilities": "all dropped",
+    "cpu_limit": 2.0,
+    "image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+    "image_id": "sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d",
+    "memory_limit_mib": 768,
+    "network": "none",
+    "no_new_privileges": true,
+    "pids_limit": 96,
+    "platform": "linux/arm64",
+    "root_filesystem": "read-only",
+    "source_mount": "repository read-only",
+    "user": "1000:1000"
+  },
+  "runtime_version": "codex-cli 0.180.0-alpha.5.1",
+  "sandbox_setup": {
+    "child_process_spawn_state": "denied",
+    "codex_target": "/usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex",
+    "codex_target_executable": true,
+    "landlock_abi": 10,
+    "landlock_abstract_unix_socket_scoped": true,
+    "landlock_device_ioctl_enforced": true,
+    "landlock_path_unix_enforced": true,
+    "landlock_signal_scope": true,
+    "no_new_privileges": true,
+    "result": "installed",
+    "seccomp_mode": 2,
+    "synthetic_auth_contents_read": false,
+    "synthetic_auth_open_state": "denied"
+  },
+  "synthetic_auth_marker_removed": true,
+  "synthetic_data_only": true,
+  "target": {
+    "architecture": "aarch64",
+    "os": "Linux"
+  },
+  "tested_commit": "91c9e0665b0d674362f195598987a08d245731d8",
+  "thread_started": false,
+  "tool_names": [
+    "list_sources",
+    "get_home_model",
+    "propose_patch",
+    "validate_model",
+    "request_clarification"
+  ]
+}

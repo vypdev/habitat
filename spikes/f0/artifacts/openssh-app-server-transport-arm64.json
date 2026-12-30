@@ -4,14 +4,13 @@
   "active_ssh_session_exit_code_after_grant_revocation": 0,
   "app_server_environment_names": [
     "CODEX_HOME",
-    "CODEX_MANAGED_BY_NPM",
-    "CODEX_MANAGED_PACKAGE_ROOT",
     "HOME",
     "LANG",
     "PATH",
     "TMPDIR"
   ],
   "app_server_exit_code": 0,
+  "app_server_pid": 44,
   "app_server_uid": 1001,
   "bubblewrap_warning_observed": true,
   "checks": {
@@ -19,11 +18,22 @@
     "active_ssh_session_closed_when_core_ended_channel": true,
     "active_ssh_session_started_with_rotated_key": true,
     "active_ssh_session_survived_key_removal": true,
+    "app_server_auth_marker_denied": true,
     "app_server_clean_exit_after_stdin_eof": true,
     "app_server_environment_allowlisted": true,
+    "app_server_has_no_process_children": true,
+    "app_server_landlock_abstract_socket_scope": true,
+    "app_server_landlock_installed": true,
+    "app_server_landlock_unix_path_restriction": true,
+    "app_server_no_new_privileges_active_in_proc": true,
+    "app_server_pid_matches_launcher_report": true,
+    "app_server_process_creation_denied": true,
     "app_server_runs_as_worker_uid": true,
+    "app_server_seccomp_active_in_proc": true,
+    "app_server_seccomp_installed": true,
     "auth_file_absent_after_worker_session": true,
     "auth_file_absent_during_worker_session": true,
+    "built_in_command_exec_denied_by_process_sandbox": true,
     "cleanup_complete": true,
     "containers_non_privileged_read_only_cap_dropped": true,
     "core_initiated_ssh_channel_works_with_egress_policy": true,
@@ -33,10 +43,13 @@
     "docker_socket_not_mounted": true,
     "durable_broker_denied_revoked_grant": true,
     "durable_grant_accepted_before_cancel": true,
+    "dynamic_only_thread_started_without_inference": true,
+    "dynamic_tool_contract_registered_for_core_callbacks": true,
     "effective_sshd_settings_restricted": true,
     "egress_guard_has_only_net_admin": true,
     "egress_policy_rules_installed": true,
     "egress_policy_rules_reinstalled": true,
+    "exact_five_dynamic_tool_schemas_supplied": true,
     "grant_revocation_closed_active_ssh_channel": true,
     "grant_revocation_marked_synthetic_job_interrupted": true,
     "grant_revocation_recovered_after_storage_failure": true,
@@ -55,15 +68,23 @@
     "initialize_result_typed": true,
     "internal_network_has_no_ipv4_default_route": true,
     "internal_network_ipv6_disabled": true,
+    "isolated_dynamic_tool_policy_confirmed": true,
     "link_local_metadata_ssrf_blocked_before_worker_start": true,
     "mismatched_host_key_rejected": true,
     "network_directionality_gate_passed": true,
     "network_ipv6_disabled": true,
     "network_is_internal": true,
-    "no_account_model_thread_turn_or_app_server_tool_rpc_sent": true,
+    "no_auth_model_catalog_or_turn_started": true,
     "no_ha_or_household_data_used": true,
     "old_client_key_rejected_after_rotation": true,
     "old_host_key_pin_rejected_after_rotation": true,
+    "pairing_allows_only_one_active_worker_per_home": true,
+    "pairing_code_not_persisted": true,
+    "pairing_code_scoped_to_one_home_and_worker": true,
+    "pairing_code_single_use": true,
+    "pairing_revocation_blocks_reconnect": true,
+    "pairing_revocation_closed_active_session": true,
+    "pairing_revocation_persisted_in_core_registry": true,
     "pty_request_denied": true,
     "remote_command_overridden_by_forced_command": true,
     "remote_root_login_rejected": true,
@@ -117,7 +138,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-57839-1798314084",
+      "network_mode": "habitat-f0-ssh-68367-1798341762",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 1000
@@ -129,7 +150,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-57839-1798314084",
+      "network_mode": "habitat-f0-ssh-68367-1798341762",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 0
@@ -139,7 +160,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-57839-1798314084",
+      "network_mode": "habitat-f0-ssh-68367-1798341762",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 1000
@@ -149,7 +170,7 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "habitat-f0-ssh-57839-1798314084",
+      "network_mode": "habitat-f0-ssh-68367-1798341762",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 1000
@@ -163,13 +184,20 @@
       "cap_drop_all": true,
       "docker_socket_mounted": false,
       "host_ports_published": false,
-      "network_mode": "container:69effa2dc8fd48c72123001d4e7f89ad23f7af6abd3885443edaddb91860558b",
+      "network_mode": "container:11ff2afeb33aadddfe05f350638cb63928722aafcd7e1493dda5cffc53689ece",
       "privileged": false,
       "read_only_rootfs": true,
       "uid": 0
     }
   },
   "core_uid": 1000,
+  "dynamic_tool_names": [
+    "list_sources",
+    "get_home_model",
+    "propose_patch",
+    "validate_model",
+    "request_clarification"
+  ],
   "effective_sshd_settings": {
     "allowagentforwarding": "no",
     "allowtcpforwarding": "no",
@@ -262,7 +290,8 @@
     "platformOs",
     "userAgent"
   ],
-  "initialize_round_trip_ms": 285.231,
+  "initialize_round_trip_ms": 378.888,
+  "isolated_dynamic_tools_confirmed": true,
   "model_catalog_requested": false,
   "model_selected": false,
   "network": {
@@ -278,10 +307,32 @@
     "passed": true,
     "positive_controls": "temporary exact destination exceptions proved Core, HA, LAN, and internal DNS reachability before Worker creation"
   },
-  "observed_at": "2026-12-26T19:41:24.562554+00:00",
+  "non_artifact_source_tree_clean_before_artifact_write": true,
+  "observed_at": "2026-12-27T03:22:42.200660+00:00",
+  "pairing_revocation": {
+    "active_session_close_exit_code": 0,
+    "active_session_closed_by_coordinator": true,
+    "active_session_survived_registry_revoke": false,
+    "new_sessions_denied": true,
+    "registered_sessions_after_revoke": 0,
+    "state_persisted": true
+  },
   "probe": "OpenSSH host-pinned stdio App Server protocol prototype",
+  "process_sandbox": {
+    "app_server_pid": 44,
+    "child_process_creation_denied": true,
+    "landlock_abi": 10,
+    "landlock_abstract_unix_socket_scoped": true,
+    "landlock_path_unix_enforced": true,
+    "no_new_privileges": true,
+    "result": "pass",
+    "seccomp_mode": 2,
+    "synthetic_auth_marker_denied": true
+  },
   "protocol_methods_sent": [
     "initialize",
+    "command/exec",
+    "thread/start",
     "initialized"
   ],
   "provider_authenticated": false,
@@ -289,22 +340,51 @@
     "containers": {
       "core": {
         "cpu_percent": "0.00%",
-        "memory_percent": "2.16%",
-        "memory_usage_and_limit": "2.77MiB / 128MiB",
+        "memory_percent": "2.37%",
+        "memory_usage_and_limit": "3.027MiB / 128MiB",
         "pids": "4"
       },
       "worker": {
-        "cpu_percent": "0.11%",
-        "memory_percent": "3.12%",
-        "memory_usage_and_limit": "15.95MiB / 512MiB",
-        "pids": "25"
+        "cpu_percent": "0.08%",
+        "memory_percent": "4.03%",
+        "memory_usage_and_limit": "20.61MiB / 512MiB",
+        "pids": "37"
       }
     },
-    "state": "after_initialize_before_stdin_eof"
+    "state": "after_dynamic_thread_start_before_stdin_eof"
   },
   "result": "pass",
   "runtime_version": "codex-cli 0.180.0-alpha.5.1",
-  "scope": "Linux ARM64 synthetic OpenSSH and egress-guard prototype using cached images only. The guard installed IPv4/IPv6 input, output, and forward default-drop rules before Worker creation and on restart; after guard failure the Worker was explicitly restarted into the protected namespace. Temporary exact-destination exceptions let positive controls reach synthetic Core, HA, LAN, and Docker internal DNS before the exceptions were removed. New direct and DNS-resolved SSRF connections to controls and link-local metadata were denied. Core SSH stdio completed initialize/initialized after recovery. Synthetic client-key rotation rejected the old key, accepted the replacement, and denied new sessions after removal; synthetic Worker host-key rotation rejected the old Core pin and accepted the new pin after update. An active session survived key removal, then a synthetic durable Core grant revocation denied further broker calls and closed the session cleanly, classifying the job as interrupted. When durable grant revocation storage failed, the SSH session still closed and the ledger kept a cancel_requested barrier that rejected retry; after storage recovered, the grant was revoked. Remote root login was rejected. This is not product Core integration or a streaming-turn cancellation test. No provider auth, model inference or App Server tool RPC, actual HA, household data, package download, external provider egress, or integrated deployment was tested.",
+  "sandbox_runtime": {
+    "copied_file_hashes": {
+      "/usr/bin/python3.14": {
+        "matches_pinned_codex_image": true,
+        "sha256": "42161e708736a2ad9d5e82e4ef16f1316c552e13c907caa081f0d0083053ea06"
+      },
+      "/usr/lib/libffi.so.8": {
+        "matches_pinned_codex_image": true,
+        "sha256": "4ce7aa59e38268eb981bf0748bea41b732290a760400297687a2b4b75a184a8c"
+      },
+      "/usr/lib/libpython3.14.so.1.0": {
+        "matches_pinned_codex_image": true,
+        "sha256": "cb623b8dcfa000ad558799efc14af7a8e54d1ee2ffc2d2a7767a326316d2f015"
+      }
+    },
+    "libffi_license": "MIT",
+    "libffi_package_build_commit": "45a0d26f95d0df04a333893536665219275ad52f",
+    "libffi_package_checksum": "Q1sc3AiUJZRAFqZOZtuMs3tbODSPg=",
+    "libffi_package_version": "3.8.3-r0",
+    "libffi_source_image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+    "python_license": "PSF-2.0",
+    "python_package_build_commit": "a236c40e8ae87b0ec49acbff9ea31bca56d76add",
+    "python_package_checksum": "Q1FTPvhvM289YsZWnQQhw++I+vzYA=",
+    "python_package_version": "3.14.11-r0",
+    "python_source_image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+    "python_source_image_id": "sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d",
+    "python_version": "Python 3.14.11",
+    "worker_image_copy_only": true
+  },
+  "scope": "Linux ARM64 synthetic OpenSSH and egress-guard prototype using cached images only. The guard installed IPv4/IPv6 input, output, and forward default-drop rules before Worker creation and on restart; after guard failure the Worker was explicitly restarted into the protected namespace. Temporary exact-destination exceptions let positive controls reach synthetic Core, HA, LAN, and Docker internal DNS before the exceptions were removed. New direct and DNS-resolved SSRF connections to controls and link-local metadata were denied. Core SSH stdio completed initialize/initialized after recovery. Synthetic client-key rotation rejected the old key, accepted the replacement, and denied new sessions after removal; synthetic Worker host-key rotation rejected the old Core pin and accepted the new pin after update. The test-only pairing coordinator removed new-session authorization before persisting revocation, then closed every registered active channel; pairing-storage failure also closed registered channels. This is not product Core integration. Separately, an active session survived authorized_keys removal until synthetic durable Core grant revocation denied further broker calls and closed that channel, classifying the job as interrupted. When durable grant revocation storage failed, the SSH session still closed and the ledger kept a cancel_requested barrier that rejected retry; after storage recovered, the grant was revoked. Remote root login was rejected. This is not product Core integration or a streaming-turn cancellation test. Before the App Server binary exec, the forced-command launcher applied Landlock ABI 10 and seccomp; a synthetic auth marker outside the worker runtime tree was denied, process creation was denied, and a synthetic command/exec RPC failed with permission denied. The runtime environment was allowlisted and no HA token names were present. A dynamic-only thread registered exactly five typed broker tools and confirmed the isolatedDynamicTools policy; no model inference or App Server-originated item/tool/call request was observed. Core's dispatcher has separate unit coverage for scoped, expired, and revoked grants, but the live callback over SSH remains unqualified. Child creation is denied, so this path intentionally does not launch MCP or built-in command children. No provider auth, actual HA, household data, package download, external provider egress, or integrated deployment was tested.",
   "source_images": {
     "codex_image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
     "codex_image_id": "sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d",
@@ -313,7 +393,7 @@
     "openssh_license_tag": "SSH-OpenSSH",
     "openssh_server_package": "10.3_p1-r2",
     "openssh_version": "OpenSSH_10.3p1, OpenSSL 3.5.10 1 Dec 2026",
-    "prototype_image_id": "sha256:43a94965be1e8605b6092ff39841144a3a03d6416887601fc0dd77d8b03c439f"
+    "prototype_image_id": "sha256:78a33090effacb4b0e9112f1be5df000649e050fae5ce8a982f8faa8a0773b82"
   },
   "ssh_client_stderr_class": "bubblewrap_not_on_path",
   "synthetic_job_state_after_grant_revocation": "interrupted",
@@ -322,8 +402,11 @@
     "docker_version": "29.8.2",
     "requested_platform": "linux/arm64"
   },
-  "thread_started": false,
+  "tested_commit": "83ee7e5f2dcdffb8ec68edd0ace79649e67ce475",
+  "thread_id_present": true,
+  "thread_started": true,
   "tool_calls": 0,
+  "tool_rpc_requests": 1,
   "turn_started": false,
   "worker_dns_ssrf": {
     "dns_alias_resolved": true,
@@ -339,6 +422,18 @@
   "worker_ingress_from_non_core_controls": {
     "ha": true,
     "lan": true
+  },
+  "worker_pairing": {
+    "core_key_fingerprint": "SHA256:B3coqdu00Zx62bPm2z8AbABusaqED2fSDeEtF2LqqxY",
+    "generation": 1,
+    "generation_after_revocation": 4,
+    "home_id": "home-synth-01",
+    "parent_directory_mode": "0o700",
+    "state_after_revocation": "revoked",
+    "state_file_mode": "0o600",
+    "synthetic": true,
+    "worker_host_key_fingerprint": "SHA256:izOinHL1W5KonbscOcqoL/bwV4X0FWQoE++9NIIaqts",
+    "worker_id": "worker-68367-1798341762"
   },
   "worker_running_after_guard_failure": true,
   "worker_running_after_guard_restart": true,

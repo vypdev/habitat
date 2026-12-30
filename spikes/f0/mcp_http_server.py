@@ -14,6 +14,7 @@ import os
 import pathlib
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from socketserver import TCPServer
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -259,6 +260,14 @@ class Handler(BaseHTTPRequestHandler):
 class Server(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = False
+
+    def server_bind(self) -> None:
+        # HTTPServer.server_bind calls socket.getfqdn() after binding. On the
+        # restricted Darwin child path that reverse lookup can outlast startup;
+        # this synthetic adapter only needs the literal bound address.
+        TCPServer.server_bind(self)
+        self.server_name = str(self.server_address[0])
+        self.server_port = int(self.server_address[1])
 
 
 def bind_address(internal_network: bool) -> str:

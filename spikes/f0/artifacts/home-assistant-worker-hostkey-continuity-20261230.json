@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "observed_at_utc": "2026-12-30T11:56:51Z",
+  "probe": "Read-only DNS, TCP/22, and Ed25519 host-key continuity check from the authenticated Home Assistant Green Terminal & SSH add-on to ubuntu.runner",
+  "qualification": "PASS for hostname resolution, TCP/22 reachability, and equality with the previously observed Ed25519 host-key fingerprint; no SSH authentication, SSH session, Worker, or deployment qualification.",
+  "home_assistant_runtime": {
+    "machine": "green",
+    "operating_system": "Home Assistant OS 18.4",
+    "core": "2026.12.3",
+    "supervisor": "2026.12.4"
+  },
+  "target": {
+    "hostname": "ubuntu.runner",
+    "resolved_address_recorded": false,
+    "current_host_key_fingerprint_recorded": false
+  },
+  "checks": {
+    "hostname_resolution_succeeded": true,
+    "tcp_port_22_open": true,
+    "current_host_key_matches_prior_observation": true,
+    "ssh_authentication_attempted": false,
+    "ssh_session_opened": false,
+    "app_server_started": false,
+    "home_assistant_api_accessed": false,
+    "entity_state_read": false,
+    "service_invoked": false,
+    "installation_or_configuration_changed": false
+  },
+  "comparison_reference": "spikes/f0/artifacts/home-assistant-worker-ssh-reachability-20261228.json",
+  "limitations": [
+    "The current fingerprint matches the prior Home Assistant observation, which had matched a runner-local Ed25519 key in workflow run 52186776222; this check did not compare against the current runner instance.",
+    "Host-key persistence across runner restart or replacement was not tested.",
+    "TCP/22 and host-key continuity do not establish the daemon's effective authorized-keys path, restricted login, typed Worker channel, or HAOS deployment qualification."
+  ]
+}

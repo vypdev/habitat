@@ -1,0 +1,44 @@
+{
+  "container": {
+    "capabilities": "all dropped",
+    "cpu_limit": 1,
+    "image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+    "image_id": "sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d",
+    "memory_limit_mib": 256,
+    "network": "none",
+    "no_new_privileges": true,
+    "pids_limit": 32,
+    "root_filesystem": "read-only",
+    "source_mount": "repository read-only",
+    "tmpfs": "/tmp, 64 MiB, noexec,nosuid",
+    "uid_gid": "1000:1000"
+  },
+  "docker": {
+    "client_version": "29.8.2",
+    "daemon_version": "29.8.2"
+  },
+  "first_attempt": {
+    "exit_code": 1,
+    "reason": "default Node entrypoint could not find /workspace/security_denial_probe.mjs; Python tests did not start"
+  },
+  "image_entrypoint_overridden": "python",
+  "observed_on": "2026-12-27",
+  "python_runtime": "3.14.11",
+  "result": "pass",
+  "runner": {
+    "architecture": "aarch64",
+    "kernel": "7.2.12-orbstack-00394-gbecdd6130068",
+    "os": "Linux",
+    "platform": "OrbStack ARM64"
+  },
+  "scope": "Synthetic Python unit tests only. No Codex App Server, provider authentication, model, inference, Home Assistant request, or external network access.",
+  "test_command": "python -m unittest -q test_app_server_mcp_probe test_mcp_landlock_launcher",
+  "test_modules": [
+    "test_app_server_mcp_probe",
+    "test_mcp_landlock_launcher"
+  ],
+  "tests_run": 23,
+  "tests_skipped": 0,
+  "duration_seconds": 0.688,
+  "tested_commit": "f7d9a69a3ffaa3e272cdd07ad47930e6d5e0974a"
+}

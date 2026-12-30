@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "probe_name": "f0_synthetic_standard_library_suite",
+  "workflow_run_id": 52702152996,
+  "workflow_run_url": "https://github.com/vypdev/habitat/actions/runs/52702152996",
+  "run_number": 275,
+  "job_id": 163103911022,
+  "event": "workflow_dispatch",
+  "head_branch": "f0/openssh-pairing-pr-tests",
+  "head_sha": "56615a03b551de669cf0378fbada138f334f98a8",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "native_runner": true,
+    "runner_name": "ubuntu-runner-3",
+    "runner_group": "vypdev",
+    "python": "3.11.17"
+  },
+  "suite": {
+    "result": "pass",
+    "tests_run": 288,
+    "passed": 287,
+    "skipped": 1,
+    "skip_reason": "raster rendering requires macOS sips",
+    "elapsed_seconds": 2.398
+  },
+  "optional_probe_inputs": "false",
+  "provider_authentication": false,
+  "model_catalog_requested": false,
+  "inference": false,
+  "home_assistant_access": false,
+  "runner_process_egress_isolated": false,
+  "interpretation": "The native Linux x86_64 synthetic standard-library suite passed 287 tests; one macOS-only raster test was skipped. This is synthetic suite evidence only and does not qualify a runtime, child isolation, resource budget, or deployment. No provider authentication, model catalog, inference, or Home Assistant access occurred."
+}

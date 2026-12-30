@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "probe_name": "codex_alpha_0.181.0-alpha.33_native_linux_x64_thread_start",
+  "workflow_run_id": 52591229626,
+  "workflow_run_url": "https://github.com/vypdev/habitat/actions/runs/52591229626",
+  "run_number": 243,
+  "job_id": 162735673017,
+  "event": "workflow_dispatch",
+  "head_branch": "f0/openssh-pairing-pr-tests",
+  "head_sha": "18a112bd02885fc6988e9d8b452525d083aa7f5f",
+  "started_at_utc": "2026-12-29T18:58:13Z",
+  "completed_at_utc": "2026-12-29T19:03:04Z",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "native_runner": true,
+    "runner_group": "vypdev",
+    "runner_name": "ubuntu-runner-3",
+    "python": "3.11.17",
+    "node": "24.20.0",
+    "npm": "11.19.0",
+    "bubblewrap": "0.11.1"
+  },
+  "synthetic_suite": {
+    "result": "pass",
+    "tests_run": 276,
+    "passed": 275,
+    "skipped": 1,
+    "skip_reason": "raster rendering requires macOS sips",
+    "elapsed_seconds": 2.92
+  },
+  "alpha_package": {
+    "result": "installed",
+    "version": "0.181.0-alpha.33",
+    "platform_package": "0.181.0-alpha.33-linux-x64",
+    "registry": "https://registry.npmjs.org",
+    "resolved_package_count": 7,
+    "installed_package_count": 2,
+    "lifecycle_scripts": "disabled",
+    "package_lock_sha256": "7558194486902c2c4983030ed680a2d956b983dc16f1ea93b07d44bea6a7ac28",
+    "package_and_notice_inventory": "completed"
+  },
+  "probe": {
+    "result": "pass",
+    "runtime_version": "codex-cli 0.181.0-alpha.33",
+    "initialize_round_trip_ms": 138.868,
+    "protocol_methods_sent": [
+      "initialize",
+      "initialized",
+      "thread/start"
+    ],
+    "thread_started": true,
+    "exact_dynamic_broker_tool_schemas_supplied": [
+      "list_sources",
+      "get_home_model",
+      "propose_patch",
+      "validate_model",
+      "request_clarification"
+    ],
+    "runtime_confirmed_dynamic_tool_schemas": true,
+    "tool_calls": 0,
+    "turn_started": false,
+    "model_catalog_requested": false,
+    "authenticated": false,
+    "home_assistant_access": false,
+    "selected_checks": {
+      "outer_user_mount_pid_ipc_network_and_uts_namespaces_separate": true,
+      "only_loopback_interface_present": true,
+      "ipv4_and_ipv6_external_routes_absent": true,
+      "synthetic_auth_file_unreachable": true,
+      "synthetic_auth_file_removed_after_stop": true,
+      "app_server_environment_allowlisted": true,
+      "home_assistant_token_names_absent": true,
+      "docker_socket_absent": true,
+      "no_tool_child_processes_started": true,
+      "clean_app_server_exit": true
+    }
+  },
+  "cleanup": "pass",
+  "runner_process_egress_isolated": false,
+  "authorization_consumed": true,
+  "retry_performed": false,
+  "stable_codex_pin_changed": false,
+  "interpretation": "This is a bounded no-auth, no-model protocol startup pass for alpha 0.181.0-alpha.33 on one native Linux x86_64 runner. It confirms initialize, initialized, and ephemeral thread/start under the tested outer Bubblewrap setup and selected synthetic controls. No model turn or tool child ran. It does not qualify every built-in or MCP child, runner egress, provider inference, an integrated Worker, standalone Compose, or HAOS; the prior stable 0.180.0 namespace_setup failure remains unexplained and the cause is unconfirmed. F0 remains NO-GO."
+}

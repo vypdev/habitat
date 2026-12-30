@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "probe_name": "f0_native_linux_x64_vm_and_container_host_preflight",
+  "workflow_run_id": 52734455924,
+  "workflow_run_url": "https://github.com/vypdev/habitat/actions/runs/52734455924",
+  "run_number": 290,
+  "job_id": 163212042757,
+  "event": "workflow_dispatch",
+  "head_branch": "f0/openssh-pairing-pr-tests",
+  "head_sha": "37d8bc8e23bb8fa2b641497e05d3f4f6a693a1da",
+  "started_at_utc": "2026-12-30T10:50:45Z",
+  "completed_at_utc": "2026-12-30T10:50:49Z",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "native_runner": true,
+    "runner_name": "ubuntu-runner-3",
+    "runner_group": "vypdev"
+  },
+  "cpu_virtualization_extension_present": true,
+  "kvm_device": {
+    "present": true,
+    "character_device": true,
+    "readable": false,
+    "writable": false
+  },
+  "tun_device": {
+    "present": true,
+    "character_device": true,
+    "readable": true,
+    "writable": true
+  },
+  "tools_available": {
+    "qemu_system_x86_64": false,
+    "qemu_img": false,
+    "libvirt_virsh": false,
+    "virt_install": false,
+    "docker_cli": false,
+    "podman_cli": false,
+    "nerdctl_cli": false
+  },
+  "accelerated_qemu_candidate": false,
+  "cpu_profile": {
+    "vendor_id": "AuthenticAMD",
+    "model_name": "AMD Ryzen 7 7730U with Radeon Graphics",
+    "relevant_flags": ["aes", "avx", "avx2", "bmi1", "bmi2", "fma", "sse", "sse2", "sse4_1", "sse4_2"],
+    "logical_cpu_count": 8,
+    "available_cpu_affinity_count": 8,
+    "cgroup_limits": {}
+  },
+  "scope": {
+    "vm_created": false,
+    "container_created": false,
+    "daemon_contacted": false,
+    "external_network_requested": false,
+    "host_policy_changed": false
+  },
+  "synthetic_suite": {
+    "result": "pass",
+    "tests_run": 292,
+    "passed": 291,
+    "skipped": 1,
+    "skip_reason": "macOS-only raster test",
+    "elapsed_seconds": 2.614,
+    "runner_name": "ubuntu-runner-3",
+    "runner_group": "vypdev",
+    "python": "3.11.17"
+  },
+  "result": "blocked_host_prerequisites",
+  "interpretation": "This second sampled native x64 runner exposes a CPU virtualization extension and a KVM character device, but the runner user cannot read or write /dev/kvm. QEMU/libvirt and container CLIs are absent. The preflight created no VM or container, contacted no daemon or external network, and changed no host policy. The runner cannot currently host the proposed VM or Docker-based standalone qualification without host provisioning or access changes."
+}

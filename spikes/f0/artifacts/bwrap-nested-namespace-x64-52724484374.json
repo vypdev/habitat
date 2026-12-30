@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "workflow_run_id": 52724484374,
+  "workflow_run_url": "https://github.com/vypdev/habitat/actions/runs/52724484374",
+  "run_number": 284,
+  "job_id": 163178351293,
+  "event": "workflow_dispatch",
+  "head_branch": "f0/openssh-pairing-pr-tests",
+  "head_sha": "e582b32832f0a96231d3c9dfdc58519e8c3110d1",
+  "probe": "direct versus nested unprivileged Bubblewrap namespace setup",
+  "result": "diagnostic_completed",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "native_runner": true,
+    "runner_name": "ubuntu-runner-3",
+    "runner_group": "vypdev",
+    "python": "3.11.17",
+    "bubblewrap_version": "0.11.1",
+    "host_euid_is_root": false
+  },
+  "controls": {
+    "direct_bubblewrap": {
+      "exit_code": 0,
+      "stderr_category": "empty",
+      "timed_out": false
+    },
+    "outer_bubblewrap": {
+      "exit_code": 0,
+      "stderr_category": "empty",
+      "timed_out": false,
+      "effective_capabilities_empty": true,
+      "apparmor_profile_category": "unpriv_bwrap"
+    },
+    "host_user_namespace": {
+      "available": true,
+      "exit_code": 1,
+      "stderr_category": "namespace_setup",
+      "errno": "EPERM",
+      "timed_out": false
+    },
+    "nested_user_namespace": {
+      "available": true,
+      "exit_code": 1,
+      "stderr_category": "namespace_setup",
+      "stderr_signature": "user_namespace_permission_denied",
+      "timed_out": false
+    }
+  },
+  "host_namespace_policy": {
+    "apparmor_restrict_unprivileged_userns": 1,
+    "max_user_namespaces": 65753,
+    "unprivileged_userns_clone": 1
+  },
+  "inner_namespace_policy": {
+    "apparmor_restrict_unprivileged_userns": 1,
+    "max_user_namespaces": 2147483647,
+    "unprivileged_userns_clone": 1
+  },
+  "nested_variants": {
+    "full": "user_namespace_permission_denied",
+    "user_ipc_no_proc": "user_namespace_permission_denied",
+    "user_net_no_proc": "user_namespace_permission_denied",
+    "user_only_no_proc": "user_namespace_permission_denied",
+    "user_only_with_proc": "user_namespace_permission_denied",
+    "user_pid_no_proc": "user_namespace_permission_denied",
+    "user_uts_no_proc": "user_namespace_permission_denied"
+  },
+  "proc_mount_summary": {
+    "available": true,
+    "entry_count": 15,
+    "proc_mount_count": 1,
+    "proc_mount_type": "proc",
+    "proc_mount_root_is_slash": true,
+    "proc_mount_read_only": false,
+    "proc_submount_count": 0,
+    "known_proc_overmounts": {
+      "cmdline": false,
+      "kcore": false,
+      "keys": false,
+      "kmsg": false,
+      "scsi": false,
+      "sysrq_trigger": false,
+      "timer_list": false
+    },
+    "raw_mountinfo_retained": false
+  },
+  "scope": {
+    "codex_started": false,
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference_started": false,
+    "home_assistant_accessed": false,
+    "external_network_requested": false,
+    "host_policy_changed": false,
+    "runner_process_egress_isolated": false,
+    "raw_stdout_retained": false,
+    "raw_stderr_retained": false
+  },
+  "interpretation": "On the sampled ubuntu-runner-3 host, direct and outer Bubblewrap controls passed, while host and all seven nested user-namespace variants failed with EPERM/user_namespace_permission_denied. The sampled AppArmor sysctl and inner profile category are consistent with an unprivileged user-namespace restriction, but active host profiles were unavailable and causality is not established. No Codex child ran. This is diagnostic evidence only and does not qualify child isolation or a deployment; F0 remains NO-GO."
+}

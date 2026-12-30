@@ -8,7 +8,7 @@
     "inference": false,
     "model_turn_started": false,
     "temporary_networks_removed": true,
-    "test_count": 9
+    "test_count": 10
   },
   "cleanup": {
     "leftover_containers": 0,
@@ -27,14 +27,15 @@
     "workspace_mount_read_only": true
   },
   "image": "habitat-f0-codex-security:0.180.0-alpha.5.1-arm64",
+  "image_digest": "sha256:76de5fc0859db3ed347908ab2436fbaf71ba126d1abb5e4554fa8abfaf36f66d",
   "limitations": [
     "Synthetic lifecycle and broker-state spikes only; not integrated with the App Server or product jobs.",
     "This does not qualify App Server child isolation or a Habitat deployment."
   ],
   "metrics": {
-    "test_duration_seconds": 0.124
+    "test_duration_seconds": 0.117
   },
-  "observed_at": "2026-12-25T20:05:18.599911+00:00",
+  "observed_at": "2026-12-27T10:30:22.872015+00:00",
   "probe": "synthetic F0 job lifecycle tests with durable broker recovery on standalone Compose target",
   "result": "pass",
   "target": {
@@ -69,6 +70,10 @@
     },
     {
       "name": "test_revocation_failure_leaves_durable_cancel_barrier",
+      "result": "ok"
+    },
+    {
+      "name": "test_synthetic_sqlite_backup_restore_revokes_orphaned_grant_without_auth_secret",
       "result": "ok"
     },
     {

@@ -18,6 +18,10 @@ import time
 
 
 CODEX = pathlib.Path(os.environ.get("HABITAT_F0_CODEX", "/usr/local/bin/codex"))
+CODEX_VERSION_PROFILES = {
+    "legacy_alpha_0_180_0_5_1": "codex-cli 0.180.0-alpha.5.1",
+    "stable_0_180_0": "codex-cli 0.180.0",
+}
 CODEX_HOME = pathlib.Path(os.environ.get("CODEX_HOME", "/run/f0-protocol/codex-home"))
 HOME = pathlib.Path(os.environ.get("HOME", "/run/f0-protocol/home"))
 TMPDIR = pathlib.Path(os.environ.get("TMPDIR", "/run/f0-protocol/tmp"))
@@ -33,6 +37,16 @@ SAFE_ENV = {
     "LANG": "C.UTF-8",
     "CODEX_HOME": str(CODEX_HOME),
 }
+
+
+def expected_codex_cli_version(profile: str | None = None) -> str:
+    selected = profile or os.environ.get(
+        "HABITAT_F0_CODEX_PROFILE", "legacy_alpha_0_180_0_5_1"
+    )
+    expected = CODEX_VERSION_PROFILES.get(selected)
+    if expected is None:
+        raise RuntimeError("unsupported_codex_version_profile")
+    return expected
 
 
 def read_response(process: subprocess.Popen[bytes], request_id: int, timeout: float) -> dict:
@@ -133,7 +147,7 @@ def main() -> int:
         )
         report["version_command_exit_code"] = version.returncode
         report["runtime_version"] = version.stdout.decode("utf-8", errors="replace").strip()[:100]
-        expected_version = "codex-cli 0.180.0-alpha.5.1"
+        expected_version = expected_codex_cli_version()
         report["checks"]["pinned_cli_version_available"] = (
             version.returncode == 0 and report["runtime_version"] == expected_version
         )

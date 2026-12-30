@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "probe": "worker-pairing-revoke-store-failure",
+  "status": "pass",
+  "scope": "synthetic test-only SQLite pairing registry and in-process session coordinator",
+  "source_commit": "00d0403",
+  "target": {
+    "os": "macOS 27.3.1",
+    "architecture": "ARM64",
+    "python": "3.14.6"
+  },
+  "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v test_worker_pairing",
+  "working_directory": "spikes/f0",
+  "result": {
+    "tests_run": 16,
+    "passed": 16,
+    "failed": 0,
+    "errors": 0,
+    "duration_seconds": 0.069
+  },
+  "covered_behaviors": [
+    "missing pairing database during revoke",
+    "private-store mode failure during revoke",
+    "existing registered session is closed",
+    "new session registration is blocked while revocation is pending",
+    "reconciliation revokes the exact original generation after store recovery",
+    "revoked identity cannot be re-registered or revive its grant",
+    "stale generation conflict leaves the current session and scope intact"
+  ],
+  "limitations": [
+    "The admission barrier is in memory in this test adapter.",
+    "Product Core persistence across restart, product channel integration, private-key recovery, backup/restore, and deployment qualification are not established.",
+    "No provider authentication, inference, Home Assistant request, household data, Docker daemon, or external network request was used."
+  ]
+}

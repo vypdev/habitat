@@ -26,6 +26,9 @@ for block in open("/lib/apk/db/installed", errors="replace").read().split("\n\n"
         apk.append({
             "name": record["P"][0],
             "version": record.get("V", [None])[0],
+            "architecture": record.get("A", [None])[0],
+            "apk_checksum": record.get("C", [None])[0],
+            "build_commit": record.get("c", [None])[0],
             "origin": record.get("o", [None])[0],
             "url": record.get("U", [None])[0],
             "license": record.get("L", [None])[0],
@@ -174,9 +177,23 @@ def main() -> int:
         capture_output=True,
         text=True,
     )
+    image_id = subprocess.run(
+        ["docker", "image", "inspect", "--format", "{{.Id}}", IMAGE],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    image_platform = subprocess.run(
+        ["docker", "image", "inspect", "--format", "{{.Os}}/{{.Architecture}}", IMAGE],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
     report = {
         "observed_at_utc": datetime.now(timezone.utc).isoformat(),
         "image": IMAGE,
+        "image_id": image_id,
+        "image_platform": image_platform,
         "base_image": BASE_IMAGE,
         "inspection": {
             "network": "none",

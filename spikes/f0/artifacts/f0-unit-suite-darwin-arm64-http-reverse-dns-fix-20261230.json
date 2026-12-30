@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-30",
+  "target": {
+    "os": "Darwin",
+    "os_version": "27.3.1",
+    "architecture": "arm64",
+    "python_version": "3.14.6",
+    "execution": "local synthetic suite with loopback access"
+  },
+  "change": {
+    "files": [
+      "spikes/f0/mcp_http_server.py",
+      "spikes/f0/test_mcp_http.py"
+    ],
+    "summary": "The synthetic HTTP server now calls TCPServer.server_bind directly and records the literal bound address, avoiding HTTPServer's implicit socket.getfqdn reverse lookup.",
+    "regression_test": "test_server_bind_does_not_perform_reverse_dns patches socket.getfqdn to raise and confirms the listener still binds and records its port."
+  },
+  "diagnostic": {
+    "parent_loopback_bind": "pass",
+    "child_stage_before_fix": [
+      "child_started",
+      "module_import_complete",
+      "constructor_begin",
+      "bind_begin"
+    ],
+    "child_alive_after_ms_before_cleanup": 2000,
+    "same_child_with_socket_getfqdn_stubbed": {
+      "constructor_completed": true,
+      "child_exit_code": 0
+    },
+    "interpretation": "The bounded before/after control isolates the Darwin child startup stall to the HTTPServer.server_bind path around its reverse-name lookup. This is a local synthetic diagnosis; it does not establish a general platform networking cause."
+  },
+  "focused_tests": {
+    "command": "cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v test_mcp_http.McpHttpTests.test_server_bind_does_not_perform_reverse_dns test_mcp_http.McpHttpTests.test_bearer_auth_initialize_and_exact_tool_catalog",
+    "tests_run": 2,
+    "passed": 2,
+    "failed": 0,
+    "duration_seconds": 0.236
+  },
+  "suite": {
+    "command": "cd spikes/f0 && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v",
+    "tests_run": 287,
+    "passed": 286,
+    "skipped": 1,
+    "skipped_test": "Linux-only kernel enforcement test",
+    "failed": 0,
+    "duration_seconds": 2.934
+  },
+  "scope": {
+    "synthetic_data_only": true,
+    "provider_authentication": false,
+    "model_catalog_or_inference": false,
+    "home_assistant_api": false,
+    "household_data": false,
+    "external_egress_isolation_enforced": false,
+    "deployment_qualification": false
+  },
+  "interpretation": "The synthetic Darwin ARM64 standard-library suite now passes after removing implicit reverse DNS from the local HTTP server bind path. This closes the recorded local suite failure only; it does not qualify the Worker, process egress, child isolation, OrbStack Compose, HAOS, or either deployment topology. F0 remains NO-GO."
+}

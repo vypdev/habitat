@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "probe": "stable Codex default permission profile synthetic auth denial",
+  "date": "2026-12-28",
+  "workflow": {
+    "run_id": 52286683945,
+    "job_id": 161699789484,
+    "head_sha": "d5fb80d4227bee94bf3f0d0c0e22e30bfe1107a7",
+    "workflow_result": "success",
+    "native_runner_group": "vypdev"
+  },
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "python": "3.11.17",
+    "bubblewrap": "0.11.1"
+  },
+  "runtime": {
+    "codex": "codex-cli 0.180.0",
+    "node": "v24.20.0",
+    "package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+    "package_registry": "https://registry.npmjs.org"
+  },
+  "suite": {
+    "tests_run": 252,
+    "skipped": 1,
+    "failures": 0,
+    "errors": 0,
+    "duration_seconds": 2.459
+  },
+  "fixture": {
+    "synthetic_only": true,
+    "provider_authentication": false,
+    "model_catalog_requested": false,
+    "inference_started": false,
+    "home_assistant_access": false,
+    "ha_jobs": "skipped",
+    "runner_process_egress_isolated": false
+  },
+  "configuration": {
+    "default_permission_profile": "f0-isolation",
+    "profile_extends": ":read-only",
+    "denied_filesystem_root": "CODEX_HOME",
+    "app_server_environment_names": ["CODEX_HOME", "HOME", "LANG", "PATH"],
+    "experimental_initialize_capability": false,
+    "thread_profile_selector": false,
+    "thread_sandbox_override": false,
+    "command_sandbox_override": false
+  },
+  "observations": {
+    "runtime_version_exact": true,
+    "default_profile_selected": true,
+    "launcher_positive_control_read_synthetic_auth": true,
+    "command_exec_exit_code": 0,
+    "child_could_not_read_synthetic_auth": true,
+    "child_did_not_inherit_openai_api_key": true
+  },
+  "probe_result": "pass",
+  "f0_isolation_gate": "NO-GO",
+  "limitations": [
+    "This covers one direct command/exec child and one synthetic auth file, not all built-ins, MCP children, or their descendants.",
+    "The previous explicit command sandboxPolicy=readOnly path remains known to expose files under CODEX_HOME and is not an accepted auth-storage control.",
+    "The worker runner process did not have an egress guard; this probe made no provider request.",
+    "No network, DNS/SSRF, IPv6, guard restart, Home Assistant, authenticated model turn, or deployment topology was tested.",
+    "This native x64 result does not qualify standalone Compose or HAOS with an external Worker."
+  ]
+}

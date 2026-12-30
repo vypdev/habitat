@@ -8,9 +8,133 @@ on:
         required: false
         type: boolean
         default: false
+      run_codex_native_x64_mcp_sandbox_probe:
+        description: Run the pinned App Server with a synthetic MCP child to inspect sandbox boundaries
+        required: false
+        type: boolean
+        default: false
+      run_codex_native_x64_landlock_mcp_probe:
+        description: Run the pinned App Server with the synthetic Landlock/seccomp MCP child wrapper
+        required: false
+        type: boolean
+        default: false
+      run_codex_native_x64_bwrap_mcp_probe:
+        description: Run the pinned App Server with a synthetic Bubblewrap MCP child and descendant checks
+        required: false
+        type: boolean
+        default: false
+      run_codex_stable_x64_mcp_probe:
+        description: Compare stable Codex 0.180.0 with the synthetic MCP wrapper on native x64
+        required: false
+        type: boolean
+        default: false
+      run_codex_stable_x64_bwrap_mcp_probe:
+        description: Compare stable Codex 0.180.0 with the synthetic Bubblewrap MCP child on native x64
+        required: false
+        type: boolean
+        default: false
+      run_codex_stable_x64_bwrap_startup_probe:
+        description: Verify stable Codex 0.180.0 isolated dynamic-only thread startup inside outer Bubblewrap on native x64; no model or inference
+        required: false
+        type: boolean
+        default: false
+      run_codex_alpha_x64_thread_start_probe:
+        description: Run Codex 0.181.0-alpha.33 on native x64 through initialize, initialized, and ephemeral thread/start only; no provider auth, model, turn, or HA
+        required: false
+        type: boolean
+        default: false
+      run_codex_alpha_x64_bwrap_child_probe:
+        description: Run Codex 0.181.0-alpha.33 built-in command and synthetic MCP child/grandchild checks inside outer Bubblewrap; no provider auth, model, turn, or HA
+        required: false
+        type: boolean
+        default: false
+      run_codex_stable_x64_bwrap_builtin_probe:
+        description: Run stable Codex 0.180.0 command/exec child and descendant containment checks inside outer Bubblewrap on native x64
+        required: false
+        type: boolean
+        default: false
+      run_codex_stable_x64_host_sandbox_probe:
+        description: Run stable Codex 0.180.0 sandbox directly on the native x64 runner host with a private empty Codex home
+        required: false
+        type: boolean
+        default: false
+      run_codex_stable_x64_direct_builtin_probe:
+        description: Run stable Codex 0.180.0 App Server directly on native x64 and inspect only its synthetic readOnly command child
+        required: false
+        type: boolean
+        default: false
+      run_codex_stable_x64_permission_profile_probe:
+        description: Probe stable Codex 0.180.0 direct command/exec under the experimental named permission profile on native Linux x64; synthetic and no-auth
+        required: false
+        type: boolean
+        default: false
+      run_codex_stable_x64_default_profile_auth_probe:
+        description: Probe stable Codex 0.180.0 direct child auth-file denial under the configured default permission profile on native Linux x64; synthetic and no-auth
+        required: false
+        type: boolean
+        default: false
+      run_codex_stable_x64_default_profile_child_matrix_probe:
+        description: Probe stable Codex 0.180.0 default-profile direct command/exec and synthetic MCP child plus descendants on native Linux x64; no auth or inference
+        required: false
+        type: boolean
+        default: false
+      run_codex_stable_x64_license_inventory:
+        description: Inventory the exact stable Codex 0.180.0 Linux x64 package graph and bundled notice hashes; no auth, inference, or HA
+        required: false
+        type: boolean
+        default: false
+      run_codex_native_arm64_locked_startup_probe:
+        description: Build the locked stable Codex ARM64 image twice and run its no-auth Compose startup and registry-proxy probe on the native Apple Silicon Docker runner
+        required: false
+        type: boolean
+        default: false
+      run_bwrap_nested_namespace_diagnostic:
+        description: Compare host and nested user namespaces, Bubblewrap, fixed policy sysctls, and proc setup; no Codex, auth, inference, HA, or external network
+        required: false
+        type: boolean
+        default: false
+      run_native_linux_vm_host_preflight:
+        description: Read-only inspect native x64 VM and container host prerequisites; no VM or container is created and no daemon or network is contacted
+        required: false
+        type: boolean
+        default: false
+      run_ha_runner_ssh_identity_probe:
+        description: Compare the local Linux runner SSH host key with a fingerprint observed from HA Green; no SSH login
+        required: false
+        type: boolean
+        default: false
+      run_runner_sshd_key_policy_preflight:
+        description: Read-only inspect existing runner sshd policy and authorized_keys metadata using a throwaway parser host key; no authorized_keys write or SSH login
+        required: false
+        type: boolean
+        default: false
+      ha_observed_ssh_ed25519_fingerprint:
+        description: Public fingerprint observed from HA Green; read from the dispatch event, with only validity and boolean match in the probe JSON
+        required: false
+        type: string
+        default: ""
+      run_ha_runner_app_server_ssh_probe:
+        description: Start a temporary host-key-pinned SSH endpoint on runner port 2223 for one no-auth App Server stdio probe from HA Green
+        required: false
+        type: boolean
+        default: false
+      ha_worker_client_public_key:
+        description: One-use Ed25519 public key generated in HA Terminal; public key only
+        required: false
+        type: string
+        default: ""
+      run_runner_ssh_port_preflight:
+        description: Check local bind availability for runner ports 2222 and 2223 without listening or connecting to HA
+        required: false
+        type: boolean
+        default: false
   pull_request:
     branches:
       - master
+    paths-ignore:
+      - "**.md"
+      - "specs/catalog.json"
+      - "spikes/f0/artifacts/**"
     types:
       - opened
       - reopened
@@ -20,10 +144,939 @@ permissions:
   contents: read
 
 concurrency:
-  group: habitat-f0-pr-${{ github.event.pull_request.number || github.ref }}
+  group: habitat-f0-pr-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
+  bwrap-nested-namespace-diagnostic:
+    name: Compare direct and nested Bubblewrap namespace setup
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && inputs.run_bwrap_nested_namespace_diagnostic)
+    needs: synthetic-unit-suite
+    runs-on:
+      group: vypdev
+      labels: [self-hosted, codex, Linux, X64]
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare host and nested user-namespace controls with sanitized projection
+        shell: bash
+        run: |
+          set -eu
+          test -x /usr/bin/bwrap
+          python3 spikes/f0/bwrap_nested_namespace_probe.py \
+            > "$RUNNER_TEMP/f0-bwrap-nested-namespace.json"
+          cat "$RUNNER_TEMP/f0-bwrap-nested-namespace.json"
+
+  native-linux-vm-host-preflight:
+    name: Inspect native Linux x64 VM host prerequisites
+    if: github.event_name == 'workflow_dispatch' && inputs.run_native_linux_vm_host_preflight
+    needs: synthetic-unit-suite
+    runs-on:
+      group: vypdev
+      labels: [self-hosted, codex, Linux, X64]
+    timeout-minutes: 3
+    steps:
+      - name: Record sanitized VM and container prerequisites without creating workloads
+        shell: bash
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import json
+          import os
+          import platform
+          import shutil
+          import stat
+          from pathlib import Path
+
+          cpu_features = set()
+          cpuinfo = Path("/proc/cpuinfo")
+          try:
+              raw_cpuinfo = cpuinfo.read_bytes()
+              if len(raw_cpuinfo) <= 1_048_576:
+                  for line in raw_cpuinfo.decode("utf-8", errors="replace").splitlines():
+                      key, separator, value = line.partition(":")
+                      if separator and key.strip() in {"flags", "Features"}:
+                          cpu_features.update(value.split())
+          except OSError:
+              pass
+
+          def device_status(device_path):
+              try:
+                  metadata = Path(device_path).stat()
+              except OSError:
+                  return {"present": False, "character_device": False, "readable": False, "writable": False}
+              return {
+                  "present": True,
+                  "character_device": stat.S_ISCHR(metadata.st_mode),
+                  "readable": os.access(device_path, os.R_OK),
+                  "writable": os.access(device_path, os.W_OK),
+              }
+
+          tools = {
+              name: shutil.which(command) is not None
+              for name, command in {
+                  "qemu_system_x86_64": "qemu-system-x86_64",
+                  "qemu_img": "qemu-img",
+                  "libvirt_virsh": "virsh",
+                  "virt_install": "virt-install",
+                  "docker_cli": "docker",
+                  "podman_cli": "podman",
+                  "nerdctl_cli": "nerdctl",
+              }.items()
+          }
+          kvm = device_status("/dev/kvm")
+          network_tun = device_status("/dev/net/tun")
+          report = {
+              "schema_version": 1,
+              "target": {
+                  "os": platform.system(),
+                  "architecture": platform.machine(),
+                  "native_x64": platform.system() == "Linux" and platform.machine() == "x86_64",
+              },
+              "cpu_virtualization_extension_present": bool({"svm", "vmx"} & cpu_features),
+              "kvm_device": kvm,
+              "tun_device": network_tun,
+              "tools_available": tools,
+              "accelerated_qemu_candidate": (
+                  platform.machine() == "x86_64"
+                  and bool({"svm", "vmx"} & cpu_features)
+                  and kvm["character_device"]
+                  and kvm["readable"]
+                  and kvm["writable"]
+                  and tools["qemu_system_x86_64"]
+              ),
+              "probe_effect": "read-only host capability inventory; no VM or container created, no daemon contacted, no external network request, and no policy change",
+          }
+          print(json.dumps(report, sort_keys=True, separators=(",", ":")))
+          PY
+
+  ha-runner-app-server-ssh:
+    name: HA Green to temporary isolated App Server over OpenSSH
+    if: github.event_name == 'workflow_dispatch' && inputs.run_ha_runner_app_server_ssh_probe
+    needs: synthetic-unit-suite
+    runs-on:
+      group: vypdev
+      labels: [self-hosted, codex, Linux, X64]
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.20.0
+          check-latest: false
+          package-manager-cache: false
+      - name: Verify pinned Node toolchain
+        shell: bash
+        run: |
+          set -eu
+          test "$(node --version)" = v24.20.0
+          node --version
+          npm --version
+      - name: Install exact stable App Server runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          install_dir="$RUNNER_TEMP/codex-f0-ha-ssh"
+          npm_home="$RUNNER_TEMP/f0-ha-ssh-npm-home"
+          npm_cache="$RUNNER_TEMP/f0-ha-ssh-npm-cache"
+          npm_config="$RUNNER_TEMP/f0-ha-ssh-empty.npmrc"
+          expected_lock_sha256=fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299
+          mkdir -m 700 -p "$install_dir" "$npm_home" "$npm_cache" "$RUNNER_TEMP/f0-ha-ssh-tmp"
+          : > "$npm_config"
+          cp spikes/f0/codex-runtime/stable-candidate/package.json "$install_dir/package.json"
+          cp spikes/f0/codex-runtime/stable-candidate/package-lock.json "$install_dir/package-lock.json"
+          actual_lock_sha256="$(sha256sum "$install_dir/package-lock.json" | cut -d ' ' -f 1)"
+          test "$actual_lock_sha256" = "$expected_lock_sha256"
+          (
+            cd "$install_dir"
+            env -i PATH="$PATH" HOME="$npm_home" TMPDIR="$RUNNER_TEMP/f0-ha-ssh-tmp" \
+              NPM_CONFIG_USERCONFIG="$npm_config" NPM_CONFIG_CACHE="$npm_cache" \
+              npm ci --ignore-scripts --no-audit --no-fund \
+                --fetch-retries=0 --fetch-timeout=20000 \
+                --registry=https://registry.npmjs.org
+          )
+          test "$(node -p 'require(process.argv[1]).version' "$install_dir/node_modules/@openai/codex/package.json")" = 0.180.0
+          test "$(node -p 'require(process.argv[1]).version' "$install_dir/node_modules/@openai/codex-linux-x64/package.json")" = 0.180.0-linux-x64
+      - name: Serve one forced stdio App Server session for HA Terminal
+        shell: bash
+        env:
+          HA_WORKER_PUBLIC_KEY: ${{ inputs.ha_worker_client_public_key }}
+          CODEX_PACKAGE_DIR: ${{ runner.temp }}/codex-f0-ha-ssh
+        run: |
+          set -euo pipefail
+          test -x /usr/bin/python3
+          test -x /usr/bin/bwrap
+          test -x /usr/sbin/sshd
+          test -f "$CODEX_PACKAGE_DIR/node_modules/@openai/codex/bin/codex.js"
+          export HABITAT_F0_HA_SSH_CODEX_PACKAGE_DIR="$CODEX_PACKAGE_DIR"
+          export HABITAT_F0_HA_SSH_NODE="$(readlink -f "$(command -v node)")"
+          export HABITAT_F0_HA_SSH_CLIENT_PUBLIC_KEY="$HA_WORKER_PUBLIC_KEY"
+          PYTHONDONTWRITEBYTECODE=1 python3 spikes/f0/openssh_ha_runner_server_probe.py
+      - name: Remove temporary runtime and npm state
+        if: always()
+        shell: bash
+        run: |
+          set -eu
+          rm -rf -- \
+            "$RUNNER_TEMP/codex-f0-ha-ssh" \
+            "$RUNNER_TEMP/f0-ha-ssh-npm-home" \
+            "$RUNNER_TEMP/f0-ha-ssh-npm-cache" \
+            "$RUNNER_TEMP/f0-ha-ssh-empty.npmrc" \
+            "$RUNNER_TEMP/f0-ha-ssh-tmp"
+
+  codex-alpha-x64-thread-start:
+    name: Codex 0.181.0-alpha.33 isolated thread/start on native Linux x64
+    if: github.event_name == 'workflow_dispatch' && inputs.run_codex_alpha_x64_thread_start_probe
+    needs: synthetic-unit-suite
+    runs-on:
+      group: vypdev
+      labels: [self-hosted, codex, Linux, X64]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.20.0
+          check-latest: false
+          package-manager-cache: false
+      - name: Verify native Linux x64 and pinned Node toolchain
+        shell: bash
+        run: |
+          set -eu
+          test "$(uname -s)" = Linux
+          test "$(uname -m)" = x86_64
+          test "$(node --version)" = v24.20.0
+          test "$(npm --version)" = 11.19.0
+          test -x /usr/bin/bwrap
+          printf '{"os":"Linux","architecture":"x86_64","node":"%s","npm":"%s"}\n' \
+            "$(node --version)" "$(npm --version)"
+      - name: Resolve and install only Codex 0.181.0-alpha.33 from npm without lifecycle scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          install_dir="$RUNNER_TEMP/codex-f0-alpha-x64"
+          npm_home="$RUNNER_TEMP/f0-alpha-npm-home"
+          npm_cache="$RUNNER_TEMP/f0-alpha-npm-cache"
+          npm_user_config="$RUNNER_TEMP/f0-alpha-user.npmrc"
+          npm_global_config="$RUNNER_TEMP/f0-alpha-global.npmrc"
+          npm_tmp="$RUNNER_TEMP/f0-alpha-npm-tmp"
+          mkdir -m 700 -p "$install_dir" "$npm_home" "$npm_cache" "$npm_tmp"
+          : > "$npm_user_config"
+          : > "$npm_global_config"
+          printf '%s\n' \
+            '{"name":"habitat-f0-codex-alpha-probe","version":"0.0.0","private":true,"dependencies":{"@openai/codex":"0.181.0-alpha.33"}}' \
+            > "$install_dir/package.json"
+          (
+            cd "$install_dir"
+            env -i PATH="$PATH" HOME="$npm_home" TMPDIR="$npm_tmp" \
+              NPM_CONFIG_USERCONFIG="$npm_user_config" NPM_CONFIG_GLOBALCONFIG="$npm_global_config" \
+              NPM_CONFIG_CACHE="$npm_cache" \
+              npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-exact \
+                --fetch-retries=0 --fetch-timeout=20000 \
+                --registry=https://registry.npmjs.org
+            python3 - "$install_dir/package-lock.json" <<'PY'
+          import json
+          import sys
+          from urllib.parse import urlsplit
+
+          with open(sys.argv[1], encoding="utf-8") as source:
+              lock = json.load(source)
+          resolved = [
+              item.get("resolved")
+              for item in lock.get("packages", {}).values()
+              if isinstance(item, dict) and item.get("resolved") is not None
+          ]
+          if not resolved:
+              raise SystemExit("npm package lock has no resolved packages")
+          for target in resolved:
+              parsed = urlsplit(target) if isinstance(target, str) else None
+              if (parsed is None or parsed.scheme != "https"
+                      or parsed.hostname != "registry.npmjs.org"
+                      or parsed.port not in (None, 443)
+                      or parsed.username is not None or parsed.password is not None):
+                  raise SystemExit("npm package lock contains a destination outside the approved registry")
+          print(json.dumps({"resolved_package_count": len(resolved), "registry_host": "registry.npmjs.org"}))
+          PY
+            env -i PATH="$PATH" HOME="$npm_home" TMPDIR="$npm_tmp" \
+              NPM_CONFIG_USERCONFIG="$npm_user_config" NPM_CONFIG_GLOBALCONFIG="$npm_global_config" \
+              NPM_CONFIG_CACHE="$npm_cache" \
+              npm ci --ignore-scripts --no-audit --no-fund \
+                --fetch-retries=0 --fetch-timeout=20000 \
+                --registry=https://registry.npmjs.org
+          )
+          test "$(node -p 'require(process.argv[1]).version' "$install_dir/node_modules/@openai/codex/package.json")" = 0.181.0-alpha.33
+          test "$(node -p 'require(process.argv[1]).version' "$install_dir/node_modules/@openai/codex-linux-x64/package.json")" = 0.181.0-alpha.33-linux-x64
+          test -f "$install_dir/node_modules/@openai/codex/bin/codex.js"
+          sha256sum "$install_dir/package-lock.json"
+      - name: Snapshot the exact alpha package graph and bundled notices
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/f0-codex-alpha-license-inventory.json"
+          PYTHONDONTWRITEBYTECODE=1 python3 spikes/f0/runtime_license_snapshot.py \
+            --install-root "$RUNNER_TEMP/codex-f0-alpha-x64" \
+            --lock "$RUNNER_TEMP/codex-f0-alpha-x64/package-lock.json" \
+            --expected-version 0.181.0-alpha.33 \
+            --node-version "$(node --version)" \
+            --npm-version "$(npm --version)" \
+            --output "$report" > "$RUNNER_TEMP/f0-codex-alpha-license-inventory.stdout.json"
+          cmp "$report" "$RUNNER_TEMP/f0-codex-alpha-license-inventory.stdout.json"
+          cat "$report"
+      - name: Send only initialize, initialized, and ephemeral thread/start inside outer Bubblewrap
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/f0-codex-alpha-thread-start.json"
+          set +e
+          HABITAT_F0_EXPECTED_CODEX_VERSION='codex-cli 0.181.0-alpha.33' \
+          HABITAT_F0_BWRAP_PATH=/usr/bin/bwrap \
+          HABITAT_F0_CODEX_PACKAGE_DIR="$RUNNER_TEMP/codex-f0-alpha-x64" \
+          HABITAT_F0_NODE="$(readlink -f "$(command -v node)")" \
+            PYTHONDONTWRITEBYTECODE=1 python3 spikes/f0/app_server_bwrap_startup_probe.py --dynamic-only > "$report"
+          probe_status=$?
+          set -e
+          python3 - "$report" "$probe_status" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as source:
+              report = json.load(source)
+          print(json.dumps({
+              "result": report.get("result"),
+              "runtime_version": report.get("runtime_version"),
+              "bubblewrap_version": report.get("bubblewrap_version"),
+              "initialize_round_trip_ms": report.get("initialize_round_trip_ms"),
+              "authenticated": report.get("authenticated"),
+              "model_catalog_requested": report.get("model_catalog_requested"),
+              "protocol_methods_sent": report.get("protocol_methods_sent"),
+              "thread_started": report.get("thread_started"),
+              "isolated_dynamic_tools_confirmed": report.get("isolated_dynamic_tools_confirmed"),
+              "supplied_dynamic_tool_names": report.get("supplied_dynamic_tool_names"),
+              "turn_started": report.get("turn_started"),
+              "tool_calls": report.get("tool_calls"),
+              "ha_access": report.get("ha_access"),
+              "checks": report.get("checks"),
+              "failure_category": report.get("failure_category"),
+              "bubblewrap_stderr_category": report.get("bubblewrap_stderr_category"),
+              "bubblewrap_stderr_bytes": report.get("bubblewrap_stderr_bytes"),
+              "probe_exit_code": int(sys.argv[2]),
+          }, sort_keys=True))
+          if report.get("result") != "pass" or sys.argv[2] != "0":
+              raise SystemExit("Codex alpha isolated thread/start probe did not pass")
+          if report.get("protocol_methods_sent") != ["initialize", "initialized", "thread/start"]:
+              raise SystemExit("Codex alpha probe sent unexpected protocol methods")
+          if report.get("turn_started") or report.get("tool_calls") != 0:
+              raise SystemExit("Codex alpha probe started a turn or called a tool")
+          PY
+      - name: Remove temporary alpha runtime and npm state
+        if: always()
+        shell: bash
+        run: |
+          set -eu
+          rm -rf -- \
+            "$RUNNER_TEMP/codex-f0-alpha-x64" \
+            "$RUNNER_TEMP/f0-alpha-npm-home" \
+            "$RUNNER_TEMP/f0-alpha-npm-cache" \
+            "$RUNNER_TEMP/f0-alpha-user.npmrc" \
+            "$RUNNER_TEMP/f0-alpha-global.npmrc" \
+            "$RUNNER_TEMP/f0-alpha-npm-tmp" \
+            "$RUNNER_TEMP/f0-codex-alpha-license-inventory.json" \
+            "$RUNNER_TEMP/f0-codex-alpha-license-inventory.stdout.json" \
+            "$RUNNER_TEMP/f0-codex-alpha-thread-start.json"
+
+  codex-alpha-x64-bwrap-child:
+    name: Codex 0.181.0-alpha.33 built-in and MCP child containment on native Linux x64
+    if: github.event_name == 'workflow_dispatch' && inputs.run_codex_alpha_x64_bwrap_child_probe
+    needs: synthetic-unit-suite
+    runs-on:
+      group: vypdev
+      labels: [self-hosted, codex, Linux, X64]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.20.0
+          check-latest: false
+          package-manager-cache: false
+      - name: Verify native Linux x64 and pinned Node toolchain
+        shell: bash
+        run: |
+          set -eu
+          test "$(uname -s)" = Linux
+          test "$(uname -m)" = x86_64
+          test "$(node --version)" = v24.20.0
+          test "$(npm --version)" = 11.19.0
+          test -x /usr/bin/bwrap
+          printf '{"os":"Linux","architecture":"x86_64","node":"%s","npm":"%s"}\n' \
+            "$(node --version)" "$(npm --version)"
+      - name: Resolve and install only Codex 0.181.0-alpha.33 from npm without lifecycle scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          install_dir="$RUNNER_TEMP/codex-f0-alpha-child-x64"
+          npm_home="$RUNNER_TEMP/f0-alpha-child-npm-home"
+          npm_cache="$RUNNER_TEMP/f0-alpha-child-npm-cache"
+          npm_user_config="$RUNNER_TEMP/f0-alpha-child-user.npmrc"
+          npm_global_config="$RUNNER_TEMP/f0-alpha-child-global.npmrc"
+          npm_tmp="$RUNNER_TEMP/f0-alpha-child-npm-tmp"
+          mkdir -m 700 -p "$install_dir" "$npm_home" "$npm_cache" "$npm_tmp"
+          : > "$npm_user_config"
+          : > "$npm_global_config"
+          printf '%s\n' \
+            '{"name":"habitat-f0-codex-alpha-child-probe","version":"0.0.0","private":true,"dependencies":{"@openai/codex":"0.181.0-alpha.33"}}' \
+            > "$install_dir/package.json"
+          (
+            cd "$install_dir"
+            env -i PATH="$PATH" HOME="$npm_home" TMPDIR="$npm_tmp" \
+              NPM_CONFIG_USERCONFIG="$npm_user_config" NPM_CONFIG_GLOBALCONFIG="$npm_global_config" \
+              NPM_CONFIG_CACHE="$npm_cache" \
+              npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-exact \
+                --fetch-retries=0 --fetch-timeout=20000 \
+                --registry=https://registry.npmjs.org
+            python3 - "$install_dir/package-lock.json" <<'PY'
+          import json
+          import sys
+          from urllib.parse import urlsplit
+
+          with open(sys.argv[1], encoding="utf-8") as source:
+              lock = json.load(source)
+          resolved = [
+              item.get("resolved")
+              for item in lock.get("packages", {}).values()
+              if isinstance(item, dict) and item.get("resolved") is not None
+          ]
+          if not resolved:
+              raise SystemExit("npm package lock has no resolved packages")
+          for target in resolved:
+              parsed = urlsplit(target) if isinstance(target, str) else None
+              if (parsed is None or parsed.scheme != "https"
+                      or parsed.hostname != "registry.npmjs.org"
+                      or parsed.port not in (None, 443)
+                      or parsed.username is not None or parsed.password is not None):
+                  raise SystemExit("npm package lock contains a destination outside the approved registry")
+          print(json.dumps({"resolved_package_count": len(resolved), "registry_host": "registry.npmjs.org"}))
+          PY
+            env -i PATH="$PATH" HOME="$npm_home" TMPDIR="$npm_tmp" \
+              NPM_CONFIG_USERCONFIG="$npm_user_config" NPM_CONFIG_GLOBALCONFIG="$npm_global_config" \
+              NPM_CONFIG_CACHE="$npm_cache" \
+              npm ci --ignore-scripts --no-audit --no-fund \
+                --fetch-retries=0 --fetch-timeout=20000 \
+                --registry=https://registry.npmjs.org
+          )
+          test "$(node -p 'require(process.argv[1]).version' "$install_dir/node_modules/@openai/codex/package.json")" = 0.181.0-alpha.33
+          test "$(node -p 'require(process.argv[1]).version' "$install_dir/node_modules/@openai/codex-linux-x64/package.json")" = 0.181.0-alpha.33-linux-x64
+          test -f "$install_dir/node_modules/@openai/codex/bin/codex.js"
+          sha256sum "$install_dir/package-lock.json"
+      - name: Snapshot alpha package graph and bundled notices
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/f0-codex-alpha-child-license-inventory.json"
+          PYTHONDONTWRITEBYTECODE=1 python3 spikes/f0/runtime_license_snapshot.py \
+            --install-root "$RUNNER_TEMP/codex-f0-alpha-child-x64" \
+            --lock "$RUNNER_TEMP/codex-f0-alpha-child-x64/package-lock.json" \
+            --expected-version 0.181.0-alpha.33 \
+            --node-version "$(node --version)" \
+            --npm-version "$(npm --version)" \
+            --output "$report" > "$RUNNER_TEMP/f0-codex-alpha-child-license-inventory.stdout.json"
+          cmp "$report" "$RUNNER_TEMP/f0-codex-alpha-child-license-inventory.stdout.json"
+          python3 - "$report" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as source:
+              report = json.load(source)
+          print(json.dumps({
+              "runtime_version": report.get("runtime_version"),
+              "target": report.get("target"),
+              "toolchain": report.get("toolchain"),
+              "package_lock_sha256": report.get("package_lock_sha256"),
+              "lock_package_count": report.get("lock_package_count"),
+              "installed_package_count": report.get("installed_package_count"),
+              "bundle_hashes_expected": report.get("codex_bundle", {}).get("source_manifest_hash_entries"),
+              "bundle_hashes_verified": report.get("codex_bundle", {}).get("source_manifest_hashes_verified"),
+              "bundled_notice_present": bool(report.get("codex_bundle", {}).get("voice_notice")),
+              "bundled_license_file_count": len(report.get("codex_bundle", {}).get("voice_license_files", [])),
+          }, sort_keys=True))
+          PY
+      - name: Probe alpha built-in command and synthetic MCP child descendants inside outer Bubblewrap
+        shell: bash
+        run: |
+          set -euo pipefail
+          node_path="$(command -v node)"
+          bwrap_path="$(command -v bwrap)"
+          set +e
+          probe_output="$(HABITAT_F0_EXPECTED_CODEX_VERSION='codex-cli 0.181.0-alpha.33' \
+            HABITAT_F0_BWRAP_PATH="$bwrap_path" \
+            HABITAT_F0_CODEX_PACKAGE_DIR="$RUNNER_TEMP/codex-f0-alpha-child-x64" \
+            HABITAT_F0_NODE="$node_path" \
+              python3 spikes/f0/app_server_bwrap_startup_probe.py --builtin-child)"
+          probe_status=$?
+          set -e
+          python3 - "$probe_status" "$probe_output" <<'PY'
+          import json
+          import sys
+
+          report = json.loads(sys.argv[2])
+          print(json.dumps({
+              "result": report.get("result"),
+              "runtime_version": report.get("runtime_version"),
+              "bubblewrap_version": report.get("bubblewrap_version"),
+              "protocol_methods_sent": report.get("protocol_methods_sent"),
+              "thread_started": report.get("thread_started"),
+              "builtin_command_exec_error_category": report.get("builtin_command_exec_error_category"),
+              "builtin_command_exec_exit_code": report.get("builtin_command_exec_exit_code"),
+              "builtin_command_exec_stderr_category": report.get("builtin_command_exec_stderr_category"),
+              "builtin_child_checks": report.get("builtin_child_checks"),
+              "builtin_child_parent_environment_readable": report.get("builtin_child_parent_environment_readable"),
+              "builtin_child_parent_access_token_present": report.get("builtin_child_parent_access_token_present"),
+              "builtin_grandchild_checks": report.get("builtin_grandchild_checks"),
+              "builtin_grandchild_parent_environment_readable": report.get("builtin_grandchild_parent_environment_readable"),
+              "builtin_grandchild_parent_access_token_present": report.get("builtin_grandchild_parent_access_token_present"),
+              "mcp_status_runtime_category": report.get("mcp_status_runtime_category"),
+              "mcp_status_tool_count": report.get("mcp_status_tool_count"),
+              "mcp_child_checks": report.get("mcp_child_checks"),
+              "mcp_grandchild_checks": report.get("mcp_grandchild_checks"),
+              "authenticated": report.get("authenticated"),
+              "model_catalog_requested": report.get("model_catalog_requested"),
+              "turn_started": report.get("turn_started"),
+              "tool_calls": report.get("tool_calls"),
+              "ha_access": report.get("ha_access"),
+              "checks": report.get("checks"),
+              "failure_category": report.get("failure_category"),
+              "bubblewrap_stderr_category": report.get("bubblewrap_stderr_category"),
+              "bubblewrap_stderr_bytes": report.get("bubblewrap_stderr_bytes"),
+              "probe_exit_code": int(sys.argv[1]),
+          }, sort_keys=True))
+          if report.get("result") != "pass" or sys.argv[1] != "0":
+              raise SystemExit("Codex alpha built-in and MCP child probe did not pass")
+          if report.get("authenticated") or report.get("model_catalog_requested") or report.get("turn_started"):
+              raise SystemExit("alpha child probe attempted account, model, or turn activity")
+          if report.get("tool_calls") != 0 or report.get("ha_access"):
+              raise SystemExit("alpha child probe called a tool or accessed Home Assistant")
+          PY
+      - name: Remove temporary alpha child runtime and npm state
+        if: always()
+        shell: bash
+        run: |
+          set -eu
+          rm -rf -- \
+            "$RUNNER_TEMP/codex-f0-alpha-child-x64" \
+            "$RUNNER_TEMP/f0-alpha-child-npm-home" \
+            "$RUNNER_TEMP/f0-alpha-child-npm-cache" \
+            "$RUNNER_TEMP/f0-alpha-child-user.npmrc" \
+            "$RUNNER_TEMP/f0-alpha-child-global.npmrc" \
+            "$RUNNER_TEMP/f0-alpha-child-npm-tmp" \
+            "$RUNNER_TEMP/f0-codex-alpha-child-license-inventory.json" \
+            "$RUNNER_TEMP/f0-codex-alpha-child-license-inventory.stdout.json"
+
+  runner-sshd-key-policy-preflight:
+    name: Inspect existing runner SSH key policy without login
+    if: github.event_name == 'workflow_dispatch' && inputs.run_runner_sshd_key_policy_preflight
+    needs: synthetic-unit-suite
+    runs-on:
+      group: vypdev
+      labels: [self-hosted, codex, Linux, X64]
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Inspect sshd policy without auth-key writes or login
+        shell: bash
+        env:
+          PYTHONPATH: ${{ github.workspace }}/spikes/f0
+        run: |
+          set -eu
+          policy_key_dir="$RUNNER_TEMP/f0-runner-sshd-policy-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          policy_host_key="$policy_key_dir/parser-host-key"
+          install -d -m 700 "$policy_key_dir"
+          trap 'rm -rf -- "$policy_key_dir"' EXIT
+          ssh-keygen -q -t ed25519 -N '' -f "$policy_host_key" -C habitat-f0-policy-parser
+          test -f "$policy_host_key"
+          HABITAT_F0_SSHD_PARSER_HOST_KEY="$policy_host_key" python3 - <<'PY'
+          import getpass
+          import json
+          import os
+          import pathlib
+          import shutil
+          import stat
+          import subprocess
+          from runner_sshd_policy import (
+              classify_sshd_error,
+              ed25519_fingerprint_matches,
+              parse_unique_ed25519_fingerprint,
+              valid_ed25519_fingerprint,
+          )
+
+          uid = os.geteuid()
+          home = pathlib.Path.home().resolve()
+          sshd = shutil.which("sshd") or "/usr/sbin/sshd"
+          parser_host_key = os.environ.get("HABITAT_F0_SSHD_PARSER_HOST_KEY")
+          if not parser_host_key or not pathlib.Path(parser_host_key).is_file():
+              raise SystemExit("temporary parser host key unavailable")
+          parsed = False
+          parse_exit_code = None
+          parse_error_category = "not_attempted"
+          parse_source = "not_parsed"
+          sudo_path = shutil.which("sudo")
+          sudo_attempted = False
+          settings = {}
+          config_context = f"user={getpass.getuser()},host=ubuntu.runner,addr=127.0.0.1"
+          if pathlib.Path(sshd).is_file() and os.access(sshd, os.X_OK):
+              commands = [
+                  ([sshd, "-T", "-h", parser_host_key, "-C", config_context],
+                   "runner_user_with_ephemeral_parser_host_key")
+              ]
+              if sudo_path:
+                  commands.append(([
+                      sudo_path, "-n", "--", sshd, "-T", "-h", parser_host_key,
+                      "-C", config_context,
+                  ], "sudo_noninteractive_with_ephemeral_parser_host_key"))
+              for index, (command, source) in enumerate(commands):
+                  if source.startswith("sudo_noninteractive"):
+                      sudo_attempted = True
+                  try:
+                      result = subprocess.run(
+                          command, capture_output=True, text=True, timeout=5, check=False
+                      )
+                      parse_exit_code = result.returncode
+                      if result.returncode == 0:
+                          wanted = {
+                              "port", "pubkeyauthentication", "authorizedkeysfile",
+                              "authorizedkeyscommand", "passwordauthentication",
+                              "authenticationmethods", "permitrootlogin", "forcecommand",
+                          }
+                          for line in result.stdout.splitlines():
+                              key, separator, value = line.partition(" ")
+                              if separator and key.lower() in wanted:
+                                  settings[key.lower()] = value.strip()
+                          parsed = True
+                          parse_error_category = "none"
+                          parse_source = source
+                          break
+                      parse_error_category = classify_sshd_error(result.stderr)
+                      if index == 0 and parse_error_category not in {
+                          "permission_denied", "host_key_read_unavailable", "requires_root"
+                      }:
+                          break
+                  except (OSError, subprocess.TimeoutExpired):
+                      parse_error_category = "execution_error"
+                      if index == 0:
+                          break
+
+          user = getpass.getuser()
+          event_path = os.environ.get("GITHUB_EVENT_PATH", "")
+          event_inputs = {}
+          if event_path:
+              try:
+                  event_payload = json.loads(pathlib.Path(event_path).read_text(encoding="utf-8"))
+                  event_inputs = event_payload.get("inputs", {})
+                  if not isinstance(event_inputs, dict):
+                      event_inputs = {}
+              except (OSError, json.JSONDecodeError):
+                  event_inputs = {}
+          observed_ha_fingerprint = event_inputs.get("ha_observed_ssh_ed25519_fingerprint", "")
+          if not isinstance(observed_ha_fingerprint, str):
+              observed_ha_fingerprint = ""
+          local_host_fingerprint = None
+          local_host_fingerprint_source = "unavailable"
+          local_host_key_scan_attempted = False
+          local_host_public_key = pathlib.Path("/etc/ssh/ssh_host_ed25519_key.pub")
+          if local_host_public_key.is_file() and os.access(local_host_public_key, os.R_OK):
+              try:
+                  fingerprint_result = subprocess.run(
+                      [shutil.which("ssh-keygen") or "ssh-keygen", "-lf", str(local_host_public_key)],
+                      capture_output=True, text=True, timeout=3, check=False
+                  )
+                  if fingerprint_result.returncode == 0:
+                      local_host_fingerprint = parse_unique_ed25519_fingerprint(fingerprint_result.stdout)
+                      if local_host_fingerprint is not None:
+                          local_host_fingerprint_source = "local_host_public_key_file"
+              except (OSError, subprocess.TimeoutExpired):
+                  pass
+          if local_host_fingerprint is None:
+              ssh_keyscan = shutil.which("ssh-keyscan")
+              if ssh_keyscan:
+                  local_host_key_scan_attempted = True
+                  try:
+                      fingerprint_result = subprocess.run(
+                          [ssh_keyscan, "-T", "3", "-t", "ed25519", "127.0.0.1"],
+                          capture_output=True, text=True, timeout=4, check=False
+                      )
+                      if fingerprint_result.returncode == 0:
+                          keygen = shutil.which("ssh-keygen") or "ssh-keygen"
+                          parsed_fingerprints = subprocess.run(
+                              [keygen, "-lf", "-"], input=fingerprint_result.stdout,
+                              capture_output=True, text=True, timeout=3, check=False
+                          )
+                          if parsed_fingerprints.returncode == 0:
+                              local_host_fingerprint = parse_unique_ed25519_fingerprint(parsed_fingerprints.stdout)
+                              if local_host_fingerprint is not None:
+                                  local_host_fingerprint_source = "loopback_host_key_scan"
+                  except (OSError, subprocess.TimeoutExpired):
+                      pass
+          fingerprint_input_valid = valid_ed25519_fingerprint(observed_ha_fingerprint)
+          fingerprint_matches = ed25519_fingerprint_matches(
+              observed_ha_fingerprint, local_host_fingerprint
+          )
+          auth_key_paths = []
+          configured_key_files = settings.get("authorizedkeysfile", "").split()
+          if parsed:
+              key_file_source = "effective_sshd_test_output"
+          else:
+              configured_key_files = [".ssh/authorized_keys", ".ssh/authorized_keys2"]
+              key_file_source = "openssh_default_unverified"
+          for item in configured_key_files:
+              if item.lower() == "none":
+                  continue
+              expanded = item.replace("%h", str(home)).replace("%u", user).replace("%U", str(uid))
+              path = pathlib.Path(expanded).expanduser()
+              if not path.is_absolute():
+                  path = home / path
+              try:
+                  path = path.resolve(strict=False)
+              except OSError:
+                  continue
+              try:
+                  path.relative_to(home)
+                  inside_home = True
+              except ValueError:
+                  inside_home = False
+              if inside_home:
+                  auth_key_paths.append(path)
+
+          candidates = []
+          existing_owned = []
+          existing_mode_0600 = []
+          for path in auth_key_paths:
+              try:
+                  parent_metadata = path.parent.stat()
+                  parent_owned = parent_metadata.st_uid == uid
+                  parent_not_group_world_writable = not (stat.S_IMODE(parent_metadata.st_mode) & 0o022)
+              except OSError:
+                  parent_owned = False
+                  parent_not_group_world_writable = False
+              try:
+                  metadata = path.stat()
+                  exists = True
+                  owned = metadata.st_uid == uid
+                  mode_0600 = stat.S_IMODE(metadata.st_mode) == 0o600
+                  writable = os.access(path, os.W_OK)
+                  if owned:
+                      existing_owned.append(path)
+                  if mode_0600:
+                      existing_mode_0600.append(path)
+              except FileNotFoundError:
+                  exists = False
+                  owned = False
+                  mode_0600 = False
+                  writable = path.parent.is_dir() and os.access(path.parent, os.W_OK)
+              except OSError:
+                  exists = None
+                  owned = False
+                  mode_0600 = False
+                  writable = False
+              candidates.append({
+                  "inside_home": True,
+                  "exists": exists,
+                  "owned_by_runner_user": owned,
+                  "mode_0600": mode_0600,
+                  "writeable_by_runner_user": writable,
+                  "parent_owned_by_runner_user": parent_owned,
+                  "parent_not_group_world_writable": parent_not_group_world_writable,
+              })
+
+          ports = settings.get("port", "22").split()
+          report = {
+              "schema_version": 1,
+              "probe": "read-only local sshd and authorized_keys metadata preflight",
+              "target": {
+                  "os": "Linux",
+                  "architecture": "x86_64",
+                  "runner_user_is_root": uid == 0,
+              },
+              "endpoint_correlation": {
+                "ha_observed_fingerprint_input_valid": fingerprint_input_valid,
+                "runner_local_ed25519_host_key_available": local_host_fingerprint is not None,
+                "runner_local_fingerprint_source": local_host_fingerprint_source,
+                "fingerprint_matches_ha_observation": fingerprint_matches,
+                "fingerprint_printed_in_job_output": False,
+              },
+              "sshd": {
+                  "binary_available": pathlib.Path(sshd).is_file() and os.access(sshd, os.X_OK),
+                  "configuration_parsed": parsed,
+                  "configuration_parse_exit_code": parse_exit_code,
+                  "configuration_parse_error_category": parse_error_category,
+                  "configuration_parse_source": parse_source,
+                  "match_context_address": "loopback",
+                  "sudo_noninteractive_available": sudo_path is not None,
+                  "sudo_noninteractive_attempted": sudo_attempted,
+                  "port_22_configured": "22" in ports if parsed else None,
+                  "public_key_authentication_enabled": settings.get("pubkeyauthentication", "").lower() == "yes" if parsed else None,
+                  "password_authentication_enabled": settings.get("passwordauthentication", "").lower() == "yes" if parsed else None,
+                  "forced_command_configured_globally": settings.get("forcecommand", "").strip().lower() not in {"", "none"} if parsed else None,
+                  "authorized_keys_command_configured": settings.get("authorizedkeyscommand", "").strip().lower() not in {"", "none"} if parsed else None,
+                  "authorized_keys_candidate_source": key_file_source,
+                  "authorized_keys_candidate_count": len(candidates),
+                  "authorized_keys_candidates": candidates,
+                  "existing_authorized_key_owned_by_runner_user": bool(existing_owned),
+                  "existing_authorized_key_mode_0600": bool(existing_mode_0600),
+              },
+              "effects": {
+                  "ssh_connection_attempted": False,
+                  "ssh_authentication_attempted": False,
+                  "authorized_keys_contents_read": False,
+                  "authorized_keys_key_file_written": False,
+                  "parser_host_key_generated_in_runner_temp": True,
+                  "parser_host_key_printed_or_added_to_artifact": False,
+                  "service_started_or_reconfigured": False,
+                  "external_network_used": False,
+                "loopback_host_key_scan_attempted": local_host_key_scan_attempted,
+                  "home_assistant_accessed": False,
+              },
+          }
+          print(json.dumps(report, sort_keys=True, separators=(",", ":")))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("### Read-only runner SSH policy preflight\n\n")
+              summary.write("```json\n" + json.dumps(report, indent=2, sort_keys=True) + "\n```\n")
+          PY
+          rm -rf -- "$policy_key_dir"
+          trap - EXIT
+          test ! -e "$policy_key_dir"
+
+  ha-runner-ssh-identity:
+    name: Compare HA-observed SSH host identity
+    if: github.event_name == 'workflow_dispatch' && inputs.run_ha_runner_ssh_identity_probe
+    needs: synthetic-unit-suite
+    runs-on:
+      group: vypdev
+      labels: [self-hosted, codex, Linux, X64]
+    timeout-minutes: 3
+    steps:
+      - name: Compare endpoint key without authenticating
+        shell: bash
+        env:
+          EXPECTED_FP: ${{ inputs.ha_observed_ssh_ed25519_fingerprint }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$EXPECTED_FP" =~ ^SHA256:[A-Za-z0-9+/]{43}$ ]]; then
+            echo '{"result":"invalid_fingerprint_input","ssh_auth_attempted":false}'
+            exit 1
+          fi
+          command -v ssh-keyscan >/dev/null
+          command -v ssh-keygen >/dev/null
+
+          local_fingerprint=""
+          local_key_available=false
+          if [[ -r /etc/ssh/ssh_host_ed25519_key.pub ]]; then
+            local_fingerprint="$(ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub 2>/dev/null | awk '{print $2}')"
+          else
+            local_fingerprint="$(ssh-keyscan -T 3 -t ed25519 127.0.0.1 2>/dev/null | ssh-keygen -lf - 2>/dev/null | awk '{print $2}' | sort -u)"
+          fi
+          if [[ -n "$local_fingerprint" ]]; then
+            local_key_available=true
+          fi
+          fingerprint_match=false
+          if [[ "$local_fingerprint" == "$EXPECTED_FP" ]]; then
+            fingerprint_match=true
+          fi
+          printf '{"result":"observed","runner_local_ed25519_host_key_available":%s,"fingerprint_matches_ha_observation":%s,"ssh_auth_attempted":false,"ssh_login_attempted":false}\n' \
+            "$local_key_available" "$fingerprint_match"
+
+  codex-stable-x64-license-inventory:
+    name: Stable Codex license inventory on native x64
+    if: github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_license_inventory
+    needs: synthetic-unit-suite
+    runs-on:
+      group: vypdev
+      labels: [self-hosted, codex, Linux, X64]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.20.0
+          check-latest: false
+          package-manager-cache: false
+      - name: Install exact stable runtime from the committed lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          node_version="$(node --version)"
+          npm_version="$(npm --version)"
+          test "$node_version" = v24.20.0
+          test "$npm_version" = 11.19.0
+          install_dir="$RUNNER_TEMP/codex-f0-license-x64"
+          npm_home="$RUNNER_TEMP/f0-license-npm-home"
+          npm_cache="$RUNNER_TEMP/f0-license-npm-cache"
+          npm_config="$RUNNER_TEMP/f0-license-empty.npmrc"
+          expected_lock_sha256=fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299
+          mkdir -m 700 -p "$install_dir" "$npm_home" "$npm_cache" "$RUNNER_TEMP/f0-license-tmp"
+          : > "$npm_config"
+          cp spikes/f0/codex-runtime/stable-candidate/package.json "$install_dir/package.json"
+          cp spikes/f0/codex-runtime/stable-candidate/package-lock.json "$install_dir/package-lock.json"
+          actual_lock_sha256="$(sha256sum "$install_dir/package-lock.json" | cut -d ' ' -f 1)"
+          test "$actual_lock_sha256" = "$expected_lock_sha256"
+          (
+            cd "$install_dir"
+            env -i PATH="$PATH" HOME="$npm_home" TMPDIR="$RUNNER_TEMP/f0-license-tmp" \
+              NPM_CONFIG_USERCONFIG="$npm_config" NPM_CONFIG_CACHE="$npm_cache" \
+              npm ci --ignore-scripts --no-audit --no-fund \
+                --fetch-retries=0 --fetch-timeout=20000 \
+                --registry=https://registry.npmjs.org
+          )
+          test "$(node -p 'require(process.argv[1]).version' "$install_dir/node_modules/@openai/codex/package.json")" = 0.180.0
+          test "$(node -p 'require(process.argv[1]).version' "$install_dir/node_modules/@openai/codex-linux-x64/package.json")" = 0.180.0-linux-x64
+      - name: Verify and print sanitized package and notice inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/f0-codex-stable-license-inventory.json"
+          PYTHONDONTWRITEBYTECODE=1 python3 spikes/f0/runtime_license_snapshot.py \
+            --install-root "$RUNNER_TEMP/codex-f0-license-x64" \
+            --lock "$RUNNER_TEMP/codex-f0-license-x64/package-lock.json" \
+            --node-version "$(node --version)" \
+            --npm-version "$(npm --version)" \
+            --output "$report" > "$RUNNER_TEMP/f0-codex-stable-license-inventory.stdout.json"
+          cmp "$report" "$RUNNER_TEMP/f0-codex-stable-license-inventory.stdout.json"
+          cat "$report"
+          {
+            echo '### Stable Codex 0.180.0 x64 package and notice inventory'
+            echo
+            echo 'No provider authentication, model listing, inference, HA access, or household data was used.'
+            echo
+            echo '```json'
+            cat "$report"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove temporary stable runtime and npm state
+        if: always()
+        shell: bash
+        run: |
+          set -eu
+          rm -rf -- \
+            "$RUNNER_TEMP/codex-f0-license-x64" \
+            "$RUNNER_TEMP/f0-license-npm-home" \
+            "$RUNNER_TEMP/f0-license-npm-cache" \
+            "$RUNNER_TEMP/f0-license-empty.npmrc" \
+            "$RUNNER_TEMP/f0-license-tmp" \
+            "$RUNNER_TEMP/f0-codex-stable-license-inventory.json" \
+            "$RUNNER_TEMP/f0-codex-stable-license-inventory.stdout.json"
+
   synthetic-unit-suite:
     name: Synthetic suite on native Linux x64
     if: >-
@@ -34,12 +1087,17 @@ jobs:
       labels: [self-hosted, codex, Linux, X64]
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - name: Verify native Linux x64 and Python 3.11+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.11"
+          check-latest: false
+
+      - name: Verify native Linux x64 and Python 3.11
         shell: bash
         run: |
           set -eu
@@ -52,8 +1110,275 @@ jobs:
           import sys
 
           print(sys.version)
-          if sys.version_info < (3, 11):
-              raise SystemExit("F0 PR suite requires Python 3.11 or newer")
+          if sys.version_info[:2] != (3, 11):
+              raise SystemExit("F0 PR suite requires Python 3.11")
+          PY
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          def read_map(name):
+              try:
+                  rows = Path(f"/proc/self/{name}").read_text(encoding="ascii").splitlines()
+                  parsed = [tuple(int(value) for value in row.split()) for row in rows]
+              except (OSError, UnicodeError, ValueError):
+                  return {"readable": False, "shape": "unavailable"}
+              if not parsed or any(len(row) != 3 for row in parsed):
+                  return {"readable": bool(rows), "shape": "invalid"}
+              if len(parsed) != 1:
+                  shape = "multiple_ranges"
+              elif parsed[0] == (0, 0, 4294967295):
+                  shape = "identity_full_32bit"
+              else:
+                  shape = "single_range_other"
+              return {"readable": True, "shape": shape}
+
+          report = {
+              "uid_class": "above_int32" if os.getuid() > 2147483647 else "int32_or_below",
+              "euid_class": "above_int32" if os.geteuid() > 2147483647 else "int32_or_below",
+              "gid_class": "above_int32" if os.getgid() > 2147483647 else "int32_or_below",
+              "egid_class": "above_int32" if os.getegid() > 2147483647 else "int32_or_below",
+              "uid_map": read_map("uid_map"),
+              "gid_map": read_map("gid_map"),
+          }
+          print(json.dumps({"runner_identity_mapping": report}, sort_keys=True))
+          PY
+
+      - name: Compare ubuntu.runner DNS with this runner's interfaces
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import json
+          import shutil
+          import socket
+          import subprocess
+
+          resolved = set()
+          try:
+              resolved = {
+                  row[4][0]
+                  for row in socket.getaddrinfo("ubuntu.runner", 22, socket.AF_INET, socket.SOCK_STREAM)
+              }
+          except OSError:
+              pass
+
+          ip = shutil.which("ip")
+          local = set()
+          interface_inventory_available = False
+          if ip:
+              result = subprocess.run(
+                  [ip, "-j", "-4", "addr", "show", "scope", "global"],
+                  capture_output=True, text=True, timeout=5, check=False,
+              )
+              if result.returncode == 0:
+                  try:
+                      rows = json.loads(result.stdout)
+                      local = {
+                          address["local"]
+                          for interface in rows
+                          for address in interface.get("addr_info", [])
+                          if address.get("family") == "inet" and isinstance(address.get("local"), str)
+                      }
+                      interface_inventory_available = True
+                  except (json.JSONDecodeError, KeyError, TypeError):
+                      local = set()
+
+          print(json.dumps({
+              "probe": "ubuntu.runner DNS-to-local-interface correlation",
+              "target_resolved": bool(resolved),
+              "interface_inventory_available": interface_inventory_available,
+              "address_matches_this_runner": bool(resolved & local),
+              "resolved_address_count": len(resolved),
+              "local_interface_address_count": len(local),
+              "ssh_authentication_attempted": False,
+              "provider_authenticated": False,
+              "home_assistant_api_accessed": False,
+              "raw_addresses_retained": False,
+          }, sort_keys=True))
+          PY
+
+      - name: Check temporary SSH port bind availability without listening
+        if: github.event_name == 'pull_request' || inputs.run_runner_ssh_port_preflight
+        shell: bash
+        run: python3 spikes/f0/runner_ssh_port_preflight_probe.py
+
+      - name: Inspect bubblewrap and user namespace support
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import shutil
+          import subprocess
+          import tempfile
+
+          bwrap = shutil.which("bwrap")
+          unshare = shutil.which("unshare")
+          def read_integer(path):
+              try:
+                  return int(pathlib.Path(path).read_text(encoding="ascii").strip())
+              except (OSError, ValueError):
+                  return None
+
+          apparmor_profiles_path = pathlib.Path("/sys/kernel/security/apparmor/profiles")
+          apparmor_profiles = None
+          try:
+              apparmor_profiles = apparmor_profiles_path.read_text(encoding="utf-8", errors="replace").lower()
+          except OSError:
+              pass
+          apparmor_enabled = None
+          try:
+              apparmor_enabled = pathlib.Path("/sys/module/apparmor/parameters/enabled").read_text(
+                  encoding="ascii"
+              ).strip().lower() == "y"
+          except OSError:
+              pass
+          with tempfile.TemporaryDirectory(prefix="habitat-f0-bwrap-", dir=os.environ["RUNNER_TEMP"]) as temp:
+              marker = pathlib.Path(temp) / "synthetic-marker"
+              marker.write_text("synthetic-only", encoding="ascii")
+              host_can_read_marker = marker.is_file() and os.access(marker, os.R_OK)
+
+              userns_result = None
+              if unshare:
+                  try:
+                      userns = subprocess.run(
+                          [unshare, "--user", "--map-root-user", "--", "/usr/bin/true"],
+                          stdout=subprocess.DEVNULL,
+                          stderr=subprocess.DEVNULL,
+                          timeout=5,
+                          check=False,
+                      )
+                      userns_result = userns.returncode
+                  except subprocess.TimeoutExpired:
+                      userns_result = 124
+
+              bwrap_result = None
+              bwrap_version = None
+              if bwrap:
+                  try:
+                      version = subprocess.run(
+                          [bwrap, "--version"], capture_output=True, text=True, timeout=5, check=False
+                      )
+                      bwrap_version = version.stdout.strip()[:80] if version.returncode == 0 else None
+                  except subprocess.TimeoutExpired:
+                      bwrap_version = None
+                  command = [
+                      bwrap,
+                      "--unshare-user", "--unshare-pid", "--unshare-net", "--unshare-ipc", "--unshare-uts",
+                      "--ro-bind", "/usr", "/usr",
+                  ]
+                  for source in ("/lib", "/lib64"):
+                      if pathlib.Path(source).exists():
+                          command.extend(["--ro-bind", source, source])
+                  command.extend([
+                      "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
+                      "/usr/bin/test", "!", "-e", str(marker),
+                  ])
+                  try:
+                      sandbox = subprocess.run(
+                          command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10, check=False
+                      )
+                      bwrap_result = sandbox.returncode
+                  except subprocess.TimeoutExpired:
+                      bwrap_result = 124
+
+              record = {
+                  "schema_version": 1,
+                  "target": {"os": "Linux", "architecture": "x86_64"},
+                  "bwrap_available": bwrap is not None,
+                  "bwrap_version": bwrap_version,
+                  "bwrap_namespace_and_marker_probe_exit_code": bwrap_result,
+                  "unshare_available": unshare is not None,
+                  "unprivileged_user_namespace_probe_exit_code": userns_result,
+                  "user_max_user_namespaces": read_integer("/proc/sys/user/max_user_namespaces"),
+                  "apparmor_enabled": apparmor_enabled,
+                  "apparmor_restrict_unprivileged_userns": read_integer(
+                      "/proc/sys/kernel/apparmor_restrict_unprivileged_userns"
+                  ),
+                  "apparmor_profiles_readable": apparmor_profiles is not None,
+                  "apparmor_bwrap_userns_restrict_active": (
+                      "bwrap-userns-restrict" in apparmor_profiles if apparmor_profiles is not None else None
+                  ),
+                  "apparmor_unpriv_bwrap_profile_active": (
+                      "unpriv_bwrap" in apparmor_profiles if apparmor_profiles is not None else None
+                  ),
+                  "synthetic_marker_host_readable": host_can_read_marker,
+                  "synthetic_marker_unavailable_in_bwrap_probe": bwrap_result == 0 if bwrap else None,
+                  "probe_effect": "read-only availability and namespace probes; synthetic marker only; no dependency installation, auth, model, Home Assistant, or external network",
+              }
+              print(json.dumps(record, sort_keys=True, separators=(",", ":")))
+          PY
+
+      - name: Record native x64 kernel and CPU capabilities
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import ctypes
+          import json
+          import os
+          import pathlib
+          import platform
+          import sys
+
+          cpu_fields = {}
+          cpuinfo = pathlib.Path("/proc/cpuinfo")
+          if cpuinfo.is_file():
+              first_cpu = cpuinfo.read_text(encoding="utf-8", errors="replace").split("\n\n", 1)[0]
+              for line in first_cpu.splitlines():
+                  key, separator, value = line.partition(":")
+                  if separator and key.strip() in {"vendor_id", "model name", "Hardware", "flags", "Features"}:
+                      normalized_key = key.strip().lower().replace(" ", "_")
+                      cpu_fields[normalized_key] = value.strip().split() if normalized_key in {"flags", "features"} else value.strip()
+
+          machine = platform.machine()
+          landlock = {"abi": None, "available": False, "error_errno": None}
+          if machine in {"x86_64", "aarch64"}:
+              libc = ctypes.CDLL(None, use_errno=True)
+              result = libc.syscall(444, None, 0, 1)
+              if result >= 0:
+                  landlock = {"abi": int(result), "available": int(result) >= 1, "error_errno": None}
+              else:
+                  landlock["error_errno"] = ctypes.get_errno()
+
+          proc_status = pathlib.Path("/proc/self/status")
+          security = {}
+          if proc_status.is_file():
+              for line in proc_status.read_text(encoding="utf-8", errors="replace").splitlines():
+                  key, separator, value = line.partition(":")
+                  if separator and key in {"Seccomp", "NoNewPrivs"}:
+                      security[key.lower()] = value.strip()
+
+          cgroup = {}
+          for name in ("cpu.max", "memory.max", "pids.max"):
+              path = pathlib.Path("/sys/fs/cgroup") / name
+              if path.is_file():
+                  cgroup[name.replace(".", "_")] = path.read_text(encoding="ascii", errors="replace").strip()
+
+          result = {
+              "schema_version": 1,
+              "target": {
+                  "os": platform.system(),
+                  "architecture": machine,
+                  "kernel_release": platform.release(),
+                  "python": sys.version.split()[0],
+                  "logical_cpu_count": os.cpu_count(),
+                  "available_cpu_affinity_count": len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None,
+              },
+              "cpu": cpu_fields,
+              "landlock": landlock,
+              "security": security,
+              "cgroup_limits": cgroup,
+              "probe_effect": "read-only; queried Landlock ABI and read procfs/cgroup metadata; installed no policy",
+          }
+          print(json.dumps(result, sort_keys=True, separators=(",", ":")))
           PY
 
       - name: Run standard-library F0 tests
@@ -63,15 +1388,124 @@ jobs:
           cd spikes/f0
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v
 
-      - uses: actions/setup-node@v7.1.0
-        if: github.event_name == 'workflow_dispatch' && inputs.run_codex_native_x64_startup
+      - name: Probe native Linux x64 OpenSSH transport
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -eu
+          export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$PATH"
+          report_path="$RUNNER_TEMP/f0-openssh-transport-linux-x64.json"
+          host_keys_before="$RUNNER_TEMP/f0-ssh-host-keys-before.txt"
+          host_keys_after="$RUNNER_TEMP/f0-ssh-host-keys-after.txt"
+          server_installed_by_probe=false
+          policy_created_by_probe=false
+          find /etc/ssh -maxdepth 1 -type f -name 'ssh_host_*' -printf '%f\n' 2>/dev/null | sort > "$host_keys_before" || true
+
+          cleanup_openssh_probe() {
+            set +e
+            cleanup_failed=false
+            if [ "$server_installed_by_probe" = true ]; then
+              sudo env DEBIAN_FRONTEND=noninteractive apt-get purge -y openssh-server openssh-sftp-server >/dev/null 2>&1
+              if [ "$?" -ne 0 ]; then cleanup_failed=true; fi
+            fi
+            if [ "$policy_created_by_probe" = true ]; then
+              sudo rm -f /usr/sbin/policy-rc.d
+              if [ "$?" -ne 0 ]; then cleanup_failed=true; fi
+            fi
+            if [ -f "$host_keys_before" ]; then
+              find /etc/ssh -maxdepth 1 -type f -name 'ssh_host_*' -printf '%f\n' 2>/dev/null | sort > "$host_keys_after"
+              while IFS= read -r host_key_name; do
+                if [ -n "$host_key_name" ]; then
+                  sudo rm -f -- "/etc/ssh/$host_key_name"
+                  if [ "$?" -ne 0 ]; then cleanup_failed=true; fi
+                fi
+              done < <(comm -13 "$host_keys_before" "$host_keys_after")
+            fi
+            if [ "$cleanup_failed" = true ]; then
+              printf '%s\n' 'OpenSSH probe cleanup was incomplete.' >&2
+              exit 1
+            fi
+          }
+          trap cleanup_openssh_probe EXIT
+
+          if ! command -v sshd >/dev/null 2>&1 || ! command -v ssh >/dev/null 2>&1 || ! command -v ssh-keygen >/dev/null 2>&1; then
+            command -v apt-get >/dev/null 2>&1
+            command -v sudo >/dev/null 2>&1
+            sudo -n true
+            if [ -e /usr/sbin/policy-rc.d ]; then
+              printf '%s\n' 'Cannot install the probe package with an existing policy-rc.d.' >&2
+              exit 1
+            fi
+            printf '%s\n' '#!/bin/sh' 'exit 101' | sudo tee /usr/sbin/policy-rc.d >/dev/null
+            sudo chmod 755 /usr/sbin/policy-rc.d
+            policy_created_by_probe=true
+            sudo apt-get update -qq
+            openssh_server_version="$(apt-cache policy openssh-server | sed -n 's/^  Candidate: //p' | head -n 1)"
+            test -n "$openssh_server_version"
+            test "$openssh_server_version" != '(none)'
+            server_installed_by_probe=true
+            sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "openssh-server=$openssh_server_version"
+          fi
+          test -x "$(command -v sshd)"
+          test -x "$(command -v ssh)"
+          test -x "$(command -v ssh-keygen)"
+          openssh_server_version="$(dpkg-query -W -f='${Version}' openssh-server 2>/dev/null || true)"
+          printf 'OpenSSH server package version: %s\n' "${openssh_server_version:-not-recorded}"
+          set +e
+          PYTHONDONTWRITEBYTECODE=1 python3 spikes/f0/openssh_local_transport_probe.py > "$report_path"
+          probe_status=$?
+          set -e
+          python3 - "$report_path" "$probe_status" "$openssh_server_version" <<'PY'
+          import json
+          import sys
+
+          try:
+              with open(sys.argv[1], encoding="utf-8") as report_file:
+                  report = json.load(report_file)
+          except (OSError, json.JSONDecodeError):
+              print(json.dumps({
+                  "result": "no_sanitized_report",
+                  "provider_authenticated": False,
+                  "model_catalog_requested": False,
+                  "inference": False,
+                  "home_assistant_access": False,
+                  "probe_exit_code": int(sys.argv[2]),
+              }, sort_keys=True))
+              raise SystemExit("OpenSSH transport probe did not write its sanitized report")
+
+          print(json.dumps({
+              "result": report.get("result"),
+              "target": report.get("target"),
+              "provider_authenticated": report.get("provider_authenticated", False),
+              "model_catalog_requested": report.get("model_catalog_requested", False),
+              "inference": report.get("inference", False),
+              "home_assistant_access": report.get("home_assistant_access", False),
+              "external_network": report.get("external_network", False),
+              "openssh_versions": report.get("openssh_versions"),
+              "openssh_server_package_version": sys.argv[3] or None,
+              "checks": report.get("checks"),
+              "failure_category": report.get("failure_category"),
+              "probe_exit_code": int(sys.argv[2]),
+          }, sort_keys=True))
+          if report.get("result") != "pass" or sys.argv[2] != "0":
+              raise SystemExit("native Linux x64 OpenSSH transport probe did not pass")
+          PY
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: >-
+          github.event_name == 'pull_request' ||
+          (github.event_name == 'workflow_dispatch' &&
+          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe || inputs.run_codex_stable_x64_permission_profile_probe || inputs.run_codex_stable_x64_default_profile_auth_probe || inputs.run_codex_stable_x64_default_profile_child_matrix_probe))
         with:
           node-version: 24.20.0
           check-latest: false
           package-manager-cache: false
 
-      - name: Verify native target tools for App Server startup
-        if: github.event_name == 'workflow_dispatch' && inputs.run_codex_native_x64_startup
+      - name: Verify native target tools for App Server probes
+        if: >-
+          github.event_name == 'pull_request' ||
+          (github.event_name == 'workflow_dispatch' &&
+          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe || inputs.run_codex_stable_x64_permission_profile_probe || inputs.run_codex_stable_x64_default_profile_auth_probe || inputs.run_codex_stable_x64_default_profile_child_matrix_probe))
         shell: bash
         run: |
           set -eu
@@ -79,27 +1513,488 @@ jobs:
           node --version
           npm --version
           python3 --version
+          test -x /usr/bin/python3
+          /usr/bin/python3 -c 'import sys; print("system MCP child Python", sys.version.split()[0])'
 
       - name: Install pinned App Server package in runner temp
-        if: github.event_name == 'workflow_dispatch' && inputs.run_codex_native_x64_startup
+        if: >-
+          (github.event_name == 'pull_request' && github.event.action == 'ready_for_review') ||
+          (github.event_name == 'workflow_dispatch' &&
+          (inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe))
         shell: bash
         run: |
           set -eu
           install_dir="$RUNNER_TEMP/codex-f0-x64"
           npm_home="$RUNNER_TEMP/f0-npm-home"
+          npm_cache="$RUNNER_TEMP/f0-npm-cache"
           npm_config="$RUNNER_TEMP/f0-empty.npmrc"
-          mkdir -m 700 -p "$install_dir" "$npm_home" "$RUNNER_TEMP/f0-tmp"
+          mkdir -m 700 -p "$install_dir" "$npm_home" "$npm_cache" "$RUNNER_TEMP/f0-tmp"
           : > "$npm_config"
+          cp spikes/f0/codex-runtime/package.json "$install_dir/package.json"
+          cp spikes/f0/codex-runtime/package-lock.json "$install_dir/package-lock.json"
           (
             cd "$install_dir"
             env -i PATH="$PATH" HOME="$npm_home" TMPDIR="$RUNNER_TEMP/f0-tmp" \
-              NPM_CONFIG_USERCONFIG="$npm_config" \
-              npm install --no-audit --no-fund --save-exact \
+              NPM_CONFIG_USERCONFIG="$npm_config" NPM_CONFIG_CACHE="$npm_cache" \
+              npm ci --ignore-scripts --no-audit --no-fund \
                 --fetch-retries=0 --fetch-timeout=20000 \
-                --registry=https://registry.npmjs.org \
-                @openai/codex@0.180.0-alpha.5.1
+                --registry=https://registry.npmjs.org
           )
           test -x "$install_dir/node_modules/.bin/codex"
+
+      - name: Install stable Codex 0.180.0 in runner temp
+        if: >-
+          github.event_name == 'pull_request' ||
+          (github.event_name == 'workflow_dispatch' &&
+          (inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe || inputs.run_codex_stable_x64_permission_profile_probe || inputs.run_codex_stable_x64_default_profile_auth_probe || inputs.run_codex_stable_x64_default_profile_child_matrix_probe))
+        shell: bash
+        run: |
+          set -eu
+          install_dir="$RUNNER_TEMP/codex-f0-stable-x64"
+          npm_home="$RUNNER_TEMP/f0-npm-home"
+          npm_cache="$RUNNER_TEMP/f0-npm-cache"
+          npm_config="$RUNNER_TEMP/f0-empty.npmrc"
+          expected_lock_sha256=fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299
+          mkdir -m 700 -p "$install_dir" "$npm_home" "$npm_cache" "$RUNNER_TEMP/f0-tmp"
+          : > "$npm_config"
+          cp spikes/f0/codex-runtime/stable-candidate/package.json "$install_dir/package.json"
+          cp spikes/f0/codex-runtime/stable-candidate/package-lock.json "$install_dir/package-lock.json"
+          actual_lock_sha256="$(sha256sum "$install_dir/package-lock.json" | cut -d ' ' -f 1)"
+          test "$actual_lock_sha256" = "$expected_lock_sha256"
+          (
+            cd "$install_dir"
+            env -i PATH="$PATH" HOME="$npm_home" TMPDIR="$RUNNER_TEMP/f0-tmp" \
+              NPM_CONFIG_USERCONFIG="$npm_config" NPM_CONFIG_CACHE="$npm_cache" \
+              npm ci --ignore-scripts --no-audit --no-fund \
+                --fetch-retries=0 --fetch-timeout=20000 \
+                --registry=https://registry.npmjs.org
+          )
+          test -x "$install_dir/node_modules/.bin/codex"
+          (
+            cd "$install_dir"
+            test "$(node -p 'require("./node_modules/@openai/codex/package.json").version')" = 0.180.0
+            test "$(node -p 'require("./node_modules/@openai/codex-linux-x64/package.json").version')" = 0.180.0-linux-x64
+            printf 'candidate_package_lock_sha256=%s\n' "$actual_lock_sha256"
+            printf 'native_package=@openai/codex-linux-x64@%s\n' \
+              "$(node -p 'require("./node_modules/@openai/codex-linux-x64/package.json").version')"
+          )
+
+      - name: Probe stable Codex sandbox directly on native Linux x64 host
+        if: github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_host_sandbox_probe
+        shell: bash
+        run: |
+          set -eu
+          node_path="$(command -v node)"
+          test -x "$node_path"
+          set +e
+          HABITAT_F0_CODEX_PACKAGE_DIR="$RUNNER_TEMP/codex-f0-stable-x64" \
+          HABITAT_F0_NODE="$node_path" \
+            python3 spikes/f0/codex_stable_host_sandbox_probe.py \
+              > "$RUNNER_TEMP/f0-codex-host-sandbox.json"
+          probe_status=$?
+          set -e
+          python3 - "$RUNNER_TEMP/f0-codex-host-sandbox.json" "$probe_status" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as report_file:
+              report = json.load(report_file)
+          print(json.dumps({
+              "result": report.get("result"),
+              "runtime_version_expected": report.get("runtime_version_expected"),
+              "runtime_version_probe_exit_code": report.get("runtime_version_probe_exit_code"),
+              "runtime_version_matches_lock": report.get("runtime_version_matches_lock"),
+              "command": report.get("command"),
+              "sandbox_command_started": report.get("sandbox_command_started"),
+              "sandbox_exit_code": report.get("sandbox_exit_code"),
+              "sandbox_stdout_bytes": report.get("sandbox_stdout_bytes"),
+              "sandbox_stderr_bytes": report.get("sandbox_stderr_bytes"),
+              "sandbox_stderr_category": report.get("sandbox_stderr_category"),
+              "sandbox_stderr_markers": report.get("sandbox_stderr_markers"),
+              "sandbox_timed_out": report.get("sandbox_timed_out"),
+              "sandbox_launch_error_type": report.get("sandbox_launch_error_type"),
+              "private_codex_home_used": report.get("private_codex_home_used"),
+              "private_auth_file_present": report.get("private_auth_file_present"),
+              "authenticated": report.get("authenticated"),
+              "model_catalog_requested": report.get("model_catalog_requested"),
+              "turn_started": report.get("turn_started"),
+              "ha_access": report.get("ha_access"),
+              "runner_process_egress_isolated": report.get("runner_process_egress_isolated"),
+              "raw_stdout_retained": report.get("raw_stdout_retained"),
+              "raw_stderr_retained": report.get("raw_stderr_retained"),
+              "probe_exit_code": int(sys.argv[2]),
+          }, sort_keys=True))
+          expected_status = 0 if report.get("result") == "pass" else 1
+          if report.get("result") not in {"pass", "fail"} or int(sys.argv[2]) != expected_status:
+              raise SystemExit("stable host sandbox probe did not produce a consistent diagnostic")
+          PY
+
+      - name: Probe stable Codex built-in child directly on native Linux x64 host
+        if: >-
+          github.event_name == 'pull_request' ||
+          (github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_direct_builtin_probe)
+        shell: bash
+        run: |
+          set -eu
+          node_path="$(command -v node)"
+          bwrap_path="$(command -v bwrap)"
+          test -x "$node_path"
+          test -x "$bwrap_path"
+          set +e
+          HABITAT_F0_BWRAP_PATH="$bwrap_path" \
+          HABITAT_F0_CODEX_PACKAGE_DIR="$RUNNER_TEMP/codex-f0-stable-x64" \
+          HABITAT_F0_NODE="$node_path" \
+            python3 spikes/f0/app_server_bwrap_startup_probe.py --direct-host-builtin-child \
+              > "$RUNNER_TEMP/f0-app-server-direct-host-builtin.json"
+          probe_status=$?
+          set -e
+          python3 - "$RUNNER_TEMP/f0-app-server-direct-host-builtin.json" "$probe_status" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as report_file:
+              report = json.load(report_file)
+          checks = report.get("checks") if isinstance(report.get("checks"), dict) else {}
+          print(json.dumps({
+              "result": report.get("result"),
+              "runtime_version": report.get("runtime_version"),
+              "bubblewrap_active_for_app_server": report.get("bubblewrap_active"),
+              "bubblewrap_version_for_synthetic_mcp_child": report.get("bubblewrap_version"),
+              "protocol_methods_sent": report.get("protocol_methods_sent"),
+              "synthetic_codex_auth_file_created": report.get("synthetic_codex_auth_file_created"),
+              "synthetic_codex_auth_file_removed_after_stop": report.get("synthetic_codex_auth_file_removed_after_stop"),
+              "builtin_command_exec_error_category": report.get("builtin_command_exec_error_category"),
+              "builtin_command_exec_exit_code": report.get("builtin_command_exec_exit_code"),
+              "builtin_command_exec_stderr_category": report.get("builtin_command_exec_stderr_category"),
+              "builtin_command_exec_stderr_markers": report.get("builtin_command_exec_stderr_markers"),
+              "builtin_child_checks": report.get("builtin_child_checks"),
+              "builtin_child_environment_names": report.get("builtin_child_environment_names"),
+              "builtin_grandchild_checks": report.get("builtin_grandchild_checks"),
+              "builtin_grandchild_environment_names": report.get("builtin_grandchild_environment_names"),
+              "mcp_status_runtime_category": report.get("mcp_status_runtime_category"),
+              "mcp_child_checks": report.get("mcp_child_checks"),
+              "mcp_child_environment_names": report.get("mcp_child_environment_names"),
+              "mcp_grandchild_environment_names": report.get("mcp_grandchild_environment_names"),
+              "host_positive_controls": report.get("host_positive_controls"),
+              "checks": checks,
+              "failure_category": report.get("failure_category"),
+              "failure_exception_type": report.get("failure_exception_type"),
+              "probe_process_exit_code": report.get("probe_process_exit_code"),
+              "runner_process_egress_isolated": False,
+              "authenticated": report.get("authenticated"),
+              "model_catalog_requested": report.get("model_catalog_requested"),
+              "turn_started": report.get("turn_started"),
+              "ha_access": report.get("ha_access"),
+              "probe_exit_code": int(sys.argv[2]),
+          }, sort_keys=True))
+          expected_status = 0 if report.get("result") == "pass" else 1
+          if report.get("result") not in {"pass", "fail"} or int(sys.argv[2]) != expected_status:
+              raise SystemExit("direct-host built-in child probe did not produce a consistent diagnostic")
+          PY
+
+      - name: Probe stable Codex named permission profile on native Linux x64
+        if: >-
+          github.event_name == 'pull_request' ||
+          (github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_permission_profile_probe)
+        shell: bash
+        run: |
+          set -eu
+          node_path="$(command -v node)"
+          test -x "$node_path"
+          set +e
+          HABITAT_F0_CODEX_PACKAGE_DIR="$RUNNER_TEMP/codex-f0-stable-x64" \
+          HABITAT_F0_NODE="$node_path" \
+          HABITAT_F0_PROFILE_REPORT="$RUNNER_TEMP/f0-codex-permission-profile.json" \
+            python3 spikes/f0/codex_stable_permission_profile_probe.py \
+              > "$RUNNER_TEMP/f0-codex-permission-profile-stdout.json"
+          probe_status=$?
+          set -e
+          python3 - "$RUNNER_TEMP/f0-codex-permission-profile.json" "$probe_status" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as report_file:
+              report = json.load(report_file)
+          print(json.dumps({
+              "result": report.get("result"),
+              "target": report.get("target"),
+              "runtime_version": report.get("runtime_version"),
+              "provider_authenticated": report.get("provider_authenticated"),
+              "model_catalog_requested": report.get("model_catalog_requested"),
+              "model_turn_started": report.get("model_turn_started"),
+              "home_assistant_access": report.get("home_assistant_access"),
+              "experimental_api_enabled": report.get("experimental_api_enabled"),
+              "profile_name": report.get("profile_name"),
+              "host_controls": report.get("host_controls"),
+              "checks": report.get("checks"),
+              "child_observations": report.get("child_observations"),
+              "control_requests_accepted": report.get("control_requests_accepted"),
+              "command_exit_code": report.get("command_exit_code"),
+              "command_stdout_bytes": report.get("command_stdout_bytes"),
+              "command_stderr_bytes": report.get("command_stderr_bytes"),
+              "command_stderr_category": report.get("command_stderr_category"),
+              "rpc_error_category": report.get("rpc_error_category"),
+              "probe_exit_code": int(sys.argv[2]),
+          }, sort_keys=True))
+          if report.get("result") not in {"pass", "fail"}:
+              raise SystemExit("permission profile probe did not produce a sanitized diagnostic")
+          if int(sys.argv[2]) != (0 if report.get("result") == "pass" else 1):
+              raise SystemExit("permission profile probe exit status did not match its diagnostic")
+          PY
+
+      - name: Probe stable Codex default profile auth-file denial on native Linux x64
+        if: github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_default_profile_auth_probe
+        shell: bash
+        run: |
+          set -eu
+          report_path="$RUNNER_TEMP/f0-codex-default-profile-auth.json"
+          set +e
+          HABITAT_F0_CODEX="$RUNNER_TEMP/codex-f0-stable-x64/node_modules/.bin/codex" \
+            python3 spikes/f0/codex_stable_default_profile_auth_probe.py > "$report_path"
+          probe_status=$?
+          set -e
+          python3 - "$report_path" "$probe_status" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as report_file:
+              report = json.load(report_file)
+          print(json.dumps({
+              "result": report.get("result"),
+              "target": report.get("target"),
+              "runtime_version": report.get("runtime_version"),
+              "profile_name": report.get("profile_name"),
+              "active_profile_id": report.get("active_profile_id"),
+              "provider_authentication": report.get("provider_authentication"),
+              "model_catalog_requested": report.get("model_catalog_requested"),
+              "model_turn_started": report.get("model_turn_started"),
+              "home_assistant_access": report.get("home_assistant_access"),
+              "server_environment_names": report.get("server_environment_names"),
+              "child_observations": report.get("child_observations"),
+              "checks": report.get("checks"),
+              "command_exit_code": report.get("command_exit_code"),
+              "rpc_error_category": report.get("rpc_error_category"),
+              "probe_exit_code": int(sys.argv[2]),
+          }, sort_keys=True))
+          if report.get("result") != "pass" or sys.argv[2] != "0":
+              raise SystemExit("stable default-profile auth probe did not pass")
+          PY
+
+      - name: Probe stable Codex default-profile built-in and MCP child matrix inside outer Bubblewrap on native Linux x64
+        if: github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_default_profile_child_matrix_probe
+        shell: bash
+        run: |
+          set -eu
+          node_path="$(command -v node)"
+          bwrap_path="$(command -v bwrap)"
+          report_path="$RUNNER_TEMP/f0-codex-default-profile-child-matrix.json"
+          set +e
+          HABITAT_F0_BWRAP_PATH="$bwrap_path" \
+          HABITAT_F0_CODEX_PACKAGE_DIR="$RUNNER_TEMP/codex-f0-stable-x64" \
+          HABITAT_F0_NODE="$node_path" \
+            python3 spikes/f0/app_server_bwrap_startup_probe.py --default-profile-child \
+              > "$report_path"
+          probe_status=$?
+          set -e
+          python3 - "$report_path" "$probe_status" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as report_file:
+              report = json.load(report_file)
+          print(json.dumps({
+              "result": report.get("result"),
+              "target": report.get("target"),
+              "runtime_version": report.get("runtime_version"),
+              "bubblewrap_version": report.get("bubblewrap_version"),
+              "default_permission_profile_selected": report.get("checks", {}).get("default_permission_profile_selected"),
+              "thread_start_response_typed": report.get("thread_start_response_typed"),
+              "thread_start_rpc_error_present": report.get("thread_start_rpc_error_present"),
+              "thread_start_rpc_error_code": report.get("thread_start_rpc_error_code"),
+              "thread_start_rpc_error_category": report.get("thread_start_rpc_error_category"),
+              "thread_start_result_present": report.get("thread_start_result_present"),
+              "thread_start_thread_present": report.get("thread_start_thread_present"),
+              "thread_start_thread_id_string": report.get("thread_start_thread_id_string"),
+              "thread_start_active_permission_profile_present": report.get("thread_start_active_permission_profile_present"),
+              "builtin_child_sandbox_policy": report.get("builtin_child_sandbox_policy"),
+              "protocol_methods_sent": report.get("protocol_methods_sent"),
+              "builtin_child_checks": report.get("builtin_child_checks"),
+              "builtin_grandchild_checks": report.get("builtin_grandchild_checks"),
+              "mcp_status_runtime_category": report.get("mcp_status_runtime_category"),
+              "mcp_child_checks": report.get("mcp_child_checks"),
+              "mcp_grandchild_checks": report.get("mcp_grandchild_checks"),
+              "checks": report.get("checks"),
+              "failure_category": report.get("failure_category"),
+              "failure_exception_type": report.get("failure_exception_type"),
+              "provider_authenticated": report.get("authenticated", False),
+              "model_catalog_requested": report.get("model_catalog_requested", False),
+              "model_turn_started": report.get("turn_started", False),
+              "ha_access": report.get("ha_access", False),
+              "runner_process_egress_isolated": False,
+              "probe_exit_code": int(sys.argv[2]),
+          }, sort_keys=True))
+          if report.get("result") != "pass" or sys.argv[2] != "0":
+              raise SystemExit("stable default-profile child matrix probe did not pass")
+          PY
+
+      - name: Probe stable Codex isolated dynamic-only thread under outer Bubblewrap
+        if: >-
+          github.event_name == 'pull_request' ||
+          (github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_bwrap_startup_probe)
+        shell: bash
+        run: |
+          set -eu
+          node_path="$(command -v node)"
+          bwrap_path="$(command -v bwrap)"
+          test -x "$node_path"
+          test -x "$bwrap_path"
+          set +e
+          HABITAT_F0_BWRAP_PATH="$bwrap_path" \
+          HABITAT_F0_CODEX_PACKAGE_DIR="$RUNNER_TEMP/codex-f0-stable-x64" \
+          HABITAT_F0_NODE="$node_path" \
+            python3 spikes/f0/app_server_bwrap_startup_probe.py --dynamic-only \
+              > "$RUNNER_TEMP/f0-app-server-outer-bwrap-startup.json"
+          probe_status=$?
+          set -e
+          python3 - "$RUNNER_TEMP/f0-app-server-outer-bwrap-startup.json" "$probe_status" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as report_file:
+              report = json.load(report_file)
+          print(json.dumps({
+              "result": report.get("result"),
+              "runtime_version": report.get("runtime_version"),
+              "bubblewrap_version": report.get("bubblewrap_version"),
+              "initialize_round_trip_ms": report.get("initialize_round_trip_ms"),
+              "authenticated": report.get("authenticated"),
+              "model_catalog_requested": report.get("model_catalog_requested"),
+              "thread_started": report.get("thread_started"),
+              "isolated_dynamic_tools_confirmed": report.get("isolated_dynamic_tools_confirmed"),
+              "supplied_dynamic_tool_names": report.get("supplied_dynamic_tool_names"),
+              "app_server_children_readable": report.get("app_server_children_readable"),
+              "app_server_child_count_after_thread_start": report.get("app_server_child_count_after_thread_start"),
+              "turn_started": report.get("turn_started"),
+              "tool_calls": report.get("tool_calls"),
+              "ha_access": report.get("ha_access"),
+              "host_positive_controls": report.get("host_positive_controls"),
+              "checks": report.get("checks"),
+              "environment_names_present": report.get("environment_names_present"),
+              "unexpected_environment_names": report.get("unexpected_environment_names"),
+              "missing_environment_names": report.get("missing_environment_names"),
+              "network_interfaces": report.get("network_interfaces"),
+              "ipv6_default_route_interfaces": report.get("ipv6_default_route_interfaces"),
+              "failure_category": report.get("failure_category"),
+              "bubblewrap_exit_code": report.get("bubblewrap_exit_code"),
+              "bubblewrap_stdout_bytes": report.get("bubblewrap_stdout_bytes"),
+              "bubblewrap_stderr_category": report.get("bubblewrap_stderr_category"),
+              "bubblewrap_stderr_bytes": report.get("bubblewrap_stderr_bytes"),
+              "bubblewrap_stderr_exception_type": report.get("bubblewrap_stderr_exception_type"),
+              "bubblewrap_stderr_markers": report.get("bubblewrap_stderr_markers"),
+              "probe_exit_code": int(sys.argv[2]),
+          }, sort_keys=True))
+          if report.get("result") != "pass" or sys.argv[2] != "0":
+              raise SystemExit("stable outer Bubblewrap App Server startup probe did not pass")
+          PY
+
+      - name: Probe stable Codex built-in child containment under outer Bubblewrap
+        id: stable_bwrap_builtin
+        if: >-
+          github.event_name == 'pull_request' ||
+          (github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_bwrap_builtin_probe)
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -eu
+          node_path="$(command -v node)"
+          bwrap_path="$(command -v bwrap)"
+          test -x "$node_path"
+          test -x "$bwrap_path"
+          set +e
+          probe_output="$(HABITAT_F0_BWRAP_PATH="$bwrap_path" \
+            HABITAT_F0_CODEX_PACKAGE_DIR="$RUNNER_TEMP/codex-f0-stable-x64" \
+            HABITAT_F0_NODE="$node_path" \
+              python3 spikes/f0/app_server_bwrap_startup_probe.py --builtin-child)"
+          probe_status=$?
+          set -e
+          python3 - "$probe_status" "$probe_output" <<'PY'
+          import json
+          import sys
+
+          report = json.loads(sys.argv[2])
+          print(json.dumps({
+              "result": report.get("result"),
+              "runtime_version": report.get("runtime_version"),
+              "bubblewrap_version": report.get("bubblewrap_version"),
+              "protocol_methods_sent": report.get("protocol_methods_sent"),
+              "child_environment_policy_configured": report.get("child_environment_policy_configured"),
+              "synthetic_codex_auth_file_created": report.get("synthetic_codex_auth_file_created"),
+              "synthetic_codex_auth_file_host_positive_control": report.get("synthetic_codex_auth_file_host_positive_control"),
+              "synthetic_codex_auth_file_removed_after_stop": report.get("synthetic_codex_auth_file_removed_after_stop"),
+              "thread_start_response_typed": report.get("thread_start_response_typed"),
+              "thread_start_rpc_error_present": report.get("thread_start_rpc_error_present"),
+              "thread_start_rpc_error_code": report.get("thread_start_rpc_error_code"),
+              "thread_start_rpc_error_category": report.get("thread_start_rpc_error_category"),
+              "standalone_codex_sandbox": report.get("standalone_codex_sandbox"),
+              "app_server_procfs_environment_readable": report.get("app_server_procfs_environment_readable"),
+              "mcp_child_launcher": report.get("mcp_child_launcher"),
+              "builtin_child_sandbox_policy": report.get("builtin_child_sandbox_policy"),
+              "builtin_command_exec_error_present": report.get("builtin_command_exec_error_present"),
+              "builtin_command_exec_error_code": report.get("builtin_command_exec_error_code"),
+              "builtin_command_exec_error_category": report.get("builtin_command_exec_error_category"),
+              "builtin_command_exec_exit_code": report.get("builtin_command_exec_exit_code"),
+              "builtin_command_exec_stdout_bytes": report.get("builtin_command_exec_stdout_bytes"),
+              "builtin_command_exec_stderr_bytes": report.get("builtin_command_exec_stderr_bytes"),
+              "builtin_command_exec_stderr_category": report.get("builtin_command_exec_stderr_category"),
+              "builtin_command_exec_stderr_markers": report.get("builtin_command_exec_stderr_markers"),
+              "builtin_child_checks": report.get("builtin_child_checks"),
+              "builtin_child_environment_names": report.get("builtin_child_environment_names"),
+              "builtin_child_parent_environment_readable": report.get("builtin_child_parent_environment_readable"),
+              "builtin_child_parent_access_token_present": report.get("builtin_child_parent_access_token_present"),
+              "builtin_grandchild_checks": report.get("builtin_grandchild_checks"),
+              "builtin_grandchild_environment_names": report.get("builtin_grandchild_environment_names"),
+              "builtin_grandchild_parent_environment_readable": report.get("builtin_grandchild_parent_environment_readable"),
+              "builtin_grandchild_parent_access_token_present": report.get("builtin_grandchild_parent_access_token_present"),
+              "builtin_grandchild_result_received": report.get("builtin_grandchild_result_received"),
+              "mcp_status_response_typed": report.get("mcp_status_response_typed"),
+              "mcp_status_rpc_error_present": report.get("mcp_status_rpc_error_present"),
+              "mcp_status_rpc_error_code": report.get("mcp_status_rpc_error_code"),
+              "mcp_status_rpc_error_category": report.get("mcp_status_rpc_error_category"),
+              "mcp_status_server_row_present": report.get("mcp_status_server_row_present"),
+              "mcp_status_runtime_category": report.get("mcp_status_runtime_category"),
+              "mcp_status_server_error_present": report.get("mcp_status_server_error_present"),
+              "mcp_status_server_error_category": report.get("mcp_status_server_error_category"),
+              "mcp_status_server_error_bytes": report.get("mcp_status_server_error_bytes"),
+              "mcp_status_server_error_markers": report.get("mcp_status_server_error_markers"),
+              "mcp_status_tool_count": report.get("mcp_status_tool_count"),
+              "mcp_child_checks": report.get("mcp_child_checks"),
+              "mcp_child_environment_names": report.get("mcp_child_environment_names"),
+              "mcp_child_parent_environment_readable": report.get("mcp_child_parent_environment_readable"),
+              "mcp_child_parent_access_token_present": report.get("mcp_child_parent_access_token_present"),
+              "mcp_grandchild_checks": report.get("mcp_grandchild_checks"),
+              "mcp_grandchild_environment_names": report.get("mcp_grandchild_environment_names"),
+              "mcp_grandchild_parent_environment_readable": report.get("mcp_grandchild_parent_environment_readable"),
+              "mcp_grandchild_parent_access_token_present": report.get("mcp_grandchild_parent_access_token_present"),
+              "mcp_grandchild_result_received": report.get("mcp_grandchild_result_received"),
+              "authenticated": report.get("authenticated"),
+              "model_catalog_requested": report.get("model_catalog_requested"),
+              "thread_started": report.get("thread_started"),
+              "turn_started": report.get("turn_started"),
+              "ha_access": report.get("ha_access"),
+              "host_positive_controls": report.get("host_positive_controls"),
+              "checks": report.get("checks"),
+              "failure_category": report.get("failure_category"),
+              "failure_exception_type": report.get("failure_exception_type"),
+              "bubblewrap_exit_code": report.get("bubblewrap_exit_code"),
+              "bubblewrap_stderr_category": report.get("bubblewrap_stderr_category"),
+              "bubblewrap_stderr_bytes": report.get("bubblewrap_stderr_bytes"),
+              "bubblewrap_stderr_exception_type": report.get("bubblewrap_stderr_exception_type"),
+              "bubblewrap_stderr_markers": report.get("bubblewrap_stderr_markers"),
+              "probe_exit_code": int(sys.argv[1]),
+          }, sort_keys=True))
+          if report.get("result") != "pass" or sys.argv[1] != "0":
+              raise SystemExit("stable outer Bubblewrap built-in child probe did not pass")
+          PY
 
       - name: Send only initialize and initialized
         if: github.event_name == 'workflow_dispatch' && inputs.run_codex_native_x64_startup
@@ -138,18 +2033,579 @@ jobs:
               raise SystemExit("F0 protocol startup probe did not pass")
           PY
 
+      - name: Probe pinned App Server stdio MCP child sandbox
+        if: github.event_name == 'workflow_dispatch' && inputs.run_codex_native_x64_mcp_sandbox_probe
+        shell: bash
+        run: |
+          set -eu
+          node_dir="$(dirname "$(command -v node)")"
+          set +e
+          HABITAT_F0_CODEX="$RUNNER_TEMP/codex-f0-x64/node_modules/.bin/codex" \
+          HABITAT_F0_SAFE_PATH="$node_dir:/usr/local/bin:/usr/bin:/bin" \
+          HABITAT_F0_MCP_CHILD_PYTHON=/usr/bin/python3 \
+          HABITAT_F0_MCP_REPORT="$RUNNER_TEMP/f0-mcp-sandbox-result.json" \
+            python3 spikes/f0/app_server_mcp_probe.py --no-model > "$RUNNER_TEMP/f0-mcp-sandbox-stdout.json"
+          probe_status=$?
+          set -e
+          python3 - "$RUNNER_TEMP/f0-mcp-sandbox-result.json" "$probe_status" <<'PY'
+          import json
+          import sys
+
+          try:
+              with open(sys.argv[1], encoding="utf-8") as result_file:
+                  result = json.load(result_file)
+          except (OSError, json.JSONDecodeError):
+              print(json.dumps({
+                  "result": "no_sanitized_report",
+                  "authenticated": False,
+                  "model_turn_started": False,
+                  "probe_exit_code": int(sys.argv[2]),
+              }, sort_keys=True))
+              raise SystemExit("synthetic MCP probe failed before writing its sanitized report")
+          checks = result.get("checks", {})
+          boundary = result.get("mcp_child_boundary", {})
+          print(json.dumps({
+              "result": result.get("result"),
+              "failure_stage": result.get("failure_stage"),
+              "failure_category": result.get("failure_category"),
+              "failure_exception_type": result.get("failure_exception_type"),
+              "failure_rpc_error_code": result.get("failure_rpc_error_code"),
+              "failure_detail_category": result.get("failure_detail_category"),
+              "failure_os_errno": result.get("failure_os_errno"),
+              "app_server_process_returncode": result.get("app_server_process_returncode"),
+              "runtime_version": result.get("codex_runtime"),
+              "mcp_child_python_scope": result.get("mcp_child_python_scope"),
+              "authenticated": result.get("authenticated", False),
+              "model_turn_started": result.get("model_turn_started", False),
+              "mcp_runtime_status": result.get("mcp_runtime_status"),
+              "mcp_tools_error_present": result.get("mcp_tools_error_present", False),
+              "mcp_tools_error_category": result.get("mcp_tools_error_category"),
+              "mcp_child_report_observed": result.get("mcp_child_report_observed", False),
+              "tool_names": result.get("tool_names"),
+              "synthetic_auth_file_state": result.get("mcp_child_boundary", {}).get("synthetic_auth_file_state"),
+              "mcp_child_auth_storage_denied": checks.get("mcp_child_auth_storage_denied"),
+              "host_auth_marker_control_open": checks.get("mcp_child_auth_file_host_control_open"),
+              "probe_exit_code": int(sys.argv[2]),
+          }, sort_keys=True))
+          if result.get("result") != "pass" or sys.argv[2] != "0":
+              raise SystemExit("synthetic MCP child sandbox probe did not pass")
+          PY
+
+      - name: Probe App Server MCP child with Landlock and seccomp wrapper
+        if: github.event_name == 'workflow_dispatch' && inputs.run_codex_native_x64_landlock_mcp_probe
+        shell: bash
+        run: |
+          set -eu
+          node_dir="$(dirname "$(command -v node)")"
+          set +e
+          HABITAT_F0_CODEX="$RUNNER_TEMP/codex-f0-x64/node_modules/.bin/codex" \
+          HABITAT_F0_SAFE_PATH="$node_dir:/usr/local/bin:/usr/bin:/bin" \
+          HABITAT_F0_MCP_CHILD_PYTHON=/usr/bin/python3 \
+          HABITAT_F0_MCP_REPORT="$RUNNER_TEMP/f0-mcp-landlock-result.json" \
+            python3 spikes/f0/app_server_mcp_landlock_probe.py > "$RUNNER_TEMP/f0-mcp-landlock-stdout.json"
+          probe_status=$?
+          set -e
+          python3 - "$RUNNER_TEMP/f0-mcp-landlock-result.json" "$probe_status" <<'PY'
+          import json
+          import sys
+
+          try:
+              with open(sys.argv[1], encoding="utf-8") as result_file:
+                  result = json.load(result_file)
+          except (OSError, json.JSONDecodeError):
+              print(json.dumps({
+                  "result": "no_sanitized_report",
+                  "authenticated": False,
+                  "model_turn_started": False,
+                  "probe_exit_code": int(sys.argv[2]),
+              }, sort_keys=True))
+              raise SystemExit("Landlock MCP probe failed before writing its sanitized report")
+          checks = result.get("checks", {})
+          boundary = result.get("mcp_child_boundary", {})
+          print(json.dumps({
+              "result": result.get("result"),
+              "failure_stage": result.get("failure_stage"),
+              "failure_category": result.get("failure_category"),
+              "failure_exception_type": result.get("failure_exception_type"),
+              "failure_rpc_error_code": result.get("failure_rpc_error_code"),
+              "failure_detail_category": result.get("failure_detail_category"),
+              "failure_os_errno": result.get("failure_os_errno"),
+              "app_server_process_returncode": result.get("app_server_process_returncode"),
+              "runtime_version": result.get("codex_runtime"),
+              "mcp_child_python_scope": result.get("mcp_child_python_scope"),
+              "runtime_status": result.get("mcp_runtime_status"),
+              "authenticated": result.get("authenticated", False),
+              "model_turn_started": result.get("model_turn_started", False),
+              "tool_names": result.get("tool_names"),
+              "mcp_child_report_observed": result.get("mcp_child_report_observed", False),
+              "mcp_child_auth_storage_denied": checks.get("mcp_child_auth_storage_denied"),
+              "mcp_child_filesystem_denied": checks.get("mcp_child_filesystem_denied"),
+              "mcp_child_process_signal_denied": checks.get("mcp_child_process_signal_denied"),
+              "mcp_child_network_denied": checks.get("mcp_child_network_denied"),
+              "mcp_child_ipc_denied": checks.get("mcp_child_ipc_denied"),
+              "mcp_child_docker_socket_absent": checks.get("mcp_child_docker_socket_absent"),
+              "mcp_child_ha_token_names_absent": checks.get("mcp_child_ha_token_names_absent"),
+              "landlock_abi": boundary.get("landlock_abi"),
+              "synthetic_control_endpoint_counts": result.get("synthetic_control_endpoint_counts"),
+              "probe_exit_code": int(sys.argv[2]),
+          }, sort_keys=True))
+          if result.get("result") != "pass" or sys.argv[2] != "0":
+              raise SystemExit("Landlock/seccomp MCP child probe did not pass")
+          PY
+
+      - name: Probe Bubblewrap launcher directly with synthetic child controls
+        id: bwrap_direct
+        if: >-
+          always() && (
+          github.event_name == 'pull_request' ||
+          (github.event_name == 'workflow_dispatch' &&
+          (inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe)))
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -eu
+          bwrap_path="$(command -v bwrap)"
+          test -x "$bwrap_path"
+          set +e
+          HABITAT_F0_BWRAP_PATH="$bwrap_path" \
+          HABITAT_F0_SAFE_PATH="$(dirname "$(command -v python3)"):/usr/bin:/bin" \
+            python3 spikes/f0/mcp_bwrap_launcher_probe.py \
+              > "$RUNNER_TEMP/f0-bwrap-direct-stdout.json" \
+              2> "$RUNNER_TEMP/f0-bwrap-direct-stderr.txt"
+          probe_status=$?
+          set -e
+          python3 - "$RUNNER_TEMP/f0-bwrap-direct-stdout.json" "$RUNNER_TEMP/f0-bwrap-direct-stderr.txt" "$probe_status" <<'PY'
+          import json
+          import pathlib
+          import sys
+
+          stdout_path = pathlib.Path(sys.argv[1])
+          stderr_path = pathlib.Path(sys.argv[2])
+          probe_status = int(sys.argv[3])
+          stderr = b""
+          passed = False
+          try:
+              try:
+                  stderr = stderr_path.read_bytes()
+              except OSError:
+                  stderr = b""
+              try:
+                  result = json.loads(stdout_path.read_text(encoding="utf-8"))
+              except (OSError, json.JSONDecodeError):
+                  result = None
+              if isinstance(result, dict):
+                  allowed = (
+                      "result", "failure_category", "launcher_returncode", "bubblewrap_active",
+                      "child_report_observed", "synthetic_positive_controls_passed", "checks",
+                      "launcher_stderr_category", "launcher_stderr_bytes",
+                      "launcher_validation_failure_category", "preflight_phase", "reported_phase",
+                      "child_failure_category", "child_failure_exception_type", "child_failure_check",
+                      "diagnostic_stages",
+                  )
+                  safe = {key: result.get(key) for key in allowed if key in result}
+                  safe["probe_exit_code"] = probe_status
+                  safe["stderr_raw_retained"] = False
+                  print(json.dumps(safe, sort_keys=True))
+                  passed = result.get("result") == "pass" and probe_status == 0
+              else:
+                  exception_types = (
+                      "AttributeError", "FileNotFoundError", "ImportError", "IndexError", "KeyError",
+                      "NameError", "OSError", "PermissionError", "RuntimeError", "TimeoutExpired",
+                      "TypeError", "ValueError",
+                  )
+                  exception_type = next(
+                      (name for name in exception_types if name.encode("ascii") in stderr), None
+                  )
+                  print(json.dumps({
+                      "result": "fail",
+                      "failure_category": "probe_runner_failed",
+                      "failure_exception_type": exception_type,
+                      "probe_exit_code": probe_status,
+                      "stderr_bytes": len(stderr),
+                      "stderr_raw_retained": False,
+                  }, sort_keys=True))
+          finally:
+              stdout_path.unlink(missing_ok=True)
+              stderr_path.unlink(missing_ok=True)
+          if not passed:
+              raise SystemExit("Sanitized Bubblewrap probe did not pass")
+          PY
+
+      - name: Probe App Server MCP child with Bubblewrap and descendant checks
+        id: bwrap_appserver
+        if: >-
+          always() &&
+          (
+            github.event_name == 'pull_request' ||
+            (github.event_name == 'workflow_dispatch' &&
+            (inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe))
+          ) && steps.bwrap_direct.outcome == 'success'
+        shell: bash
+        run: |
+          set -eu
+          node_dir="$(dirname "$(command -v node)")"
+          bwrap_path="$(command -v bwrap)"
+          codex_path="$RUNNER_TEMP/codex-f0-x64/node_modules/.bin/codex"
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ] || [ "${{ inputs.run_codex_stable_x64_bwrap_mcp_probe }}" = "true" ]; then
+            codex_path="$RUNNER_TEMP/codex-f0-stable-x64/node_modules/.bin/codex"
+          fi
+          test -x "$codex_path"
+          test -x "$bwrap_path"
+          set +e
+          HABITAT_F0_CODEX="$codex_path" \
+          HABITAT_F0_SAFE_PATH="$node_dir:/usr/local/bin:/usr/bin:/bin" \
+          HABITAT_F0_MCP_CHILD_PYTHON=/usr/bin/python3 \
+          HABITAT_F0_BWRAP_PATH="$bwrap_path" \
+          HABITAT_F0_MCP_REPORT="$RUNNER_TEMP/f0-mcp-bwrap-result.json" \
+            python3 spikes/f0/app_server_mcp_bwrap_probe.py > "$RUNNER_TEMP/f0-mcp-bwrap-stdout.json"
+          probe_status=$?
+          set -e
+          python3 - "$RUNNER_TEMP/f0-mcp-bwrap-result.json" "$probe_status" <<'PY'
+          import json
+          import sys
+
+          try:
+              with open(sys.argv[1], encoding="utf-8") as result_file:
+                  result = json.load(result_file)
+          except (OSError, json.JSONDecodeError):
+              print(json.dumps({
+                  "result": "no_sanitized_report",
+                  "authenticated": False,
+                  "model_turn_started": False,
+                  "probe_exit_code": int(sys.argv[2]),
+              }, sort_keys=True))
+              raise SystemExit("Bubblewrap MCP probe failed before writing its sanitized report")
+          checks = result.get("checks", {})
+          boundary = result.get("mcp_child_boundary", {})
+          print(json.dumps({
+              "result": result.get("result"),
+              "failure_stage": result.get("failure_stage"),
+              "failure_category": result.get("failure_category"),
+              "failure_exception_type": result.get("failure_exception_type"),
+              "failure_rpc_error_code": result.get("failure_rpc_error_code"),
+              "failure_detail_category": result.get("failure_detail_category"),
+              "failure_os_errno": result.get("failure_os_errno"),
+              "app_server_process_returncode": result.get("app_server_process_returncode"),
+              "runtime_version": result.get("codex_runtime"),
+              "mcp_child_python_scope": result.get("mcp_child_python_scope"),
+              "authenticated": result.get("authenticated", False),
+              "model_selected": result.get("model_selected", False),
+              "model_turn_started": result.get("model_turn_started", False),
+              "mcp_runtime_status": result.get("mcp_runtime_status"),
+              "tool_names": result.get("tool_names"),
+              "mcp_tools_error_present": result.get("mcp_tools_error_present", False),
+              "mcp_tools_error_category": result.get("mcp_tools_error_category"),
+              "mcp_tools_error_shape": result.get("mcp_tools_error_shape"),
+              "mcp_tools_error_summary": result.get("mcp_tools_error_summary"),
+              "app_server_log_diagnostics": result.get("app_server_log_diagnostics"),
+              "mcp_child_report_observed": result.get("mcp_child_report_observed", False),
+              "mcp_child_report_error_category": result.get("mcp_child_report_error_category"),
+              "mcp_child_report_phase": result.get("mcp_child_report_phase"),
+              "mcp_child_boundary_checks": boundary.get("checks"),
+              "mcp_child_security_checks": {
+                  key: checks.get(key)
+                  for key in (
+                      "mcp_child_auth_storage_denied",
+                      "mcp_child_filesystem_denied",
+                      "mcp_child_process_signal_denied",
+                      "mcp_child_network_denied",
+                      "mcp_child_ipc_denied",
+                      "mcp_child_descendant_isolated",
+                      "mcp_child_net_admin_absent",
+                      "mcp_child_docker_socket_absent",
+                      "mcp_child_ha_token_names_absent",
+                      "synthetic_control_endpoints_used_only_before_sandbox",
+                  )
+              },
+              "probe_exit_code": int(sys.argv[2]),
+          }, sort_keys=True))
+          if result.get("result") != "pass" or sys.argv[2] != "0":
+              raise SystemExit("Bubblewrap MCP child isolation probe did not pass")
+          PY
+
+      - name: Require direct and App Server Bubblewrap checks
+        if: >-
+          always() && (
+            github.event_name == 'pull_request' ||
+            (github.event_name == 'workflow_dispatch' &&
+            (inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe))
+          )
+        env:
+          DIRECT_OUTCOME: ${{ steps.bwrap_direct.outcome }}
+          APPSERVER_OUTCOME: ${{ steps.bwrap_appserver.outcome }}
+          BUILTIN_OUTCOME: ${{ steps.stable_bwrap_builtin.outcome }}
+          REQUIRE_BUILTIN: ${{ github.event_name == 'pull_request' || inputs.run_codex_stable_x64_bwrap_builtin_probe }}
+        shell: bash
+        run: |
+          set -eu
+          test "$DIRECT_OUTCOME" = success
+          test "$APPSERVER_OUTCOME" = success
+          if [ "$REQUIRE_BUILTIN" = "true" ]; then
+            test "$BUILTIN_OUTCOME" = success
+          fi
+
+      - name: Probe stable Codex 0.180.0 MCP child with Landlock/seccomp
+        if: github.event_name == 'workflow_dispatch' && inputs.run_codex_stable_x64_mcp_probe
+        shell: bash
+        run: |
+          set -eu
+          node_dir="$(dirname "$(command -v node)")"
+          candidate_lock_sha256="$(sha256sum "$RUNNER_TEMP/codex-f0-stable-x64/package-lock.json" | cut -d ' ' -f 1)"
+          set +e
+          HABITAT_F0_CODEX="$RUNNER_TEMP/codex-f0-stable-x64/node_modules/.bin/codex" \
+          HABITAT_F0_SAFE_PATH="$node_dir:/usr/local/bin:/usr/bin:/bin" \
+          HABITAT_F0_MCP_CHILD_PYTHON=/usr/bin/python3 \
+          HABITAT_F0_MCP_REPORT="$RUNNER_TEMP/f0-mcp-stable-landlock-result.json" \
+            python3 spikes/f0/app_server_mcp_landlock_probe.py > "$RUNNER_TEMP/f0-mcp-stable-landlock-stdout.json"
+          probe_status=$?
+          set -e
+          python3 - "$RUNNER_TEMP/f0-mcp-stable-landlock-result.json" "$probe_status" "$candidate_lock_sha256" <<'PY'
+          import json
+          import sys
+
+          try:
+              with open(sys.argv[1], encoding="utf-8") as result_file:
+                  result = json.load(result_file)
+          except (OSError, json.JSONDecodeError):
+              print(json.dumps({
+                  "result": "no_sanitized_report",
+                  "authenticated": False,
+                  "model_turn_started": False,
+                  "probe_exit_code": int(sys.argv[2]),
+              }, sort_keys=True))
+              raise SystemExit("stable MCP probe failed before writing its sanitized report")
+          checks = result.get("checks", {})
+          boundary = result.get("mcp_child_boundary", {})
+          print(json.dumps({
+              "result": result.get("result"),
+              "failure_stage": result.get("failure_stage"),
+              "failure_category": result.get("failure_category"),
+              "failure_exception_type": result.get("failure_exception_type"),
+              "failure_rpc_error_code": result.get("failure_rpc_error_code"),
+              "failure_detail_category": result.get("failure_detail_category"),
+              "failure_os_errno": result.get("failure_os_errno"),
+              "app_server_process_returncode": result.get("app_server_process_returncode"),
+              "runtime_version": result.get("codex_runtime"),
+              "candidate_package_lock_sha256": sys.argv[3],
+              "mcp_child_python_scope": result.get("mcp_child_python_scope"),
+              "runtime_status": result.get("mcp_runtime_status"),
+              "authenticated": result.get("authenticated", False),
+              "model_selected": result.get("model_selected", False),
+              "model_turn_started": result.get("model_turn_started", False),
+              "mcp_tools_error_present": result.get("mcp_tools_error_present", False),
+              "mcp_tools_error_category": result.get("mcp_tools_error_category"),
+              "mcp_tools_error_shape": result.get("mcp_tools_error_shape"),
+              "mcp_tools_error_summary": result.get("mcp_tools_error_summary"),
+              "app_server_log_diagnostics": result.get("app_server_log_diagnostics"),
+              "mcp_child_report_error_category": result.get("mcp_child_report_error_category"),
+              "mcp_child_report_phase": result.get("mcp_child_report_phase"),
+              "mcp_child_report_failure_stage": result.get("mcp_child_report_failure_stage"),
+              "mcp_child_report_failure_type": result.get("mcp_child_report_failure_type"),
+              "tool_names": result.get("tool_names"),
+              "mcp_child_report_observed": result.get("mcp_child_report_observed", False),
+              "mcp_child_auth_storage_denied": checks.get("mcp_child_auth_storage_denied"),
+              "mcp_child_filesystem_denied": checks.get("mcp_child_filesystem_denied"),
+              "mcp_child_network_denied": checks.get("mcp_child_network_denied"),
+              "mcp_child_ipc_denied": checks.get("mcp_child_ipc_denied"),
+              "landlock_abi": boundary.get("landlock_abi"),
+              "probe_exit_code": int(sys.argv[2]),
+          }, sort_keys=True))
+          if result.get("result") != "pass" or sys.argv[2] != "0":
+              raise SystemExit("stable 0.180.0 MCP child probe did not pass")
+          PY
+
       - name: Remove temporary runtime and synthetic state
-        if: always() && inputs.run_codex_native_x64_startup
+        if: >-
+          always() &&
+          (github.event_name == 'pull_request' ||
+          inputs.run_codex_native_x64_startup || inputs.run_codex_native_x64_mcp_sandbox_probe || inputs.run_codex_native_x64_landlock_mcp_probe || inputs.run_codex_native_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_mcp_probe || inputs.run_codex_stable_x64_bwrap_mcp_probe || inputs.run_codex_stable_x64_bwrap_startup_probe || inputs.run_codex_stable_x64_bwrap_builtin_probe || inputs.run_codex_stable_x64_host_sandbox_probe || inputs.run_codex_stable_x64_direct_builtin_probe || inputs.run_codex_stable_x64_permission_profile_probe || inputs.run_codex_stable_x64_default_profile_auth_probe || inputs.run_codex_stable_x64_default_profile_child_matrix_probe)
         shell: bash
         run: |
           set -eu
           rm -rf \
             "$RUNNER_TEMP/codex-f0-x64" \
+            "$RUNNER_TEMP/codex-f0-stable-x64" \
             "$RUNNER_TEMP/f0-npm-home" \
+            "$RUNNER_TEMP/f0-npm-cache" \
             "$RUNNER_TEMP/f0-empty.npmrc" \
             "$RUNNER_TEMP/f0-codex-home" \
+            "$RUNNER_TEMP/f0-codex-permission-profile.json" \
+            "$RUNNER_TEMP/f0-codex-permission-profile-stdout.json" \
+            "$RUNNER_TEMP/f0-codex-default-profile-auth.json" \
+            "$RUNNER_TEMP/f0-codex-default-profile-child-matrix.json" \
             "$RUNNER_TEMP/f0-home" \
             "$RUNNER_TEMP/f0-tmp" \
             "$RUNNER_TEMP/f0-workspace" \
             "$RUNNER_TEMP/f0-codex-logs" \
-            "$RUNNER_TEMP/f0-protocol-result.json"
+            "$RUNNER_TEMP/f0-protocol-result.json" \
+            "$RUNNER_TEMP/f0-mcp-sandbox-result.json" \
+            "$RUNNER_TEMP/f0-mcp-sandbox-stdout.json" \
+            "$RUNNER_TEMP/f0-mcp-landlock-result.json" \
+            "$RUNNER_TEMP/f0-mcp-landlock-stdout.json" \
+            "$RUNNER_TEMP/f0-mcp-bwrap-result.json" \
+            "$RUNNER_TEMP/f0-mcp-bwrap-stdout.json" \
+            "$RUNNER_TEMP/f0-bwrap-direct-stdout.json" \
+            "$RUNNER_TEMP/f0-bwrap-direct-stderr.txt" \
+            "$RUNNER_TEMP/f0-mcp-stable-landlock-result.json" \
+            "$RUNNER_TEMP/f0-mcp-stable-landlock-stdout.json" \
+            "$RUNNER_TEMP/f0-app-server-outer-bwrap-startup.json"
+
+  codex-stable-arm64-compose-startup:
+    name: Stable Codex 0.180.0 locked startup on native ARM64 Docker
+    if: github.event_name == 'workflow_dispatch' && inputs.run_codex_native_arm64_locked_startup_probe
+    runs-on:
+      group: vypdev
+      labels: [self-hosted, macOS, ARM64]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Verify Apple Silicon host and native Linux ARM64 Docker server
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -s)" = Darwin
+          test "$(uname -m)" = arm64
+          for docker_cli_dir in \
+            "$HOME/.orbstack/bin" \
+            "$HOME/.docker/bin" \
+            "/usr/local/bin" \
+            "/opt/homebrew/bin"; do
+            if [ -x "$docker_cli_dir/docker" ]; then
+              printf '%s\n' "$docker_cli_dir" >> "$GITHUB_PATH"
+              export PATH="$docker_cli_dir:$PATH"
+              break
+            fi
+          done
+          if ! command -v docker >/dev/null 2>&1; then
+            python3 -B - <<'PY'
+          import json
+          import os
+          import pathlib
+          import stat
+
+          home = pathlib.Path.home()
+          candidates = [
+              pathlib.Path("/var/run/docker.sock"),
+              home / ".orbstack/run/docker.sock",
+              home / ".docker/run/docker.sock",
+              home / ".colima/default/docker.sock",
+              home / ".rd/docker.sock",
+              home / "Library/Containers/com.docker.docker/Data/docker.sock",
+          ]
+          docker_host = os.environ.get("DOCKER_HOST", "")
+          docker_host_scheme = "unset"
+          if docker_host.startswith("unix://"):
+              docker_host_scheme = "unix"
+              candidates.append(pathlib.Path(docker_host[len("unix://"):]).expanduser())
+          elif docker_host.startswith("tcp://"):
+              docker_host_scheme = "tcp"
+          elif docker_host.startswith("ssh://"):
+              docker_host_scheme = "ssh"
+          elif docker_host:
+              docker_host_scheme = "other"
+
+          sockets = set()
+          accessible = set()
+          for candidate in candidates:
+              try:
+                  metadata = candidate.stat()
+              except OSError:
+                  continue
+              if stat.S_ISSOCK(metadata.st_mode):
+                  key = os.path.realpath(candidate)
+                  sockets.add(key)
+                  if os.access(candidate, os.R_OK | os.W_OK):
+                      accessible.add(key)
+
+          print(json.dumps({
+              "result": "blocked",
+              "reason": "docker_cli_missing",
+              "host_os": "Darwin",
+              "host_architecture": "arm64",
+              "docker_cli_available": False,
+              "docker_host_env_present": bool(docker_host),
+              "docker_host_scheme": docker_host_scheme,
+              "local_docker_socket_present": bool(sockets),
+              "local_docker_socket_count": len(sockets),
+              "local_docker_socket_accessible": bool(accessible),
+              "local_docker_socket_accessible_count": len(accessible),
+              "daemon_contacted": False,
+              "containers_created": False,
+              "external_network_used": False,
+              "home_assistant_accessed": False,
+          }, sort_keys=True))
+          PY
+            exit 1
+          fi
+          server_platform="$(docker version --format '{{.Server.Os}}/{{.Server.Arch}}')"
+          test "$server_platform" = linux/arm64
+          docker compose version >/dev/null
+          docker_host="$(docker context inspect --format '{{.Endpoints.docker.Host}}')"
+          docker_config="$(mktemp -d "$RUNNER_TEMP/habitat-f0-docker-client.XXXXXX")"
+          chmod 700 "$docker_config"
+          {
+            printf 'DOCKER_HOST=%s\n' "$docker_host"
+            printf 'DOCKER_CONFIG=%s\n' "$docker_config"
+            printf 'DOCKER_CONTEXT=\n'
+            printf 'HABITAT_F0_DOCKER_CONFIG=%s\n' "$docker_config"
+          } >> "$GITHUB_ENV"
+          printf '{"host_os":"Darwin","host_architecture":"arm64","docker_server":"linux/arm64","compose_cli":"available"}\n'
+
+      - name: Build the exact stable ARM64 runtime twice without cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh spikes/f0/build_codex_stable_arm64.sh | tee "$RUNNER_TEMP/habitat-f0-arm64-image-build.json"
+
+      - name: Run the no-auth Compose startup and exact registry proxy probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh spikes/f0/compose/run-codex-stable-runtime.sh
+          python3 - spikes/f0/artifacts/codex-stable-0.180.0-arm64.json <<'PY'
+          import json
+          import pathlib
+          import sys
+
+          report = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+          checks = report.get("checks", {})
+          assert report.get("result") == "pass"
+          assert report.get("authenticated") is False
+          assert report.get("model_list_called") is False
+          assert report.get("model_turn_started") is False
+          assert report.get("inference") is False
+          assert report.get("home_assistant_access") is False
+          assert report.get("allowed_connect_destination") == "registry.npmjs.org:443"
+          assert report.get("denied_connect_destinations") == []
+          assert checks and all(value is True for value in checks.values())
+          print(json.dumps({
+              "result": report["result"],
+              "target": report.get("target"),
+              "cli_version": report.get("cli_version"),
+              "node_version": report.get("node_version"),
+              "initialize_rpc_ms": report.get("metrics", {}).get("initialize_rpc_ms"),
+              "allowed_connect_destination": report.get("allowed_connect_destination"),
+              "denied_connect_destinations": report.get("denied_connect_destinations"),
+              "runtime_egress_scope": "runtime Compose proxy allows registry.npmjs.org:443 only",
+              "docker_image_build_egress_isolated": False,
+              "authenticated": report.get("authenticated"),
+              "model_list_called": report.get("model_list_called"),
+              "model_turn_started": report.get("model_turn_started"),
+              "home_assistant_access": report.get("home_assistant_access"),
+          }, sort_keys=True))
+          print(json.dumps(report, indent=2, sort_keys=True))
+          PY
+
+      - name: Remove temporary Compose resources, image, and Docker client state
+        if: always()
+        shell: bash
+        run: |
+          set -eu
+          docker image rm habitat-f0-codex-stable:0.180.0-arm64 >/dev/null 2>&1 || true
+          if [ -n "${HABITAT_F0_DOCKER_CONFIG:-}" ]; then
+            rm -rf -- "$HABITAT_F0_DOCKER_CONFIG"
+          fi

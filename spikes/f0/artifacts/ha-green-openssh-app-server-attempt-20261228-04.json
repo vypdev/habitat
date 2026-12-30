@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-28T08:39:08Z",
+  "source": "Sanitized GitHub Actions job logs and HA Green Terminal observations",
+  "workflow": {
+    "run_id": 52258431457,
+    "run_url": "https://github.com/vypdev/habitat/actions/runs/52258431457",
+    "head_sha": "ada7bb434d2418cf992c9eb7f4e41b5b13c9139c",
+    "branch": "f0/openssh-pairing-pr-tests",
+    "event": "workflow_dispatch",
+    "runner_group": "vypdev",
+    "suite_job_id": 161606119702,
+    "ssh_job_id": 161606241927,
+    "workflow_conclusion": "failure"
+  },
+  "synthetic_suite": {
+    "target": "native Linux x86_64",
+    "python": "3.11.17",
+    "result": "pass",
+    "tests_run": 248,
+    "tests_passed": 247,
+    "tests_skipped": 1,
+    "skip_reason": "raster rendering requires macOS sips",
+    "duration_seconds": 2.372
+  },
+  "runtime_install": {
+    "result": "passed",
+    "node": "24.20.0",
+    "npm": "11.19.0",
+    "codex_app_server": "0.180.0",
+    "installation": "committed npm lock; npm ci --ignore-scripts",
+    "lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299"
+  },
+  "runner_endpoint_preflight": {
+    "target_alias": "ubuntu.runner",
+    "port": 2222,
+    "result": "bind_preflight_failed",
+    "failure_category": "temporary_ssh_port_in_use",
+    "sshd_started": false,
+    "session_deadline_seconds": 360
+  },
+  "ha_terminal_probe": {
+    "one_use_ed25519_key_generated": true,
+    "only_public_key_supplied_to_workflow": true,
+    "private_key_sent_to_workflow": false,
+    "host_key_scan_attempted": false,
+    "host_key_scan_returned_a_key": false,
+    "host_key_pin_created": false,
+    "ssh_client_invoked": false,
+    "client_key_authenticated": false,
+    "ssh_session_started": false,
+    "app_server_initialize_sent": false,
+    "app_server_thread_start_sent": false,
+    "dynamic_tools_called": false,
+    "tcp_2222_reachable_after_failure": false
+  },
+  "cleanup": {
+    "runner_runtime_and_npm_cleanup_step": "passed",
+    "ha_terminal_private_key_removed": true,
+    "ha_terminal_public_key_removed": true,
+    "ha_terminal_temporary_host_pin_removed_or_never_created": true,
+    "post_cleanup_tcp_2222_result": "closed"
+  },
+  "scope": {
+    "provider_authenticated": false,
+    "model_catalog_requested": false,
+    "inference": false,
+    "home_assistant_api_accessed": false,
+    "household_data_used": false
+  },
+  "f0_gate_effect": "The HAOS external-worker SSH path remains BLOCKED: the native x64 runner could not bind temporary port 2222, so sshd did not start and no HA-to-runner connection or SSH session occurred. This result is not evidence for or against the SSH protocol design. F0 remains NO-GO."
+}

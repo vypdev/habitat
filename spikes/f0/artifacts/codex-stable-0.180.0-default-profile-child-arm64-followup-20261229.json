@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "probe_name": "codex_stable_0.180.0_default_profile_child_arm64_followup",
+  "observed_date_utc": "2026-12-29",
+  "target": {
+    "platform": "OrbStack Linux VM",
+    "os": "Ubuntu 24.04.5",
+    "architecture": "arm64",
+    "native_guest_architecture": true,
+    "bubblewrap": "0.9.0",
+    "node": "24.20.0",
+    "npm": "11.19.0",
+    "codex": "0.180.0"
+  },
+  "runtime_sources": {
+    "node_source": "nodejs.org",
+    "node_tarball": "node-v24.20.0-linux-arm64.tar.gz",
+    "node_tarball_sha256": "3515603e2487879a39bc75716f1a2affd027500c64ba50e845cf72cb33219013",
+    "node_checksum_manifest_verified": true,
+    "codex_source": "registry.npmjs.org",
+    "codex_package_lock": "spikes/f0/codex-runtime/stable-candidate/package-lock.json",
+    "codex_package_lock_sha256": "fad9a694c270ee3c25e72033f85a967eafe2f4836d2a53e1678261fa3915b299",
+    "resolved_package_records": 7,
+    "installed_packages": [
+      "@openai/codex@0.180.0",
+      "@openai/codex-linux-arm64@0.180.0-linux-arm64"
+    ],
+    "lifecycle_scripts": "disabled"
+  },
+  "probe": {
+    "source": "spikes/f0/app_server_bwrap_startup_probe.py",
+    "source_sha256": "3ed8f7d0991e9c3165f9273f77d9fa5e4213fb248bf5cc1ed77fc9fc71846f71",
+    "command": "python3 app_server_bwrap_startup_probe.py --default-profile-child",
+    "result": "pass",
+    "probe_exit_code": 0,
+    "bubblewrap_exit_code": 0,
+    "bubblewrap_stderr_bytes": 0,
+    "bubblewrap_stderr_path_roles": [],
+    "runtime_version": "codex-cli 0.180.0",
+    "initialize_round_trip_ms": 61.691,
+    "protocol_methods_sent": [
+      "initialize",
+      "initialized",
+      "thread/start",
+      "command/exec",
+      "mcpServerStatus/list",
+      "mcpServer/tool/call"
+    ],
+    "default_permission_profile": "f0-isolation",
+    "checks": {
+      "outer_boundary": {"passed": 61, "total": 61},
+      "built_in_child": {"passed": 25, "total": 25},
+      "built_in_grandchild": {"passed": 24, "total": 24},
+      "mcp_child": {"passed": 25, "total": 25},
+      "mcp_grandchild": {"passed": 24, "total": 24},
+      "all_reported_checks_true": true,
+      "host_positive_controls_reachable": true,
+      "synthetic_codex_auth_file_removed_after_stop": true,
+      "app_server_clean_exit": true,
+      "built_in_command_exit_zero": true,
+      "mcp_runtime_connected": true,
+      "mcp_tool_count": 1
+    },
+    "tool_calls": 1,
+    "turn_started": false,
+    "model_catalog_requested": false,
+    "authenticated": false,
+    "synthetic_access_token_marker_supplied_only_for_boundary_test": true,
+    "home_assistant_access": false
+  },
+  "synthetic_suite": {
+    "result": "pass",
+    "tests_run": 278,
+    "passed": 277,
+    "skipped": 1,
+    "skip_reason": "macOS-only raster test",
+    "elapsed_seconds": 2.060
+  },
+  "runner_process_egress_isolated": false,
+  "temporary_runtime_and_probe_cleanup": "pass",
+  "authorization": {
+    "provider_auth_or_inference": "not used",
+    "repeat_probe": "requires fresh explicit approval"
+  },
+  "interpretation": "This one native ARM64 stable 0.180.0 run passed the selected default-permission built-in command child and synthetic MCP child/grandchild checks. It makes the earlier ARM64 executable_missing result non-reproducible, but does not identify that earlier cause. It does not test a model-originated call to all five Habitat broker tools, every built-in/MCP path, parent process egress, product Core/Worker integration, or either deployment. F0 remains NO-GO and the Agent Worker stays disabled."
+}

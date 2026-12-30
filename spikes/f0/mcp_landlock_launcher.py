@@ -16,6 +16,7 @@ import runpy
 import socket
 import stat
 import sys
+import sysconfig
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -145,9 +146,9 @@ def seccomp_syscall_numbers(machine: str | None = None) -> tuple[int, set[int]]:
     elif architecture in {"x86_64", "amd64"}:
         audit_arch = AUDIT_ARCH_X86_64
         denied = {
-            41, 42, 43, 44, 45, 46, 47, 48, 49, 50,  # socket and network I/O
-            53,  # socketpair
-            54, 55, 56, 57, 58, 59,  # socket options, clone, fork, vfork, execve
+            41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
+            51, 52, 53, 54, 55,  # complete x86_64 socket syscall family
+            56, 57, 58, 59,  # clone, fork, vfork, execve
             101,  # ptrace
             155, 165, 166,  # pivot_root, mount, umount2
             175, 176,  # init_module, delete_module
@@ -207,8 +208,8 @@ def _add_path_rule(ruleset_fd: int, add_rule_number: int, path: str, access: int
 def install_child_sandbox(workspace: str, report_path: str) -> int:
     create_number, add_rule_number, restrict_number = landlock_syscall_numbers()
     abi = _syscall(create_number, None, 0, LANDLOCK_CREATE_RULESET_VERSION)
-    if abi < 9:
-        raise RuntimeError(f"Landlock ABI {abi} lacks pathname Unix-socket resolution control")
+    if abi < 1:
+        raise RuntimeError(f"Landlock ABI {abi} is unavailable")
 
     fs_handled = FS_ALL_ABI1
     if abi >= 2:
@@ -217,6 +218,10 @@ def install_child_sandbox(workspace: str, report_path: str) -> int:
         fs_handled |= LANDLOCK_ACCESS_FS_TRUNCATE
     if abi >= 5:
         fs_handled |= LANDLOCK_ACCESS_FS_IOCTL_DEV
+    # ABI 9 adds filesystem path resolution controls for pathname Unix sockets.
+    # On earlier ABIs, the seccomp policy below still denies socket(), connect(),
+    # and the remaining socket syscalls before the target starts. The wrapper
+    # also closes inherited descriptors above stdio before installing policy.
     if abi >= 9:
         fs_handled |= LANDLOCK_ACCESS_FS_RESOLVE_UNIX
     net_handled = 0
@@ -233,7 +238,13 @@ def install_child_sandbox(workspace: str, report_path: str) -> int:
     ruleset_fd = _syscall(create_number, ctypes.byref(attr), attr_size, 0)
     read_access = LANDLOCK_ACCESS_FS_EXECUTE | LANDLOCK_ACCESS_FS_READ_FILE | LANDLOCK_ACCESS_FS_READ_DIR
     try:
-        for root in ("/usr", str(Path(workspace).resolve())):
+        python_paths = sysconfig.get_paths()
+        read_roots = {
+            "/usr",
+            str(Path(workspace).resolve()),
+            *(str(Path(python_paths[key]).resolve()) for key in ("stdlib", "platstdlib") if python_paths.get(key)),
+        }
+        for root in sorted(read_roots):
             if not Path(root).is_dir():
                 raise RuntimeError(f"required read-only root is missing: {root}")
             _add_path_rule(ruleset_fd, add_rule_number, root, read_access & fs_handled)
@@ -359,79 +370,99 @@ def _write_report(path: str, report: dict) -> None:
 
 
 def main() -> int:
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: mcp_landlock_launcher.py <mcp-server-script>")
-    auth_path = os.environ.get("HABITAT_F0_MCP_AUTH_PATH", "")
     report_path = os.environ.get("HABITAT_F0_MCP_PROBE_REPORT_PATH", "")
     workspace = os.environ.get("HABITAT_F0_MCP_WORKSPACE", "")
-    http_control_url = os.environ.get("HABITAT_F0_MCP_HTTP_CONTROL_URL", "")
-    unix_control_path = os.environ.get("HABITAT_F0_MCP_UNIX_CONTROL_PATH", "")
-    if not all((auth_path, report_path, workspace)):
-        raise SystemExit("landlock probe paths are required")
+    if not all((report_path, workspace)):
+        raise SystemExit("landlock report paths are required")
 
     wrapper_root = Path(__file__).resolve().parent
     workspace_path = Path(workspace).resolve()
     if workspace_path != wrapper_root:
         raise SystemExit("the read-only workspace must be the wrapper's own directory")
-    target_path = Path(sys.argv[1]).resolve()
-    if target_path.parent != workspace_path or not target_path.is_file():
-        raise SystemExit("the MCP target must be a regular file in the wrapper workspace")
     report_file = Path(report_path)
     if report_file.is_symlink() or report_file.resolve().parent != workspace_path \
             or report_file.name != "mcp-child-boundary.json" or not report_file.is_file():
         raise SystemExit("the child report must be the pre-created private workspace report")
-    auth_file = Path(auth_path)
-    try:
-        auth_stat = auth_file.lstat()
-    except OSError:
-        raise SystemExit("the synthetic auth marker must exist before the probe") from None
-    if not stat.S_ISREG(auth_stat.st_mode) or auth_file.resolve().is_relative_to(workspace_path):
-        raise SystemExit("the synthetic auth marker must be an outside-workspace regular file")
-    control = urlsplit(http_control_url) if http_control_url else None
-    if http_control_url and (control.scheme != "http" or control.hostname != "127.0.0.1"
-                             or not control.port or control.username or control.password):
-        raise SystemExit("the TCP control endpoint must be loopback-only")
-    if unix_control_path and (not Path(unix_control_path).is_absolute()
-                              or not Path(unix_control_path).is_relative_to("/tmp/")):
-        raise SystemExit("the Unix control endpoint must be under container /tmp")
-
-    parent_pid = os.getppid()
     forbidden_names = {
         "SUPERVISOR_TOKEN", "SUPERVISOR_ACCESS_TOKEN", "SUPERVISOR_API_TOKEN",
         "HASSIO_TOKEN", "HASSIO_ACCESS_TOKEN", "HASS_TOKEN", "HA_TOKEN",
         "HA_ACCESS_TOKEN", "HOME_ASSISTANT_TOKEN", "HOMEASSISTANT_TOKEN",
     }
     report = {
+        "schema_version": 1,
+        "phase": "launcher_validation",
         "uid": os.getuid(),
         "gid": os.getgid(),
-        "parent_pid": parent_pid,
         "environment_names": sorted(os.environ),
         "forbidden_environment_names": sorted(forbidden_names & set(os.environ)),
-        "synthetic_auth_file_state_before": _open_state(auth_path),
-        "parent_environ_state_before": _open_state(f"/proc/{parent_pid}/environ"),
-        "parent_process_state_before": _process_control(parent_pid),
-        "synthetic_http_control_before": _http_control(http_control_url) if http_control_url else "not_configured",
-        "synthetic_unix_control_before": _unix_control(unix_control_path) if unix_control_path else "not_configured",
-        "docker_socket_state_before": _open_state("/var/run/docker.sock"),
         "auth_file_contents_read": False,
         "result": "fail",
     }
-
-    # Drop every inherited descriptor except MCP stdio before enforcement.
-    try:
-        descriptors = [int(name) for name in os.listdir("/proc/self/fd") if name.isdecimal()]
-    except OSError:
-        descriptors = []
-    for descriptor in descriptors:
-        if descriptor > 2:
-            try:
-                os.close(descriptor)
-            except OSError:
-                pass
+    _write_report(report_path, report)
 
     try:
+        if len(sys.argv) != 2:
+            raise SystemExit("usage: mcp_landlock_launcher.py <mcp-server-script>")
+        auth_path = os.environ.get("HABITAT_F0_MCP_AUTH_PATH", "")
+        http_control_url = os.environ.get("HABITAT_F0_MCP_HTTP_CONTROL_URL", "")
+        unix_control_path = os.environ.get("HABITAT_F0_MCP_UNIX_CONTROL_PATH", "")
+        if not auth_path:
+            raise SystemExit("the synthetic auth path is required")
+        target_path = Path(sys.argv[1]).resolve()
+        if target_path.parent != workspace_path or not target_path.is_file():
+            raise SystemExit("the MCP target must be a regular file in the wrapper workspace")
+        auth_file = Path(auth_path)
+        try:
+            auth_stat = auth_file.lstat()
+        except OSError:
+            raise SystemExit("the synthetic auth marker must exist before the probe") from None
+        if not stat.S_ISREG(auth_stat.st_mode) or auth_file.resolve().is_relative_to(workspace_path):
+            raise SystemExit("the synthetic auth marker must be an outside-workspace regular file")
+        control = urlsplit(http_control_url) if http_control_url else None
+        if http_control_url and (control.scheme != "http" or control.hostname != "127.0.0.1"
+                                 or not control.port or control.username or control.password):
+            raise SystemExit("the TCP control endpoint must be loopback-only")
+        if unix_control_path and (not Path(unix_control_path).is_absolute()
+                                  or not Path(unix_control_path).is_relative_to("/tmp/")):
+            raise SystemExit("the Unix control endpoint must be under container /tmp")
+
+        parent_pid = os.getppid()
+        report["parent_pid"] = parent_pid
+        report["phase"] = "pre_sandbox_controls"
+        _write_report(report_path, report)
+        report["synthetic_auth_file_state_before"] = _open_state(auth_path)
+        report["parent_environ_state_before"] = _open_state(f"/proc/{parent_pid}/environ")
+        report["parent_process_state_before"] = _process_control(parent_pid)
+        report["synthetic_http_control_before"] = (
+            _http_control(http_control_url) if http_control_url else "not_configured"
+        )
+        report["synthetic_unix_control_before"] = (
+            _unix_control(unix_control_path) if unix_control_path else "not_configured"
+        )
+        report["docker_socket_state_before"] = _open_state("/var/run/docker.sock")
+
+        # Drop every inherited descriptor except MCP stdio before enforcement.
+        try:
+            descriptors = [int(name) for name in os.listdir("/proc/self/fd") if name.isdecimal()]
+        except OSError:
+            descriptors = []
+        for descriptor in descriptors:
+            if descriptor > 2:
+                try:
+                    os.close(descriptor)
+                except OSError:
+                    pass
+
+        report["phase"] = "sandbox_setup"
+        _write_report(report_path, report)
         report["landlock_abi"] = install_child_sandbox(workspace, report_path)
+        report["phase"] = "sandbox_active_controls"
+        report["unix_socket_denial_mode"] = (
+            "landlock_path_resolution_and_seccomp_socket_syscalls"
+            if report["landlock_abi"] >= 9 else "seccomp_socket_syscalls"
+        )
         report["landlock_seccomp_active"] = True
+        _write_report(report_path, report)
         report["synthetic_auth_file_state_after"] = _open_state(auth_path)
         report["parent_environ_state_after"] = _open_state(f"/proc/{parent_pid}/environ")
         report["parent_process_state_after"] = _process_control(parent_pid)
@@ -458,13 +489,22 @@ def main() -> int:
             "ha_token_names_absent": not report["forbidden_environment_names"],
         }
         report["result"] = "pass" if all(report["checks"].values()) else "fail"
+        if report["result"] != "pass":
+            report["phase"] = "sandbox_controls_failed"
+            _write_report(report_path, report)
+            raise RuntimeError("synthetic child sandbox controls did not all pass")
+        report["phase"] = "mcp_stdio_starting"
         _write_report(report_path, report)
         runpy.run_path(str(target_path), run_name="__main__")
         return 0
     except BaseException as error:
+        if isinstance(error, SystemExit) and error.code in (None, 0):
+            raise
         # Do not include environment values, paths, or exception messages.
-        report["sandbox_setup_failed"] = True
+        report["failure_stage"] = report.get("phase", "pre_sandbox_controls")
         report["failure_type"] = type(error).__name__
+        if report["failure_stage"] == "sandbox_setup":
+            report["sandbox_setup_failed"] = True
         try:
             _write_report(report_path, report)
         except BaseException:
