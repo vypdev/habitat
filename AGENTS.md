@@ -38,6 +38,17 @@ the credential, full child, or deployment gates. Keep the Agent Worker
 disabled;
 see [F0 validation](docs/f0-validation.md) for run-specific evidence.
 
+The generic native x64 child-probe path is **BLOCKED** after repeated equivalent
+`namespace_setup` failures. The current read-only suite preflight [52803653354](https://github.com/vypdev/habitat/actions/runs/52803653354)
+also found unprivileged user namespaces denied and
+`apparmor_restrict_unprivileged_userns=1`; this is compatible with a host
+constraint but does not prove the Codex failure's cause. Do not run another
+equivalent stable or alpha child probe on generic runners. Resume only after a
+maintainer supplies a dedicated, fingerprinted Linux x64 host/VM and its owner
+allows read-only inspection of kernel, Bubblewrap, user-namespace, AppArmor,
+and cgroup conditions. Do not relax those controls. Stable `0.180.0` child
+isolation remains **FAIL** until its child and descendant controls pass.
+
 Later ARM64 evidence is narrower and configuration-specific: stable `0.180.0`
 under test-only outer Bubblewrap passed 61 outer checks, one selected built-in
 child and descendant (25/24), and one synthetic MCP child and descendant
