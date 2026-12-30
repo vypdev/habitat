@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-30",
+  "workflow_run_id": 52694838774,
+  "job_id": 163080160358,
+  "tested_commit": "a379ff0fad385770e8fd31e3e008ffaad3c09399",
+  "target": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "runner_name": "ubuntu-runner-4",
+    "runner_group": "vypdev",
+    "runner_user_is_root": false
+  },
+  "synthetic_suite": {
+    "tests_run": 288,
+    "passed": 287,
+    "skipped": 1,
+    "skipped_test": "macOS-only raster test",
+    "failed": 0,
+    "duration_seconds": 2.373,
+    "new_sshd_error_classifier_test": "passed"
+  },
+  "sshd": {
+    "binary_available": true,
+    "configuration_parsed": false,
+    "configuration_parse_exit_code": 1,
+    "configuration_parse_error_category": "other",
+    "configuration_parse_source": "not_parsed",
+    "sudo_noninteractive_available": true,
+    "sudo_noninteractive_attempted": true,
+    "port_22_configured": null,
+    "public_key_authentication_enabled": null,
+    "password_authentication_enabled": null,
+    "authorized_keys_candidate_count": 2,
+    "authorized_keys_candidates_exist": [false, false],
+    "authorized_keys_contents_read": false
+  },
+  "effects": {
+    "ssh_connection_attempted": false,
+    "ssh_authentication_attempted": false,
+    "key_contents_printed_or_persisted": false,
+    "key_file_written": false,
+    "service_started_or_reconfigured": false,
+    "preflight_external_network_requests": false,
+    "workflow_checkout": "pinned GitHub checkout action",
+    "home_assistant_accessed": false
+  },
+  "interpretation": "The revised read-only probe and synthetic suite completed on native x64. The expanded fixed-category classifier still projects the effective sshd configuration failure as other; raw stderr is intentionally not retained. The non-interactive sudo path was attempted, but no configuration was parsed. Both standard-path authorized_keys candidates were absent. The workflow used its pinned GitHub checkout action; the probe itself made no external request. This does not establish a safe SSH login or pairing path for HAOS."
+}
